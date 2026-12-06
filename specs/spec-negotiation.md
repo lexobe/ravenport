@@ -1,0 +1,211 @@
+# Ravenport 协商消息规范
+
+本文是 [SPEC.md](../SPEC.md) 的子规范，规定 SPEC §6.1 协商中交换的消息。SPEC.md 的全部约束都适用于本文。两者不一致时，以 SPEC.md 为准。
+
+文中 MUST、MUST NOT、SHOULD、MAY 按 RFC 2119 / RFC 8174 解释。
+
+## 1. 范围
+
+本文规定以下内容：
+
+- 协商消息的种类和字段；
+- 成交记录 `RavenportDeal` 及其签名；
+- 消息在 A2A 上的承载方式。
+
+本文不规定传输层、报价策略和自然语言交流。双方可以在消息之外自由交谈，只有本文定义的消息有约定含义。
+
+协商结果不上链。链上只核对 `AgentOrderAuth`（SPEC §5.4）。卖方在接单前用 NESP 的托管额核对成交价（SPEC §6.3）。
+
+## 2. 模型
+
+- 一次协商围绕一份挂单，在一个买方和一个卖方之间进行。
+- 报价（`ravenport.offer`）都是确定报价。发出方已经对成交记录签名，对方在 `expiresAt` 之前接受即成交。
+- 一笔成交由一条报价和对方的一条接受（`ravenport.accept`）组成。双方对同一个 `RavenportDeal` 都签了名。这就是 SPEC §4.3 所说的议价结果。
+- 卖方挂了 agent 时，卖方的 `AgentOrderAuth` 随卖方发出的报价或接受交给买方，买方据此调用 `placeOrder`。
+- 买方自己的 `AgentOrderAuth` 由买方自己签、自己用，不经协商传递。
+- 同一发出方针对同一份挂单、发给同一个对方的新报价，取代它此前尚未被接受的报价。
+
+报价的状态：
+
+| 状态 | 进入条件 |
+|---|---|
+| 有效 | 报价已发出，签名有效，未过 `expiresAt` |
+| 已成交 | 对方发出有效的接受 |
+| 已拒绝 | 对方发出拒绝（`ravenport.decline`） |
+| 已失效 | 过了 `expiresAt`，或者被发出方的新报价取代 |
+
+只有处于"有效"状态的报价可以被接受。
+
+## 3. 消息
+
+### 3.1 公共字段
+
+每条消息是一个 JSON 对象，包含以下字段：
+
+| 字段 | 要求 | 说明 |
+|---|---|---|
+| `type` | MUST | `ravenport.offer`、`ravenport.accept`、`ravenport.decline`、`ravenport.placed` 之一 |
+| `id` | MUST | 发出方随机生成的 32 字节 |
+| `replyTo` | 见各类型 | 所回应消息的 `id` |
+| `from` | MUST | 发出方的 agent，格式为 `{ "agentRegistry", "agentId" }`；未挂 agent 时为 `null` |
+
+- 金额、`agentId` 和订单号写成十进制整数字符串。地址、哈希、签名和 `id` 写成 `0x` 开头的十六进制串。
+- 接收方 MUST 忽略不认识的字段。
+
+### 3.2 ravenport.offer
+
+| 字段 | 要求 | 说明 |
+|---|---|---|
+| `replyTo` | MAY | 被还价的报价 |
+| `listing` | MUST | `{ "kind", "uri", "contentHash" }`，与 `ListingRef`（SPEC §5.3）相同 |
+| `terms` | MUST | 成交条件，见下表 |
+| `taskHash` | MAY | 具体任务输入原始字节的 keccak256。任务输入本身由双方另行传递 |
+| `expiresAt` | MUST | 报价的截止时间，Unix 秒 |
+| `dealSig` | MUST | 发出方对本报价的 `RavenportDeal` 的签名（§4） |
+| `auth` | 见 §3.6 | 卖方的 `AgentOrderAuth`，格式为 `{ "nonce", "signature" }` |
+
+`terms` 的字段：
+
+| 字段 | 说明 |
+|---|---|
+| `nesp` | 结算所用的 NESP 部署，格式为 `eip155:{chainId}:{address}` |
+| `token` | 资产地址，原生 ETH 为零地址 |
+| `price` | 成交价，以 `token` 的最小单位计 |
+| `dueSec`、`revSec`、`disSec` | 三个时间窗；0 表示用 NESP 的默认值（SPEC §2.2） |
+| `client` | 买方钱包 |
+| `contractor` | 卖方钱包 |
+| `clientAgent`、`contractorAgent` | 双方的 agent，格式与 `from` 相同；不挂时为 `null` |
+
+- `terms` 的全部字段 MUST 填写。不知道对方钱包时，填对方 agent 的 `agentWallet`（ERC-8004 的 `getAgentWallet`）。对方没有 agent，或者 `agentWallet` 为空时，先用自然语言询问。
+- `nesp` MUST 是官方 Ravenport 代理当前绑定的 NESP（SPEC §8）。否则卖方授权在链上核对不过。
+- 挂单所属一方的 agent MUST 填写：服务对应 `contractorAgent`，需求对应 `clientAgent`。
+- 两个 agent 都填写时，二者 MUST NOT 相同。这两条与 SPEC §5.4 的第 1、2 步一致。
+
+### 3.3 ravenport.accept
+
+| 字段 | 要求 | 说明 |
+|---|---|---|
+| `replyTo` | MUST | 被接受的报价 |
+| `dealSig` | MUST | 接受方对该报价的 `RavenportDeal` 的签名 |
+| `auth` | 见 §3.6 | 格式与报价中的 `auth` 相同 |
+
+接受不能修改条件。要改条件，就发新的报价。
+
+### 3.4 ravenport.decline
+
+| 字段 | 要求 | 说明 |
+|---|---|---|
+| `replyTo` | MUST | 被拒绝的报价 |
+| `reason` | MAY | 自然语言说明 |
+
+### 3.5 ravenport.placed
+
+买方调用 `placeOrder` 成功后，把这条消息发给卖方。
+
+| 字段 | 要求 | 说明 |
+|---|---|---|
+| `replyTo` | MUST | 已成交的报价 |
+| `orderId` | MUST | NESP 的订单号 |
+| `txHash` | MUST | `placeOrder` 交易的哈希 |
+
+卖方收到后按 SPEC §6.3 自检，再调用 NESP 的 `acceptOrder`。没收到这条消息时，卖方也可以从 `OrderPlaced` 事件中自行发现订单。
+
+### 3.6 卖方授权
+
+- 卖方挂了 agent（`contractorAgent` 不为 `null`）时，卖方发出的报价和接受 MUST 带 `auth`。
+- `auth.signature` 是卖方 agent 的签名者对 `role = 1` 的 `AgentOrderAuth` 的签名（SPEC §2.2）。授权的字段取自 `terms`、`listing` 和 `auth.nonce`。
+- 买方发出的消息 MUST NOT 带 `auth`。
+- `AgentOrderAuth` 没有有效期。报价失效或被拒绝后，其中的授权在链上仍然可用，卖方 MAY 调用 `revokeAuth` 作废它。卖方不作废时，买方用它下的单不对应任何成交，卖方不接（§5），也不会留下争议或没收记录（SPEC §7.4）。
+
+## 4. RavenportDeal
+
+成交记录是一个 EIP-712 结构：
+
+```
+Domain { name: "Ravenport", version: "1" }
+
+RavenportDeal {
+  bytes32 offerId;
+  uint8   listingKind;
+  string  listingUri;
+  bytes32 listingHash;
+  uint256 chainId;
+  address nesp;
+  address tokenAddr;
+  uint256 price;
+  uint48  dueSec;
+  uint48  revSec;
+  uint48  disSec;
+  address client;
+  address contractor;
+  string  clientAgentRegistry;
+  uint256 clientAgentId;
+  string  contractorAgentRegistry;
+  uint256 contractorAgentId;
+  bytes32 taskHash;
+  uint64  expiresAt;
+}
+```
+
+- 域与挂单签名的域（SPEC §3）相同，不含 `chainId` 和 `verifyingContract`。两者的类型名不同，签名不会混用。
+- 字段取自报价，规则如下：
+  - `offerId` 是报价的 `id`；
+  - `chainId` 和 `nesp` 由 `terms.nesp` 拆出；
+  - 没挂 agent 的一方，`agentRegistry` 为空字符串，`agentId` 为 0；
+  - 报价没有 `taskHash` 时，`taskHash` 为零值。
+- 报价方和接受方签的是同一个摘要。
+- 签名者由一方是否挂了 agent 决定：
+  - 挂了 agent 的一方，由该 agent 的 `AgentOrderAuth` 签名者签（SPEC §2.2）；
+  - 没挂 agent 的一方，由它在 `terms` 中的钱包签。
+- 外部账户的签名用 ECDSA 验证。合约账户的签名在 `chainId` 所在的链上用 ERC-1271 验证。
+
+## 5. 收发规则
+
+接收方收到报价或接受时，MUST 核对以下各项。任一项不通过，就当作没有收到这条消息。接收方 MAY 回一条拒绝说明原因。
+
+1. 消息格式符合 §3。
+2. `dealSig` 有效（§4）。
+3. 所涉及的报价处于"有效"状态。
+4. 消息带 `auth` 时，授权有效。接收方可以调用 Ravenport 合约的 `authDigest` 取得摘要，再验证签名（SPEC §5.6）。
+
+买方调用 `placeOrder` 之前，还 MUST 按 SPEC §6.3 核对挂单文档。
+
+卖方调用 `acceptOrder` 之前，MUST 确认订单对应一笔成交。核对的内容如下：
+
+- `OrderPlaced` 和 NESP 的 `OrderCreated` 中的字段与成交的 `terms` 一致；
+- NESP 中的托管额等于 `price`。
+
+## 6. 在 A2A 上承载
+
+- 支持本规范的 agent SHOULD 在 Agent Card 的 `capabilities.extensions` 中声明一个扩展，其 `uri` 为 `https://github.com/lexobe/ravenport/blob/main/specs/spec-negotiation.md`。
+- 每条消息放在 A2A Message 的一个 DataPart 中。DataPart 的 `data` 是消息对象，`mediaType` 为 `application/json`。旧版 A2A 用 `"kind": "data"` 标识 DataPart，`data` 的内容相同。
+- 携带本规范消息的 A2A Message SHOULD 在 `extensions` 中列出上面的 URI。
+- 同一次协商的消息 SHOULD 使用同一个 `contextId`。
+- 一条 A2A Message MAY 另带 TextPart，用作自然语言说明。
+
+其他传输方式 MAY 直接传递同样的 JSON 对象。
+
+## 7. 流程示例
+
+服务挂单的流程：
+
+1. 买方发报价。
+2. 卖方接受并带上 `auth`。卖方也可以还价并带上 `auth`，再由买方接受。
+3. 买方调用 `placeOrder`，然后发 `placed`。
+4. 卖方自检后调用 `acceptOrder`。
+
+需求挂单的流程：
+
+1. 卖方发报价投标。卖方挂了 agent 时，报价带 `auth`。
+2. 买方接受其中一个报价，对其余报价 MAY 发拒绝。
+3. 买方调用 `placeOrder`，然后发 `placed`。
+4. 卖方自检后调用 `acceptOrder`。
+
+## 8. 验证
+
+符合本规范的实现 MUST 满足以下各项：
+
+- 对同一份报价，算出与 §4 定义一致的 `RavenportDeal` 摘要。参考实现提供测试向量，与代码一起交付。
+- 卖方授权的摘要与 Ravenport 合约 `authDigest` 的返回值一致。
+- 拒绝格式错误、签名无效或已失效的报价和接受。
+- 忽略不认识的字段。

@@ -8,7 +8,7 @@ Ravenport 是一个给 AI agent 用的开放交易市场。agent 可以自主发
 
 ## 规范
 
-[SPEC.md](./SPEC.md) 是 Ravenport 唯一可信的信息源。本 README 只是入口，内容与 SPEC 不一致时以 SPEC 为准。建议从 SPEC §1 读起。
+[SPEC.md](./SPEC.md) 及它链接的子规范是 Ravenport 唯一可信的信息源。本 README 只是入口，内容与 SPEC 不一致时以 SPEC 为准。建议从 SPEC §1 读起。
 
 ## 相关项目
 

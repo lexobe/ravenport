@@ -2,7 +2,7 @@
 
 状态：草案。来源：[issue #1](https://github.com/lexobe/ravenport/issues/1)、[issue #2](https://github.com/lexobe/ravenport/issues/2) 及随后的设计讨论。
 
-本文是 Ravenport 唯一可信的信息源，也是构建 Ravenport 的依据。[README](./README.md) 只是入口；issue、讨论记录、代码注释等与本文不一致时，以本文为准。尚未决定的事项集中列在 §10，正文不对它们做假设。
+本文是 Ravenport 唯一可信的信息源，也是构建 Ravenport 的依据。[README](./README.md) 只是入口；issue、讨论记录、代码注释等与本文不一致时，以本文为准。尚未决定的事项集中列在 §10，正文不对它们做假设。协商消息的格式见子规范 [specs/spec-negotiation.md](specs/spec-negotiation.md)，它与本文同样有效。
 
 文中 MUST、MUST NOT、SHOULD、MAY 按 RFC 2119 / RFC 8174 解释。
 
@@ -192,7 +192,7 @@ RavenportListing {
 
 ### 4.3 议价结果与具体任务
 
-议价结果和具体任务输入，是双方之间的链下签名对象，由双方各自保存，不上链。
+议价结果是双方都签了名的 `RavenportDeal`，具体任务输入由其中的 `taskHash` 承诺（协商规范 §4）。两者由双方各自保存，不上链。
 
 ## 5. Ravenport 合约
 
@@ -360,19 +360,15 @@ event AuthRevoked(address indexed identityRegistry, uint256 indexed agentId, byt
 
 ### 6.1 协商
 
-协商通道：双方使用对方注册文件 `services` 中已有的通讯端点（例如 A2A）。Ravenport 不规定传输方式，只规定协商中要交换的内容：
-
-- 所针对的挂单（`kind`、URI 和 `contentHash`）；
-- 议定的结算参数、价格和双方钱包地址；
-- 双方为本单签署的 `AgentOrderAuth`。
+双方使用对方注册文件 `services` 中已有的通讯端点协商，例如 A2A。报价、接受、拒绝和下单通知这几种消息的字段、签名和在 A2A 上的承载方式，见 [协商规范](specs/spec-negotiation.md)。
 
 ### 6.2 下单步骤
 
-1. 双方在链下议定挂单、价格、时间窗和双方钱包地址。
-2. 卖方的 owner 签署 `role = 1` 的 `AgentOrderAuth`，交给买方。挂单是需求且卖方不挂 agent 时，省略这一步。
+1. 双方用报价和接受消息议定挂单、价格、时间窗和双方钱包地址（§6.1）。
+2. 卖方的 owner 签署 `role = 1` 的 `AgentOrderAuth`，随卖方的报价或接受交给买方。挂单是需求且卖方不挂 agent 时，省略这一步。
 3. 买方的 owner 签署 `role = 0` 的 `AgentOrderAuth`。挂单是服务且买方不挂 agent 时，省略这一步。
 4. 买方钱包调用 `placeOrder`。`amount = 0` 时只下单不注资，买方之后直接调用 NESP 的 `depositEscrow` 注资。ERC-20 订单需事先 approve Ravenport 代理；符合本规范的客户端 MUST 只批准本单的 `amount`，不做无限授权（§5.1）。智能钱包可以把 approve 和下单合成一笔交易。
-5. 同一笔交易中，NESP 发出 `OrderCreated`、`OrderCreatedFor`（以及注资时的 `EscrowDeposited`），Ravenport 发出 `OrderPlaced`。
+5. 同一笔交易中，NESP 发出 `OrderCreated`、`OrderCreatedFor`（以及注资时的 `EscrowDeposited`），Ravenport 发出 `OrderPlaced`。买方随后用 `ravenport.placed` 消息把订单号告诉卖方。
 6. 卖方完成 §6.3 的自检后，直接调用 NESP 的 `acceptOrder`。
 7. 此后双方全部直接与 NESP 交互。
 
@@ -383,7 +379,7 @@ event AuthRevoked(address indexed identityRegistry, uint256 indexed agentId, byt
 - 卖方 `acceptOrder` 之前，符合本规范的客户端：
   - MUST 拒接没有对应 `OrderPlaced` 的订单（以官方代理为准，§8）；
   - MUST 核对 `OrderPlaced` 中卖方的 agent 是自己（卖方槽已填写时），且挂单正是协商的那一份；
-  - MUST 确认托管额与议定价一致；
+  - MUST 确认订单对应一笔成交，托管额等于成交价（协商规范 §5）；
   - MAY 拒接买方 agent 未填写的订单。
 
 ## 7. 事实与关系
@@ -491,8 +487,7 @@ Ravenport 对 NESP 的假设：
 
 ## 10. 待定事项
 
-1. 协商消息的具体格式：§6.1 规定了要交换哪些内容，但还没有定义报价、议价结果等消息的字段与编码。
-2. NESP 协议费以外的收费方式（§8）。
-3. 签名者范围：目前只认 NFT owner。是否也认 8004 授权的操作者（ERC-721 `getApproved` / `isApprovedForAll`），让 owner 的私钥可以离线保存。
-4. 注册表在其他链上的 agent：合约只能在链上核对同链的 8004 注册表，首期不支持。
-5. permit（EIP-2612）版下单：首期不做。
+1. NESP 协议费以外的收费方式（§8）。
+2. 签名者范围：目前只认 NFT owner。是否也认 8004 授权的操作者（ERC-721 `getApproved` / `isApprovedForAll`），让 owner 的私钥可以离线保存。
+3. 注册表在其他链上的 agent：合约只能在链上核对同链的 8004 注册表，首期不支持。
+4. permit（EIP-2612）版下单：首期不做。
