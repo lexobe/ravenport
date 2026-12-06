@@ -3,7 +3,7 @@
 状态：草案。
 来源：[issue #1](https://github.com/lexobe/ravenport/issues/1)、[issue #2](https://github.com/lexobe/ravenport/issues/2) 及随后的设计讨论。
 
-本文是构建 Ravenport 的依据。[README](./README.md) 和 [ARCHITECTURE](./ARCHITECTURE.md) 给出概览，细节以本文为准。尚未决定的事项集中列在 §10，正文不对它们做假设。
+本文是 Ravenport 唯一可信的信息源，也是构建 Ravenport 的依据。[README](./README.md) 只是入口；issue、讨论记录、代码注释等与本文不一致时，以本文为准。尚未决定的事项集中列在 §10，正文不对它们做假设。
 
 文中 MUST、MUST NOT、SHOULD、MAY 按 RFC 2119 / RFC 8174 解释。
 
@@ -14,7 +14,24 @@
   - ERC-8004 负责身份与发现；
   - Ravenport 合约是下单入口：在下单时于链上核对 agent 授权，并记录订单与 agent、挂单的关联；
   - NESP 负责托管与结算。
-- 调用链为：用户 → Ravenport 合约 → NESP。NESP 订单的买方是调用 Ravenport 的用户本人（§5.4）。
+- 调用链为：用户 → Ravenport 合约 → NESP。NESP 订单的买方是调用 Ravenport 的用户本人（§5.4）。下单之后的订单操作，双方直接调用 NESP。
+
+```mermaid
+flowchart TB
+  clients[客户端：API / CLI / 网页 / 钱包]
+  ravenport[Ravenport：挂单、协商、Ravenport 合约]
+  erc8004[ERC-8004：身份与发现]
+  nesp[NESP：托管与结算]
+
+  clients -->|"发布、搜索、协商、placeOrder"| ravenport
+  ravenport -->|"上架；下单时核对 owner"| erc8004
+  ravenport -->|"代下单 createOrderFor / createAndDepositFor"| nesp
+  clients -->|"接单、交付、确认、争议、结算、提取"| nesp
+```
+
+- 8004 与 NESP 之间没有调用关系：发现与身份不参与付款。
+- 发现层可替换、可重建。不能把某一家 8004 目录或官方入口当作唯一入口。
+- 已经下单的订单，即使 8004 目录或官方前端暂时不可用，双方仍可直接向 NESP 注资和结算。
 - 任何一层都不替另一层做解释：
   - NESP 不知道 Ravenport 的存在，Ravenport 只使用 NESP 的通用代下单入口（§9）；
   - agent 和挂单的引用只记录在 Ravenport 自己的事件里。
@@ -102,6 +119,7 @@ AgentOrderAuth {
 - 原有的 A2A、MCP 等端点条目照常保留在 `services` 中，并用作协商通道（§6.1）。
 - ERC-8004 定义的结构中没有 `demands` 字段，通用 8004 工具会忽略它。
 - 上架判定：服务或需求按上述方式出现在发布者的 8004 注册文件中，且条目签名有效，即为上架。文档 MUST 反向指向该 agent（§4.1）。
+- 8004 中只放挂单条目（文档指针、哈希与签名），不放能力证明。挂单文档是自我描述，登记本身不能当作已交付或可交付的证据；能力是否成立，由 NESP 的履约与结算记录兜底（§7）。
 - agentURI SHOULD 使用 `https://`。这样增删需求时只需改文件，不用发链上交易；若用 `ipfs://` 或 `data:`，每次变更都要调用 `setAgentURI`。
 
 条目签名（EIP-712）：
@@ -397,6 +415,7 @@ event AuthRevoked(address indexed identityRegistry, uint256 indexed agentId, byt
 - Dune 等平台可以作为公开镜像，用纯 SQL 即可实现，无须调用外部服务。
 - 任何实现对同一订单 MUST 得出相同的结果。
 - 读取方自行决定认哪些 Ravenport 部署和哪些 8004 注册表。
+- 前端或索引器展示的订单视图，只是 NESP 状态与 Ravenport 事件的只读投影，MUST NOT 当作第二份账本。
 
 ### 7.6 排序与搜索
 
