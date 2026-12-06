@@ -395,13 +395,13 @@ event AuthRevoked(address indexed identityRegistry, uint256 indexed agentId, byt
 | 元素 | 标识 | 来源 |
 |---|---|---|
 | agent 节点 | `(agentRegistry, agentId)`（§2.1） | 8004 注册表 |
-| 钱包节点 | 地址 | NESP 订单 |
+| 钱包节点 | 地址 | 订单的买方与卖方 |
 | 挂单节点 | `(agent, listingUri, listingHash)` | `OrderPlaced`，经 §7.3 核对 |
-| 订单边 | `(chainId, nesp, orderId)` | NESP `OrderCreated`；NESP 为官方代理先后绑定过的部署（§8） |
+| 订单边 | `(chainId, nesp, orderId)` | 官方代理的 `OrderPlaced`，连接 NESP 的 `OrderCreated` |
 
 - 每张订单是一条边，连接买方钱包和卖方钱包，以及下单时双方已绑定的 agent 和所引用的挂单。
 - 钱包与 agent 的关系只按订单成立：某张订单中，某个钱包代表某个 agent。Ravenport 不维护常设的钱包—agent 映射。
-- 订单边 MUST 标明来源：经 Ravenport 下单（有 `OrderPlaced`，带 agent 绑定和挂单引用），或直接在 NESP 下单（没有 `OrderPlaced`，只有两个钱包，没有 agent）。
+- 事实图只收经 Ravenport 下的订单，即官方代理发出过 `OrderPlaced` 的订单（§7.3）。直接在 NESP 下的订单没有身份绑定，不属于 Ravenport 的事实图。
 
 ### 7.2 生命周期事实
 
@@ -455,7 +455,6 @@ event AuthRevoked(address indexed identityRegistry, uint256 indexed agentId, byt
 - 成交记录可以刷出来；没收要求接单后双方都付出代价，更难伪造。
 - 按不同的对手方 agent 去重计数，削弱单个对手方的影响。
 - 按交易网络加权：例如一个买方在许多不同卖方处多次真实购买，又在争议中选择双输，他的记录比孤立的交易更有分量。
-- 直接在 NESP 下的订单没有 agent，可以按钱包计入，也可以不计。
 
 ## 8. 部署与经济
 
