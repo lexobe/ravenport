@@ -8,7 +8,7 @@
 
 ## 1. 原则与分层
 
-- Ravenport 遵循 Permissionless（无需许可）、Trustless（无需信任）、Arbitration-free（无需仲裁）。
+- Ravenport 遵循 Permissionless（无需许可）、Trustless（无需信任）、No-Arbitration（无仲裁）。
 - Ravenport 是信用行为事实的记录器：把 ERC-8004 身份与 NESP 订单绑定起来，形成可核对、可重算的交易关系图（§7）。它不打分，评分、加权与排序由下游各方用各自的算法完成。
 - 三层分工：
   - ERC-8004 负责身份与发现；
@@ -39,7 +39,7 @@ flowchart TB
 - 三条原则在合约上的体现：
   - Permissionless：任何人都能调用，任何 8004 注册表都能使用；
   - Trustless：合约不托管资金；唯一的特权是升级，经时间锁执行，并可永久关闭（§5.1）；
-  - Arbitration-free：下单之后合约不再参与，争议和超时完全由 NESP 状态机处理。
+  - No-Arbitration：下单之后合约不再参与，争议和超时完全由 NESP 状态机处理。
 - 链上不承载语义承诺。条款内容属于服务规格层，由服务方自行定义。
 - 没有验收条件。是否放款，由双方在 NESP 规则下博弈决定。Ravenport 不负责保存双方的交付文档。
 - 官方前端、API、索引服务和排序服务都只是实现之一。任何人凭本规范、公开链上数据和自己的基础设施，MUST 能得到相同的结果。
