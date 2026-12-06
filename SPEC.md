@@ -200,10 +200,13 @@ RavenportListing {
 
 - 部署形式为 UUPS 代理（ERC-1967），实现合约 MUST 在构造时禁用初始化。对外只有代理地址：EIP-712 域的 `verifyingContract`、用户的代币授权、索引器认的都是它。
 - 唯一的特权是升级实现（`upgradeToAndCall`），只有 owner 能执行：
-  - owner MUST 是时间锁合约，由多签提议和执行，延迟时长见 §10；
+  - owner MUST 是时间锁合约，由多签提议和执行，延迟 MUST 不少于 7 天（与 L2BEAT Stages 对 Stage 1 退出窗口的要求一致）；
   - 时间锁的作用：用户给代理的代币授权在升级后仍然有效，恶意实现还能发出伪造的 `OrderPlaced`。延迟让用户来得及撤销授权，让读取方来得及决定是否认新实现（§7.3）；
   - 没有暂停、收费、资金清扫函数，也没有供 owner 改写 `nesp` 或 `usedNonce` 的函数。
-- 首期保留升级。审计完成并稳定运行一段时间后（时长见 §10），owner 调用 `renounceOwnership()` 永久关闭升级：owner 变为零地址，此后任何升级都通不过授权检查。
+- 首期保留升级。以下条件全部满足后，owner MUST 调用 `renounceOwnership()` 永久关闭升级（owner 变为零地址，此后任何升级都通不过授权检查）：
+  - 审计完成；
+  - 自上一次执行升级起，连续 6 个月没有再执行升级；
+  - 官方运营方已宣布当前绑定的 NESP 版本为长期版本。
 - 每次升级 MUST 保持：
   - 已有存储的含义，特别是 `usedNonce`，否则用过的授权可以重放；存储使用 ERC-7201 命名空间布局；
   - 本节的其余约束；
@@ -457,29 +460,30 @@ event AuthRevoked(address indexed identityRegistry, uint256 indexed agentId, byt
 ## 8. 部署与经济
 
 - 首期部署在 Base（`eip155:8453`），以后支持多链。
-- 每条链上有一个官方 Ravenport 代理，同一时刻指向一个 NESP 部署。官方代理地址在部署后列于本节。
+- 每条链上同一时刻有一个官方 Ravenport 代理，指向一个 NESP 部署。官方代理地址（含先后启用的各个代理）在部署后列于本节。
 - 参考索引器默认认可的 8004 Identity Registry 是 ERC-8004 官方在 Base 主网的部署 `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`。读取方可以增减。
 - 升级 Ravenport：时间锁执行 `upgradeToAndCall`，代理发出 `Upgraded`。地址不变；除非 `AgentOrderAuth` 结构改变（§5.1），未用的授权在新实现下仍然有效。
 - 官方运营方 MUST 公开监控升级：时间锁排期一次升级时，立即公布新实现的地址、已验证的源码，以及它与当前实现的差异。
 - NESP 换版本（§9）：
   1. 部署新版 NESP；
-  2. Ravenport 经时间锁升级，改指新版；
+  2. Ravenport 经时间锁升级，改指新版；升级已关闭时，改为部署一个绑定新版的新代理，列为官方代理；
   3. 旧版 NESP 的 governance 暂停旧版，只挡建单和注资；
   4. 旧版上已注资的订单照常接单、结算、争议和提现，直到全部结束；未注资的订单只能取消。
 - 合约可以被任何人重新部署。非官方部署产生的订单是否计入，由读取方决定。
 - NESP 不收协议费，Ravenport 合约也不收费。上架服务和 mint 8004 身份都无法收费。其他收费方式待定。
-- 被没收的资金按 NESP 规则由 governance 提取，用于整套系统的运营。
+- 被没收的资金永久锁在 NESP 合约中，任何人都不能提取（§9）。没收对双方都是纯损失，运营收入不来自没收。
 - 不使用 x402。是否支持 NESP，由每份挂单文档的 `settlement.nesp` 声明（§4.1）；注册文件顶层不另设类似 `x402Support` 的开关。
 
 ## 9. 依赖的 NESP 变更与假设
 
-变更见 [lexobe/nesp#4](https://github.com/lexobe/nesp/issues/4)，正在 NESP 仓库实现，尚未合并：
+以下变更均尚未合并。前三项见 [lexobe/nesp#4](https://github.com/lexobe/nesp/issues/4)，最后一项见 [lexobe/nesp#5](https://github.com/lexobe/nesp/issues/5)：
 
 - 新增通用代下单入口 `createOrderFor` / `createAndDepositFor`：
   - 订单的 `client` 取参数；托管款从调用者 `msg.sender` 扣；
   - 不设白名单；
   - 代下单时额外发出 `OrderCreatedFor(orderId, creator)`。
 - `settleWithSigs` 支持 ERC-1271。NESP 白皮书 §5.1 已有此要求，当前合约只做 ECDSA。
+- 移除 `withdrawForfeit`：没收资金永久锁在合约中，任何人都不能提取。否则与 governance 有关联的一方可以零成本把订单拖到没收，没收也就不再是双方都付出代价的事实（§7.6）。
 
 Ravenport 对 NESP 的假设：
 
@@ -489,9 +493,7 @@ Ravenport 对 NESP 的假设：
 ## 10. 待定事项
 
 1. 协商消息的具体格式：§6.1 规定了要交换哪些内容，但还没有定义报价、议价结果等消息的字段与编码。
-2. NESP 协议费以外的收费方式（§8）。
+2. 运营收入的来源：NESP 不收协议费，没收资金也不能提取（§8），收费方式待定。
 3. 签名者范围：目前只认 NFT owner。是否也认 8004 授权的操作者（ERC-721 `getApproved` / `isApprovedForAll`），让 owner 的私钥可以离线保存。
 4. 注册表在其他链上的 agent：合约只能在链上核对同链的 8004 注册表，首期不支持。
 5. permit（EIP-2612）版下单：首期不做。
-6. Ravenport 升级时间锁的延迟时长，以及关闭升级前需要稳定运行多长时间（§5.1）。
-7. 没收资金的去向：现由 NESP governance 提取用于运营（§8），运营方因此从没收中获益，有损中立。是否改为销毁或转入固定的公益地址，由 NESP 决定。
