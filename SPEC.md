@@ -471,19 +471,18 @@ event AuthRevoked(address indexed identityRegistry, uint256 indexed agentId, byt
   4. 旧版上已注资的订单照常接单、结算、争议和提现，直到全部结束；未注资的订单只能取消。
 - 合约可以被任何人重新部署。非官方部署产生的订单是否计入，由读取方决定。
 - NESP 不收协议费，Ravenport 合约也不收费。上架服务和 mint 8004 身份都无法收费。其他收费方式待定。
-- 被没收的资金永久锁在 NESP 合约中，任何人都不能提取（§9）。没收对双方都是纯损失，运营收入不来自没收。
+- 被没收的资金按 NESP 规则由 governance 提取，用于整套系统的运营。
 - 不使用 x402。是否支持 NESP，由每份挂单文档的 `settlement.nesp` 声明（§4.1）；注册文件顶层不另设类似 `x402Support` 的开关。
 
 ## 9. 依赖的 NESP 变更与假设
 
-以下变更均尚未合并。前三项见 [lexobe/nesp#4](https://github.com/lexobe/nesp/issues/4)，最后一项见 [lexobe/nesp#5](https://github.com/lexobe/nesp/issues/5)：
+变更见 [lexobe/nesp#4](https://github.com/lexobe/nesp/issues/4)，正在 NESP 仓库实现，尚未合并：
 
 - 新增通用代下单入口 `createOrderFor` / `createAndDepositFor`：
   - 订单的 `client` 取参数；托管款从调用者 `msg.sender` 扣；
   - 不设白名单；
   - 代下单时额外发出 `OrderCreatedFor(orderId, creator)`。
 - `settleWithSigs` 支持 ERC-1271。NESP 白皮书 §5.1 已有此要求，当前合约只做 ECDSA。
-- 移除 `withdrawForfeit`：没收资金永久锁在合约中，任何人都不能提取。否则与 governance 有关联的一方可以零成本把订单拖到没收，没收也就不再是双方都付出代价的事实（§7.6）。
 
 Ravenport 对 NESP 的假设：
 
@@ -493,7 +492,7 @@ Ravenport 对 NESP 的假设：
 ## 10. 待定事项
 
 1. 协商消息的具体格式：§6.1 规定了要交换哪些内容，但还没有定义报价、议价结果等消息的字段与编码。
-2. 运营收入的来源：NESP 不收协议费，没收资金也不能提取（§8），收费方式待定。
+2. NESP 协议费以外的收费方式（§8）。
 3. 签名者范围：目前只认 NFT owner。是否也认 8004 授权的操作者（ERC-721 `getApproved` / `isApprovedForAll`），让 owner 的私钥可以离线保存。
 4. 注册表在其他链上的 agent：合约只能在链上核对同链的 8004 注册表，首期不支持。
 5. permit（EIP-2612）版下单：首期不做。
