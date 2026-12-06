@@ -113,6 +113,58 @@ contract PlaceOrderTest is RavenportTestBase {
         _place(_buyerSlot(order, demand), _noSlot(), demand);
     }
 
+    function test_UnfilledClientSlotRecordsNoAgent() public {
+        Ravenport.AgentSlot memory unfilled = _buyerSlot(order, service);
+        unfilled.identityRegistry = address(0);
+
+        vm.expectEmit(true, true, true, true, address(ravenport));
+        emit OrderPlaced(
+            1,
+            0,
+            SELLER_AGENT,
+            address(nesp),
+            buyer,
+            seller,
+            address(0),
+            address(registry),
+            address(0),
+            sellerOwner,
+            SERVICE,
+            service.uri,
+            service.contentHash
+        );
+        _place(unfilled, _sellerSlot(order, service), service);
+
+        assertFalse(ravenport.usedNonce(address(0), BUYER_AGENT, "buyer-nonce"));
+        assertFalse(ravenport.usedNonce(address(registry), BUYER_AGENT, "buyer-nonce"));
+    }
+
+    function test_UnfilledContractorSlotRecordsNoAgent() public {
+        Ravenport.AgentSlot memory unfilled = _sellerSlot(order, demand);
+        unfilled.identityRegistry = address(0);
+
+        vm.expectEmit(true, true, true, true, address(ravenport));
+        emit OrderPlaced(
+            1,
+            BUYER_AGENT,
+            0,
+            address(nesp),
+            buyer,
+            seller,
+            address(registry),
+            address(0),
+            buyerOwner,
+            address(0),
+            DEMAND,
+            demand.uri,
+            demand.contentHash
+        );
+        _place(_buyerSlot(order, demand), unfilled, demand);
+
+        assertFalse(ravenport.usedNonce(address(0), SELLER_AGENT, "seller-nonce"));
+        assertFalse(ravenport.usedNonce(address(registry), SELLER_AGENT, "seller-nonce"));
+    }
+
     // §5.4 step 2: same agent
 
     function test_RevertWhen_BothSlotsHoldSameAgent() public {

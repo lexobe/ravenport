@@ -192,8 +192,8 @@ contract Ravenport is Initializable, UUPSUpgradeable, OwnableUpgradeable, EIP712
     ) private {
         emit OrderPlaced(
             orderId,
-            clientAgent.agentId,
-            contractorAgent.agentId,
+            clientAgent.identityRegistry == address(0) ? 0 : clientAgent.agentId,
+            contractorAgent.identityRegistry == address(0) ? 0 : contractorAgent.agentId,
             nesp_,
             msg.sender,
             contractor,
