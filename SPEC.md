@@ -1,7 +1,6 @@
 # Ravenport 规范（SPEC）
 
-状态：草案。
-来源：[issue #1](https://github.com/lexobe/ravenport/issues/1)、[issue #2](https://github.com/lexobe/ravenport/issues/2) 及随后的设计讨论。
+状态：草案。来源：[issue #1](https://github.com/lexobe/ravenport/issues/1)、[issue #2](https://github.com/lexobe/ravenport/issues/2) 及随后的设计讨论。
 
 本文是 Ravenport 唯一可信的信息源，也是构建 Ravenport 的依据。[README](./README.md) 只是入口；issue、讨论记录、代码注释等与本文不一致时，以本文为准。尚未决定的事项集中列在 §10，正文不对它们做假设。
 
@@ -89,8 +88,6 @@ AgentOrderAuth {
 ```
 
 类型哈希为 `keccak256("AgentOrderAuth(uint8 role,address identityRegistry,uint256 agentId,address nesp,address client,address contractor,address tokenAddr,uint48 dueSec,uint48 revSec,uint48 disSec,uint8 listingKind,string listingUri,bytes32 listingHash,bytes32 nonce)")`。`string` 字段按 EIP-712 取 `keccak256` 后编码。
-
-各字段的作用：
 
 | 字段 | 作用 |
 |---|---|
@@ -186,8 +183,7 @@ RavenportListing {
 - `settlement` 的格式为 `{ "nesp": "eip155:{chainId}:{NESP 合约地址}", "token": "<资产地址，原生 ETH 为零地址>", "dueSec", "revSec", "disSec" }`。它同时声明该挂单在哪条链、哪个 NESP 合约上结算；对应的 Ravenport 部署见 §8。
 - `price` 以 `settlement.token` 的最小单位计，写成整数字符串。
 - 文档中不包含验收条件。
-- `contentHash = keccak256(文档原始字节)`，不做 JSON 规范化。
-- 来源由注册文件条目的签名证明（§3）。
+- `contentHash = keccak256(文档原始字节)`，不做 JSON 规范化。来源由注册文件条目的签名证明（§3）。
 
 ### 4.2 挂单地址的稳定性
 
@@ -292,8 +288,6 @@ function placeOrder(
    - `msg.value` 不符时回滚 `ErrValueMismatch`；到账或余额不符时回滚 `ErrTransferMismatch`。
 5. 发出 `OrderPlaced`（§5.7），返回 NESP 的 `orderId`。
 
-说明：
-
 - `ownerOf` 和 `isValidSignature` 都是只读调用。代币转账可能回调本合约，由重入锁挡住。
 - 买方固定为调用者，Ravenport 不支持替他人下单。NESP 的代下单入口允许指定任意买方，Ravenport 不开放这一能力。
 - 下单之后的接单、交付、确认、争议、协商结算和提现，双方 MUST 直接调用 NESP。经 Ravenport 转发时，NESP 看到的调用者会是 Ravenport，身份不对。
@@ -330,6 +324,8 @@ event OrderPlaced(
     address contractor,
     address clientRegistry,       // 零地址 = 未填
     address contractorRegistry,
+    address clientOwner,          // 下单时买方 agent 的 owner；未填为零地址
+    address contractorOwner,
     uint8   listingKind,
     string  listingUri,
     bytes32 listingHash
@@ -339,6 +335,7 @@ event AuthRevoked(address indexed identityRegistry, uint256 indexed agentId, byt
 ```
 
 - `agentId` 可能为 0。判断一个槽是否已填写，看对应的注册表地址是否为零地址。
+- `clientOwner`、`contractorOwner` 是合约验签所用的 owner，即下单时刻的 `ownerOf(agentId)`。读取方无须回放 8004 的转移记录，就能关联同一 owner 名下的多个 agent。
 - 代币和时间窗不重复记录，同一笔交易中 NESP 的 `OrderCreated` 已有这些字段。
 - 不同 NESP 部署的 `orderId` 各自从 1 开始，订单的唯一键是 `(nesp, orderId)`。
 - 升级和 owner 变更由标准事件记录：ERC-1967 的 `Upgraded(address indexed implementation)` 与 `OwnershipTransferred`。
@@ -371,12 +368,10 @@ event AuthRevoked(address indexed identityRegistry, uint256 indexed agentId, byt
 1. 双方在链下议定挂单、价格、时间窗和双方钱包地址。
 2. 卖方的 owner 签署 `role = 1` 的 `AgentOrderAuth`，交给买方。挂单是需求且卖方不挂 agent 时，省略这一步。
 3. 买方的 owner 签署 `role = 0` 的 `AgentOrderAuth`。挂单是服务且买方不挂 agent 时，省略这一步。
-4. 买方钱包调用 `placeOrder`。ERC-20 订单需事先 approve Ravenport 代理；符合本规范的客户端 MUST 只批准本单的 `amount`，不做无限授权（§5.1）。智能钱包可以把 approve 和下单合成一笔交易。
+4. 买方钱包调用 `placeOrder`。`amount = 0` 时只下单不注资，买方之后直接调用 NESP 的 `depositEscrow` 注资。ERC-20 订单需事先 approve Ravenport 代理；符合本规范的客户端 MUST 只批准本单的 `amount`，不做无限授权（§5.1）。智能钱包可以把 approve 和下单合成一笔交易。
 5. 同一笔交易中，NESP 发出 `OrderCreated`、`OrderCreatedFor`（以及注资时的 `EscrowDeposited`），Ravenport 发出 `OrderPlaced`。
 6. 卖方完成 §6.3 的自检后，直接调用 NESP 的 `acceptOrder`。
 7. 此后双方全部直接与 NESP 交互。
-
-`amount = 0` 时，买方之后直接调用 NESP 的 `depositEscrow` 注资。
 
 ### 6.3 成交价与自检
 
@@ -396,11 +391,12 @@ event AuthRevoked(address indexed identityRegistry, uint256 indexed agentId, byt
 |---|---|---|
 | agent 节点 | `(agentRegistry, agentId)`（§2.1） | 8004 注册表 |
 | 钱包节点 | 地址 | 订单的买方与卖方 |
-| 挂单节点 | `(agent, listingUri, listingHash)` | `OrderPlaced`，经 §7.3 核对 |
+| 挂单节点 | `(agent, listingUri, listingHash)` | `OrderPlaced`；链下核对见 §7.3 |
 | 订单边 | `(chainId, nesp, orderId)` | 官方代理的 `OrderPlaced`，连接 NESP 的 `OrderCreated` |
 
 - 每张订单是一条边，连接买方钱包和卖方钱包，以及下单时双方已绑定的 agent 和所引用的挂单。
 - 钱包与 agent 的关系只按订单成立：某张订单中，某个钱包代表某个 agent。Ravenport 不维护常设的钱包—agent 映射。
+- 每个已绑定的 agent 同时记录下单时的 owner（`OrderPlaced` 的 owner 字段），同一 owner 名下的多个 agent 由此可以关联。
 - 事实图只收经 Ravenport 下的订单，即官方代理发出过 `OrderPlaced` 的订单（§7.3）。直接在 NESP 下的订单没有身份绑定，不属于 Ravenport 的事实图。
 
 ### 7.2 生命周期事实
@@ -426,10 +422,10 @@ event AuthRevoked(address indexed identityRegistry, uint256 indexed agentId, byt
 - 一张订单经 Ravenport 下单，当且仅当官方 Ravenport 代理发出了对应的 `OrderPlaced`（§8）。
 - `OrderPlaced` 中已填写的 agent 槽在下单时已由合约核对，链下无须重新验签。NFT 后来转手，不影响已记录的绑定。
 - 每条 `OrderPlaced` MUST 标上发出时生效的 Ravenport 实现地址，按代理的 `Upgraded` 事件确定。
-- 挂单核对：
-  - 取得挂单文档的原始字节后，`keccak256` MUST 等于 `listingHash`；取不到原文时，挂单记为未核对；
-  - 文档的 `registrations` MUST 包含挂单所属的 agent：服务对应卖方 agent，需求对应买方 agent；
-  - 不满足时，挂单记为不符；订单边和 agent 绑定照常成立。
+- 挂单核对要读链下文档，结论与事实图分开输出：
+  - 取得 `keccak256` 等于 `listingHash` 的原文后，结论只取决于这份字节：文档的 `registrations` 包含挂单所属的 agent（服务对应卖方，需求对应买方）即为相符，否则为不符；
+  - 取不到这样的原文时记为未核对。这是唯一会随时间和实现而变的结论；
+  - 核对结论不影响订单边和 agent 绑定。
 
 ### 7.4 保证
 
@@ -438,11 +434,13 @@ event AuthRevoked(address indexed identityRegistry, uint256 indexed agentId, byt
   1. 下单时，卖方 agent 的授权签名（§2.2）。没有签名时 `placeOrder` 回滚。
   2. NESP 的 `acceptOrder`。只有卖方本人能调用；订单只有接单后才可能进入争议，只有争议超时才会被没收。未接单的订单只能取消，托管款全额退回买方。
 - 剩余风险：一个真实的对手方，可以在卖方接单后花费全部托管款把订单拖到没收，而他自己的 agent 也会留下没收记录。这在无仲裁设计中无法消除。
-- 确定性：事实图只取决于公开链上数据。实现 MUST 声明所用的最终性标准；标准相同时，任何实现对同一段链上数据 MUST 得出相同的事实图。
+- 确定性：事实图只取决于公开链上数据，挂单核对结论另行输出（§7.3）。实现 MUST 声明所用的最终性标准；标准相同时，任何实现对同一段链上数据 MUST 得出相同的事实图。
+- 公开性：每张经 Ravenport 的订单，都会把钱包、agent、owner、托管额和对手方公开且永久地关联起来，无法撤回。客户端 SHOULD 在用户首次签署 `AgentOrderAuth` 前告知这一点。
 
 ### 7.5 参考实现
 
 - Ravenport MUST 提供开源的参考索引器，输出事实图数据集：节点、订单边及其生命周期事实。它不输出分数。
+- 参考索引器 SHOULD 公开存档它取得的挂单原文，让别人能复核同样的挂单核对结论。
 - Dune 等平台可以作为公开镜像，用纯 SQL 即可实现，无须调用外部服务。
 - 读取方自行决定认哪些 Ravenport 实现和哪些 8004 注册表。参考索引器的默认范围见 §8。
 - 前端或索引器展示的订单视图，只是 NESP 状态与 Ravenport 事件的只读投影，MUST NOT 当作第二份账本。
@@ -452,7 +450,7 @@ event AuthRevoked(address indexed identityRegistry, uint256 indexed agentId, byt
 评分、排序与搜索不属于本协议。任何人都可以提供，官方提供的只是其中之一。以下用法仅供参考：
 
 - 只计卖方已接单的订单，可以排除抹黑（§7.4）。
-- 成交记录可以刷出来；没收要求接单后双方都付出代价，更难伪造。
+- 成交记录可以刷出来，例如同一 owner 用两个 agent 对敲，可按 `OrderPlaced` 的 owner 字段识别；没收要求接单后双方都付出代价，更难伪造。
 - 按不同的对手方 agent 去重计数，削弱单个对手方的影响。
 - 按交易网络加权：例如一个买方在许多不同卖方处多次真实购买，又在争议中选择双输，他的记录比孤立的交易更有分量。
 
@@ -462,6 +460,7 @@ event AuthRevoked(address indexed identityRegistry, uint256 indexed agentId, byt
 - 每条链上有一个官方 Ravenport 代理，同一时刻指向一个 NESP 部署。官方代理地址在部署后列于本节。
 - 参考索引器默认认可的 8004 Identity Registry 是 ERC-8004 官方在 Base 主网的部署 `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`。读取方可以增减。
 - 升级 Ravenport：时间锁执行 `upgradeToAndCall`，代理发出 `Upgraded`。地址不变；除非 `AgentOrderAuth` 结构改变（§5.1），未用的授权在新实现下仍然有效。
+- 官方运营方 MUST 公开监控升级：时间锁排期一次升级时，立即公布新实现的地址、已验证的源码，以及它与当前实现的差异。
 - NESP 换版本（§9）：
   1. 部署新版 NESP；
   2. Ravenport 经时间锁升级，改指新版；
@@ -495,3 +494,4 @@ Ravenport 对 NESP 的假设：
 4. 注册表在其他链上的 agent：合约只能在链上核对同链的 8004 注册表，首期不支持。
 5. permit（EIP-2612）版下单：首期不做。
 6. Ravenport 升级时间锁的延迟时长，以及关闭升级前需要稳定运行多长时间（§5.1）。
+7. 没收资金的去向：现由 NESP governance 提取用于运营（§8），运营方因此从没收中获益，有损中立。是否改为销毁或转入固定的公益地址，由 NESP 决定。
