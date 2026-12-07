@@ -1,0 +1,769 @@
+{
+ "schema": "ravenport-threat-model/1",
+ "verdicts": {
+  "VERIFIED": "the experiment matches what the SPEC says about this threat",
+  "NOT VERIFIED": "the experiment contradicts the SPEC text, or shows a gap the SPEC does not state",
+  "INCONCLUSIVE": "no experiment here settles it; see status and evidence"
+ },
+ "reproduce": "BASE_RPC_URL=<base rpc> NESP_REPO=<nesp checkout> experiments/attack-cost/run.sh",
+ "pricing": "measured fields come from cost-table.json (inputs there); annotate.py fills them",
+ "threats": [
+  {
+   "id": "T01-sybil-seller",
+   "attacker": "anyone",
+   "goal": "many seller or buyer identities, or a fresh identity after a bad record",
+   "path": [
+    "fund a fresh address",
+    "IdentityRegistry.register(agentURI)",
+    "host a registration file"
+   ],
+   "preconditions": [],
+   "costFormula": "per identity: register gas + funding transfer gas; hosting the registration file is off-chain",
+   "costScenarios": [
+    "sybil_identity"
+   ],
+   "spec": {
+    "section": "§1, §8, §7.6",
+    "says": "permissionless; minting an 8004 identity cannot be charged; downstream may dedupe by counterparty agent"
+   },
+   "trustAssumption": "none: Ravenport offers no Sybil resistance and does not claim any; scoring is downstream",
+   "verdict": "VERIFIED",
+   "evidence": {
+    "test": "test/fork/cost/AttackCost.t.sol:test_SybilIdentity",
+    "command": "forge test --match-test test_SybilIdentity --isolate"
+   },
+   "measured": [
+    {
+     "scenario": "sybil_identity",
+     "byPayer": {
+      "attacker": {
+       "txs": 2,
+       "failedTxs": 0,
+       "l2Gas": 198828,
+       "feeUsd": 0.001767
+      }
+     },
+     "nonGas": {}
+    }
+   ]
+  },
+  {
+   "id": "T02-wash-same-owner",
+   "attacker": "one person with one owner key and two agents",
+   "goal": "settled orders that look like trade history",
+   "path": [
+    "placeOrder with both slots signed by the same key, amount 0",
+    "acceptOrder",
+    "approveReceipt"
+   ],
+   "preconditions": [
+    "two agents under one owner",
+    "two distinct wallets (NESP rejects client == contractor)"
+   ],
+   "costFormula": "3 transactions of gas; escrow can be 0, so no capital is locked",
+   "costScenarios": [
+    "wash_same_owner"
+   ],
+   "spec": {
+    "section": "§7.6",
+    "says": "成交记录可以刷出来，例如同一 owner 用两个 agent 对敲，可按 OrderPlaced 的 owner 字段识别"
+   },
+   "trustAssumption": "readers compare clientOwner and contractorOwner",
+   "verdict": "VERIFIED",
+   "observed": "OrderPlaced.clientOwner == contractorOwner; NESP Settled with escrow 0",
+   "evidence": {
+    "test": "test/fork/cost/AttackCost.t.sol:test_WashTradeSameOwner",
+    "command": "forge test --match-test test_WashTradeSameOwner --isolate"
+   },
+   "measured": [
+    {
+     "scenario": "wash_same_owner",
+     "byPayer": {
+      "attacker": {
+       "txs": 3,
+       "failedTxs": 0,
+       "l2Gas": 336986,
+       "feeUsd": 0.003011
+      }
+     },
+     "nonGas": {}
+    }
+   ]
+  },
+  {
+   "id": "T03-wash-disguised",
+   "attacker": "one person with two owner keys",
+   "goal": "settled orders the owner field cannot link",
+   "path": [
+    "fund the second key",
+    "placeOrder with real escrow",
+    "acceptOrder",
+    "approveReceipt",
+    "withdraw: the escrow returns to the attacker"
+   ],
+   "preconditions": [
+    "two identities (T01 cost each if new)"
+   ],
+   "costFormula": "5 transactions of gas; escrow returns, locked for as little as one block",
+   "costScenarios": [
+    "wash_disguised",
+    "sybil_identity"
+   ],
+   "spec": {
+    "section": "§7.6",
+    "says": "可按 OrderPlaced 的 owner 字段识别"
+   },
+   "trustAssumption": "none on chain; only off-protocol heuristics (funding links, timing) can link the two keys",
+   "verdict": "NOT VERIFIED",
+   "observed": "clientOwner != contractorOwner; the escrow came back; total cost is gas only",
+   "evidence": {
+    "test": "test/fork/cost/AttackCost.t.sol:test_WashTradeDisguised",
+    "command": "forge test --match-test test_WashTradeDisguised --isolate"
+   },
+   "measured": [
+    {
+     "scenario": "wash_disguised",
+     "byPayer": {
+      "attacker": {
+       "txs": 5,
+       "failedTxs": 0,
+       "l2Gas": 452124,
+       "feeUsd": 0.00404
+      }
+     },
+     "nonGas": {
+      "lockedUsd": 14.693
+     }
+    },
+    {
+     "scenario": "sybil_identity",
+     "byPayer": {
+      "attacker": {
+       "txs": 2,
+       "failedTxs": 0,
+       "l2Gas": 198828,
+       "feeUsd": 0.001767
+      }
+     },
+     "nonGas": {}
+    }
+   ]
+  },
+  {
+   "id": "T04-griefing-buyer-forfeit",
+   "attacker": "a real buyer",
+   "goal": "a forfeit record on the seller's agent",
+   "path": [
+    "placeOrder with escrow",
+    "seller acceptOrder",
+    "raiseDispute at once",
+    "stay silent for disSec",
+    "timeoutForfeit"
+   ],
+   "preconditions": [
+    "the seller accepted"
+   ],
+   "costFormula": "3 transactions of gas + the whole escrow (to NESP governance) + escrow locked for disSec",
+   "costScenarios": [
+    "grief_buyer_forfeit"
+   ],
+   "spec": {
+    "section": "§7.4",
+    "says": "剩余风险：一个真实的对手方，可以在卖方接单后花费全部托管款把订单拖到没收，而他自己的 agent 也会留下没收记录"
+   },
+   "trustAssumption": "the seller checked that escrow equals the agreed price before accepting (§6.3)",
+   "verdict": "VERIFIED",
+   "observed": "the seller's cancelOrder after the dispute reverts ErrInvalidState; the order ends Forfeited",
+   "evidence": {
+    "test": "test/fork/cost/AttackCost.t.sol:test_BuyerForcesForfeit",
+    "command": "forge test --match-test test_BuyerForcesForfeit --isolate"
+   },
+   "measured": [
+    {
+     "scenario": "grief_buyer_forfeit",
+     "byPayer": {
+      "attacker": {
+       "txs": 3,
+       "failedTxs": 0,
+       "l2Gas": 388976,
+       "feeUsd": 0.00347
+      },
+      "victim": {
+       "txs": 2,
+       "failedTxs": 1,
+       "l2Gas": 68767,
+       "feeUsd": 0.000619
+      }
+     },
+     "nonGas": {
+      "attackerEscrowLostUsd": 14.693,
+      "lockedUsd": 14.693,
+      "lockedDays": 5.0,
+      "lockedUsdDays": 73.465,
+      "lockedOpportunityCostUsd": 0.010064
+     }
+    }
+   ]
+  },
+  {
+   "id": "T05-griefing-buyer-zero-escrow",
+   "attacker": "a buyer",
+   "goal": "a forfeit record on the seller's agent without risking money",
+   "path": [
+    "placeOrder with amount 0",
+    "seller accepts without checking escrow",
+    "raiseDispute",
+    "timeoutForfeit"
+   ],
+   "preconditions": [
+    "the seller's client skips the §6.3 escrow check"
+   ],
+   "costFormula": "3 transactions of gas",
+   "costScenarios": [
+    "grief_buyer_zero_escrow"
+   ],
+   "spec": {
+    "section": "§7.6",
+    "says": "没收要求接单后双方都付出代价，更难伪造"
+   },
+   "trustAssumption": "§6.3 clients reject orders whose escrow is below the agreed price; readers weight forfeits by Forfeited.amount",
+   "verdict": "NOT VERIFIED",
+   "observed": "NESP accepts and forfeits an order with escrow 0; Forfeited.amount = 0",
+   "evidence": {
+    "test": "test/fork/cost/AttackCost.t.sol:test_BuyerForfeitsZeroEscrowOrder",
+    "command": "forge test --match-test test_BuyerForfeitsZeroEscrowOrder --isolate"
+   },
+   "measured": [
+    {
+     "scenario": "grief_buyer_zero_escrow",
+     "byPayer": {
+      "attacker": {
+       "txs": 3,
+       "failedTxs": 0,
+       "l2Gas": 335140,
+       "feeUsd": 0.002995
+      },
+      "victim": {
+       "txs": 1,
+       "failedTxs": 0,
+       "l2Gas": 39857,
+       "feeUsd": 0.000358
+      }
+     },
+     "nonGas": {}
+    }
+   ]
+  },
+  {
+   "id": "T06-griefing-seller-forfeit",
+   "attacker": "a real seller",
+   "goal": "destroy the buyer's escrow and leave a forfeit on the buyer's agent",
+   "path": [
+    "acceptOrder",
+    "raiseDispute at once",
+    "stay silent for disSec",
+    "timeoutForfeit"
+   ],
+   "preconditions": [
+    "the buyer funded the order"
+   ],
+   "costFormula": "3 transactions of gas; the seller forgoes payment but risks no capital; the buyer loses the escrow",
+   "costScenarios": [
+    "grief_seller_forfeit"
+   ],
+   "spec": {
+    "section": "§7.4",
+    "says": "the residual risk is stated only for a buyer spending the escrow; nothing about a seller destroying the buyer's escrow"
+   },
+   "trustAssumption": "buyers choose sellers; No-Arbitration accepts this",
+   "verdict": "NOT VERIFIED",
+   "observed": "the buyer's cancelOrder after the dispute reverts ErrInvalidState; the buyer's escrow is forfeited; the seller spent gas only",
+   "evidence": {
+    "test": "test/fork/cost/AttackCost.t.sol:test_SellerForcesForfeit",
+    "command": "forge test --match-test test_SellerForcesForfeit --isolate"
+   },
+   "measured": [
+    {
+     "scenario": "grief_seller_forfeit",
+     "byPayer": {
+      "attacker": {
+       "txs": 3,
+       "failedTxs": 0,
+       "l2Gas": 136585,
+       "feeUsd": 0.001224
+      },
+      "victim": {
+       "txs": 2,
+       "failedTxs": 1,
+       "l2Gas": 323295,
+       "feeUsd": 0.002884
+      }
+     },
+     "nonGas": {
+      "victimEscrowLostUsd": 14.693,
+      "lockedUsd": 14.693,
+      "lockedDays": 5.0,
+      "lockedUsdDays": 73.465,
+      "lockedOpportunityCostUsd": 0.010064
+     }
+    }
+   ]
+  },
+  {
+   "id": "T07-smear-without-acceptance",
+   "attacker": "a buyer or a stranger",
+   "goal": "a dispute or forfeit record on a seller agent that never accepted",
+   "path": [
+    "placeOrder with a forged seller signature: ErrBadAuth",
+    "placeOrder on a service without the seller slot: ErrListingOwnerMissing",
+    "placeOrder with a real authorization from a failed negotiation, then raiseDispute or timeoutForfeit: ErrInvalidState; the only exit is cancelOrder with a full refund",
+    "createOrder directly on NESP: no OrderPlaced, so outside the fact graph"
+   ],
+   "preconditions": [],
+   "costFormula": "each failed attempt costs its gas; nothing is recorded",
+   "costScenarios": [
+    "smear_without_acceptance"
+   ],
+   "spec": {
+    "section": "§7.4",
+    "says": "防抹黑：买方无法不经卖方同意，让卖方 agent 留下争议或没收记录"
+   },
+   "trustAssumption": "the seller's owner key is secret (see T12) and readers count only orders with Accepted",
+   "verdict": "VERIFIED",
+   "observed": "no Accepted, DisputeRaised or Forfeited for the order; NESP state Cancelled with startTime 0",
+   "evidence": {
+    "test": "test/fork/cost/AttackCost.t.sol:test_SmearWithoutAcceptance",
+    "command": "forge test --match-test test_SmearWithoutAcceptance --isolate"
+   },
+   "measured": [
+    {
+     "scenario": "smear_without_acceptance",
+     "byPayer": {
+      "attacker": {
+       "txs": 9,
+       "failedTxs": 5,
+       "l2Gas": 865071,
+       "feeUsd": 0.007737
+      }
+     },
+     "nonGas": {}
+    }
+   ]
+  },
+  {
+   "id": "T08-wallet-edge-without-consent",
+   "attacker": "anyone with an agent",
+   "goal": "make any wallet appear as a counterparty in the fact graph",
+   "path": [
+    "placeOrder on the attacker's own demand listing naming the victim wallet as contractor, seller slot empty"
+   ],
+   "preconditions": [],
+   "costFormula": "1 transaction of gas",
+   "costScenarios": [
+    "smear_without_acceptance"
+   ],
+   "spec": {
+    "section": "§7.1",
+    "says": "每张订单是一条边，连接买方钱包和卖方钱包"
+   },
+   "trustAssumption": "readers treat an unaccepted order as no relation for the contractor wallet",
+   "verdict": "NOT VERIFIED",
+   "observed": "OrderPlaced.contractor is the victim wallet with contractorRegistry and contractorOwner 0; the victim signed nothing",
+   "evidence": {
+    "test": "test/fork/cost/AttackCost.t.sol:test_SmearWithoutAcceptance",
+    "command": "forge test --match-test test_SmearWithoutAcceptance --isolate"
+   },
+   "measured": [
+    {
+     "scenario": "smear_without_acceptance",
+     "byPayer": {
+      "attacker": {
+       "txs": 9,
+       "failedTxs": 5,
+       "l2Gas": 865071,
+       "feeUsd": 0.007737
+      }
+     },
+     "nonGas": {}
+    }
+   ]
+  },
+  {
+   "id": "T09-front-run-leaked-auth",
+   "attacker": "anyone who sees a pending placeOrder or a leaked AgentOrderAuth",
+   "goal": "use the authorization first, or burn its nonce",
+   "path": [
+    "resend the buyer's calldata from another address",
+    "pair the leaked seller slot with the attacker's own buyer slot"
+   ],
+   "preconditions": [
+    "the authorization leaked"
+   ],
+   "costFormula": "each attempt costs its gas and reverts",
+   "costScenarios": [
+    "frontrun_leaked_auth"
+   ],
+   "spec": {
+    "section": "§2.2",
+    "says": "client：只有这个钱包能使用该授权，授权泄露后别人也用不了"
+   },
+   "trustAssumption": "none beyond EIP-712 and the client field",
+   "verdict": "VERIFIED",
+   "observed": "both attempts revert ErrBadAuth; the seller nonce stays unused; the buyer's transaction then lands",
+   "evidence": {
+    "test": "test/fork/cost/AttackCost.t.sol:test_FrontRunWithLeakedAuth",
+    "command": "forge test --match-test test_FrontRunWithLeakedAuth --isolate"
+   },
+   "measured": [
+    {
+     "scenario": "frontrun_leaked_auth",
+     "byPayer": {
+      "attacker": {
+       "txs": 2,
+       "failedTxs": 2,
+       "l2Gas": 158781,
+       "feeUsd": 0.001454
+      },
+      "user": {
+       "txs": 1,
+       "failedTxs": 0,
+       "l2Gas": 294385,
+       "feeUsd": 0.002623
+      }
+     },
+     "nonGas": {}
+    }
+   ]
+  },
+  {
+   "id": "T10-revoke-auth-race",
+   "attacker": "a buyer holding an authorization the seller wants to withdraw",
+   "goal": "place the order before revokeAuth lands",
+   "path": [
+    "seller sends revokeAuth",
+    "buyer sends placeOrder",
+    "the sequencer orders them"
+   ],
+   "preconditions": [
+    "both transactions pending together; Base orders by priority fee"
+   ],
+   "costFormula": "winner pays its transaction; the loser pays a reverted one; outbidding costs priority fee x gas",
+   "costScenarios": [
+    "revoke_race_revoke_first",
+    "revoke_race_order_first"
+   ],
+   "spec": {
+    "section": "§5.5",
+    "says": "议价没谈成时，卖方可以作废已经交出去的授权。即使不作废，买方拿它也只能下一张卖方不接的单，不会给卖方留下争议或没收记录"
+   },
+   "trustAssumption": "the seller never accepts an order it revoked",
+   "verdict": "VERIFIED",
+   "observed": "revoke first: placeOrder reverts ErrNonceUsed. order first: revokeAuth reverts ErrNonceUsed, the order exists unaccepted and the seller cancels it",
+   "evidence": {
+    "test": "test/fork/cost/AttackCost.t.sol:test_RevokeRaceRevokeLandsFirst, test_RevokeRaceOrderLandsFirst",
+    "command": "forge test --match-test 'test_RevokeRace' --isolate"
+   },
+   "measured": [
+    {
+     "scenario": "revoke_race_revoke_first",
+     "byPayer": {
+      "attacker": {
+       "txs": 1,
+       "failedTxs": 1,
+       "l2Gas": 62291,
+       "feeUsd": 0.000571
+      },
+      "victim": {
+       "txs": 1,
+       "failedTxs": 0,
+       "l2Gas": 62950,
+       "feeUsd": 0.000562
+      }
+     },
+     "nonGas": {}
+    },
+    {
+     "scenario": "revoke_race_order_first",
+     "byPayer": {
+      "attacker": {
+       "txs": 1,
+       "failedTxs": 0,
+       "l2Gas": 256601,
+       "feeUsd": 0.002284
+      },
+      "victim": {
+       "txs": 2,
+       "failedTxs": 1,
+       "l2Gas": 101055,
+       "feeUsd": 0.000905
+      }
+     },
+     "nonGas": {}
+    }
+   ]
+  },
+  {
+   "id": "T11-malicious-implementation",
+   "attacker": "whoever controls the timelock proposer (the multisig)",
+   "goal": "spend approvals given to the proxy; emit OrderPlaced no agent signed",
+   "path": [
+    "schedule upgradeToAndCall",
+    "wait 7 days",
+    "execute",
+    "call the new functions"
+   ],
+   "preconditions": [
+    "proposer and executor keys of the timelock"
+   ],
+   "costFormula": "gas only for the attacker; victims lose every allowance still open to the proxy after 7 days",
+   "costScenarios": [
+    "malicious_upgrade"
+   ],
+   "spec": {
+    "section": "§5.1, §7.3, §7.4",
+    "says": "owner MUST 是时间锁合约，延迟 MUST 不少于 7 天；恶意实现还能发出伪造的 OrderPlaced；读取方按实现地址决定认哪些事实"
+   },
+   "trustAssumption": "users revoke open approvals and readers stop trusting the new implementation within 7 days of CallScheduled",
+   "verdict": "VERIFIED",
+   "observed": "execute one second early reverts; after 7 days the lingering 100 USDC approval is spent, the revoked one is safe, escrow in NESP is untouched and settles; Upgraded names the new implementation",
+   "evidence": {
+    "test": "test/fork/cost/AttackCost.t.sol:test_MaliciousUpgradeAfterTimelock",
+    "command": "forge test --match-test test_MaliciousUpgradeAfterTimelock --isolate"
+   },
+   "measured": [
+    {
+     "scenario": "malicious_upgrade",
+     "byPayer": {
+      "attacker": {
+       "txs": 6,
+       "failedTxs": 1,
+       "l2Gas": 307421,
+       "feeUsd": 0.002759
+      },
+      "user": {
+       "txs": 2,
+       "failedTxs": 0,
+       "l2Gas": 103578,
+       "feeUsd": 0.000926
+      },
+      "victim": {
+       "txs": 1,
+       "failedTxs": 0,
+       "l2Gas": 33501,
+       "feeUsd": 0.000302
+      }
+     },
+     "nonGas": {
+      "victimEscrowLostUsd": 100.0
+     }
+    }
+   ]
+  },
+  {
+   "id": "T12-owner-key-compromise",
+   "attacker": "holder of a stolen agent owner key",
+   "goal": "dispute and forfeit records on the victim's agent; take the identity",
+   "path": [
+    "sign AgentOrderAuth binding the victim agent to the attacker's contractor wallet",
+    "placeOrder with amount 0",
+    "acceptOrder from the attacker's wallet",
+    "raiseDispute",
+    "timeoutForfeit",
+    "transferFrom the agent NFT"
+   ],
+   "preconditions": [
+    "the owner key (an EOA, or enough Safe owner keys)"
+   ],
+   "costFormula": "gas only",
+   "costScenarios": [
+    "owner_key_compromise",
+    "wallet_safe_seller"
+   ],
+   "spec": {
+    "section": "§7.4",
+    "says": "真实性：每个 agent 绑定都带有该 agent 当时 owner 的签名；防抹黑：卖方要同意两次"
+   },
+   "trustAssumption": "the owner key is secret; both consents in the anti-smear guarantee come from it",
+   "verdict": "VERIFIED",
+   "observed": "the forfeit names the victim's owner in OrderPlaced; readers cannot tell it apart. With a Safe 2-of-3 owner one stolen key gets ErrBadAuth",
+   "evidence": {
+    "test": "test/fork/cost/AttackCost.t.sol:test_OwnerKeyCompromise; test/fork/wallets/SmartWalletOwners.t.sol:test_SafeOwnsSellerAgent",
+    "command": "forge test --match-test 'test_OwnerKeyCompromise|test_SafeOwnsSellerAgent' --isolate"
+   },
+   "measured": [
+    {
+     "scenario": "owner_key_compromise",
+     "byPayer": {
+      "attacker": {
+       "txs": 5,
+       "failedTxs": 0,
+       "l2Gas": 400741,
+       "feeUsd": 0.003581
+      }
+     },
+     "nonGas": {}
+    },
+    {
+     "scenario": "wallet_safe_seller",
+     "byPayer": {
+      "user": {
+       "txs": 4,
+       "failedTxs": 1,
+       "l2Gas": 919431,
+       "feeUsd": 0.008185
+      }
+     },
+     "nonGas": {}
+    }
+   ]
+  },
+  {
+   "id": "T13-malicious-or-upgraded-8004-registry",
+   "attacker": "whoever can upgrade the 8004 IdentityRegistry proxy",
+   "goal": "make ownerOf return the attacker for any agent, then authorize orders as that agent",
+   "path": [
+    "upgrade the registry implementation",
+    "ownerOf(agentId) returns the attacker",
+    "placeOrder with the attacker's signature"
+   ],
+   "preconditions": [
+    "control of the registry's upgrade authority"
+   ],
+   "costFormula": "gas only once the authority is held",
+   "costScenarios": [],
+   "spec": {
+    "section": "§2.2, §7.3, §8",
+    "says": "签名者是下单时刻该 agent 的 owner，取自 ownerOf(agentId)；参考索引器默认认可 0x8004A169…a432"
+   },
+   "trustAssumption": "the registry's ownerOf is honest at order time",
+   "verdict": "INCONCLUSIVE",
+   "status": "pending: the registry workstream proves this part",
+   "observed": "read-only at the pinned fork block (chain-facts.json): the registry is an ERC-1967 proxy, implementation 0x7274e874ca62410a93bd8bf61c69d8045e399c02, owner() 0x547289319C3e6aedB179C0b8e8aF0B5ACd062603 has no code (an EOA, nonce 11). Whether owner() alone can upgrade was not checked here",
+   "evidence": {
+    "script": "experiments/attack-cost/chain_facts.py",
+    "command": "BASE_RPC_URL=<rpc> python3 -I experiments/attack-cost/chain_facts.py"
+   },
+   "measured": []
+  },
+  {
+   "id": "T14-reorg",
+   "attacker": "the sequencer, or an L1 reorg before batches finalize",
+   "goal": "a different fact graph than readers first saw (for example, flip the revokeAuth race)",
+   "path": [
+    "two valid orderings of the same signed messages",
+    "unsafe head replaced before finality"
+   ],
+   "preconditions": [
+    "the reader uses blocks that are not final"
+   ],
+   "costFormula": "not measured",
+   "costScenarios": [
+    "revoke_race_revoke_first",
+    "revoke_race_order_first"
+   ],
+   "spec": {
+    "section": "§7.4",
+    "says": "实现 MUST 声明所用的最终性标准；标准相同时，任何实现对同一段链上数据 MUST 得出相同的事实图"
+   },
+   "trustAssumption": "readers build the graph from safe or finalized blocks",
+   "verdict": "INCONCLUSIVE",
+   "status": "no reorg reproduced; the race tests show both orderings are valid, so the graph depends on which one is final",
+   "observed": "chain-facts.json finalityObservedNow: latest to safe about 44 s, latest to finalized about 866 s (4331 blocks)",
+   "evidence": {
+    "script": "experiments/attack-cost/chain_facts.py",
+    "command": "BASE_RPC_URL=<rpc> python3 -I experiments/attack-cost/chain_facts.py"
+   },
+   "measured": [
+    {
+     "scenario": "revoke_race_revoke_first",
+     "byPayer": {
+      "attacker": {
+       "txs": 1,
+       "failedTxs": 1,
+       "l2Gas": 62291,
+       "feeUsd": 0.000571
+      },
+      "victim": {
+       "txs": 1,
+       "failedTxs": 0,
+       "l2Gas": 62950,
+       "feeUsd": 0.000562
+      }
+     },
+     "nonGas": {}
+    },
+    {
+     "scenario": "revoke_race_order_first",
+     "byPayer": {
+      "attacker": {
+       "txs": 1,
+       "failedTxs": 0,
+       "l2Gas": 256601,
+       "feeUsd": 0.002284
+      },
+      "victim": {
+       "txs": 2,
+       "failedTxs": 1,
+       "l2Gas": 101055,
+       "feeUsd": 0.000905
+      }
+     },
+     "nonGas": {}
+    }
+   ]
+  },
+  {
+   "id": "T15-naive-erc6492-adoption",
+   "attacker": "anyone, if Ravenport ever calls a 6492 factory from the proxy",
+   "goal": "spend allowances users gave the proxy",
+   "path": [
+    "register an agent, transfer it to a counterfactual address",
+    "placeOrder with a 6492 signature whose factory is a token and whose calldata is transferFrom(victim, attacker, allowance)",
+    "the token's transfer hook deploys an always-valid ERC-1271 signer at that address"
+   ],
+   "preconditions": [
+    "a 6492 implementation that calls the factory from the proxy",
+    "an open allowance to the proxy on a token that calls back the recipient"
+   ],
+   "costFormula": "gas only; loss = the open allowance",
+   "costScenarios": [
+    "wallet_6492_naive_exploit"
+   ],
+   "spec": {
+    "section": "§2.2",
+    "says": "owner 是合约时用 ERC-1271 验证 (no ERC-6492)"
+   },
+   "trustAssumption": "Ravenport keeps no 6492 path, or runs the factory call from a contract with no allowances",
+   "verdict": "VERIFIED",
+   "observed": "naive variant: theft succeeds with a hook token; with USDC the follow-up ERC-1271 check fails and reverts the transfer; isolated deployer: reverts, nothing moves",
+   "evidence": {
+    "test": "test/fork/wallets/SmartWalletOwners.t.sol:test_NaiveErc6492LetsHookTokenApprovalsBeSpent",
+    "command": "forge test --match-test test_NaiveErc6492LetsHookTokenApprovalsBeSpent --isolate"
+   },
+   "measured": [
+    {
+     "scenario": "wallet_6492_naive_exploit",
+     "byPayer": {
+      "user": {
+       "txs": 3,
+       "failedTxs": 2,
+       "l2Gas": 519323,
+       "feeUsd": 0.004651
+      }
+     },
+     "nonGas": {}
+    }
+   ]
+  }
+ ],
+ "pricingInputs": {
+  "forkBlock": 67112655,
+  "l2BaseFeeWei": 5001180,
+  "priorityFeeWei": 1000000,
+  "ethUsd": 1469.3,
+  "usdcUsd": 1.0,
+  "apr": 0.05,
+  "l1Fee": "GasPriceOracle 0x420000000000000000000000000000000000000F getL1Fee(unsigned EIP-1559 tx) at the fork block",
+  "command": "python3 experiments/attack-cost/price.py --eth-usd 1469.3 --usdc-usd 1.0 --priority-fee-wei 1000000 --apr 0.05"
+ }
+}

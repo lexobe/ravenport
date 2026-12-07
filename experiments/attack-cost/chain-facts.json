@@ -66,19 +66,19 @@
  },
  "finalityObservedNow": {
   "latest": {
-   "number": 67167057,
-   "timestamp": 1796623787
+   "number": 67168264,
+   "timestamp": 1796624028
   },
   "safe": {
-   "number": 67166920,
-   "timestamp": 1796623759
+   "number": 67168178,
+   "timestamp": 1796624011
   },
   "finalized": {
    "number": 67162632,
    "timestamp": 1796622902
   },
-  "unsafeToFinalizedBlocks": 4425,
-  "unsafeToFinalizedSeconds": 885,
+  "unsafeToFinalizedBlocks": 5632,
+  "unsafeToFinalizedSeconds": 1126,
   "note": "observed when this script ran, not at the fork block"
  }
 }
