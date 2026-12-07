@@ -218,14 +218,16 @@ abstract contract ForkBase is Test {
     {
         vm.prank(from, from);
         (ok, ret) = to.call{ value: value }(data);
-        Vm.Gas memory gas = vm.lastCallGas();
+        uint256 txGas = _txGas(vm.lastCallGas(), data);
+        _logStep(step, from, to, ok, ret, txGas, GAS_PRICE_ORACLE.getL1Fee(_unsignedTx(to, value, data, txGas)));
+    }
+
+    function _txGas(Vm.Gas memory gas, bytes memory data) private pure returns (uint256 txGas) {
         uint256 used = gas.gasTotalUsed;
         uint256 refund = gas.gasRefunded > 0 ? uint256(int256(gas.gasRefunded)) : 0;
-        uint256 txGas = used - (refund < used / 5 ? refund : used / 5);
+        txGas = used - (refund < used / 5 ? refund : used / 5);
         uint256 floor = 21_000 + 10 * _calldataTokens(data);
         if (txGas < floor) txGas = floor;
-        uint256 l1Fee = GAS_PRICE_ORACLE.getL1Fee(_unsignedTx(to, value, data, txGas));
-        _logStep(step, from, to, ok, ret, txGas, l1Fee, data.length);
     }
 
     function _txOk(string memory step, address from, address to, uint256 value, bytes memory data)
@@ -281,8 +283,7 @@ abstract contract ForkBase is Test {
         bool ok,
         bytes memory ret,
         uint256 txGas,
-        uint256 l1Fee,
-        uint256 calldataBytes
+        uint256 l1Fee
     ) private {
         string memory row = string.concat(
             '{"step":"',
@@ -299,8 +300,6 @@ abstract contract ForkBase is Test {
             vm.toString(txGas),
             ',"l1FeeWei":',
             vm.toString(l1Fee),
-            ',"calldataBytes":',
-            vm.toString(calldataBytes),
             "}"
         );
         _steps = string.concat(_steps, bytes(_steps).length == 0 ? "" : ",", row);

@@ -138,16 +138,19 @@ library WalletKit {
         }
     }
 
+    function safeTxHash(address safe, address to, uint256 value, bytes memory data) internal view returns (bytes32) {
+        uint256 nonce = ISafe(safe).nonce();
+        return ISafe(safe).getTransactionHash(to, value, data, 0, 0, 0, 0, address(0), address(0), nonce);
+    }
+
     function safeExecData(address safe, uint256[] memory keys, address to, uint256 value, bytes memory data)
         internal
         view
         returns (bytes memory)
     {
-        bytes32 txHash = ISafe(safe)
-            .getTransactionHash(to, value, data, 0, 0, 0, 0, address(0), address(0), ISafe(safe).nonce());
+        bytes memory signatures = safeSignatures(keys, safeTxHash(safe, to, value, data));
         return abi.encodeCall(
-            ISafe.execTransaction,
-            (to, value, data, 0, 0, 0, 0, address(0), payable(address(0)), safeSignatures(keys, txHash))
+            ISafe.execTransaction, (to, value, data, 0, 0, 0, 0, address(0), payable(address(0)), signatures)
         );
     }
 }
