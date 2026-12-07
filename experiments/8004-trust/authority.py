@@ -160,7 +160,6 @@ def main():
     proxy_sourcify = get_json(SOURCIFY.format(REGISTRY))
 
     result = {
-        "rpc": rpc.url,
         "block": b,
         "registry": REGISTRY,
         "proxy": {

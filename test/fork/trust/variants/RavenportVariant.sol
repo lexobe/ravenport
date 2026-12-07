@@ -17,8 +17,9 @@ interface IAgentWallet {
     function getAgentWallet(uint256 agentId) external view returns (address);
 }
 
-/// @dev Test-only copy of src/Ravenport.sol. It differs only in who may sign an AgentOrderAuth (SCOPE) and an
-/// optional owner-managed registry allowlist (ALLOWLIST). `diff src/Ravenport.sol` shows nothing else.
+/// @dev Test-only copy of src/Ravenport.sol. It differs only in who may sign an AgentOrderAuth (SCOPE, reported by
+/// AuthSigner) and an optional owner-managed registry allowlist (ALLOWLIST). `diff src/Ravenport.sol` shows
+/// nothing else.
 contract RavenportVariant is
     Initializable,
     UUPSUpgradeable,
