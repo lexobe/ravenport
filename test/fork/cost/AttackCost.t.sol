@@ -10,8 +10,8 @@ import { ForkBase, INespLifecycle } from "../ForkBase.sol";
 import { MaliciousRavenport } from "./MaliciousRavenport.sol";
 
 /// @dev Measures what each honest and adversarial path costs on a Base fork with the real 8004
-/// registry and NESPCore. Step labels start with who pays: "attacker:", "victim:", "user:" or
-/// "anyone:". Results go to experiments/attack-cost/raw/<scenario>.json.
+/// registry and NESPCore. Step labels start with who pays: "attacker:", "victim:" or "user:".
+/// Results go to experiments/attack-cost/raw/<scenario>.json.
 contract AttackCostTest is ForkBase {
     address internal constant USDC = 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913;
     uint256 internal constant ESCROW = 0.01 ether;
