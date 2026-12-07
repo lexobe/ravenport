@@ -3,3 +3,4 @@ cache/
 broadcast/
 .env
 .nesp/
+.venv/
