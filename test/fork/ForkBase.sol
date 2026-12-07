@@ -157,6 +157,28 @@ abstract contract ForkBase is Test {
 
     function _noSlot() internal pure returns (Ravenport.AgentSlot memory empty) { }
 
+    /// @dev placeOrder calldata for an ETH service order between EOA-owned agents; a zero key
+    /// leaves that agent slot empty.
+    function _serviceOrderData(
+        address client,
+        uint256 clientKey,
+        uint256 clientAgentId,
+        address contractor,
+        uint256 contractorKey,
+        uint256 contractorAgentId,
+        uint256 amount
+    ) internal view returns (bytes memory) {
+        Ravenport.OrderParams memory order = _order(contractor, address(0));
+        Ravenport.ListingRef memory listing = _listing(SERVICE);
+        Ravenport.AgentSlot memory clientSlot;
+        Ravenport.AgentSlot memory contractorSlot;
+        if (clientKey != 0) clientSlot = _eoaSlot(clientKey, CLIENT, clientAgentId, client, order, listing);
+        if (contractorKey != 0) {
+            contractorSlot = _eoaSlot(contractorKey, CONTRACTOR, contractorAgentId, client, order, listing);
+        }
+        return _placeOrderData(order, clientSlot, contractorSlot, listing, amount);
+    }
+
     function _placeOrderData(
         Ravenport.OrderParams memory order,
         Ravenport.AgentSlot memory clientSlot,
