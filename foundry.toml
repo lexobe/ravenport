@@ -23,6 +23,11 @@ fs_permissions = [
 [fuzz]
 runs = 1000
 
+# CI budget. experiments/composed-invariants/run.sh raises it with FOUNDRY_INVARIANT_RUNS and _DEPTH.
+[invariant]
+runs = 32
+depth = 128
+
 [fmt]
 line_length = 120
 tab_width = 4

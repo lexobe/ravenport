@@ -12,8 +12,13 @@ library RealNesp {
         return VM.exists(ARTIFACT);
     }
 
-    function deploy(address governance) internal returns (address) {
-        return VM.deployCode(ARTIFACT, abi.encode(governance));
+    /// getCode + create rather than deployCode, so Halmos can deploy it too.
+    function deploy(address governance) internal returns (address core) {
+        bytes memory initCode = abi.encodePacked(VM.getCode(ARTIFACT), abi.encode(governance));
+        assembly {
+            core := create(0, add(initCode, 0x20), mload(initCode))
+        }
+        require(core != address(0), "NESPCore deploy failed");
     }
 }
 
