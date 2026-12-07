@@ -199,7 +199,7 @@ RavenportListing {
 ### 5.1 约束
 
 - 部署形式为 UUPS 代理（ERC-1967），实现合约 MUST 在构造时禁用初始化。对外只有代理地址：EIP-712 域的 `verifyingContract`、用户的代币授权、索引器认的都是它。
-- 唯一的特权是升级实现（`upgradeToAndCall`），只有 owner 能执行：
+- owner 的特权只有升级实现（`upgradeToAndCall`），以及转移或放弃 owner 身份（`transferOwnership`、`renounceOwnership`）：
   - owner MUST 是时间锁合约，由多签提议和执行，延迟 MUST 不少于 7 天（与 L2BEAT Stages 对 Stage 1 退出窗口的要求一致）；
   - 时间锁的作用：用户给代理的代币授权在升级后仍然有效，恶意实现还能发出伪造的 `OrderPlaced`。延迟让用户来得及撤销授权，让读取方来得及决定是否认新实现（§7.3）；
   - 没有暂停、收费、资金清扫函数，也没有供 owner 改写 `nesp` 或 `usedNonce` 的函数。
@@ -208,13 +208,13 @@ RavenportListing {
   - 自上一次执行升级起，连续 6 个月没有再执行升级；
   - 官方运营方已宣布当前绑定的 NESP 版本为长期版本。
 - 每次升级 MUST 保持：
-  - 已有存储的含义，特别是 `usedNonce`，否则用过的授权可以重放；存储使用 ERC-7201 命名空间布局；
+  - 已有存储的含义，特别是 `usedNonce`，否则用过的授权可以重放；存储使用 ERC-7201 命名空间布局，命名空间 id 为 `ravenport.storage.Ravenport`；
   - 本节的其余约束；
   - `AgentOrderAuth` 结构改变时，EIP-712 域的 `version` 递增，旧签名随之失效。
 - 代理在任一时刻只绑定一个 NESP 部署，只在同一条链上工作。切换 NESP 只能通过一次升级完成（§8）。
 - 没有 `receive()`。每笔交易结束后，合约 MUST NOT 持有任何资金。误转入合约的代币无法取回。
 - 业务状态只有 `nesp` 和 `usedNonce`，其余信息只通过事件发出。
-- 入口 MUST 加重入锁。nonce MUST 在任何资金转移之前标记。
+- `placeOrder` 和 `revokeAuth` MUST 加重入锁。nonce MUST 在合约发起任何资金转移之前标记。
 
 ### 5.2 状态与常量
 
@@ -337,7 +337,7 @@ event OrderPlaced(
 event AuthRevoked(address indexed identityRegistry, uint256 indexed agentId, bytes32 nonce);
 ```
 
-- `agentId` 可能为 0。判断一个槽是否已填写，看对应的注册表地址是否为零地址。
+- `agentId` 可能为 0。判断一个槽是否已填写，看对应的注册表地址是否为零地址。未填写的槽，事件中的 `agentId` 和 owner MUST 记为 0，不论调用者传入什么。
 - `clientOwner`、`contractorOwner` 是合约验签所用的 owner，即下单时刻的 `ownerOf(agentId)`。读取方无须回放 8004 的转移记录，就能关联同一 owner 名下的多个 agent。
 - 代币和时间窗不重复记录，同一笔交易中 NESP 的 `OrderCreated` 已有这些字段。
 - 不同 NESP 部署的 `orderId` 各自从 1 开始，订单的唯一键是 `(nesp, orderId)`。
