@@ -5,6 +5,8 @@ A check that still passes on a mutant that breaks its rule proves nothing. Usage
 Needs forge and halmos on PATH and .nesp/ built from script/nesp.commit (the real-NESP suites skip otherwise,
 and the result records whether they ran).
 A mutant is killed only when a check reports a failing test; a build error, a timeout or a skip is not a kill.
+Halmos runs on the baseline and only on mutants that the unit, invariant and storage-layout checks leave alive; for
+the others its status is "not-run", so the record never claims Halmos would also have killed them.
 """
 
 import json
@@ -246,21 +248,26 @@ def main(out_path, dry_run, only):
                     os.symlink(os.path.join(root, link), os.path.join(work, link))
             path = os.path.join(work, "src/Ravenport.sol")
             open(path, "w").write(src.replace(before, after) if before else src)
-            code, _, out, secs = run(["forge", "build"], work, env, 1800)
+            code, _, out, build_secs = run(["forge", "build"], work, env, 3600)
             if code != 0:
                 results.append({"mutant": mid, "rule": rule, "killed": False, "stillborn": True,
-                                "build": out[-800:]})
+                                "build": out[-800:], "build_secs": round(build_secs)})
                 print(mid, "STILLBORN", flush=True)
                 continue
             checks = {
                 "unit+integration": forge_check(["--no-match-path", "test/invariant/*"], work, env, 1800),
                 "invariants": forge_check(["--match-path", "test/invariant/*"], work, inv_env, 3600),
                 "storage-layout": layout_check(work, env),
-                "halmos": halmos_check(work, env, 1800),
             }
-            killed = any(c["status"] == "failed" for c in checks.values())
-            results.append({"mutant": mid, "rule": rule, "killed": killed, "checks": checks})
-            print(mid, "KILLED" if killed else "SURVIVED", {k: v["status"] for k, v in checks.items()}, flush=True)
+            # Halmos is most of the cost, so it runs on the baseline and on mutants the other checks leave alive.
+            if mid == "baseline" or not any(c["status"] == "failed" for c in checks.values()):
+                checks["halmos"] = halmos_check(work, env, 1800)
+            else:
+                checks["halmos"] = {"status": "not-run", "reason": "an earlier check already killed the mutant"}
+            killed_by = [k for k, c in checks.items() if c["status"] == "failed"]
+            results.append({"mutant": mid, "rule": rule, "killed": bool(killed_by), "killed_by": killed_by,
+                            "build_secs": round(build_secs), "checks": checks})
+            print(mid, "KILLED" if killed_by else "SURVIVED", {k: v["status"] for k, v in checks.items()}, flush=True)
             json.dump(results, open(out_path, "w"), indent=1)
             if mid == "baseline" and not all(c["status"] == "passed" for c in checks.values()):
                 print("baseline does not pass every check; stopping", flush=True)
