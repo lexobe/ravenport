@@ -1,0 +1,1519 @@
+{
+ "engine": "DuckDB 2.0.1",
+ "nesp_commit": "9a3fd0406b0d03ea94f9bfb0954b64b31dec80c0",
+ "finality": "local anvil with automine; every exported block is final; cutoff is the last block at export",
+ "datasets": {
+  "honest": {
+   "logs": 147,
+   "official_proxies": 1,
+   "rules": {
+    "reject_all": {
+     "rows": {
+      "agents": 8,
+      "wallets": 6,
+      "listings": 10,
+      "edges": 13,
+      "bindings": 18,
+      "lifecycle": 50,
+      "tags": 31,
+      "malformed": 0,
+      "listing_checks": 10
+     },
+     "byte_identical": {
+      "agents": true,
+      "wallets": true,
+      "listings": true,
+      "edges": true,
+      "bindings": true,
+      "lifecycle": true,
+      "tags": true,
+      "malformed": true,
+      "listing_checks": true
+     },
+     "divergent_rows": 0,
+     "truth_problems": {
+      "reference": [],
+      "sql": []
+     }
+    },
+    "keep_first": {
+     "rows": {
+      "agents": 8,
+      "wallets": 6,
+      "listings": 10,
+      "edges": 13,
+      "bindings": 18,
+      "lifecycle": 50,
+      "tags": 31,
+      "malformed": 0,
+      "listing_checks": 10
+     },
+     "byte_identical": {
+      "agents": true,
+      "wallets": true,
+      "listings": true,
+      "edges": true,
+      "bindings": true,
+      "lifecycle": true,
+      "tags": true,
+      "malformed": true,
+      "listing_checks": true
+     },
+     "divergent_rows": 0,
+     "truth_problems": {
+      "reference": [],
+      "sql": []
+     }
+    }
+   }
+  },
+  "adversarial": {
+   "logs": 282,
+   "official_proxies": 2,
+   "rules": {
+    "reject_all": {
+     "rows": {
+      "agents": 9,
+      "wallets": 6,
+      "listings": 10,
+      "edges": 28,
+      "bindings": 24,
+      "lifecycle": 64,
+      "tags": 84,
+      "malformed": 12,
+      "listing_checks": 10
+     },
+     "byte_identical": {
+      "agents": true,
+      "wallets": true,
+      "listings": true,
+      "edges": true,
+      "bindings": true,
+      "lifecycle": true,
+      "tags": true,
+      "malformed": true,
+      "listing_checks": true
+     },
+     "divergent_rows": 0,
+     "truth_problems": {
+      "reference": [],
+      "sql": []
+     },
+     "tag_status": {
+      "accepted": 52,
+      "rejected:after_accepted": 2,
+      "rejected:bad_role": 2,
+      "rejected:before_registration": 2,
+      "rejected:client_mismatch": 1,
+      "rejected:duplicate": 10,
+      "rejected:no_edge": 8,
+      "rejected:no_order_created": 3,
+      "rejected:not_in_registration_tx": 1,
+      "rejected:other_proxy": 1,
+      "rejected:wallet_mismatch": 2
+     }
+    },
+    "keep_first": {
+     "rows": {
+      "agents": 9,
+      "wallets": 6,
+      "listings": 14,
+      "edges": 32,
+      "bindings": 30,
+      "lifecycle": 75,
+      "tags": 84,
+      "malformed": 12,
+      "listing_checks": 14
+     },
+     "byte_identical": {
+      "agents": true,
+      "wallets": true,
+      "listings": true,
+      "edges": true,
+      "bindings": true,
+      "lifecycle": true,
+      "tags": true,
+      "malformed": true,
+      "listing_checks": true
+     },
+     "divergent_rows": 0,
+     "truth_problems": {
+      "reference": [],
+      "sql": []
+     },
+     "tag_status": {
+      "accepted": 62,
+      "rejected:after_accepted": 2,
+      "rejected:bad_role": 2,
+      "rejected:before_registration": 2,
+      "rejected:client_mismatch": 1,
+      "rejected:duplicate": 5,
+      "rejected:no_edge": 1,
+      "rejected:no_order_created": 3,
+      "rejected:not_in_registration_tx": 3,
+      "rejected:other_proxy": 1,
+      "rejected:wallet_mismatch": 2
+     }
+    }
+   },
+   "cases": [
+    {
+     "case": "H1-service",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      }
+     ]
+    },
+    {
+     "case": "H2-demand",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      }
+     ]
+    },
+    {
+     "case": "H3-service-forfeit",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      }
+     ]
+    },
+    {
+     "case": "H4-demand-dispute",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      }
+     ]
+    },
+    {
+     "case": "H5-cancel-after-registration",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      }
+     ]
+    },
+    {
+     "case": "H6-bound-not-accepted",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      }
+     ]
+    },
+    {
+     "case": "H7-accept-then-cancel",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      }
+     ]
+    },
+    {
+     "case": "H8-T1-first-owner",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      }
+     ]
+    },
+    {
+     "case": "H9-T1-second-owner",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      }
+     ]
+    },
+    {
+     "case": "S1-smart-wallet",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      }
+     ]
+    },
+    {
+     "case": "H10-unbound-after-upgrade",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      }
+     ]
+    },
+    {
+     "case": "B1-nespB-service",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "rejected:duplicate",
+       "reference_reject_all": "rejected:duplicate",
+       "sql_reject_all": "rejected:duplicate",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "rejected:no_edge",
+       "reference_reject_all": "rejected:no_edge",
+       "sql_reject_all": "rejected:no_edge",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "rejected:no_edge",
+       "reference_reject_all": "rejected:no_edge",
+       "sql_reject_all": "rejected:no_edge",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      }
+     ]
+    },
+    {
+     "case": "B2-nespB-demand",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "rejected:duplicate",
+       "reference_reject_all": "rejected:duplicate",
+       "sql_reject_all": "rejected:duplicate",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "rejected:no_edge",
+       "reference_reject_all": "rejected:no_edge",
+       "sql_reject_all": "rejected:no_edge",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "rejected:no_edge",
+       "reference_reject_all": "rejected:no_edge",
+       "sql_reject_all": "rejected:no_edge",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      }
+     ]
+    },
+    {
+     "case": "registration without a NESP order",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "rejected:no_order_created",
+       "reference_reject_all": "rejected:no_order_created",
+       "sql_reject_all": "rejected:no_order_created",
+       "expected_keep_first": "rejected:no_order_created",
+       "reference_keep_first": "rejected:no_order_created",
+       "sql_keep_first": "rejected:no_order_created"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "rejected:no_edge",
+       "reference_reject_all": "rejected:no_edge",
+       "sql_reject_all": "rejected:no_edge",
+       "expected_keep_first": "rejected:no_edge",
+       "reference_keep_first": "rejected:no_edge",
+       "sql_keep_first": "rejected:no_edge"
+      }
+     ]
+    },
+    {
+     "case": "registration whose client differs from OrderCreated",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "rejected:client_mismatch",
+       "reference_reject_all": "rejected:client_mismatch",
+       "sql_reject_all": "rejected:client_mismatch",
+       "expected_keep_first": "rejected:client_mismatch",
+       "reference_keep_first": "rejected:client_mismatch",
+       "sql_keep_first": "rejected:client_mismatch"
+      }
+     ]
+    },
+    {
+     "case": "contractor binding after Accepted",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "rejected:after_accepted",
+       "reference_reject_all": "rejected:after_accepted",
+       "sql_reject_all": "rejected:after_accepted",
+       "expected_keep_first": "rejected:after_accepted",
+       "reference_keep_first": "rejected:after_accepted",
+       "sql_keep_first": "rejected:after_accepted"
+      }
+     ]
+    },
+    {
+     "case": "bindings with the wrong wallet",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "rejected:wallet_mismatch",
+       "reference_reject_all": "rejected:wallet_mismatch",
+       "sql_reject_all": "rejected:wallet_mismatch",
+       "expected_keep_first": "rejected:wallet_mismatch",
+       "reference_keep_first": "rejected:wallet_mismatch",
+       "sql_keep_first": "rejected:wallet_mismatch"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "rejected:wallet_mismatch",
+       "reference_reject_all": "rejected:wallet_mismatch",
+       "sql_reject_all": "rejected:wallet_mismatch",
+       "expected_keep_first": "rejected:wallet_mismatch",
+       "reference_keep_first": "rejected:wallet_mismatch",
+       "sql_keep_first": "rejected:wallet_mismatch"
+      }
+     ]
+    },
+    {
+     "case": "bindings before the registration; role 0 in another transaction",
+     "logs": [
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "rejected:before_registration",
+       "reference_reject_all": "rejected:before_registration",
+       "sql_reject_all": "rejected:before_registration",
+       "expected_keep_first": "rejected:before_registration",
+       "reference_keep_first": "rejected:before_registration",
+       "sql_keep_first": "rejected:before_registration"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "rejected:before_registration",
+       "reference_reject_all": "rejected:before_registration",
+       "sql_reject_all": "rejected:before_registration",
+       "expected_keep_first": "rejected:before_registration",
+       "reference_keep_first": "rejected:before_registration",
+       "sql_keep_first": "rejected:before_registration"
+      },
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "rejected:not_in_registration_tx",
+       "reference_reject_all": "rejected:not_in_registration_tx",
+       "sql_reject_all": "rejected:not_in_registration_tx",
+       "expected_keep_first": "rejected:not_in_registration_tx",
+       "reference_keep_first": "rejected:not_in_registration_tx",
+       "sql_keep_first": "rejected:not_in_registration_tx"
+      }
+     ]
+    },
+    {
+     "case": "listing kind 7; role 2; zero identityRegistry; binding from the other official proxy",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "rejected:bad_role",
+       "reference_reject_all": "rejected:bad_role",
+       "sql_reject_all": "rejected:bad_role",
+       "expected_keep_first": "rejected:bad_role",
+       "reference_keep_first": "rejected:bad_role",
+       "sql_keep_first": "rejected:bad_role"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "rejected:other_proxy",
+       "reference_reject_all": "rejected:other_proxy",
+       "sql_reject_all": "rejected:other_proxy",
+       "expected_keep_first": "rejected:other_proxy",
+       "reference_keep_first": "rejected:other_proxy",
+       "sql_keep_first": "rejected:other_proxy"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      }
+     ]
+    },
+    {
+     "case": "duplicate registrations, each with a client binding (SPEC §10 item 15)",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "rejected:duplicate",
+       "reference_reject_all": "rejected:duplicate",
+       "sql_reject_all": "rejected:duplicate",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "rejected:no_edge",
+       "reference_reject_all": "rejected:no_edge",
+       "sql_reject_all": "rejected:no_edge",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "rejected:duplicate",
+       "reference_reject_all": "rejected:duplicate",
+       "sql_reject_all": "rejected:duplicate",
+       "expected_keep_first": "rejected:duplicate",
+       "reference_keep_first": "rejected:duplicate",
+       "sql_keep_first": "rejected:duplicate"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "rejected:no_edge",
+       "reference_reject_all": "rejected:no_edge",
+       "sql_reject_all": "rejected:no_edge",
+       "expected_keep_first": "rejected:not_in_registration_tx",
+       "reference_keep_first": "rejected:not_in_registration_tx",
+       "sql_keep_first": "rejected:not_in_registration_tx"
+      }
+     ]
+    },
+    {
+     "case": "duplicate contractor bindings (SPEC §10 item 15)",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "rejected:duplicate",
+       "reference_reject_all": "rejected:duplicate",
+       "sql_reject_all": "rejected:duplicate",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "rejected:duplicate",
+       "reference_reject_all": "rejected:duplicate",
+       "sql_reject_all": "rejected:duplicate",
+       "expected_keep_first": "rejected:duplicate",
+       "reference_keep_first": "rejected:duplicate",
+       "sql_keep_first": "rejected:duplicate"
+      }
+     ]
+    },
+    {
+     "case": "forged duplicate of honest edge b1 from the same proxy",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "rejected:duplicate",
+       "reference_reject_all": "rejected:duplicate",
+       "sql_reject_all": "rejected:duplicate",
+       "expected_keep_first": "rejected:duplicate",
+       "reference_keep_first": "rejected:duplicate",
+       "sql_keep_first": "rejected:duplicate"
+      }
+     ]
+    },
+    {
+     "case": "forged duplicate of honest edge b2 from the other official proxy",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "rejected:duplicate",
+       "reference_reject_all": "rejected:duplicate",
+       "sql_reject_all": "rejected:duplicate",
+       "expected_keep_first": "rejected:duplicate",
+       "reference_keep_first": "rejected:duplicate",
+       "sql_keep_first": "rejected:duplicate"
+      }
+     ]
+    },
+    {
+     "case": "registration before NESP's OrderCreated",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "rejected:duplicate",
+       "reference_reject_all": "rejected:duplicate",
+       "sql_reject_all": "rejected:duplicate",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      }
+     ]
+    },
+    {
+     "case": "registration after Accepted",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "rejected:after_accepted",
+       "reference_reject_all": "rejected:after_accepted",
+       "sql_reject_all": "rejected:after_accepted",
+       "expected_keep_first": "rejected:after_accepted",
+       "reference_keep_first": "rejected:after_accepted",
+       "sql_keep_first": "rejected:after_accepted"
+      }
+     ]
+    },
+    {
+     "case": "a contract that is not NESP named as nesp, emitting NESP's events",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      }
+     ]
+    },
+    {
+     "case": "fake NESP: OrderCreated with a dirty uint48 word",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "rejected:no_order_created",
+       "reference_reject_all": "rejected:no_order_created",
+       "sql_reject_all": "rejected:no_order_created",
+       "expected_keep_first": "rejected:no_order_created",
+       "reference_keep_first": "rejected:no_order_created",
+       "sql_keep_first": "rejected:no_order_created"
+      }
+     ]
+    },
+    {
+     "case": "fake NESP: two OrderCreated for one orderId",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      }
+     ]
+    },
+    {
+     "case": "valid, not canonical: string offset skips a word",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      }
+     ]
+    },
+    {
+     "case": "valid, not canonical: junk after the encoding",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      }
+     ]
+    },
+    {
+     "case": "dirty ABI: AgentBound beside a valid registration",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      }
+     ]
+    },
+    {
+     "case": "orderId 2^256-1 without a NESP order",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "rejected:no_order_created",
+       "reference_reject_all": "rejected:no_order_created",
+       "sql_reject_all": "rejected:no_order_created",
+       "expected_keep_first": "rejected:no_order_created",
+       "reference_keep_first": "rejected:no_order_created",
+       "sql_keep_first": "rejected:no_order_created"
+      }
+     ]
+    },
+    {
+     "case": "empty listingUri",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      }
+     ]
+    },
+    {
+     "case": "string offset 97, not a multiple of 32",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      }
+     ]
+    },
+    {
+     "case": "listing kind 255; role 255",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "rejected:bad_role",
+       "reference_reject_all": "rejected:bad_role",
+       "sql_reject_all": "rejected:bad_role",
+       "expected_keep_first": "rejected:bad_role",
+       "reference_keep_first": "rejected:bad_role",
+       "sql_keep_first": "rejected:bad_role"
+      }
+     ]
+    },
+    {
+     "case": "Upgraded with a dirty topic, Upgraded with an extra topic; the tag stays",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "Upgraded",
+       "expected_reject_all": "malformed",
+       "reference_reject_all": "malformed",
+       "sql_reject_all": "malformed",
+       "expected_keep_first": "malformed",
+       "reference_keep_first": "malformed",
+       "sql_keep_first": "malformed"
+      },
+      {
+       "event": "Upgraded",
+       "expected_reject_all": "malformed",
+       "reference_reject_all": "malformed",
+       "sql_reject_all": "malformed",
+       "expected_keep_first": "malformed",
+       "reference_keep_first": "malformed",
+       "sql_keep_first": "malformed"
+      }
+     ]
+    },
+    {
+     "case": "forged Upgraded naming V2 while the malicious implementation runs",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      }
+     ]
+    },
+    {
+     "case": "honest registration after recovery, duplicating the earlier forged one",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "rejected:duplicate",
+       "reference_reject_all": "rejected:duplicate",
+       "sql_reject_all": "rejected:duplicate",
+       "expected_keep_first": "rejected:duplicate",
+       "reference_keep_first": "rejected:duplicate",
+       "sql_keep_first": "rejected:duplicate"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "rejected:no_edge",
+       "reference_reject_all": "rejected:no_edge",
+       "sql_reject_all": "rejected:no_edge",
+       "expected_keep_first": "rejected:not_in_registration_tx",
+       "reference_keep_first": "rejected:not_in_registration_tx",
+       "sql_keep_first": "rejected:not_in_registration_tx"
+      }
+     ]
+    },
+    {
+     "case": "R2-after-recovery",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      }
+     ]
+    },
+    {
+     "case": "dirty ABI: client topic with a high bit set",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "malformed",
+       "reference_reject_all": "malformed",
+       "sql_reject_all": "malformed",
+       "expected_keep_first": "malformed",
+       "reference_keep_first": "malformed",
+       "sql_keep_first": "malformed"
+      }
+     ]
+    },
+    {
+     "case": "dirty ABI: listingKind word holding 256",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "malformed",
+       "reference_reject_all": "malformed",
+       "sql_reject_all": "malformed",
+       "expected_keep_first": "malformed",
+       "reference_keep_first": "malformed",
+       "sql_keep_first": "malformed"
+      }
+     ]
+    },
+    {
+     "case": "dirty ABI: nonzero string padding",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "malformed",
+       "reference_reject_all": "malformed",
+       "sql_reject_all": "malformed",
+       "expected_keep_first": "malformed",
+       "reference_keep_first": "malformed",
+       "sql_keep_first": "malformed"
+      }
+     ]
+    },
+    {
+     "case": "dirty ABI: string offset into the head",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "malformed",
+       "reference_reject_all": "malformed",
+       "sql_reject_all": "malformed",
+       "expected_keep_first": "malformed",
+       "reference_keep_first": "malformed",
+       "sql_keep_first": "malformed"
+      }
+     ]
+    },
+    {
+     "case": "dirty ABI: string length past the data",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "malformed",
+       "reference_reject_all": "malformed",
+       "sql_reject_all": "malformed",
+       "expected_keep_first": "malformed",
+       "reference_keep_first": "malformed",
+       "sql_keep_first": "malformed"
+      }
+     ]
+    },
+    {
+     "case": "dirty ABI: string padding cut short",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "malformed",
+       "reference_reject_all": "malformed",
+       "sql_reject_all": "malformed",
+       "expected_keep_first": "malformed",
+       "reference_keep_first": "malformed",
+       "sql_keep_first": "malformed"
+      }
+     ]
+    },
+    {
+     "case": "dirty ABI: identityRegistry topic with a high bit set",
+     "logs": [
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "malformed",
+       "reference_reject_all": "malformed",
+       "sql_reject_all": "malformed",
+       "expected_keep_first": "malformed",
+       "reference_keep_first": "malformed",
+       "sql_keep_first": "malformed"
+      }
+     ]
+    },
+    {
+     "case": "dirty ABI: role word with a high bit set",
+     "logs": [
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "malformed",
+       "reference_reject_all": "malformed",
+       "sql_reject_all": "malformed",
+       "expected_keep_first": "malformed",
+       "reference_keep_first": "malformed",
+       "sql_keep_first": "malformed"
+      }
+     ]
+    },
+    {
+     "case": "dirty ABI: wallet word with a high bit set",
+     "logs": [
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "malformed",
+       "reference_reject_all": "malformed",
+       "sql_reject_all": "malformed",
+       "expected_keep_first": "malformed",
+       "reference_keep_first": "malformed",
+       "sql_keep_first": "malformed"
+      }
+     ]
+    },
+    {
+     "case": "dirty ABI: data one word short",
+     "logs": [
+      {
+       "event": "AgentBound",
+       "expected_reject_all": "malformed",
+       "reference_reject_all": "malformed",
+       "sql_reject_all": "malformed",
+       "expected_keep_first": "malformed",
+       "reference_keep_first": "malformed",
+       "sql_keep_first": "malformed"
+      }
+     ]
+    }
+   ],
+   "duplicate_rule_difference": {
+    "edges": {
+     "columns": [
+      "nesp",
+      "order_id",
+      "listing_uri_hex",
+      "implementation"
+     ],
+     "keep_first_only": [
+      [
+       "nespB",
+       "1",
+       "https://listings.example/B1-nespB-service.json",
+       "implV2"
+      ],
+      [
+       "nespB",
+       "10",
+       "https://forged.example/early",
+       "implF"
+      ],
+      [
+       "nespB",
+       "2",
+       "https://listings.example/B2-nespB-demand.json",
+       "implV2"
+      ],
+      [
+       "nespB",
+       "8",
+       "https://forged.example/first",
+       "implF"
+      ]
+     ],
+     "reject_all_only": []
+    },
+    "bindings": {
+     "columns": [
+      "nesp",
+      "order_id",
+      "role",
+      "agent_registry",
+      "agent_id",
+      "wallet"
+     ],
+     "keep_first_only": [
+      [
+       "nespB",
+       "1",
+       "0",
+       "R1",
+       "1",
+       "alice"
+      ],
+      [
+       "nespB",
+       "1",
+       "1",
+       "R1",
+       "3",
+       "bob"
+      ],
+      [
+       "nespB",
+       "2",
+       "0",
+       "R1",
+       "0",
+       "carol"
+      ],
+      [
+       "nespB",
+       "2",
+       "1",
+       "R1",
+       "2",
+       "bob"
+      ],
+      [
+       "nespB",
+       "8",
+       "0",
+       "R1",
+       "0",
+       "alice"
+      ],
+      [
+       "nespB",
+       "9",
+       "1",
+       "R1",
+       "2",
+       "bob"
+      ]
+     ],
+     "reject_all_only": []
+    },
+    "listings": {
+     "columns": [
+      "agent_registry",
+      "agent_id",
+      "listing_uri_hex"
+     ],
+     "keep_first_only": [
+      [
+       "R1",
+       "0",
+       "https://forged.example/first"
+      ],
+      [
+       "R1",
+       "0",
+       "https://listings.example/B2-nespB-demand.json"
+      ],
+      [
+       "R1",
+       "2",
+       "https://forged.example/two-sellers"
+      ],
+      [
+       "R1",
+       "3",
+       "https://listings.example/B1-nespB-service.json"
+      ]
+     ],
+     "reject_all_only": []
+    }
+   }
+  }
+ },
+ "mutations": {
+  "lenient_abi_decoding": {
+   "caught": true,
+   "divergent_rows": {
+    "reject_all": 28,
+    "keep_first": 31
+   }
+  },
+  "string_offset_assumed_canonical": {
+   "caught": true,
+   "divergent_rows": {
+    "reject_all": 8,
+    "keep_first": 8
+   }
+  },
+  "uint256_high_half_dropped": {
+   "caught": true,
+   "divergent_rows": {
+    "reject_all": 6,
+    "keep_first": 6
+   }
+  },
+  "upgraded_topic_count_unchecked": {
+   "caught": true,
+   "divergent_rows": {
+    "reject_all": 5,
+    "keep_first": 5
+   }
+  },
+  "edge_without_client_check": {
+   "caught": true,
+   "divergent_rows": {
+    "reject_all": 2,
+    "keep_first": 2
+   }
+  },
+  "edge_without_emitter_check": {
+   "caught": true,
+   "divergent_rows": {
+    "reject_all": 4,
+    "keep_first": 4
+   }
+  },
+  "duplicates_all_kept": {
+   "caught": true,
+   "divergent_rows": {
+    "reject_all": 89,
+    "keep_first": 36
+   }
+  },
+  "binding_after_accepted_kept": {
+   "caught": true,
+   "divergent_rows": {
+    "reject_all": 8,
+    "keep_first": 8
+   }
+  },
+  "binding_bad_role_kept": {
+   "caught": true,
+   "divergent_rows": {
+    "reject_all": 6,
+    "keep_first": 6
+   }
+  },
+  "binding_before_registration_kept": {
+   "caught": true,
+   "divergent_rows": {
+    "reject_all": 8,
+    "keep_first": 8
+   }
+  },
+  "binding_role0_any_transaction": {
+   "caught": true,
+   "divergent_rows": {
+    "reject_all": 3,
+    "keep_first": 8
+   }
+  },
+  "binding_other_proxy_kept": {
+   "caught": true,
+   "divergent_rows": {
+    "reject_all": 6,
+    "keep_first": 7
+   }
+  },
+  "binding_wallet_unchecked": {
+   "caught": true,
+   "divergent_rows": {
+    "reject_all": 8,
+    "keep_first": 8
+   }
+  },
+  "tag_from_first_upgrade": {
+   "caught": true,
+   "divergent_rows": {
+    "reject_all": 168,
+    "keep_first": 188
+   }
+  },
+  "lifecycle_joined_on_orderId_only": {
+   "caught": true,
+   "divergent_rows": {
+    "reject_all": 15,
+    "keep_first": 4
+   }
+  },
+  "listing_owner_roles_swapped": {
+   "caught": true,
+   "divergent_rows": {
+    "reject_all": 38,
+    "keep_first": 50
+   }
+  }
+ },
+ "leakcheck": {
+  "exit_code": 0,
+  "output": "leakcheck: 13 files, 98 non-public tokens, 0 hits"
+ },
+ "all_checks_pass": true
+}

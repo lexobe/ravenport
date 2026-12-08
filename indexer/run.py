@@ -1,0 +1,215 @@
+"""Compares the reference indexer and the SQL mirror and checks both against the market's ground truth.
+
+    python indexer/market.py honest
+    python indexer/market.py adversarial
+    python indexer/run.py
+
+For each dataset and each duplicate rule it writes both implementations' canonical tables to
+out/<dataset>/{reference,sql}/<rule>/, compares the files byte for byte, checks them against
+out/<dataset>/expected.json, runs mutations of the SQL that each break one rule, and writes results.json.
+results.json holds counts and public fields only: no NESP lifecycle arguments.
+"""
+
+import json
+import subprocess
+import sys
+from collections import Counter
+from pathlib import Path
+
+import duckdb
+
+import mirror
+import reference
+import schema
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+OUT = HERE / "out"
+DATASETS = ("honest", "adversarial")
+
+# Each mutation breaks one rule in the SQL. A mutation the data does not expose would mean the comparison
+# proves nothing about that rule.
+MUTATIONS = {
+    "lenient_abi_decoding": [
+        ("decode.sql", "AS substr(w, 1, (256 - bits) // 4) = repeat('0', (256 - bits) // 4);", "AS true;"),
+        ("decode.sql", "WHERE off >= 32 * head_words AND", "WHERE"),
+        ("decode.sql", "AND substr(data, 3 + 2 * (off + 32 + len), 2 * pad) = repeat('0', 2 * pad)", ""),
+    ],
+    "string_offset_assumed_canonical": [("decode.sql", "u32(word(data, i)) AS off", "32 * head_words AS off")],
+    "uint256_high_half_dropped": [("decode.sql", "WHEN substr(w, 1, 32) = repeat('0', 32) THEN", "WHEN true THEN")],
+    "upgraded_topic_count_unchecked": [("mirror.sql", "topic1 IS NOT NULL AND topic2 IS NULL AND fits", "topic1 IS NOT NULL AND fits")],
+    "edge_without_client_check": [("mirror.sql", "\n                                         AND c.client = r.client) AS qualifies", ") AS qualifies")],
+    "edge_without_emitter_check": [("mirror.sql", "WHERE c.emitter = r.nesp AND", "WHERE")],
+    "duplicates_all_kept": [("mirror.sql", "qualifies AND survives(rn, n) AS is_edge", "qualifies AS is_edge"),
+                            ("mirror.sql", "qualifies AND survives(rn, n) AS is_binding", "qualifies AS is_binding")],
+    "binding_after_accepted_kept": [("mirror.sql", "THEN 'after_accepted' END", "THEN NULL END")],
+    "binding_bad_role_kept": [("mirror.sql", "THEN 'bad_role' END", "THEN NULL END")],
+    "binding_before_registration_kept": [("mirror.sql", "THEN 'before_registration' END", "THEN NULL END")],
+    "binding_role0_any_transaction": [("mirror.sql", "THEN 'not_in_registration_tx' END", "THEN NULL END")],
+    "binding_other_proxy_kept": [("mirror.sql", "THEN 'other_proxy' END", "THEN NULL END")],
+    "binding_wallet_unchecked": [("mirror.sql", "THEN 'wallet_mismatch' END", "THEN NULL END")],
+    "tag_from_first_upgrade": [("mirror.sql", "last_value(implementation IGNORE NULLS)", "first_value(implementation IGNORE NULLS)")],
+    "lifecycle_joined_on_orderId_only": [("mirror.sql", "e.nesp = l.emitter AND e.order_id", "e.order_id")],
+    "listing_owner_roles_swapped": [("mirror.sql", "(e.listing_kind = '0' AND b.role = '1') OR (e.listing_kind = '1' AND b.role = '0')",
+                                     "(e.listing_kind = '0' AND b.role = '0') OR (e.listing_kind = '1' AND b.role = '1')")],
+}
+
+
+def diff(a, b):
+    out = {}
+    for table in schema.TABLES:
+        la, lb = Counter(schema.canonical_lines(table, a[table])), Counter(schema.canonical_lines(table, b[table]))
+        out[table] = {"only_first": sorted((la - lb).elements()), "only_second": sorted((lb - la).elements())}
+    return out
+
+
+def divergent(d):
+    return sum(len(x["only_first"]) + len(x["only_second"]) for x in d.values())
+
+
+def status(tag):
+    return tag["status"] + (":" + tag["reasons"] if tag["reasons"] else "")
+
+
+def check_truth(tables, exp, rule):
+    """Problems with one implementation's tables against what the market recorded."""
+    problems = []
+    tags = {(t["tx_hash"], t["log_index"]): t for t in tables["tags"]}
+    for want in exp["tags"]:
+        got = tags.pop((want["tx_hash"], want["log_index"]), None)
+        if got is None:
+            problems.append(f"{want['case']}: {want['event']} missing from tags")
+        elif (status(got), got["implementation"], got["event"]) != (want["expect"][rule], want["implementation"], want["event"]):
+            problems.append(f"{want['case']}: {want['event']} is {status(got)} tagged {got['implementation']}, "
+                            f"expected {want['expect'][rule]} tagged {want['implementation']}")
+    problems += [f"unexpected tag {t['event']} {t['tx_hash']}/{t['log_index']}" for t in tags.values()]
+    got_m = {(m["tx_hash"], m["log_index"], m["event"]) for m in tables["malformed"]}
+    want_m = {(m["tx_hash"], m["log_index"], m["event"]) for m in exp["malformed"]}
+    problems += [f"malformed mismatch {x}" for x in sorted(got_m ^ want_m)]
+    for case in exp["listing_cases"]:
+        got = sorted([x["agent_registry"], x["agent_id"], x["listing_uri_hex"], x["listing_hash"]]
+                     for x in tables["listings"]
+                     if any(e["nesp"] == case["nesp"] and e["order_id"] == case["order_id"]
+                            and e["listing_uri_hex"] == x["listing_uri_hex"] for e in tables["edges"]))
+        if got != sorted(case["expect"][rule]):
+            problems.append(f"{case['case']}: listing nodes {got}, expected {case['expect'][rule]}")
+    for case in exp["lifecycle_cases"]:
+        got = [r["event"] for r in sorted(tables["lifecycle"], key=lambda r: (int(r["block_number"]), int(r["log_index"])))
+               if (r["nesp"], r["order_id"]) == (case["nesp"], case["order_id"])]
+        if got != case["events"]:
+            problems.append(f"{case['case']}: lifecycle {got}, expected {case['events']}")
+    if "tables" in exp:
+        for table, rows in exp["tables"].items():
+            if table == "lifecycle":
+                keys = ("nesp", "order_id", "block_number", "log_index", "tx_hash", "event")
+                a = Counter(tuple(r[k] for k in keys) for r in tables[table])
+                b = Counter(tuple(r[k] for k in keys) for r in rows)
+            else:
+                a, b = Counter(schema.canonical_lines(table, tables[table])), Counter(schema.canonical_lines(table, rows))
+            if a != b:
+                problems.append(f"{table}: {sum((a - b).values())} unexpected rows, {sum((b - a).values())} missing rows")
+    return problems
+
+
+def classification(exp, ref, sql):
+    """Per case: what the market expected and what each implementation output, under each rule."""
+    rows = {}
+    for kind, items in (("tags", exp["tags"]), ("malformed", exp["malformed"])):
+        for x in items:
+            key = (x["tx_hash"], x["log_index"])
+            entry = rows.setdefault(x["case"], {"case": x["case"], "logs": []})
+            log = {"event": x["event"]}
+            for rule in schema.DUPLICATE_RULES:
+                if kind == "tags":
+                    log[f"expected_{rule}"] = x["expect"][rule]
+                    for impl, tables in (("reference", ref[rule]), ("sql", sql[rule])):
+                        got = next((t for t in tables["tags"] if (t["tx_hash"], t["log_index"]) == key), None)
+                        log[f"{impl}_{rule}"] = status(got) if got else "absent"
+                else:
+                    log[f"expected_{rule}"] = "malformed"
+                    for impl, tables in (("reference", ref[rule]), ("sql", sql[rule])):
+                        hit = any((m["tx_hash"], m["log_index"]) == key for m in tables["malformed"])
+                        log[f"{impl}_{rule}"] = "malformed" if hit else "decoded"
+            entry["logs"].append(log)
+    return list(rows.values())
+
+
+def rule_difference(first, second, labels):
+    """Edges, bindings and listing nodes that differ between keep_first and reject_all."""
+    out = {}
+    for table, cols in (("edges", ("nesp", "order_id", "listing_uri_hex", "implementation")),
+                        ("bindings", ("nesp", "order_id", "role", "agent_registry", "agent_id", "wallet")),
+                        ("listings", ("agent_registry", "agent_id", "listing_uri_hex"))):
+        def key(r):
+            return tuple(labels.get(r[c], bytes.fromhex(r[c][2:]).decode(errors="replace") if c == "listing_uri_hex" else r[c])
+                         for c in cols)
+        a, b = {key(r) for r in first[table]}, {key(r) for r in second[table]}
+        out[table] = {"columns": cols, "keep_first_only": sorted(map(list, a - b)), "reject_all_only": sorted(map(list, b - a))}
+    return out
+
+
+def main():
+    nesp_abi = json.loads((ROOT / ".nesp" / "NESPCore.json").read_text())["abi"]
+    results = {"engine": f"DuckDB {duckdb.__version__}", "nesp_commit": (ROOT / ".nesp" / "commit").read_text().strip(),
+               "finality": "local anvil with automine; every exported block is final; cutoff is the last block at export",
+               "datasets": {}}
+    outputs = {}
+    for ds in DATASETS:
+        data = OUT / ds
+        cfg = json.loads((data / "config.json").read_text())
+        exp = json.loads((data / "expected.json").read_text())
+        logs = json.loads((data / "logs.json").read_text())
+        entry = results["datasets"][ds] = {"logs": len(logs), "official_proxies": len(cfg["proxies"]), "rules": {}}
+        ref, sql = {}, {}
+        for rule in schema.DUPLICATE_RULES:
+            ref[rule] = reference.index(logs, cfg["chainId"], cfg["proxies"], nesp_abi, rule)
+            sql[rule] = mirror.run(data, rule)
+            digests = {impl: schema.write_canonical(t, data / impl / rule) for impl, t in (("reference", ref[rule]), ("sql", sql[rule]))}
+            d = diff(ref[rule], sql[rule])
+            entry["rules"][rule] = {
+                "rows": {t: len(ref[rule][t]) for t in schema.TABLES},
+                "byte_identical": {t: digests["reference"][t] == digests["sql"][t] for t in schema.TABLES},
+                "divergent_rows": divergent(d),
+                "truth_problems": {"reference": check_truth(ref[rule], exp, rule), "sql": check_truth(sql[rule], exp, rule)},
+            }
+            if ds == "adversarial":
+                entry["rules"][rule]["tag_status"] = dict(sorted(Counter(status(t) for t in ref[rule]["tags"]).items()))
+        if ds == "adversarial":
+            entry["cases"] = classification(exp, ref, sql)
+            entry["duplicate_rule_difference"] = rule_difference(ref["keep_first"], ref["reject_all"], exp.get("labels", {}))
+        outputs[ds] = ref
+
+    sensitivity = {}
+    for name, mutation in MUTATIONS.items():
+        rows = {}
+        for rule in schema.DUPLICATE_RULES:
+            mutated = mirror.run(OUT / "adversarial", rule, mutation)
+            rows[rule] = divergent(diff(outputs["adversarial"][rule], mutated))
+        sensitivity[name] = {"caught": any(rows.values()), "divergent_rows": rows}
+    results["mutations"] = sensitivity
+
+    leak = subprocess.run([sys.executable, str(HERE / "leakcheck.py")], capture_output=True, text=True)
+    results["leakcheck"] = {"exit_code": leak.returncode, "output": leak.stdout.strip()}
+
+    ok = (all(all(r["byte_identical"].values()) and not r["truth_problems"]["reference"] and not r["truth_problems"]["sql"]
+              for e in results["datasets"].values() for r in e["rules"].values())
+          and all(m["caught"] for m in sensitivity.values()) and leak.returncode == 0)
+    results["all_checks_pass"] = ok
+    (HERE / "results.json").write_text(json.dumps(results, indent=1, ensure_ascii=False) + "\n")
+
+    for ds, e in results["datasets"].items():
+        for rule, r in e["rules"].items():
+            print(f"{ds:11} {rule:10} identical={all(r['byte_identical'].values())} divergent={r['divergent_rows']} "
+                  f"truth_problems={len(r['truth_problems']['reference'])}/{len(r['truth_problems']['sql'])} rows={r['rows']}")
+            for impl, ps in r["truth_problems"].items():
+                for p in ps:
+                    print(f"    {impl}: {p}")
+    print("mutations caught:", sum(m["caught"] for m in sensitivity.values()), "/", len(sensitivity),
+          [n for n, m in sensitivity.items() if not m["caught"]])
+    print(results["leakcheck"]["output"])
+    print("all checks pass:", ok)
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()
