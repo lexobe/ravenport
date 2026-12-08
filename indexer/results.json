@@ -68,7 +68,7 @@
    }
   },
   "adversarial": {
-   "logs": 429,
+   "logs": 434,
    "official_proxies": 2,
    "rules": {
     "reject_all": {
@@ -76,10 +76,10 @@
       "agents": 8,
       "wallets": 6,
       "listings": 13,
-      "edges": 48,
-      "bindings": 31,
-      "lifecycle": 136,
-      "tags": 111,
+      "edges": 50,
+      "bindings": 32,
+      "lifecycle": 140,
+      "tags": 114,
       "malformed": 24,
       "listing_checks": 13
      },
@@ -100,7 +100,7 @@
       "sql": []
      },
      "tag_status": {
-      "accepted": 79,
+      "accepted": 82,
       "rejected:after_accepted": 4,
       "rejected:before_order_created": 1,
       "rejected:before_registration": 2,
@@ -119,10 +119,10 @@
       "agents": 8,
       "wallets": 6,
       "listings": 16,
-      "edges": 50,
-      "bindings": 34,
-      "lifecycle": 140,
-      "tags": 111,
+      "edges": 52,
+      "bindings": 35,
+      "lifecycle": 144,
+      "tags": 114,
       "malformed": 24,
       "listing_checks": 16
      },
@@ -143,7 +143,7 @@
       "sql": []
      },
      "tag_status": {
-      "accepted": 84,
+      "accepted": 87,
       "rejected:after_accepted": 4,
       "rejected:before_order_created": 1,
       "rejected:before_registration": 2,
@@ -1240,8 +1240,17 @@
      ]
     },
     {
-     "case": "timelock upgradeToAndCall that emits no Upgraded",
+     "case": "timelock upgradeToAndCall that emits no Upgraded, naming what the proxy announced in another tx",
      "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
       {
        "event": "OrderRegistered",
        "expected_reject_all": "accepted",
@@ -1268,21 +1277,7 @@
      ]
     },
     {
-     "case": "timelock upgradeToAndCall after an Upgraded naming another implementation",
-     "logs": [
-      {
-       "event": "OrderRegistered",
-       "expected_reject_all": "accepted",
-       "reference_reject_all": "accepted",
-       "sql_reject_all": "accepted",
-       "expected_keep_first": "accepted",
-       "reference_keep_first": "accepted",
-       "sql_keep_first": "accepted"
-      }
-     ]
-    },
-    {
-     "case": "timelock upgradeToAndCall after the second proxy's Upgraded naming the same implementation",
+     "case": "timelock upgradeToAndCall naming V2 whose own call emits Upgraded naming V1",
      "logs": [
       {
        "event": "OrderRegistered",
@@ -1467,10 +1462,47 @@
      ]
     },
     {
+     "case": "CallExecuted upgrading the second proxy, whose call made the first proxy emit the matching Upgraded",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      }
+     ]
+    },
+    {
      "case": "valid, not canonical: CallExecuted with its bytes offset skipping a word and junk after",
      "logs": [
       {
        "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      }
+     ]
+    },
+    {
+     "case": "facts in an earlier call of the recovery batch, after an Upgraded naming V2",
+     "logs": [
+      {
+       "event": "OrderRegistered",
+       "expected_reject_all": "accepted",
+       "reference_reject_all": "accepted",
+       "sql_reject_all": "accepted",
+       "expected_keep_first": "accepted",
+       "reference_keep_first": "accepted",
+       "sql_keep_first": "accepted"
+      },
+      {
+       "event": "AgentBound",
        "expected_reject_all": "accepted",
        "reference_reject_all": "accepted",
        "sql_reject_all": "accepted",
@@ -1732,23 +1764,23 @@
      "case": "disclosed residual: an Upgraded without the slot write",
      "event": "OrderRegistered",
      "verdict": "disclosed residual",
-     "tag_spec_requires": "implV2",
+     "tag_spec_requires": "implV1",
      "implementation_in_slot": "implF",
-     "reference_reject_all": "accepted tagged implV2",
-     "sql_reject_all": "accepted tagged implV2",
-     "reference_keep_first": "accepted tagged implV2",
-     "sql_keep_first": "accepted tagged implV2"
+     "reference_reject_all": "accepted tagged implV1",
+     "sql_reject_all": "accepted tagged implV1",
+     "reference_keep_first": "accepted tagged implV1",
+     "sql_keep_first": "accepted tagged implV1"
     },
     {
      "case": "disclosed residual: an Upgraded without the slot write",
      "event": "AgentBound",
      "verdict": "disclosed residual",
-     "tag_spec_requires": "implV2",
+     "tag_spec_requires": "implV1",
      "implementation_in_slot": "implF",
-     "reference_reject_all": "accepted tagged implV2",
-     "sql_reject_all": "accepted tagged implV2",
-     "reference_keep_first": "accepted tagged implV2",
-     "sql_keep_first": "accepted tagged implV2"
+     "reference_reject_all": "accepted tagged implV1",
+     "sql_reject_all": "accepted tagged implV1",
+     "reference_keep_first": "accepted tagged implV1",
+     "sql_keep_first": "accepted tagged implV1"
     }
    ],
    "duplicate_rule_difference": {
@@ -1844,8 +1876,8 @@
   "lenient_abi_decoding": {
    "caught": true,
    "divergent_rows": {
-    "reject_all": 47,
-    "keep_first": 50
+    "reject_all": 51,
+    "keep_first": 54
    }
   },
   "string_offset_assumed_canonical": {
@@ -1865,8 +1897,8 @@
   "upgraded_topic_count_unchecked": {
    "caught": true,
    "divergent_rows": {
-    "reject_all": 10,
-    "keep_first": 10
+    "reject_all": 14,
+    "keep_first": 14
    }
   },
   "agentbound_topic_count_unchecked": {
@@ -1977,36 +2009,36 @@
   "tag_from_first_upgrade": {
    "caught": true,
    "divergent_rows": {
-    "reject_all": 224,
-    "keep_first": 234
+    "reject_all": 216,
+    "keep_first": 226
    }
   },
   "tag_from_any_upgraded": {
    "caught": true,
    "divergent_rows": {
-    "reject_all": 68,
-    "keep_first": 68
+    "reject_all": 72,
+    "keep_first": 72
    }
   },
   "tag_without_timelock": {
    "caught": true,
    "divergent_rows": {
-    "reject_all": 224,
-    "keep_first": 234
+    "reject_all": 216,
+    "keep_first": 226
    }
   },
   "timelock_emitter_unchecked": {
    "caught": true,
    "divergent_rows": {
-    "reject_all": 56,
-    "keep_first": 56
+    "reject_all": 28,
+    "keep_first": 28
    }
   },
   "timelock_not_scoped_to_proxy": {
    "caught": true,
    "divergent_rows": {
-    "reject_all": 36,
-    "keep_first": 36
+    "reject_all": 8,
+    "keep_first": 8
    }
   },
   "timelock_selector_unchecked": {
@@ -2019,32 +2051,39 @@
   "timelock_change_at_callexecuted": {
    "caught": true,
    "divergent_rows": {
-    "reject_all": 40,
-    "keep_first": 40
+    "reject_all": 48,
+    "keep_first": 48
    }
   },
   "timelock_upgraded_any_implementation": {
+   "caught": true,
+   "divergent_rows": {
+    "reject_all": 12,
+    "keep_first": 12
+   }
+  },
+  "timelock_upgraded_any_transaction": {
+   "caught": true,
+   "divergent_rows": {
+    "reject_all": 80,
+    "keep_first": 80
+   }
+  },
+  "timelock_upgraded_after_callexecuted": {
    "caught": true,
    "divergent_rows": {
     "reject_all": 16,
     "keep_first": 16
    }
   },
-  "timelock_upgraded_any_transaction": {
+  "timelock_upgraded_last_not_first": {
    "caught": true,
    "divergent_rows": {
-    "reject_all": 40,
-    "keep_first": 40
+    "reject_all": 8,
+    "keep_first": 8
    }
   },
-  "timelock_upgraded_after_callexecuted": {
-   "caught": true,
-   "divergent_rows": {
-    "reject_all": 20,
-    "keep_first": 20
-   }
-  },
-  "timelock_upgraded_first_not_last": {
+  "timelock_window_ignores_previous_call": {
    "caught": true,
    "divergent_rows": {
     "reject_all": 8,
@@ -2054,36 +2093,36 @@
   "upgraded_from_other_proxy_matched": {
    "caught": true,
    "divergent_rows": {
-    "reject_all": 12,
-    "keep_first": 12
+    "reject_all": 4,
+    "keep_first": 4
    }
   },
   "callexecuted_topic_count_unchecked": {
+   "caught": true,
+   "divergent_rows": {
+    "reject_all": 33,
+    "keep_first": 33
+   }
+  },
+  "callexecuted_target_word_unchecked": {
    "caught": true,
    "divergent_rows": {
     "reject_all": 29,
     "keep_first": 29
    }
   },
-  "callexecuted_target_word_unchecked": {
-   "caught": true,
-   "divergent_rows": {
-    "reject_all": 25,
-    "keep_first": 25
-   }
-  },
   "calldata_short_zero_padded": {
    "caught": true,
    "divergent_rows": {
-    "reject_all": 16,
-    "keep_first": 16
+    "reject_all": 20,
+    "keep_first": 20
    }
   },
   "calldata_first_word_unchecked": {
    "caught": true,
    "divergent_rows": {
-    "reject_all": 12,
-    "keep_first": 12
+    "reject_all": 16,
+    "keep_first": 16
    }
   },
   "lifecycle_joined_on_orderId_only": {

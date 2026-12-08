@@ -80,7 +80,10 @@ MUTATIONS = {
     "timelock_upgraded_any_transaction": [("mirror.sql", " AND u.tx_hash = c.tx_hash", "")],
     "timelock_upgraded_after_callexecuted": [
         ("mirror.sql", "\n                   AND before(u.block_number, u.log_index, c.block_number, c.log_index)", "")],
-    "timelock_upgraded_first_not_last": [("mirror.sql", "ORDER BY u.block_number DESC, u.log_index DESC", "ORDER BY u.block_number, u.log_index")],
+    "timelock_upgraded_last_not_first": [("mirror.sql", "ORDER BY u.block_number, u.log_index) = 1",
+                                          "ORDER BY u.block_number DESC, u.log_index DESC) = 1")],
+    "timelock_window_ignores_previous_call": [
+        ("mirror.sql", "\n                   AND (c.previous_log_index IS NULL OR u.log_index > c.previous_log_index)", "")],
     "upgraded_from_other_proxy_matched": [("mirror.sql", "JOIN upgrades u ON u.proxy = c.proxy AND ", "JOIN upgrades u ON ")],
     # SPEC §7.4 decoding of the logs an implementation change rests on.
     "callexecuted_topic_count_unchecked": [("mirror.sql", "topic2 IS NOT NULL AND topic3 IS NULL", "topic2 IS NOT NULL")],
