@@ -583,7 +583,7 @@ def s07_replays(r: Run, s05: dict, s06: dict) -> None:
     row = r.request_carrying("ravenport.accept", late.get("id", "")) if late else None
     if r.check("found the S06 late accept request on the wire", row, late.get("id")):
         answer = r.post_raw(row["url"], row["req"].encode())
-        r.check("a replayed accept that was declined gets the same decline again",
+        r.check("a replayed accept of an expired offer is declined again (negotiation §5: answered from the offer's state)",
                 [m.get("replyTo", "").lower() for m in answer if m["type"] == "ravenport.decline"] == [late["id"].lower()], answer)
     res = r.buyer.ctl("offer", agent=r.seller_ref, listingUri=r.uri("svc-eth"), price=str(PRICE // 2), expiresIn=600)
     counter, row = res.get("reply"), r.request_carrying("ravenport.offer", (res.get("offer") or {}).get("id", ""))
@@ -811,7 +811,7 @@ def _answered(answer: list[dict]) -> str:
 
 
 def s16_probes(r: Run) -> None:
-    r.begin("S16 probes on the f7a2acf rules: ids, from, registry form, unknown accepts, the decline oracle")
+    r.begin("S16 probes on the f7a2acf and 9331f7c rules: ids, from, registry form, accepts, the decline oracle")
     buyer_key, owner_key = r.env["parties"]["buyer"]["walletKey"], r.env["parties"]["seller"]["ownerKey"]
     bid_row = next((row for row in reversed(r.wire_requests("seller"))
                     if any(m.get("type") == "ravenport.offer" for m in find_ravenport(json.loads(row["req"])))), None)
@@ -889,8 +889,13 @@ def s16_probes(r: Run) -> None:
                     len(declines) == 1 and declines[0].get("replyTo", "").lower() == offer["id"].lower(),
                     _answered(answer))
 
-    # P6: accepts keep the duplicate-accept rule, so a garbage copy of an accept that arrives first fixes the
-    # answer to the real accept (a decline) and the deal cannot be made. Both offerers must behave so.
+    def accept_of(target: dict, frm, key: str) -> dict:
+        """A valid accept of `target` under a fresh id, signed by `key` (the accepting side's signer)."""
+        return {**garbage_accept(_rand32(), target["id"], frm),
+                "dealSig": "0x" + bytes(Account.sign_message(deal_digest(target), key).signature).hex()}
+
+    # P6 (9331f7c): an accept that fails its checks fixes nothing, so the real accept after a garbage copy with the
+    # same id makes the deal on both offerers.
     low = r.buyer.ctl("offer", agent=r.seller_ref, listingUri=r.uri("svc-eth"), price=str(PRICE // 2), expiresIn=600)
     counter = low.get("reply")
     offer, buyer_row = to_seller()
@@ -899,17 +904,38 @@ def s16_probes(r: Run) -> None:
         first, real = {}, {}
         for side, target, row, frm, key in (("seller", counter, buyer_row, r.buyer_ref, buyer_key),
                                             ("buyer", offer, bid_row, r.seller_ref, owner_key)):
-            acc_id = _rand32()
-            first[side] = _answered(r.inject(row, garbage_accept(acc_id, target["id"], frm)))
-            good = {**garbage_accept(acc_id, target["id"], frm),
-                    "dealSig": "0x" + bytes(Account.sign_message(deal_digest(target), key).signature).hex()}
+            good = accept_of(target, frm, key)
+            first[side] = _answered(r.inject(row, {**good, "dealSig": "0x" + "11" * 65}))
             real[side] = _answered(r.inject(row, good))
-        r.check("P6 a garbage copy of an accept sent first fixes a decline for the real accept on both sides "
-                "(negotiation §5 duplicate-accept rule; the deal is blocked)",
-                real == {"seller": "ravenport.decline", "buyer": "ravenport.decline"},
-                {"answerToCopy": first, "answerToRealAccept": real,
-                 "sellerCounterState": r.seller.offer_state(counter["id"]),
-                 "buyerOfferState": r.buyer.offer_state(offer["id"])})
+        states = {"seller": r.seller.offer_state(counter["id"]), "buyer": r.buyer.offer_state(offer["id"])}
+        r.check("P6 the real accept after a garbage copy with its id makes the deal on both offerers, no decline "
+                "(negotiation §5, 9331f7c)",
+                first == real == {"seller": "nothing", "buyer": "nothing"} and states == {"seller": "deal", "buyer": "deal"},
+                {"answerToCopy": first, "answerToRealAccept": real, "offerStates": states})
+
+    # P7 (9331f7c): a valid accept copied under a fresh id and delivered ahead of the real one. The offerer
+    # concludes the deal on the copy and answers the real accept from the offer's state (deal, no decline), so
+    # the accepter, a real party here, also concludes the deal.
+    low = r.buyer.ctl("offer", agent=r.seller_ref, listingUri=r.uri("svc-eth"), price=str(PRICE // 2), expiresIn=600)
+    c7 = low.get("reply")
+    r.buyer.ctl("policy", maxPrice=str(BUDGET), counterPrice=str(BUDGET))
+    bid = r.seller.ctl("bid", agent=r.buyer_ref, price=str(4 * 10**15), expiresIn=600)
+    b7 = bid.get("reply")
+    if r.check("P7 setup: a seller counter for the buyer to accept and a buyer counter for the seller to accept",
+               _type(c7) == "ravenport.offer" and _type(b7) == "ravenport.offer", [c7, b7]):
+        copy = {"seller": _answered(r.inject(buyer_row, accept_of(c7, r.buyer_ref, buyer_key))),
+                "buyer": _answered(r.inject(bid_row, accept_of(b7, r.seller_ref, owner_key)))}
+        acc = {"buyerAccepts": r.buyer.ctl("accept", offerId=c7["id"]),
+               "sellerAccepts": r.seller.ctl("accept", offerId=b7["id"])}
+        states = {"sellerCounter": [r.seller.offer_state(c7["id"]), r.buyer.offer_state(c7["id"])],
+                  "buyerCounter": [r.buyer.offer_state(b7["id"]), r.seller.offer_state(b7["id"])]}
+        r.check("P7 a valid accept copied under a fresh id and sent first: both sides end with the deal and the "
+                "real accept gets no decline (negotiation §5, 9331f7c)",
+                copy == {"seller": "nothing", "buyer": "nothing"}
+                and all(a.get("deal") is True and _type(a.get("reply")) != "ravenport.decline" for a in acc.values())
+                and states == {"sellerCounter": ["deal", "deal"], "buyerCounter": ["deal", "deal"]},
+                {"answerToCopy": copy, "states": states,
+                 **{k: {f: a.get(f) for f in ("deal", "reply", "error")} for k, a in acc.items()}})
 
 
 def s17_supersession(r: Run) -> None:

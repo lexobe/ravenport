@@ -181,7 +181,7 @@ def main() -> None:
     for t in TOPICS:
         seen = [{"scenario": c["scenario"][:3], "check": c["check"], "pass": c["pass"]}
                 for c in checks if any(e in c["check"] for e in t["evidence"])]
-        out.append({**{k: t[k] for k in ("topic", "differ", "how") if k in t}, **({"before": t["before"]} if "before" in t else {}),
+        out.append({**{k: t[k] for k in ("topic", "differ", "how", "before", "knownEffect") if k in t},
                     "seller": [{k: lists["seller"][i].get(k) for k in ("id", "choice", "resolvedBy")}
                                for i in t["seller"]],
                     "buyer": [{k: lists["buyer"][i].get(k) for k in ("id", "choice", "resolvedBy")}
