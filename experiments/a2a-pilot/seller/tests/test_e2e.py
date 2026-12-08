@@ -6,10 +6,11 @@ orders. The seller and bidder run as real processes; the buyer is seller/standin
 
 import os
 import time
+from dataclasses import replace
 
 import pytest
 
-from seller.codec import AgentRef, hx, parse_message
+from seller.codec import Accept, AgentRef, hx, parse_message
 from seller.eip712 import REPLY_TO_ACCEPT, REPLY_TO_OFFER, deal_digest, decline_digest
 
 ETH_PRICE = 10**15
@@ -150,6 +151,26 @@ def test_07_replays(seller, buyer, ctx):
     assert buyer.post(url, [fake])[1] == []
     stray = {**ctx["deal_accept"]["accept"], "id": hx(os.urandom(32)), "replyTo": hx(os.urandom(32))}
     assert buyer.post(url, [stray])[1] == []                                  # accept of no offer of ours: no decline
+
+
+def test_07a_accept_answered_by_offer_state(seller, buyer, ctx):
+    """negotiation §5 (9331f7c): a bad accept sent first fixes nothing; valid accepts are answered by the offer's state."""
+    url = ctx["endpoint"]
+    counter = buyer.offer(ctx["agent"], ctx["svc"]("svc-eth"), ETH_PRICE // 2)["reply"]["id"]
+    o = buyer.offers[counter]["offer"]
+    real = Accept(hx(os.urandom(32)), o.id, o.terms.client_agent, buyer.my_sig(deal_digest(o))).json()
+    assert buyer.post(url, [{**real, "dealSig": "0x" + "11" * 65}])[1] == []      # forged copy first: silence
+    assert buyer.post(url, [{**real, "id": hx(os.urandom(32)), "from": None}])[1] == []  # wrong from: silence
+    assert {x["id"]: x["state"] for x in seller.ctl("state")["offers"]}[counter] == "valid"
+    assert buyer.post(url, [real])[1] == []                                     # the real accept: deal
+    assert buyer.post(url, [{**real, "id": hx(os.urandom(32))}])[1] == []      # copy under a fresh id: same deal
+    assert {x["id"]: x["state"] for x in seller.ctl("state")["offers"]}[counter] == "deal"
+    # the accept that made the deal holds its id: an offer reusing it is not received
+    fresh = parse_message(buyer.offer(ctx["agent"], ctx["svc"]("svc-eth"), ETH_PRICE, send=False)["offer"])
+    reused = buyer._signed(replace(fresh, id=real["id"], deal_sig=b""))
+    assert buyer.post(url, [reused.json()])[1] == []
+    log = [e for e in seller.ctl("state")["log"] if e["id"] == real["id"]]
+    assert log[-1]["event"] == "offer-not-received" and log[-1]["detail"].startswith("id "), log
 
 
 def test_07b_failed_message_takes_no_id(seller, buyer, ctx):

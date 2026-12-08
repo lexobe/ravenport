@@ -200,67 +200,59 @@ class Negotiation:
             return d.json()
         return None
 
-    def my_offer(self, reply_to) -> Offer | None:
-        """The offer this party sent with that id (compared by value), or None."""
-        rec = self.store.msgs.get(reply_to.lower()) if isinstance(reply_to, str) else None
-        return self.offer(rec) if rec and rec["type"] == "ravenport.offer" and rec["sentByMe"] else None
-
-    def accept_problem(self, a: Accept, o: Offer) -> str | None:
-        """Why an accept of our offer `o` is treated as not received, or None."""
-        if a.sender != o.terms.client_agent:
-            return "format: from is not terms.clientAgent of the offer accepted (negotiation §3.1)"
-        if a.id in self.store.msgs:
-            return "id already sent, or taken by a message that passed the checks"
-        if (why := self._client_signature_ok(o, deal_digest(o), a.deal_sig)) is not None:
-            return f"dealSig: {why}"
-        if (state := self.offer_state(self.store.msgs[o.id])) != "valid":
-            return f"the offer is {state}"
-        return None
-
     def receive_accept(self, raw: dict) -> tuple[bool | None, dict | None, str]:
-        """The offerer's side of an accept: (deal?, decline to send back or None, note). deal is None when the
-        accept is not answered at all (negotiation §5: no usable id, an id taken by another message, or a replyTo
-        that is not an offer we sent)."""
-        mid = message_id(raw)
-        if mid is None:
-            self.store.log("accept-not-received", None, "no usable id; cannot be answered")
-            return None, None, "accept without a usable id"
-        prior = self.store.msgs.get(mid)
-        if prior is not None and prior["type"] == "ravenport.accept" and not prior["sentByMe"]:
-            self.store.log("accept-repeated", mid, "answered from the first conclusion: deal")
-            return True, None, "repeated accept: deal stands"
-        if (first := self.store.rejected.get(mid)) is not None:
-            self.store.log("accept-repeated", mid, "answered from the first conclusion: declined")
-            return False, self.store.msgs[first["declineId"]]["msg"], "repeated accept: declined again"
-        if prior is not None:
-            self.store.log("accept-not-received", mid, f"id taken by a {prior['type']}; no decline (negotiation §5)")
-            return None, None, "accept id taken by another message"
-        o = self.my_offer(raw.get("replyTo"))
-        if o is None:
-            self.store.log("accept-not-received", mid,
-                           "replyTo is not an offer this party sent; no decline (negotiation §5)")
-            return None, None, "accept of no offer of ours"
+        """The offerer's side of an accept (negotiation §5): (deal?, decline to send back or None, note).
+
+        deal is None when the accept is treated as not received: malformed (the `from` rule included), not for an
+        offer this party sent, or with an invalid dealSig. Nothing is recorded for it and nothing is answered.
+        Every other accept is answered from the offer's state alone, whatever its id: valid makes the deal; deal
+        is the same deal; declined or expired gets a decline of that accept."""
         try:
             a = parse_message(raw)
             if not isinstance(a, Accept):
                 raise FormatError("not an accept")
-            why = self.accept_problem(a, o)
         except FormatError as e:
-            why = f"format: {e}"
-        if why is None:
+            return self._accept_not_received(message_id(raw), f"format: {e}")
+        rec = self.store.msgs.get(a.reply_to)
+        if rec is None or rec["type"] != "ravenport.offer" or not rec["sentByMe"]:
+            return self._accept_not_received(a.id, "replyTo is not an offer this party sent")
+        o = self.offer(rec)
+        if a.sender != o.terms.client_agent:
+            return self._accept_not_received(a.id, "format: from is not terms.clientAgent of the offer accepted "
+                                                   "(negotiation §3.1)")
+        if (why := self._client_signature_ok(o, deal_digest(o), a.deal_sig)) is not None:
+            return self._accept_not_received(a.id, f"dealSig: {why}")
+        state = self.offer_state(rec)
+        if state == "valid":
             with self.store.lock:
-                rec = self.store.msgs[a.reply_to]
                 rec.update(status="deal", acceptId=a.id, dealAt=time.time())
-                self._keep(raw, False, verdict="deal")
-            self.store.log("deal", a.reply_to, f"accept {a.id}")
+                if a.id not in self.store.msgs:  # the accept that made the deal takes its id, if it is free
+                    self._keep(raw, False, verdict="deal")
+                self.store.save()
+            self.store.log("deal", o.id, f"accept {a.id}")
             return True, None, ""
-        d = self.make_decline(mid, REPLY_TO_ACCEPT, o, f"accept not received: {why}")
-        with self.store.lock:
-            self._keep(d.json(), True)
-            self.store.rejected[mid] = {"msg": raw, "t": time.time(), "declineId": d.id}
-            self.store.save()
-        self.store.log("accept-not-received", mid, why)
-        return False, d.json(), why
+        if state == "deal":
+            self.store.log("accept-same-deal", a.id, f"offer {o.id} is already a deal (accept {rec['acceptId']}); "
+                                                     "no decline")
+            return True, None, "the offer is already a deal"
+        return False, self._decline_accept(a.id, o, state), f"the offer is {state}"
+
+    def _accept_not_received(self, mid: str | None, why: str) -> tuple[None, None, str]:
+        self.store.log("accept-not-received", mid, f"{why}; no decline (negotiation §5)")
+        return None, None, f"accept not received: {why}"
+
+    def _decline_accept(self, accept_id: str, o: Offer, state: str) -> dict:
+        """The decline of a valid accept of an offer that is declined or expired. An accept id already declined
+        gets that same decline again, byte for byte."""
+        for rec in self.store.msgs.values():
+            if rec["type"] == "ravenport.decline" and rec["sentByMe"] and rec.get("replyType") == REPLY_TO_ACCEPT \
+                    and rec["msg"]["replyTo"] == accept_id:
+                self.store.log("accept-declined", accept_id, f"the offer is {state}; the same decline {rec['msg']['id']}")
+                return rec["msg"]
+        d = self.make_decline(accept_id, REPLY_TO_ACCEPT, o, f"the offer is {state}")
+        self._keep(d.json(), True, replyType=REPLY_TO_ACCEPT)
+        self.store.log("accept-declined", accept_id, f"the offer is {state}; decline {d.id}")
+        return d.json()
 
     def receive_decline(self, raw: dict) -> str:
         """negotiation §5: an invalid decline is ignored; a valid one declines our valid offer, or undoes the deal

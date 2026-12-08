@@ -18,25 +18,26 @@
     "id": "which-ids-are-used",
     "spec": "negotiation §5 check 2: \"消息的 id 此前没有收到或发出过。\" and \"对当作没有收到的报价……拒绝只签 replyTo，回给一份沿用真实报价 id 的伪造副本，就拒掉了真实报价。\"",
     "question": "Does a message treated as not received still use up its id?",
-    "choice": "Only messages this party sent and messages that passed every receive check take an id (negotiation §5 item 2). An accept treated as not received is kept apart (party.json `rejected`) only so a repeated accept id is answered from the first conclusion; it does not take the id from an offer, decline or notice. A forged copy that fails a check first therefore does not block the real message.",
+    "choice": "Offers, declines and notices: only messages this party sent and messages that passed every receive check take an id, so a copy that fails a check first does not block the real one (f7a2acf). Accepts: the id of a received accept is not looked at (negotiation §5, 9331f7c); an accept treated as not received is not recorded at all. Whether a deal-making accept takes its id is deal-accept-id.",
     "alternatives": [
       "every id ever seen is used up, forged or not",
       "only valid messages are recorded, including accepts"
     ],
     "couldDiffer": "likely",
-    "where": "seller/negotiation.py offer_problem, accept_problem, receive_accept, receive_decline, receive_registered; seller/store.py (rejected)",
-    "resolvedBy": "f7a2acf"
+    "where": "seller/negotiation.py offer_problem, receive_accept, receive_decline, receive_registered",
+    "resolvedBy": "9331f7c"
   },
   {
     "id": "repeat-decline-bytes",
-    "spec": "negotiation §5: \"第一次当作没有收到的，再回一条 replyTo 相同的拒绝\"",
+    "spec": "negotiation §5 (9331f7c): \"报价处于“已拒绝”或“已失效”时，报价方 MUST 回一条拒绝，replyTo 为该接受的 id\"; \"同一报价的有效接受，无论到达先后和 id，得到的回复都相同\"",
     "question": "Is the repeated decline the same message (same id) or a new decline with a new id and the same replyTo?",
-    "choice": "Resend the identical stored decline (same id, same sig), so a repeated request gets a byte-identical Ravenport answer.",
+    "choice": "Every valid accept of a declined or expired offer gets a decline with replyTo = that accept's id and replyType 1. An accept id already declined gets the identical stored decline again (same id, same sig); a different accept id gets a decline of its own. The answer is the same in kind for every valid accept, as §5 requires; reusing the bytes is this party's choice.",
     "alternatives": [
       "a fresh decline with a new id each time"
     ],
     "couldDiffer": "likely",
-    "where": "seller/negotiation.py Negotiation.receive_accept"
+    "where": "seller/negotiation.py Negotiation._decline_accept",
+    "resolvedBy": "9331f7c"
   },
   {
     "id": "replayed-offer-silence",
@@ -65,14 +66,14 @@
     "id": "from-must-match-terms",
     "spec": "negotiation §3.1: \"from MUST 发出方的 agent……未挂 agent 时为 null\"; §4: \"挂了 agent 的一方，由该 agent 当前的 8004 NFT owner 签\"",
     "question": "Must `from` equal the sender's agent in terms, and which one decides the signer?",
-    "choice": "`from` must equal terms.clientAgent of the offer concerned (its own terms for an offer, the offer replied to for an accept, decline or notice); a mismatch is a format error, checked before the id. The offer or notice is then not received; an accept of our offer gets the not-received decline.",
+    "choice": "`from` must equal terms.clientAgent of the offer concerned (its own terms for an offer, the offer replied to for an accept, decline or notice); a mismatch is a format error (f7a2acf). The message is then not received. For an accept that now means no decline either (9331f7c).",
     "alternatives": [
       "ignore `from` and use terms only",
       "use `from` to pick the signer"
     ],
     "couldDiffer": "possible",
     "where": "seller/negotiation.py offer_problem, accept_problem, receive_decline, receive_registered",
-    "resolvedBy": "f7a2acf"
+    "resolvedBy": "9331f7c"
   },
   {
     "id": "number-and-case-strictness",
@@ -380,5 +381,17 @@
     ],
     "couldDiffer": "possible",
     "where": "seller/codec.py p_terms, p_caip"
+  },
+  {
+    "id": "deal-accept-id",
+    "spec": "negotiation §5 item 2: \"消息的 id 不同于本方发出过的消息，也不同于此前通过全部核对的消息\"; (9331f7c) \"报价方收到接受时……不看接受的 id 是否与此前的消息相同\"",
+    "question": "An accept's own id no longer matters when accepts are judged. Does an accept that made a deal still take its id, so a later offer, decline or notice carrying that id is not received?",
+    "choice": "Yes. The accept that moved the offer to deal is recorded and takes its id, unless the id is already taken (then it is not recorded and the deal still stands). Valid accepts of an offer already in deal, and accepts answered with a decline, are not recorded and take no id.",
+    "alternatives": [
+      "no received accept takes an id",
+      "every valid accept takes its id, whatever the answer"
+    ],
+    "couldDiffer": "possible",
+    "where": "seller/negotiation.py Negotiation.receive_accept"
   }
 ]

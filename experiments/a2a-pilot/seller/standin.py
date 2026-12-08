@@ -39,7 +39,6 @@ class Buyer:
         self.files = site(p["baseUrl"], self.agent, self.key, "pilot buyer (stand-in)", [self.demand])
         self.max_price, self.counter_price = self.demand.price, None
         self.offers: dict[str, dict] = {}   # id -> {offer, sentByMe, status, endpoint}
-        self.accepts: dict[str, dict] = {}  # id -> {replyTo, verdict, decline}
         self.seen: set[str] = set()
         self.inbox: list[dict] = []
         self.cli_dir = tempfile.mkdtemp(prefix="standin-cli-", dir=os.path.dirname(p["stateDir"]))
@@ -79,9 +78,19 @@ class Buyer:
             m = parse_message(raw)
         except FormatError:
             return None
+        if isinstance(m, Accept):  # negotiation §5 (9331f7c): answered from the offer's state, not by id
+            rec = self.offers.get(m.reply_to)
+            if not (rec and rec["sentByMe"] and self._contractor_ok(rec["offer"], deal_digest(rec["offer"]), m.deal_sig)):
+                return None
+            if rec["status"] == "valid" and time.time() <= rec["offer"].expires_at:
+                rec["status"] = "deal"
+            if rec["status"] == "deal":
+                return None
+            return Decline(hx(os.urandom(32)), m.id, rec["offer"].terms.client_agent,
+                           self.my_sig(decline_digest(m.id, REPLY_TO_ACCEPT)),
+                           "the offer is no longer valid").json()
         if m.id in self.seen:
-            prior = self.accepts.get(m.id)
-            return prior["decline"] if prior and prior["verdict"] == "rejected" else None
+            return None
         if isinstance(m, Offer):
             if not self._contractor_ok(m, deal_digest(m), m.deal_sig) or time.time() > m.expires_at:
                 return None
@@ -90,19 +99,6 @@ class Buyer:
             if endpoint is not None:
                 return None
             return self._answer_bid(m)
-        if isinstance(m, Accept):
-            self.seen.add(m.id)
-            rec = self.offers.get(m.reply_to)
-            ok = (rec and rec["sentByMe"] and rec["status"] == "valid" and time.time() <= rec["offer"].expires_at
-                  and self._contractor_ok(rec["offer"], deal_digest(rec["offer"]), m.deal_sig))
-            if ok:
-                rec["status"] = "deal"
-                self.accepts[m.id] = {"replyTo": m.reply_to, "verdict": "deal", "decline": None}
-                return None
-            d = Decline(hx(os.urandom(32)), m.id, self.agent, self.my_sig(decline_digest(m.id, REPLY_TO_ACCEPT)),
-                        "accept not received").json()
-            self.accepts[m.id] = {"replyTo": m.reply_to, "verdict": "rejected", "decline": d}
-            return d
         if isinstance(m, Decline):
             rec = self.offers.get(m.reply_to)
             if rec and rec["sentByMe"] and self._contractor_ok(rec["offer"], decline_digest(m.reply_to, REPLY_TO_OFFER), m.sig):
