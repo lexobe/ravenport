@@ -13,6 +13,17 @@ jobs:
         with:
           submodules: recursive
 
+      - name: spec trace (in-repo tests only)
+        run: |
+          python3 script/test_trace.py
+          python3 script/trace.py --in-repo > trace.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: spec-trace
+          path: trace.json
+
       - uses: foundry-rs/foundry-toolchain@v1
         with:
           version: v1.10.1
