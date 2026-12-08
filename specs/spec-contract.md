@@ -150,7 +150,7 @@ event AuthRevoked(address indexed identityRegistry, uint256 indexed agentId, byt
 
 - `agentId` 可能为 0。判断一个槽是否已填写，看对应的注册表地址是否为零地址。未填写的槽，事件中的 `agentId` 和 owner MUST 记为 0，不论调用者传入什么。
   - Base 上的官方注册表（SPEC §8）从 0 开始编号，0 号 agent 存在。按 agentId 主题筛选 0，会同时得到未填写的槽和 0 号 agent 的订单，只有注册表字段能区分两者。
-- `clientOwner`、`contractorOwner` 是合约验签所用的 owner，即核对该槽签名时读到的 `ownerOf(agentId)`，不一定是交易结束时的 owner（SPEC §2.2）。读取方无须回放 8004 的转移记录，就能关联同一 owner 名下的多个 agent。
+- `clientOwner`、`contractorOwner` 是合约验签所用的 owner，即核对该槽签名时读到的 `ownerOf(agentId)`，不一定是交易结束时的 owner（SPEC §2.2）。读取方无须回放 8004 的转移记录，就能关联同一 owner 名下的多个 agent。同一 agent 在不同订单中的 owner 不同，说明它的 NFT 在两单之间转过手。
 - 代币和时间窗不重复记录，同一笔交易中 NESP 的 `OrderCreated` 已有这些字段。
 - 不同 NESP 部署的 `orderId` 各自从 1 开始，订单的唯一键是 `(nesp, orderId)`。
 - 升级和 owner 变更由标准事件记录：ERC-1967 的 `Upgraded(address indexed implementation)` 与 `OwnershipTransferred`。
