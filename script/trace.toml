@@ -571,11 +571,12 @@ evidence = [
   { ref = "exp/blind-impl:experiments/blind/vectors.json#demand-bids-accept-one-decline-other", strength = "partial", gap = "declined; earlier-SPEC model" },
 ]
 
-["negotiation/5/must-auth-ravenport-authdigest"]
+["negotiation/5/must-auth-agent-owner"]
 evidence = [
   { ref = "exp/blind-impl:experiments/blind/vectors.json#seller-auth-presence-rules", strength = "partial", gap = "badAuth on accept in an earlier-SPEC model" },
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#revoked-seller-auth", strength = "partial", gap = "a revoked auth counts as invalid in the model; the SPEC does not say whether the receiver must read usedNonce" },
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#revoked-seller-auth", strength = "partial", gap = "a revoked auth counts as invalid in an earlier-SPEC model; no vector has a used (not revoked) nonce or a former owner's signature" },
 ]
+rationale = ["exp/a2a-pilot:experiments/a2a-pilot/buyer/ambiguities.json#AMB-11"]
 
 ["negotiation/5/must-placeorder"]
 evidence = [

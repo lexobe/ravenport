@@ -185,7 +185,7 @@ RavenportDecline {
 2. 消息的 `id` 此前没有收到或发出过。
 3. `dealSig` 有效（§4）。
 4. 所涉及的报价处于"有效"状态。
-5. 消息带 `auth` 时，授权有效。接收方可以调用 Ravenport 合约的 `authDigest` 取得摘要（合约规范 §6），再按 SPEC §2.3 验证签名。
+5. 消息带 `auth` 时，授权有效：签名者是卖方 agent 当前的 owner，签名按 SPEC §2.3 有效，且 Ravenport 合约的 `usedNonce` 对该 nonce 返回 false。接收方可以调用合约的 `authDigest` 取得摘要（合约规范 §6）。
 
 接收方收到拒绝时，MUST 按上面第 1、2 项核对，并核对 `sig`（§4）。签名无效的拒绝当作没有收到。有效的拒绝：
 
