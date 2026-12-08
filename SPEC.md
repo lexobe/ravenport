@@ -232,7 +232,7 @@ RavenportListing {
 1. 双方用报价和接受消息议定挂单、价格、时间窗和双方钱包地址（§6.1）。
 2. 卖方的 owner 签署 `role = 1` 的 `AgentOrderAuth`，随卖方的报价或接受交给买方。挂单是需求且卖方不挂 agent 时，省略这一步。
 3. 买方的 owner 签署 `role = 0` 的 `AgentOrderAuth`。挂单是服务且买方不挂 agent 时，省略这一步。
-4. 买方钱包调用 `placeOrder`。`amount = 0` 时只下单不注资，买方之后直接调用 NESP 的 `depositEscrow` 注资。ERC-20 订单需事先 approve Ravenport 代理；符合本规范的客户端 MUST 只批准本单的 `amount`，不做无限授权（合约规范 §1）。智能钱包可以把 approve 和下单合成一笔交易。
+4. 买方钱包调用 `placeOrder`。`amount = 0` 时只下单不注资，买方之后直接调用 NESP 的 `depositEscrow` 注资。ERC-20 订单需事先 approve Ravenport 代理；符合本规范的客户端 MUST 只批准本单的 `amount`，不做无限授权（合约规范 §1）。智能钱包可以把 approve 和下单合成一笔交易，但卖方槽已填写时，卖方目前无法核对这样下的单（协商规范 §5）。
 5. 同一笔交易中，NESP 发出 `OrderCreated`、`OrderCreatedFor`（以及注资时的 `EscrowDeposited`），Ravenport 发出 `OrderPlaced`。买方随后用 `ravenport.placed` 消息把订单号告诉卖方。
 6. 卖方完成 §6.3 的自检后，直接调用 NESP 的 `acceptOrder`。
 7. 此后双方全部直接与 NESP 交互。
@@ -382,3 +382,4 @@ Ravenport 对 NESP 的假设：
 11. 截止时间溢出（§6.3、§9）：NESP 是否修改、如何修改；合约是否在下单时限制时间窗上限。
 12. agent 转手后的授权（§2.2）：保持现状，还是让授权在转手后永久作废。后者需要改合约。
 13. 注册文件示例是否写 `"x402Support": false`（§3、§8）。
+14. `OrderPlaced` 是否记录两个槽的 nonce（协商规范 §5）：不记录时，卖方只能从 `placeOrder` 的调用参数读 nonce，经智能钱包批量调用下的单无法核对。记录需要改合约。

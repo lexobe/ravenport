@@ -208,9 +208,13 @@ RavenportDecline {
 
 卖方调用 `acceptOrder` 之前，MUST 确认订单对应一笔成交。核对的内容如下：
 
-- `OrderPlaced` 和 NESP 的 `OrderCreated` 中的字段与成交的 `terms` 一致；
+- `OrderPlaced` 和 NESP 的 `OrderCreated` 中的字段与成交的 `terms` 一致。`terms` 中为 0 的时间窗，NESP 订单记录的是该 NESP 部署的默认值（SPEC §2.2），按默认值比较；
 - `OrderPlaced` 的两个 agent 槽与 `terms` 的 `clientAgent`、`contractorAgent` 一致，`null` 对应未填写的槽。需求挂单的卖方槽在合约中可以不填（合约规范 §4），但 `terms` 填了卖方 agent 时，卖方槽 MUST 已填写且相符；
-- NESP 中的托管额不低于 `price`。托管额不足时，卖方 MAY 等补足后再核对（SPEC §6.2 第 4 步）。任何人都能为订单追加托管款（SPEC §7.2），所以不能要求两者相等。
+- 卖方槽已填写时，订单所用卖方授权的 nonce MUST 是卖方随该成交交出的授权的 nonce；
+- NESP 中的托管额不低于 `price`。托管额不足时，卖方 MAY 等补足后再核对（SPEC §6.2 第 4 步）。任何人都能为订单追加托管款（SPEC §7.2），所以不能要求两者相等；
+- 一笔成交只对应一张订单：卖方为一笔成交接过一张订单后，MUST NOT 再接与该成交相符的其他订单。
+
+`OrderPlaced` 不记录 nonce（合约规范 §7），卖方目前只能从 `placeOrder` 调用的参数中读取。智能钱包把 `placeOrder` 与其他调用合成一笔交易时，`placeOrder` 不是交易的顶层调用，从交易的输入数据中读不到这个 nonce，卖方无法完成上面的 nonce 核对（SPEC §10）。
 
 ## 6. 在 A2A 上承载
 

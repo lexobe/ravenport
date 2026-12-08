@@ -588,8 +588,27 @@ suggest = "seller-client check with vectors built from real OrderPlaced and Orde
 
 ["negotiation/5/must-orderplaced-nesp-ordercreated"]
 status = "offchain-unchecked"
-rationale = ["exp/wallets-cost:experiments/attack-cost/threats.json#T09-front-run-leaked-auth"]
-suggest = "seller-client vectors: each OrderCreated field that differs from terms makes the order refused"
+rationale = [
+  "exp/wallets-cost:experiments/attack-cost/threats.json#T09-front-run-leaked-auth",
+  "exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S14-zero-window-in-order-check",
+]
+suggest = "seller-client vectors: each OrderCreated field that differs from terms makes the order refused; a 0 window in terms matches the NESP default"
+
+["negotiation/5/must-nonce"]
+evidence = [
+  { ref = "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/41", strength = "partial", gap = "one pilot seller reading the nonce from top-level calldata; a smart-wallet batch is not exercised and cannot be checked today (SPEC §10 item 14)" },
+]
+rationale = ["exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S5-order-to-deal-binding"]
+
+["negotiation/5/must-not-92c015"]
+evidence = [
+  { ref = "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/19", strength = "partial", gap = "one pilot seller, demand order with an agentless seller; written before this rule" },
+]
+rationale = [
+  "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/18",
+  "exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S6-one-order-per-deal",
+  "exp/a2a-pilot:experiments/a2a-pilot/buyer/ambiguities.json#AMB-25",
+]
 
 ["negotiation/5/must-orderplaced-agent-terms"]
 status = "offchain-unchecked"
