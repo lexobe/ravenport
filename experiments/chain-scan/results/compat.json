@@ -1,0 +1,154 @@
+{
+ "agent0_py_on_live_files": {
+  "data": {
+   "KeyError": 82,
+   "TypeError": 11,
+   "ValueError": 1977,
+   "files": 15772,
+   "parsed": 13702,
+   "rejected_unknown_service_name": 1977
+  },
+  "http": {
+   "ValueError": 3,
+   "files": 5,
+   "parsed": 2,
+   "rejected_unknown_service_name": 3
+  },
+  "https:agents.hivemindos.app": {
+   "ValueError": 300,
+   "files": 300,
+   "rejected_unknown_service_name": 300
+  },
+  "https:arweave.net": {
+   "files": 293,
+   "parsed": 293
+  },
+  "https:centralcity.ai": {
+   "ValueError": 300,
+   "files": 300,
+   "rejected_unknown_service_name": 300
+  },
+  "https:gateway.pinata.cloud": {
+   "ValueError": 67,
+   "files": 274,
+   "parsed": 207,
+   "rejected_unknown_service_name": 67
+  },
+  "https:ipfs.io": {
+   "ValueError": 57,
+   "files": 182,
+   "parsed": 125,
+   "rejected_unknown_service_name": 57
+  },
+  "https:other": {
+   "KeyError": 7,
+   "TypeError": 2,
+   "ValueError": 729,
+   "files": 1094,
+   "parsed": 356,
+   "rejected_unknown_service_name": 729
+  },
+  "https:taskmarket.dev": {
+   "ValueError": 300,
+   "files": 300,
+   "rejected_unknown_service_name": 300
+  },
+  "https:termix-platform-prod.s3.ap-southeast-1.amazonaws.com": {
+   "ValueError": 300,
+   "files": 300,
+   "rejected_unknown_service_name": 300
+  },
+  "https:wild-west-bots.vercel.app": {
+   "KeyError": 296,
+   "files": 296
+  },
+  "ipfs": {
+   "KeyError": 7,
+   "TypeError": 2,
+   "ValueError": 647,
+   "files": 983,
+   "parsed": 327,
+   "rejected_unknown_service_name": 647
+  }
+ },
+ "agent0_ts_version": "1.7.1",
+ "fixtures": {
+  "demands_only_no_ravenport_service": {
+   "agent0_py": {
+    "active_after_parse": false,
+    "parsed": true,
+    "round_trip_keeps_demands": false,
+    "round_trip_keeps_entry_signature_fields": false,
+    "round_trip_keeps_ravenport_service": false
+   },
+   "agent0_ts": {
+    "active_after_parse": false,
+    "parsed": true,
+    "round_trip_keeps_demands": false,
+    "round_trip_keeps_entry_signature_fields": false,
+    "round_trip_keeps_ravenport_service": false
+   },
+   "erc_text": {
+    "errors": [],
+    "warnings": [
+     "absent: x402Support (shown in the MUST-structure example)",
+     "absent: active (shown in the MUST-structure example)"
+    ]
+   }
+  },
+  "erc8004_own_example": {
+   "agent0_py": {
+    "error": "ValueError: 'web' is not a valid EndpointType",
+    "parsed": false
+   },
+   "agent0_ts": {
+    "active_after_parse": true,
+    "parsed": true,
+    "round_trip_keeps_demands": false,
+    "round_trip_keeps_entry_signature_fields": false,
+    "round_trip_keeps_ravenport_service": false
+   },
+   "erc_text": {
+    "errors": [],
+    "warnings": []
+   }
+  },
+  "spec3_example": {
+   "agent0_py": {
+    "error": "ValueError: 'Ravenport' is not a valid EndpointType",
+    "parsed": false
+   },
+   "agent0_ts": {
+    "active_after_parse": false,
+    "parsed": true,
+    "round_trip_keeps_demands": false,
+    "round_trip_keeps_entry_signature_fields": false,
+    "round_trip_keeps_ravenport_service": true
+   },
+   "erc_text": {
+    "errors": [],
+    "warnings": [
+     "absent: x402Support (shown in the MUST-structure example)",
+     "absent: active (shown in the MUST-structure example)"
+    ]
+   }
+  },
+  "spec3_example_plus_active_x402": {
+   "agent0_py": {
+    "error": "ValueError: 'Ravenport' is not a valid EndpointType",
+    "parsed": false
+   },
+   "agent0_ts": {
+    "active_after_parse": true,
+    "parsed": true,
+    "round_trip_keeps_demands": false,
+    "round_trip_keeps_entry_signature_fields": false,
+    "round_trip_keeps_ravenport_service": true
+   },
+   "erc_text": {
+    "errors": [],
+    "warnings": []
+   }
+  }
+ }
+}
