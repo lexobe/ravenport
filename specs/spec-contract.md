@@ -10,7 +10,7 @@
 - owner 的特权只有升级实现（`upgradeToAndCall`），以及转移或放弃 owner 身份（`transferOwnership`、`renounceOwnership`）：
   - owner MUST 是时间锁合约，由多签提议和执行，延迟 MUST 不少于 7 天（与 L2BEAT Stages 对 Stage 1 退出窗口的要求一致）；
   - 时间锁的作用：用户给代理的代币授权在升级后仍然有效，恶意实现还能发出伪造的 `OrderPlaced`。延迟让用户来得及撤销授权，让读取方来得及决定是否认新实现（SPEC §7.3）；
-  - 没有暂停、收费、资金清扫函数，也没有供 owner 改写 `nesp` 或 `usedNonce` 的函数。
+  - 没有暂停、收费、资金清扫函数，没有注册表白名单，也没有供 owner 改写 `nesp` 或 `usedNonce` 的函数。
 - 首期保留升级。以下条件全部满足后，owner MUST 调用 `renounceOwnership()` 永久关闭升级（owner 变为零地址，此后任何升级都通不过授权检查）：
   - 审计完成；
   - 自上一次执行升级起，连续 6 个月没有再执行升级；
@@ -20,7 +20,8 @@
   - 本节的其余约束；
   - `AgentOrderAuth` 结构改变时，EIP-712 域的 `version` 递增，旧签名随之失效。
 - 代理在任一时刻只绑定一个 NESP 部署，只在同一条链上工作。切换 NESP 只能通过一次升级完成（SPEC §8）。
-- 没有 `receive()`。每笔交易结束后，合约 MUST NOT 持有任何资金。误转入合约的代币无法取回。
+- 没有 `receive()`。对本合约的任何调用 MUST NOT 改变它持有的 ETH 和代币余额；每次调用结束后，它对 NESP 的代币授权 MUST 为 0。
+- 直接转入的代币，以及经 `selfdestruct` 强行转入的 ETH，会留在合约里。它们无法取回，也不会被任何调用动用。
 - 业务状态只有 `nesp` 和 `usedNonce`，其余信息只通过事件发出。
 - `placeOrder` 和 `revokeAuth` MUST 加重入锁。nonce MUST 在合约发起任何资金转移之前标记。
 
@@ -147,7 +148,7 @@ event AuthRevoked(address indexed identityRegistry, uint256 indexed agentId, byt
 
 - `agentId` 可能为 0。判断一个槽是否已填写，看对应的注册表地址是否为零地址。未填写的槽，事件中的 `agentId` 和 owner MUST 记为 0，不论调用者传入什么。
   - Base 上的官方注册表（SPEC §8）从 0 开始编号，0 号 agent 存在。按 agentId 主题筛选 0，会同时得到未填写的槽和 0 号 agent 的订单，只有注册表字段能区分两者。
-- `clientOwner`、`contractorOwner` 是合约验签所用的 owner，即下单时刻的 `ownerOf(agentId)`。读取方无须回放 8004 的转移记录，就能关联同一 owner 名下的多个 agent。
+- `clientOwner`、`contractorOwner` 是合约验签所用的 owner，即核对该槽签名时读到的 `ownerOf(agentId)`，不一定是交易结束时的 owner（SPEC §2.2）。读取方无须回放 8004 的转移记录，就能关联同一 owner 名下的多个 agent。
 - 代币和时间窗不重复记录，同一笔交易中 NESP 的 `OrderCreated` 已有这些字段。
 - 不同 NESP 部署的 `orderId` 各自从 1 开始，订单的唯一键是 `(nesp, orderId)`。
 - 升级和 owner 变更由标准事件记录：ERC-1967 的 `Upgraded(address indexed implementation)` 与 `OwnershipTransferred`。

@@ -38,7 +38,7 @@ flowchart TB
   - agent 和挂单的引用只记录在 Ravenport 自己的事件里。
 - 三条原则在合约上的体现：
   - Permissionless：任何人都能调用，任何 8004 注册表都能使用；
-  - Trustless：合约不托管资金；唯一的特权是升级，经时间锁执行，并可永久关闭（合约规范 §1）；
+  - Trustless：合约不托管资金；owner 的特权只有升级实现，以及转移或放弃 owner 身份，经时间锁执行，并可永久关闭（合约规范 §1）；
   - No-Arbitration：下单之后合约不再参与，争议和超时完全由 NESP 状态机处理。
 - 链上不承载语义承诺。条款内容属于服务规格层，由服务方自行定义。
 - 没有验收条件。是否放款，由双方在 NESP 规则下博弈决定。Ravenport 不负责保存双方的交付文档。
@@ -100,8 +100,9 @@ AgentOrderAuth {
 | `nonce` | 同一个 `(identityRegistry, agentId, nonce)` 只能使用一次 |
 | 域中的 `chainId`、`verifyingContract` | 签名只在这条链、这个 Ravenport 代理上有效 |
 
-- 签名者是下单时刻该 agent 的 owner，取自 `ownerOf(agentId)`。owner 是外部账户时用 ECDSA 验证，是合约时用 ERC-1271 验证。
+- 签名者是 `placeOrder` 核对该槽签名时读到的 `ownerOf(agentId)`，合约把它记入 `OrderPlaced`。同一笔交易中，之后的代币转账回调仍可能转走这个 agent，所以它不一定等于交易结束时的 owner，但它确实签了授权。owner 是外部账户时用 ECDSA 验证，是合约时用 ERC-1271 验证。
 - 授权没有有效期。owner 可以用 `revokeAuth` 作废尚未使用的授权（合约规范 §5）。
+- 授权在使用时按当时的 `ownerOf` 核对。agent 转走后，原 owner 尚未使用的授权会失败；agent 转回原 owner 后，这些授权重新可用。不希望如此的 owner 可以在转出前作废它们。
 - 时间窗签的是传入值。传入 0 时，NESP 会将其替换为默认值，签名双方签的也是 0。
 - 不签以下内容：
   - 成交价：不上链，由卖方在接单前自行核对（§6.3）；
