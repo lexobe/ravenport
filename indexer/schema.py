@@ -28,15 +28,16 @@ TABLES = {
 # (OrderCreated, EscrowDeposited, ForfeitPolicySet, Accepted) have their layout in this repository; the
 # others are decoded from the locally built ABI artifact at run time.
 LIFECYCLE_EVENTS = ("OrderCreated", "EscrowDeposited", "Accepted", "ReadyMarked", "DueExtended", "ReviewExtended",
-                    "DisputeRaised", "Settled", "AmountSettled", "Forfeited", "Cancelled", "BalanceCredited")
+                    "DisputeRaised", "Settled", "AmountSettled", "Forfeited", "ForfeitPolicySet", "Cancelled",
+                    "BalanceCredited")
 
 # SPEC §10 item 15 is open: two qualifying OrderRegistered for one (nesp, orderId), or two qualifying
 # AgentBound for one (nesp, orderId, role). Both readings are implemented; neither is the default.
 DUPLICATE_RULES = ("reject_all", "keep_first")
 
 # Why an OrderRegistered or AgentBound from an official proxy does not count (SPEC §7.3).
-REASONS = ("after_accepted", "bad_role", "before_registration", "client_mismatch", "duplicate", "no_edge",
-           "no_order_created", "not_in_registration_tx", "other_proxy", "wallet_mismatch")
+REASONS = ("after_accepted", "before_order_created", "before_registration", "client_mismatch", "duplicate", "no_edge",
+           "no_order_created", "not_in_registration_tx", "other_proxy", "unlisted_nesp", "wallet_mismatch")
 
 
 def canonical_lines(table, rows):

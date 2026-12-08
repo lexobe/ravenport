@@ -2,12 +2,14 @@
 
     python indexer/reference.py <dataset-dir> <reject_all|keep_first> <outdir>
 
-Reads <dataset-dir>/logs.json (raw eth_getLogs) and <dataset-dir>/config.json (chain id and the official
-proxies) and writes the tables of schema.py. It decodes with eth_abi and shares no logic with the SQL mirror.
+Reads <dataset-dir>/logs.json (raw eth_getLogs) and <dataset-dir>/config.json, the reader's SPEC §8 list:
+the chain id, each official proxy with its deployment transaction and the NESP deployments listed for it,
+and the official timelocks. It writes the tables of schema.py, decoding with eth_abi, and shares no logic
+with the SQL mirror.
 
-Layouts written here are public: Ravenport's events (contract spec §9), ERC-1967 Upgraded, and NESP's
-OrderCreated and Accepted (SPEC §9). The other SPEC §7.2 lifecycle events are decoded from the NESP ABI
-artifact (.nesp/NESPCore.json), read at run time.
+Layouts written here are public: Ravenport's events (contract spec §9), ERC-1967 Upgraded, OpenZeppelin
+TimelockController's CallExecuted, and NESP's four public events (SPEC §9). The other SPEC §7.2 lifecycle
+events are decoded from the NESP ABI artifact (.nesp/NESPCore.json), read at run time.
 """
 
 import json
@@ -21,6 +23,8 @@ from eth_utils import keccak
 import schema
 
 ROOT = Path(__file__).resolve().parent.parent
+ZERO = "0x" + "00" * 20
+UPGRADE_TO_AND_CALL = "0x4f1ef286"
 
 RAVENPORT_EVENTS = {
     "OrderRegistered": [("orderId", "uint256", True), ("nesp", "address", True), ("client", "address", True),
@@ -31,13 +35,22 @@ RAVENPORT_EVENTS = {
                    ("wallet", "address", False)],
     "Upgraded": [("implementation", "address", True)],
 }
+CALL_EXECUTED = [("id", "bytes32", True), ("index", "uint256", True), ("target", "address", False),
+                 ("value", "uint256", False), ("data", "bytes", False)]
 NESP_PUBLIC_EVENTS = {
     "OrderCreated": [("orderId", "uint256", True), ("client", "address", True), ("contractor", "address", True),
                      ("tokenAddr", "address", False), ("dueSec", "uint48", False), ("revSec", "uint48", False),
                      ("disSec", "uint48", False), ("feeRecipient", "address", False), ("feeBps", "uint16", False)],
     "EscrowDeposited": [("orderId", "uint256", True), ("from", "address", True), ("amount", "uint256", False),
                         ("newEscrow", "uint256", False), ("via", "address", False)],
+    "ForfeitPolicySet": [("orderId", "uint256", True), ("policy", "uint8", False)],
     "Accepted": [("orderId", "uint256", True), ("escrow", "uint256", False)],
+}
+
+# SPEC §7.4: values that make an otherwise well-encoded Ravenport log absent.
+VALID = {
+    "OrderRegistered": lambda a: a["listingKind"] in ("0", "1"),
+    "AgentBound": lambda a: a["role"] in ("0", "1") and a["identityRegistry"] != ZERO,
 }
 
 
@@ -46,7 +59,7 @@ def canon(typ, value):
         return value.lower()
     if typ.startswith("uint"):
         return str(value)
-    if typ in ("bytes32", "string"):
+    if typ in ("bytes32", "bytes", "string"):
         return "0x" + value.hex()
     raise ValueError(typ)
 
@@ -59,7 +72,7 @@ class Event:
         self.plain = [(n, t) for n, t, ix in inputs if not ix]
 
     def decode(self, topics, data):
-        """{arg: canonical value}, or None when the log is not a strict ABI encoding of this event (SPEC §7.4).
+        """{arg: canonical value}, or None when the log is absent under SPEC §7.4.
 
         `string` is read as raw bytes, so a listingUri that is not UTF-8 still decodes (SPEC §7.1)."""
         if len(topics) != 1 + len(self.indexed):
@@ -70,7 +83,7 @@ class Event:
         except Exception:
             return None
         out.update((n, canon(t, v)) for (n, t), v in zip(self.plain, values))
-        return out
+        return out if VALID.get(self.name, lambda a: True)(out) else None
 
 
 def nesp_events(nesp_abi):
@@ -93,11 +106,24 @@ def survivors(candidates, rule):
     return candidates if len(candidates) == 1 else []
 
 
-def index(logs, chain_id, proxies, nesp_abi, rule):
+def upgrade_target(call):
+    """The implementation a timelock call installs, or None when the call is not upgradeToAndCall (SPEC §7.3)."""
+    data = call["data"]
+    if not data.startswith(UPGRADE_TO_AND_CALL) or len(data) < 2 + 8 + 64:
+        return None
+    first = data[10:74]
+    return "0x" + first[24:] if first[:24] == "0" * 24 else None
+
+
+def index(logs, config, nesp_abi, rule):
     assert rule in schema.DUPLICATE_RULES
-    chain = str(chain_id)
-    proxies = {p.lower() for p in proxies}
-    by_topic = {e.topic0: e for e in [Event(n, i) for n, i in RAVENPORT_EVENTS.items()] + nesp_events(nesp_abi)}
+    chain = str(config["chainId"])
+    proxies = {p.lower(): {"deployment_tx": v["deployment_tx"].lower(), "nesps": {n.lower() for n in v["nesps"]}}
+               for p, v in config["proxies"].items()}
+    timelocks = {t.lower() for t in config["timelocks"]}
+    ravenport = {e.topic0: e for e in (Event(n, i) for n, i in RAVENPORT_EVENTS.items())}
+    call_executed = Event("CallExecuted", CALL_EXECUTED)
+    nesp = {e.topic0: e for e in nesp_events(nesp_abi)}
 
     impl = {}
     registered, bound, malformed = [], [], []
@@ -108,31 +134,39 @@ def index(logs, chain_id, proxies, nesp_abi, rule):
     for lg in sorted(logs, key=lambda x: (int(x["blockNumber"], 16), int(x["logIndex"], 16))):
         if not lg["topics"]:
             continue
-        ev = by_topic.get(lg["topics"][0].lower())
-        if ev is None:
-            continue
-        emitter = lg["address"].lower()
+        t0, emitter = lg["topics"][0].lower(), lg["address"].lower()
         at = {"tx_hash": lg["transactionHash"].lower(), "block_number": str(int(lg["blockNumber"], 16)),
               "log_index": str(int(lg["logIndex"], 16)), "pos": (int(lg["blockNumber"], 16), int(lg["logIndex"], 16))}
-        args = ev.decode([bytes.fromhex(t[2:]) for t in lg["topics"]], bytes.fromhex(lg["data"][2:]))
+        topics, data = [bytes.fromhex(t[2:]) for t in lg["topics"]], bytes.fromhex(lg["data"][2:])
 
-        if ev.name in RAVENPORT_EVENTS:
-            if emitter not in proxies:
-                continue
+        if t0 in ravenport and emitter in proxies:
+            ev = ravenport[t0]
+            args = ev.decode(topics, data)
             if args is None:
                 malformed.append({"emitter": emitter, "event": ev.name, **at})
             elif ev.name == "Upgraded":
-                impl[emitter] = args["implementation"]
+                # §7.3: only the proxy's deployment transaction; any later Upgraded changes nothing.
+                if at["tx_hash"] == proxies[emitter]["deployment_tx"]:
+                    impl[emitter] = args["implementation"]
             else:
                 (registered if ev.name == "OrderRegistered" else bound).append(
                     {"proxy": emitter, "event": ev.name, "implementation": impl.get(emitter), **at, **args})
             continue
 
-        if args is None:
+        if t0 == call_executed.topic0 and emitter in timelocks:
+            call = call_executed.decode(topics, data)
+            new = call and call["target"] in proxies and upgrade_target(call)
+            if new:
+                impl[call["target"]] = new
+            continue
+
+        ev = nesp.get(t0)
+        args = ev and ev.decode(topics, data)
+        if not args:
             continue
         key = (emitter, args["orderId"])
         if ev.name == "OrderCreated":
-            created[key].append(args)
+            created[key].append({**args, "pos": at["pos"]})
         if ev.name == "Accepted":
             first_accepted.setdefault(key, at["pos"])
         rest = {k: v for k, v in args.items() if k != "orderId"}
@@ -141,12 +175,23 @@ def index(logs, chain_id, proxies, nesp_abi, rule):
                                "tx_hash": at["tx_hash"], "block_time": str(int(lg["blockTimestamp"], 16)),
                                "event": ev.name, "args": json.dumps(rest, sort_keys=True, separators=(",", ":"))})
 
-    # §7.3 edge rule: the OrderRegistered, plus an OrderCreated from the contract its `nesp` names, with the
-    # same orderId and client.
-    for r in registered:
+    # §7.3 edge rule, each check against NESP's events for (nesp, orderId).
+    def registration_reasons(r):
         orders = created.get((r["nesp"], r["orderId"]), [])
-        r["created"] = next((c for c in orders if c["client"] == r["client"]), None)
-        r["reasons"] = [] if r["created"] else ["client_mismatch"] if orders else ["no_order_created"]
+        same_client = [c for c in orders if c["client"] == r["client"]]
+        r["created"] = next((c for c in same_client if c["pos"] < r["pos"]), None)
+        accepted = first_accepted.get((r["nesp"], r["orderId"]))
+        checks = {
+            "unlisted_nesp": r["nesp"] not in proxies[r["proxy"]]["nesps"],
+            "no_order_created": not orders,
+            "client_mismatch": bool(orders) and not same_client,
+            "before_order_created": bool(same_client) and r["created"] is None,
+            "after_accepted": accepted is not None and accepted < r["pos"],
+        }
+        return sorted(reason for reason, failed in checks.items() if failed)
+
+    for r in registered:
+        r["reasons"] = registration_reasons(r)
     edges = {}
     for key, rs in group(registered, lambda r: (r["nesp"], r["orderId"])).items():
         kept = survivors(rs, rule)
@@ -161,14 +206,13 @@ def index(logs, chain_id, proxies, nesp_abi, rule):
         e = edges.get((b["nesp"], b["orderId"]))
         if e is None:
             return ["no_edge"]
-        party = {"0": e["created"]["client"], "1": e["created"]["contractor"]}.get(b["role"])
+        party = {"0": e["created"]["client"], "1": e["created"]["contractor"]}[b["role"]]
         accepted = first_accepted.get((b["nesp"], b["orderId"]))
         checks = {
             "other_proxy": b["proxy"] != e["proxy"],
-            "bad_role": party is None,
             "before_registration": b["pos"] < e["pos"],
             "not_in_registration_tx": b["role"] == "0" and b["tx_hash"] != e["tx_hash"],
-            "wallet_mismatch": party is not None and b["wallet"] != party,
+            "wallet_mismatch": b["wallet"] != party,
             "after_accepted": accepted is not None and accepted < b["pos"],
         }
         return sorted(reason for reason, failed in checks.items() if failed)
@@ -197,12 +241,11 @@ def index(logs, chain_id, proxies, nesp_abi, rule):
 
     # §7.3: a listing belongs to the contractor's agent for a service, the client's for a demand.
     listings = set()
-    for (nesp, order_id), r in edges.items():
-        owner_role = {"0": "1", "1": "0"}.get(r["listingKind"])
-        b = bindings.get((nesp, order_id, owner_role))
+    for (nesp_addr, order_id), r in edges.items():
+        b = bindings.get((nesp_addr, order_id, {"0": "1", "1": "0"}[r["listingKind"]]))
         if b:
             listings.add((f"eip155:{chain}:{b['identityRegistry']}", b["agentId"], r["listingUri"], r["listingHash"]))
-    listing_cols = ("agent_registry", "agent_id", "listing_uri_hex", "listing_hash")
+    listing_rows = [dict(zip(("agent_registry", "agent_id", "listing_uri_hex", "listing_hash"), x)) for x in listings]
 
     tags = [{"proxy": x["proxy"], "tx_hash": x["tx_hash"], "block_number": x["block_number"],
              "log_index": x["log_index"], "event": x["event"], "implementation": x["implementation"],
@@ -214,13 +257,13 @@ def index(logs, chain_id, proxies, nesp_abi, rule):
         "agents": [{"agent_registry": r, "agent_id": i} for r, i in
                    {(b["agent_registry"], b["agent_id"]) for b in out_bindings}],
         "wallets": [{"address": w} for w in {e[k] for e in out_edges for k in ("client", "contractor")}],
-        "listings": [dict(zip(listing_cols, x)) for x in listings],
+        "listings": listing_rows,
         "edges": out_edges,
         "bindings": out_bindings,
         "lifecycle": [row for key in edges for row in lifecycle[key]],
         "tags": tags,
         "malformed": [{k: m[k] for k in schema.TABLES["malformed"]} for m in malformed],
-        "listing_checks": listing_checks([dict(zip(listing_cols, x)) for x in listings]),
+        "listing_checks": listing_checks(listing_rows),
     }
 
 
@@ -239,10 +282,10 @@ def group(items, key):
 
 def main():
     dataset, rule, outdir = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
-    cfg = json.loads((dataset / "config.json").read_text())
+    config = json.loads((dataset / "config.json").read_text())
     logs = json.loads((dataset / "logs.json").read_text())
     nesp_abi = json.loads((ROOT / ".nesp" / "NESPCore.json").read_text())["abi"]
-    tables = index(logs, cfg["chainId"], cfg["proxies"], nesp_abi, rule)
+    tables = index(logs, config, nesp_abi, rule)
     for table, digest in schema.write_canonical(tables, outdir).items():
         print(f"{table:15} {len(tables[table]):5} {digest[:16]}")
 
