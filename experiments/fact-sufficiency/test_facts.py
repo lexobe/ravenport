@@ -56,6 +56,17 @@ class Schema(unittest.TestCase):
         per_order = {n for n, s in nesp.items() if "orderId" in facts.fields(s)}
         self.assertEqual(per_order - set(facts.NESP_EVENTS), set(), "an order event is missing from the schema")
 
+    def test_nesp_deposit_actor_fields_at_commit(self):
+        """EscrowDeposited.via is always address(0), and from is msg.sender (the Ravenport proxy inside placeOrder)."""
+        try:
+            core = subprocess.run(["git", "-C", str(NESP_REPO), "show", f"{NESP_COMMIT}:CONTRACTS/core/NESPCore.sol"],
+                                  capture_output=True, text=True, check=True).stdout
+        except (OSError, subprocess.CalledProcessError):
+            self.skipTest(f"NESP repo not readable at {NESP_REPO}")
+        calls = [tuple(a.strip() for a in c.split(",")[2:]) for c in re.findall(r"_depositEscrow\((orderId, amount, [^;]+)\);", core)]
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(set(calls), {("msg.sender", "address(0)")})
+
     def test_spec_7_2_lists_only_encoded_events(self):
         spec = (REPO / "SPEC.md").read_text()
         table = spec[spec.index("### 7.2"):spec.index("### 7.3")]
