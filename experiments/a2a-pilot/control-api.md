@@ -47,10 +47,15 @@ Fixed listings (prices are decimal strings in the token's smallest unit):
 |---|---|---|---|---|---|---|---|
 | seller | `svc-eth` | service | `1000000000000000` | ETH | 3600 | 3600 | 600 |
 | seller | `svc-erc20` | service | `5000000000000000000` | `contracts.token` | 0 | 0 | 0 |
+| seller | `svc-erc20-timed` | service | `5000000000000000000` | `contracts.token` | 7200 | 7200 | 1200 |
 | seller | `svc-long` | service | `1000000000000000` | ETH | 140737488355328 | 140737488355328 | 140737488355328 |
 | buyer | `demand-eth` | demand | `3000000000000000` (budget) | ETH | 3600 | 3600 | 600 |
 
 `demand-eth` has `expiresAt` one day after `ENV.startTime`. All listings settle on `contracts.nesp`.
+`svc-erc20` keeps its 0 windows on purpose: SPEC §4.1 allows them in a listing, but a seller here
+accepts only terms that match a listing, and negotiation §3.2 requires terms windows greater than 0,
+so no deal can be made on it.
+`svc-erc20-timed` is the ERC-20 listing a deal can be made on.
 Write `registrations[].agentRegistry` in registration files and listing documents with the registry
 address EIP-55 checksummed, as 8004 tooling does.
 
@@ -138,4 +143,5 @@ Each party keeps `ambiguities.json` in its own folder: a JSON list of
 `{"id", "spec", "question", "choice", "alternatives", "couldDiffer", "where"}`, one entry per point
 where the spec let the party choose. `spec` is the section (for example `SPEC §6.3` or
 `negotiation §5`) and quotes the text that left the choice open, `couldDiffer` is `likely`, `possible`
-or `unlikely`, and `where` is the file and function that encodes the choice.
+or `unlikely`, and `where` is the file and function that encodes the choice. When a later spec commit
+settles an entry, keep it and add `"resolvedBy": "<commit>"` with the choice the code now makes.

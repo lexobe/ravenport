@@ -415,9 +415,32 @@ def s01_service_eth(r: Run) -> None:
             {"state": r.order(oid)["state"], "credited": credited})
 
 
+def listing_ref(r: Run, name: str) -> dict | None:
+    """The seller's ListingRef for `name`, as its registration file lists it."""
+    reg = json.loads(transport.request("GET", f"{r.seller.base}/registration.json", sender="runner")[1])
+    entry = next((s for s in reg.get("services", []) if str(s.get("endpoint", "")).endswith(f"/{name}.json")), None)
+    return entry and {"kind": 0, "uri": entry["endpoint"], "contentHash": entry["contentHash"]}
+
+
 def s02_service_erc20_no_agent(r: Run) -> None:
-    r.begin("S02 service svc-erc20 in ERC-20 with default windows, buyer without agent")
-    offer = service_deal(r, "svc-erc20", ERC20_PRICE, with_agent=False)
+    r.begin("S02 service in ERC-20, buyer without agent: svc-erc20 (0 windows) makes no deal, svc-erc20-timed settles")
+    res = r.buyer.ctl("offer", agent=r.seller_ref, listingUri=r.uri("svc-erc20"), price=str(ERC20_PRICE),
+                      expiresIn=600, withAgent=False)
+    r.check("no deal on svc-erc20 from the buyer's side (negotiation §3.2: windows MUST be > 0)",
+            res.get("deal") is not True and _type(res.get("reply")) != "ravenport.accept",
+            {k: res.get(k) for k in ("deal", "reply", "error")} | {"terms": (res.get("offer") or {}).get("terms")})
+    built = r.buyer.ctl("offer", agent=r.seller_ref, listingUri=r.uri("svc-erc20-timed"), price=str(ERC20_PRICE),
+                        expiresIn=600, withAgent=False, send=False)
+    ref = listing_ref(r, "svc-erc20")
+    if r.check("built a signed agentless offer to model a 0-window one on", built.get("offer") and ref, built.get("error")):
+        zero = {**built["offer"], "listing": ref,
+                "terms": {**built["offer"]["terms"], "dueSec": 0, "revSec": 0, "disSec": 0}}
+        zero = _signed(zero, r.env["parties"]["buyer"]["walletKey"])
+        answer = r.inject({"url": built["endpoint"], "req": json.dumps(built["envelope"])}, zero)
+        r.check("seller treats a validly signed svc-erc20 offer with 0 windows as not received: no accept, no decline",
+                _answered(answer) == "nothing" and r.seller.offer_state(zero["id"]) in (None, "not received"),
+                {"answer": _answered(answer), "sellerState": r.seller.offer_state(zero["id"])})
+    offer = service_deal(r, "svc-erc20-timed", ERC20_PRICE, with_agent=False)
     if not offer:
         return
     terms = offer.get("terms") or {}
@@ -428,8 +451,9 @@ def s02_service_erc20_no_agent(r: Run) -> None:
     if oid is None or not expect_accepted(r, oid):
         return
     o, reg = r.order(oid), r.registration(oid)
-    r.check("order in the ERC-20 with NESP's default windows, no client agent registered",
+    r.check("order in the ERC-20 with the deal's windows 7200/7200/1200, no client agent registered",
             o["tokenAddr"] == r.token and o["escrow"] == ERC20_PRICE and reg["clientRegistry"] == ZERO
+            and (o["dueSec"], o["revSec"], o["disSec"]) == (7200, 7200, 1200)
             and 0 not in agent_bound(r, oid) and 1 in agent_bound(r, oid),
             {"order": {k: o[k] for k in ("tokenAddr", "escrow", "dueSec", "revSec", "disSec")}, "registration": reg})
 
@@ -711,11 +735,10 @@ def s13_wrong_listing(r: Run) -> None:
     offer = service_deal(r, "svc-eth", PRICE)
     if not offer:
         return
-    reg = json.loads(transport.request("GET", f"{r.seller.base}/registration.json", sender="runner")[1])
-    entry = next((s for s in reg.get("services", []) if str(s.get("endpoint", "")).endswith("/svc-erc20.json")), None)
-    if not r.check("found svc-erc20 in the seller's registration file", entry, entry):
+    ref = listing_ref(r, "svc-erc20-timed")
+    if not r.check("found svc-erc20-timed in the seller's registration file", ref, ref):
         return
-    oid = place(r, offer["id"], listing={"kind": 0, "uri": entry["endpoint"], "contentHash": entry["contentHash"]})
+    oid = place(r, offer["id"], listing=ref)
     if oid is None:
         return
     expect_refused(r, oid, "registered listing is not the deal's")
@@ -893,9 +916,13 @@ def s18_agentless_deal_link(r: Run) -> None:
         return
     scan = r.bidder.ctl("scan")
     states = {k: r.order(v)["state"] for k, v in (("first deal", a), ("forced extra", b), ("second deal", c))}
-    r.check("the bidder accepts the order of each deal and refuses the forced extra one (negotiation §5)",
-            states == {"first deal": "Executing", "forced extra": "Initialized", "second deal": "Executing"},
-            {"states": states, "scan": scan.get("orders")})
+    taken = [str(o.get("offerId", "")).lower() for o in scan.get("orders", []) if o.get("accepted")]
+    # negotiation §3.5 (c162e25): with no notice, an order goes to the earliest open deal of identical terms, so
+    # orders taken in id order fill deals[0] then deals[1], and the third finds no open deal.
+    r.check("the bidder ties each order to the earliest open deal: two accepted, one refused (negotiation §3.5, §5)",
+            states == {"first deal": "Executing", "forced extra": "Executing", "second deal": "Initialized"}
+            and taken == [d.lower() for d in deals],
+            {"states": states, "dealsTaken": taken, "deals": deals, "scan": scan.get("orders")})
     for oid in (a, b, c):
         if r.order(oid)["state"] == "Initialized":
             r.buyer.ctl("cancel", orderId=str(oid))
