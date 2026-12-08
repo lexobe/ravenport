@@ -72,8 +72,9 @@ def fold(logs: list[dict], *, chain_id: int, official_proxies: list[str], nesp_a
             else:
                 edges[key] = edge
 
+    nesps = {k[1] for k in edges}
     for log in logs:
-        ev = nesp_events.get(log["topics"][0]) if log["topics"] else None
+        ev = nesp_events.get(log["topics"][0]) if log["topics"] and log["address"].lower() in nesps else None
         if ev is None:
             continue
         args = decode_event(ev, log)
