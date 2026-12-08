@@ -179,8 +179,9 @@ class Run:
         return oid
 
     def check(self, name: str, ok, observed) -> bool:
+        # a snapshot: callers reuse and change the observed object after the check
         self.checks.append({"scenario": self.scenario["scenario"], "check": name, "pass": bool(ok),
-                            "observed": observed})
+                            "observed": json.loads(json.dumps(observed, default=str))})
         print(f"  [{'PASS' if ok else 'FAIL'}] {name} -> {_short(observed)}", flush=True)
         return bool(ok)
 
