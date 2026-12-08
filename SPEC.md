@@ -2,7 +2,7 @@
 
 状态：草案。来源：[issue #1](https://github.com/lexobe/ravenport/issues/1)、[issue #2](https://github.com/lexobe/ravenport/issues/2) 及随后的设计讨论。
 
-本文是 Ravenport 唯一可信的信息源，也是构建 Ravenport 的依据。[README](./README.md) 只是入口；issue、讨论记录、代码注释等与本文不一致时，以本文为准。尚未决定的事项集中列在 §10，正文不对它们做假设。协商消息的格式见子规范 [specs/spec-negotiation.md](specs/spec-negotiation.md)，它与本文同样有效。
+本文是 Ravenport 唯一可信的信息源，也是构建 Ravenport 的依据。[README](./README.md) 只是入口；issue、讨论记录、代码注释等与本文不一致时，以本文为准。尚未决定的事项集中列在 §10，正文不对它们做假设。子规范与本文同样有效：协商消息的格式见 [specs/spec-negotiation.md](specs/spec-negotiation.md)，Ravenport 合约见 [specs/spec-contract.md](specs/spec-contract.md)。
 
 文中 MUST、MUST NOT、SHOULD、MAY 按 RFC 2119 / RFC 8174 解释。
 
@@ -14,7 +14,7 @@
   - ERC-8004 负责身份与发现；
   - Ravenport 合约是下单入口：在下单时于链上核对 agent 授权，并记录订单与 agent、挂单的关联；
   - NESP 负责托管与结算。
-- 调用链为：用户 → Ravenport 合约 → NESP。NESP 订单的买方是调用 Ravenport 的用户本人（§5.4）。下单之后的订单操作，双方直接调用 NESP。
+- 调用链为：用户 → Ravenport 合约 → NESP。NESP 订单的买方是调用 Ravenport 的用户本人（合约规范 §4）。下单之后的订单操作，双方直接调用 NESP。
 
 ```mermaid
 flowchart TB
@@ -38,7 +38,7 @@ flowchart TB
   - agent 和挂单的引用只记录在 Ravenport 自己的事件里。
 - 三条原则在合约上的体现：
   - Permissionless：任何人都能调用，任何 8004 注册表都能使用；
-  - Trustless：合约不托管资金；唯一的特权是升级，经时间锁执行，并可永久关闭（§5.1）；
+  - Trustless：合约不托管资金；唯一的特权是升级，经时间锁执行，并可永久关闭（合约规范 §1）；
   - No-Arbitration：下单之后合约不再参与，争议和超时完全由 NESP 状态机处理。
 - 链上不承载语义承诺。条款内容属于服务规格层，由服务方自行定义。
 - 没有验收条件。是否放款，由双方在 NESP 规则下博弈决定。Ravenport 不负责保存双方的交付文档。
@@ -59,7 +59,7 @@ flowchart TB
 
 钱包与身份分离。NESP 订单的当事人是钱包地址；agent 通过逐单签名，声明某张订单里的钱包代表自己。
 
-每张订单中每个填写了的 agent 槽，MUST 带有该 agent 当前 8004 NFT owner 签署的 EIP-712 消息 `AgentOrderAuth`。合约在下单时核对（§5.4），不通过则整笔交易回滚。
+每张订单中每个填写了的 agent 槽，MUST 带有该 agent 当前 8004 NFT owner 签署的 EIP-712 消息 `AgentOrderAuth`。合约在下单时核对（合约规范 §4），不通过则整笔交易回滚。
 
 ```
 Domain {
@@ -101,7 +101,7 @@ AgentOrderAuth {
 | 域中的 `chainId`、`verifyingContract` | 签名只在这条链、这个 Ravenport 代理上有效 |
 
 - 签名者是下单时刻该 agent 的 owner，取自 `ownerOf(agentId)`。owner 是外部账户时用 ECDSA 验证，是合约时用 ERC-1271 验证。
-- 授权没有有效期。owner 可以用 `revokeAuth` 作废尚未使用的授权（§5.5）。
+- 授权没有有效期。owner 可以用 `revokeAuth` 作废尚未使用的授权（合约规范 §5）。
 - 时间窗签的是传入值。传入 0 时，NESP 会将其替换为默认值，签名双方签的也是 0。
 - 不签以下内容：
   - 成交价：不上链，由卖方在接单前自行核对（§6.3）；
@@ -169,7 +169,7 @@ RavenportListing {
 
 ### 4.1 服务描述与需求文档
 
-服务和需求完全对等，统称挂单，使用同一种链下 JSON 文档结构，只靠条目放在注册文件的 `services` 还是 `demands` 里来区分（§3）。订单通过 `ListingRef`（§5.3）引用挂单：文档的 URI 记为 `listingUri`，`contentHash` 记为 `listingHash`。
+服务和需求完全对等，统称挂单，使用同一种链下 JSON 文档结构，只靠条目放在注册文件的 `services` 还是 `demands` 里来区分（§3）。订单通过 `ListingRef`（合约规范 §3）引用挂单：文档的 URI 记为 `listingUri`，`contentHash` 记为 `listingHash`。
 
 | 字段 | 要求 | 服务描述 | 需求文档 |
 |---|---|---|---|
@@ -196,165 +196,7 @@ RavenportListing {
 
 ## 5. Ravenport 合约
 
-### 5.1 约束
-
-- 部署形式为 UUPS 代理（ERC-1967），实现合约 MUST 在构造时禁用初始化。对外只有代理地址：EIP-712 域的 `verifyingContract`、用户的代币授权、索引器认的都是它。
-- owner 的特权只有升级实现（`upgradeToAndCall`），以及转移或放弃 owner 身份（`transferOwnership`、`renounceOwnership`）：
-  - owner MUST 是时间锁合约，由多签提议和执行，延迟 MUST 不少于 7 天（与 L2BEAT Stages 对 Stage 1 退出窗口的要求一致）；
-  - 时间锁的作用：用户给代理的代币授权在升级后仍然有效，恶意实现还能发出伪造的 `OrderPlaced`。延迟让用户来得及撤销授权，让读取方来得及决定是否认新实现（§7.3）；
-  - 没有暂停、收费、资金清扫函数，也没有供 owner 改写 `nesp` 或 `usedNonce` 的函数。
-- 首期保留升级。以下条件全部满足后，owner MUST 调用 `renounceOwnership()` 永久关闭升级（owner 变为零地址，此后任何升级都通不过授权检查）：
-  - 审计完成；
-  - 自上一次执行升级起，连续 6 个月没有再执行升级；
-  - 官方运营方已宣布当前绑定的 NESP 版本为长期版本。
-- 每次升级 MUST 保持：
-  - 已有存储的含义，特别是 `usedNonce`，否则用过的授权可以重放；存储使用 ERC-7201 命名空间布局，命名空间 id 为 `ravenport.storage.Ravenport`；
-  - 本节的其余约束；
-  - `AgentOrderAuth` 结构改变时，EIP-712 域的 `version` 递增，旧签名随之失效。
-- 代理在任一时刻只绑定一个 NESP 部署，只在同一条链上工作。切换 NESP 只能通过一次升级完成（§8）。
-- 没有 `receive()`。每笔交易结束后，合约 MUST NOT 持有任何资金。误转入合约的代币无法取回。
-- 业务状态只有 `nesp` 和 `usedNonce`，其余信息只通过事件发出。
-- `placeOrder` 和 `revokeAuth` MUST 加重入锁。nonce MUST 在合约发起任何资金转移之前标记。
-
-### 5.2 状态与常量
-
-| 名称 | 类型 | 说明 |
-|---|---|---|
-| `nesp` | 存储 | 当前绑定的 NESP 地址；初始化时写入，只能随升级改变 |
-| `owner` | 存储 | 有权升级的地址，即时间锁合约；关闭升级后为零地址 |
-| EIP-712 域 | `name`、`version` 写在实现中 | 见 §2.2；`verifyingContract` 为代理地址 |
-| `AGENT_ORDER_AUTH_TYPEHASH` | `constant bytes32` | 见 §2.2 |
-| `ROLE_CLIENT`、`ROLE_CONTRACTOR` | `constant uint8` | 分别为 0、1 |
-| `KIND_SERVICE`、`KIND_DEMAND` | `constant uint8` | 分别为 0、1 |
-| `usedNonce` | `mapping(address => mapping(uint256 => mapping(bytes32 => bool)))` | 按 `(identityRegistry, agentId, nonce)` 记录授权是否已用或已撤销 |
-
-### 5.3 数据结构
-
-```solidity
-struct OrderParams {
-    address contractor;
-    address tokenAddr;          // 零地址为 ETH
-    uint48  dueSec;
-    uint48  revSec;
-    uint48  disSec;
-}
-
-struct AgentSlot {
-    address identityRegistry;   // 同链的 8004 Identity Registry；零地址表示不填
-    uint256 agentId;
-    bytes32 nonce;
-    bytes   signature;          // 该 agent 当前 owner 对 AgentOrderAuth 的签名
-}
-
-struct ListingRef {
-    uint8   kind;               // 0 = 卖方的服务，1 = 买方的需求
-    string  uri;
-    bytes32 contentHash;
-}
-```
-
-- 费率不在参数中。合约调用 NESP 时固定传入 `feeRecipient = address(0)`、`feeBps = 0`。
-- 每个槽各自携带注册表地址，合约不写死某一个 8004 注册表。
-
-### 5.4 placeOrder
-
-```solidity
-function placeOrder(
-    OrderParams calldata order,
-    AgentSlot   calldata clientAgent,
-    AgentSlot   calldata contractorAgent,
-    ListingRef  calldata listing,
-    uint256 amount                       // 0 = 只下单不注资
-) external payable returns (uint256 orderId);
-```
-
-在同一笔交易中依次执行：
-
-1. 检查挂单：
-   - `listing.kind` MUST 为 0 或 1，否则回滚 `ErrBadListingKind`；
-   - 挂单所属一方的槽 MUST 已填写：服务对应卖方槽，需求对应买方槽，否则回滚 `ErrListingOwnerMissing`；
-   - 另一方的槽可以不填。
-2. 两个槽都已填写时，二者 MUST NOT 是同一个 agent，否则回滚 `ErrSameAgent`。
-3. 对每个已填写的槽依次执行：
-   - 调用 `IERC721(identityRegistry).ownerOf(agentId)` 取当前 owner；调用失败时回滚；
-   - 用 `client = msg.sender`、当前绑定的 `nesp`、本次的 `order` 和 `listing`、该槽的 `nonce` 与对应的 `role`，重建 `AgentOrderAuth` 并计算 EIP-712 摘要；
-   - 用 `SignatureChecker.isValidSignatureNow(owner, digest, signature)` 验证，失败回滚 `ErrBadAuth`；
-   - 该 nonce 已用过时回滚 `ErrNonceUsed`；否则标记为已用。
-4. 处理资金并调用 NESP，买方固定为 `msg.sender`：
-   - `amount = 0`：`msg.value` MUST 为 0；调用 `nesp.createOrderFor`。
-   - ETH 订单（`tokenAddr` 为零地址）：`msg.value` MUST 等于 `amount`；调用 `nesp.createAndDepositFor{value: amount}`。
-   - ERC-20 订单：`msg.value` MUST 为 0。依次执行：
-     1. 从调用者转入 `amount`，实际到账 MUST 恰好为 `amount`；
-     2. 只给 NESP 批准 `amount`；
-     3. 调用 `nesp.createAndDepositFor`；
-     4. 结束时本合约的该代币余额 MUST 回到调用前的值。
-   - `msg.value` 不符时回滚 `ErrValueMismatch`；到账或余额不符时回滚 `ErrTransferMismatch`。
-5. 发出 `OrderPlaced`（§5.7），返回 NESP 的 `orderId`。
-
-- `ownerOf` 和 `isValidSignature` 都是只读调用。代币转账可能回调本合约，由重入锁挡住。
-- 买方固定为调用者，Ravenport 不支持替他人下单。NESP 的代下单入口允许指定任意买方，Ravenport 不开放这一能力。
-- 下单之后的接单、交付、确认、争议、协商结算和提现，双方 MUST 直接调用 NESP。经 Ravenport 转发时，NESP 看到的调用者会是 Ravenport，身份不对。
-
-### 5.5 revokeAuth
-
-```solidity
-function revokeAuth(address identityRegistry, uint256 agentId, bytes32 nonce) external;
-```
-
-- 调用者 MUST 是该 agent 当前的 owner，否则回滚 `ErrNotAgentOwner`。
-- nonce 已用过时回滚 `ErrNonceUsed`；否则标记为已用，并发出 `AuthRevoked`。
-- 用途：议价没谈成时，卖方可以作废已经交出去的授权。即使不作废，买方拿它也只能下一张卖方不接的单，不会给卖方留下争议或没收记录（§7.4）。
-
-### 5.6 只读函数
-
-| 函数 | 用途 |
-|---|---|
-| `nesp()` | 当前绑定的 NESP 地址 |
-| `owner()` | 有权升级的地址；零地址表示升级已永久关闭 |
-| `usedNonce(identityRegistry, agentId, nonce)` | 授权是否已用或已撤销 |
-| `authDigest(AgentOrderAuth)` | 返回待签摘要，供 agent 与签名工具对照 |
-| `eip712Domain()` | ERC-5267，钱包据此显示签名域 |
-
-### 5.7 事件
-
-```solidity
-event OrderPlaced(
-    uint256 indexed orderId,
-    uint256 indexed clientAgentId,
-    uint256 indexed contractorAgentId,
-    address nesp,                 // 本单所在的 NESP 部署
-    address client,
-    address contractor,
-    address clientRegistry,       // 零地址 = 未填
-    address contractorRegistry,
-    address clientOwner,          // 下单时买方 agent 的 owner；未填为零地址
-    address contractorOwner,
-    uint8   listingKind,
-    string  listingUri,
-    bytes32 listingHash
-);
-
-event AuthRevoked(address indexed identityRegistry, uint256 indexed agentId, bytes32 nonce);
-```
-
-- `agentId` 可能为 0。判断一个槽是否已填写，看对应的注册表地址是否为零地址。未填写的槽，事件中的 `agentId` 和 owner MUST 记为 0，不论调用者传入什么。
-- `clientOwner`、`contractorOwner` 是合约验签所用的 owner，即下单时刻的 `ownerOf(agentId)`。读取方无须回放 8004 的转移记录，就能关联同一 owner 名下的多个 agent。
-- 代币和时间窗不重复记录，同一笔交易中 NESP 的 `OrderCreated` 已有这些字段。
-- 不同 NESP 部署的 `orderId` 各自从 1 开始，订单的唯一键是 `(nesp, orderId)`。
-- 升级和 owner 变更由标准事件记录：ERC-1967 的 `Upgraded(address indexed implementation)` 与 `OwnershipTransferred`。
-
-### 5.8 错误
-
-| 错误 | 触发条件 |
-|---|---|
-| `ErrBadListingKind` | `listing.kind` 不是 0 或 1 |
-| `ErrListingOwnerMissing` | 挂单所属一方的槽未填写 |
-| `ErrSameAgent` | 两个槽是同一个 agent |
-| `ErrBadAuth` | 签名不是当前 owner 签的 |
-| `ErrNonceUsed` | 授权已用过或已撤销 |
-| `ErrNotAgentOwner` | `revokeAuth` 的调用者不是当前 owner |
-| `ErrValueMismatch` | `msg.value` 与 `amount` 或币种不符 |
-| `ErrTransferMismatch` | 代币实际到账或调用后余额不符 |
+合约的约束、状态、接口、事件和错误见子规范 [specs/spec-contract.md](specs/spec-contract.md)（下称合约规范）。
 
 ## 6. 下单流程
 
@@ -367,7 +209,7 @@ event AuthRevoked(address indexed identityRegistry, uint256 indexed agentId, byt
 1. 双方用报价和接受消息议定挂单、价格、时间窗和双方钱包地址（§6.1）。
 2. 卖方的 owner 签署 `role = 1` 的 `AgentOrderAuth`，随卖方的报价或接受交给买方。挂单是需求且卖方不挂 agent 时，省略这一步。
 3. 买方的 owner 签署 `role = 0` 的 `AgentOrderAuth`。挂单是服务且买方不挂 agent 时，省略这一步。
-4. 买方钱包调用 `placeOrder`。`amount = 0` 时只下单不注资，买方之后直接调用 NESP 的 `depositEscrow` 注资。ERC-20 订单需事先 approve Ravenport 代理；符合本规范的客户端 MUST 只批准本单的 `amount`，不做无限授权（§5.1）。智能钱包可以把 approve 和下单合成一笔交易。
+4. 买方钱包调用 `placeOrder`。`amount = 0` 时只下单不注资，买方之后直接调用 NESP 的 `depositEscrow` 注资。ERC-20 订单需事先 approve Ravenport 代理；符合本规范的客户端 MUST 只批准本单的 `amount`，不做无限授权（合约规范 §1）。智能钱包可以把 approve 和下单合成一笔交易。
 5. 同一笔交易中，NESP 发出 `OrderCreated`、`OrderCreatedFor`（以及注资时的 `EscrowDeposited`），Ravenport 发出 `OrderPlaced`。买方随后用 `ravenport.placed` 消息把订单号告诉卖方。
 6. 卖方完成 §6.3 的自检后，直接调用 NESP 的 `acceptOrder`。
 7. 此后双方全部直接与 NESP 交互。
@@ -428,7 +270,7 @@ event AuthRevoked(address indexed identityRegistry, uint256 indexed agentId, byt
 
 ### 7.4 保证
 
-- 真实性：每个 agent 绑定都带有该 agent 当时 owner 的签名，由合约在下单时核对（§5.4）；生命周期事实来自 NESP 状态机。例外是恶意实现可以发出伪造的 `OrderPlaced`：读取方按实现地址（§7.3）决定认哪些事实，时间锁给出反应时间（§5.1）。
+- 真实性：每个 agent 绑定都带有该 agent 当时 owner 的签名，由合约在下单时核对（合约规范 §4）；生命周期事实来自 NESP 状态机。例外是恶意实现可以发出伪造的 `OrderPlaced`：读取方按实现地址（§7.3）决定认哪些事实，时间锁给出反应时间（合约规范 §1）。
 - 防抹黑：买方无法不经卖方同意，让卖方 agent 留下争议或没收记录。卖方要同意两次：
   1. 下单时，卖方 agent 的授权签名（§2.2）。没有签名时 `placeOrder` 回滚。
   2. NESP 的 `acceptOrder`。只有卖方本人能调用；订单只有接单后才可能进入争议，只有争议超时才会被没收。未接单的订单只能取消，托管款全额退回买方。
@@ -458,7 +300,7 @@ event AuthRevoked(address indexed identityRegistry, uint256 indexed agentId, byt
 - 首期部署在 Base（`eip155:8453`），以后支持多链。
 - 每条链上同一时刻有一个官方 Ravenport 代理，指向一个 NESP 部署。官方代理地址（含先后启用的各个代理）在部署后列于本节。
 - 参考索引器默认认可的 8004 Identity Registry 是 ERC-8004 官方在 Base 主网的部署 `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`。读取方可以增减。
-- 升级 Ravenport：时间锁执行 `upgradeToAndCall`，代理发出 `Upgraded`。地址不变；除非 `AgentOrderAuth` 结构改变（§5.1），未用的授权在新实现下仍然有效。
+- 升级 Ravenport：时间锁执行 `upgradeToAndCall`，代理发出 `Upgraded`。地址不变；除非 `AgentOrderAuth` 结构改变（合约规范 §1），未用的授权在新实现下仍然有效。
 - 官方运营方 MUST 公开监控升级：时间锁排期一次升级时，立即公布新实现的地址、已验证的源码，以及它与当前实现的差异。
 - NESP 换版本（§9）：
   1. 部署新版 NESP；
