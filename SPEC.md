@@ -356,32 +356,42 @@ RavenportListing {
 ## 8. 部署与经济
 
 - 首期部署在 Base（`eip155:8453`），以后支持多链。
-- 每条链上同一时刻有一个官方 Ravenport 代理，指向一个 NESP 部署。官方代理地址（含先后启用的各个代理）在部署后列于本节。
+- 每条链上同一时刻有一个官方 Ravenport 代理，支持一个 NESP 部署。官方代理地址（含先后启用的各个代理）在部署后列于本节。
 - 参考索引器默认认可的 8004 Identity Registry 是 ERC-8004 官方在 Base 主网的部署 `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`。读取方可以增减。截至 Base 区块 67112655：
   - 它是 UUPS 代理，实现合约为 `0x7274e874CA62410a93Bd8bf61c69d8045E399c02`（IdentityRegistryUpgradeable 2.0.0）；
   - `owner()` 是外部账户 `0x547289319C3e6aedB179C0b8e8aF0B5ACd062603`，没有时间锁，一笔交易即可换掉实现。同一把密钥也升级过 8004 的声誉（Reputation）和验证（Validation）注册表；
   - 因此对这个注册表的 agent，§7.4 的前提取决于这把密钥的持有人。
-- 升级 Ravenport：时间锁执行 `upgradeToAndCall`，代理发出 `Upgraded`。地址不变；除非 `AgentOrderAuth` 结构改变（合约规范 §1），未用的授权在新实现下仍然有效。
+- 升级 Ravenport：时间锁执行 `upgradeToAndCall`，代理发出 `Upgraded`。地址不变；除非 `AgentBinding` 结构改变（合约规范 §1），未用的授权在新实现下仍然有效。
+- 从 `placeOrder` 版实现升级到两步制实现时，EIP-712 域的 `version` 改为 `"2"`，旧的 `AgentOrderAuth` 签名永远不能再用（合约规范 §1）。旧实现发出的 `OrderPlaced` 不是 §7.3 认的事件，不会被当作登记或绑定。
 - 官方运营方 MUST 公开监控升级：时间锁排期一次升级时，立即公布新实现的地址、已验证的源码，以及它与当前实现的差异。
 - NESP 换版本（§9）：
   1. 部署新版 NESP；
-  2. Ravenport 经时间锁升级，改指新版；升级已关闭时，改为部署一个绑定新版的新代理，列为官方代理；
+  2. Ravenport 经时间锁升级，改为支持新版；升级已关闭时，改为部署一个支持新版的新代理，列为官方代理；
   3. 旧版 NESP 的 governance 暂停旧版，只挡建单和注资；
   4. 旧版上已注资的订单照常接单、结算、争议和提现，直到全部结束；未注资的订单只能取消。
+- 订单键含 `nesp`，`registerOrder` 和 `bindContractor` 显式传入它（合约规范 §1）。代理经升级改为支持新版之后，以旧版 `nesp` 调用的登记和绑定都回滚 `ErrUnsupportedNesp`：旧版上尚未登记的订单不能再登记，已登记而卖方尚未绑定的订单不能再绑定卖方 agent。已有的登记和绑定按旧版的订单键留在事实图中。为旧版签署的 `AgentBinding` 写明了旧版的 `nesp`，不能用于新版。
 - 合约可以被任何人重新部署。非官方部署产生的订单是否计入，由读取方决定。
 - NESP 不收协议费，Ravenport 合约也不收费。上架服务和 mint 8004 身份都无法收费。其他收费方式待定。
-- 被没收的资金按 NESP 规则由 governance 提取，用于整套系统的运营。
+- 被没收的资金按所在 NESP 部署的规则和订单的没收去向（`forfeitPolicy`，§9）处理，本规范不复述这些规则。
 - 不使用 x402。是否支持 NESP，由每份挂单文档的 `settlement.nesp` 声明（§4.1）；注册文件顶层不另设类似 `x402Support` 的开关。
 
-## 9. 依赖的 NESP 变更与假设
+## 9. 依赖的 NESP 接口与假设
 
-变更见 [lexobe/nesp#4](https://github.com/lexobe/nesp/issues/4)，正在 NESP 仓库实现，尚未合并：
+依赖的 NESP 变更见 [lexobe/nesp#9](https://github.com/lexobe/nesp/issues/9)。它取代 [lexobe/nesp#4](https://github.com/lexobe/nesp/issues/4) 中的代建单要求，正在 NESP 仓库实现，尚未合并。Ravenport 只依赖 NESP 公开的以下接口，名称、字段顺序和类型以此为准：
 
-- 新增通用代下单入口 `createOrderFor` / `createAndDepositFor`：
-  - 订单的 `client` 取参数；托管款从调用者 `msg.sender` 扣；
-  - 不设白名单；
-  - 代下单时额外发出 `OrderCreatedFor(orderId, creator)`。
-- `settleWithSigs` 支持 ERC-1271。NESP 白皮书 §5.1 已有此要求，当前合约只做 ECDSA。
+- 只读 `getOrder(uint256 orderId) view returns (address client, address contractor, address tokenAddr, uint8 state, uint48 dueSec, uint48 revSec, uint256 escrow, uint48 startTime, uint48 readyAt, uint48 disputeStart, uint48 disSec, address feeRecipient, uint16 feeBps, uint8 forfeitPolicy)`。NESP 没有创建过的 `orderId` 读出全零。
+  - `state` 的取值为 0 Initialized、1 Executing、2 Reviewing、3 Disputing、4 Settled、5 Forfeited、6 Cancelled，在同一部署内固定不变；不兼容的变化使用新地址部署。
+  - `client`、`contractor`、`feeRecipient` 和 `feeBps` 在建单后不再改变，所以合约只在登记时核对费率一次（合约规范 §4）。
+- 直接建单入口 `createOrder(tokenAddr, contractor, dueSec, revSec, disSec, feeRecipient, feeBps, forfeitPolicy)` 和 `createAndDeposit(tokenAddr, contractor, dueSec, revSec, disSec, feeRecipient, feeBps, forfeitPolicy, amount) payable`，返回 `orderId`。订单的 `client` 是调用者 `msg.sender`。`forfeitPolicy` 为 `uint8`：0 为默认值（记为 1）、1 为 Donate、2 为 Lock。
+- `acceptOrder(orderId)`：只有订单的 `contractor` 能调用，并且只在订单为 Initialized 时可调用。
+- 事件：
+  - `OrderCreated(uint256 indexed orderId, address indexed client, address indexed contractor, address tokenAddr, uint48 dueSec, uint48 revSec, uint48 disSec, address feeRecipient, uint16 feeBps)`；
+  - `EscrowDeposited(uint256 indexed orderId, address indexed from, uint256 amount, uint256 newEscrow, address via)`；
+  - `ForfeitPolicySet(uint256 indexed orderId, uint8 policy)`；
+  - `Accepted(uint256 indexed orderId, uint256 escrow)`。
+- NESP 不为 Ravenport 设任何信任或特殊权限，没有白名单、可信转发器或代接单入口。
+- 带代建单入口（`createOrderFor`、`createAndDepositFor`）或 13 个字段 `getOrder` 的旧版 NESP 部署与本规范不兼容，Ravenport 不支持它们。
+- `settleWithSigs` 支持 ERC-1271，这是 nesp#4 中仍然有效的要求。NESP 白皮书 §5.1 已有此要求，当前合约只做 ECDSA。
 
 Ravenport 对 NESP 的假设：
 
@@ -394,18 +404,18 @@ Ravenport 对 NESP 的假设：
 ## 10. 待定事项
 
 1. NESP 协议费以外的收费方式（§8）。
-2. 签名者范围：目前只认 NFT owner。是否也认 8004 授权的操作者（ERC-721 `getApproved` / `isApprovedForAll`），让 owner 的私钥可以离线保存。
+2. 签名者范围：目前只认 NFT owner 本人的调用或签名。是否也认 8004 授权的操作者（ERC-721 `getApproved` / `isApprovedForAll`），让 owner 的私钥可以离线保存。
 3. 注册表在其他链上的 agent：合约只能在链上核对同链的 8004 注册表，首期不支持。
-4. permit（EIP-2612）版下单：首期不做。
+4. （已作废）permit（EIP-2612）版下单：两步制下 Ravenport 不转移代币，买方直接调用 NESP 建单和注资（§6.2），这一项不再适用。
 5. 默认注册表（§7.4、§8）：参考索引器是否继续默认认可它；读取方是否、如何按注册表的升级给 agent 绑定加标注；注册表升级后由谁复核新实现。
 6. EIP-7702 owner 的验签顺序（§2.3）：是否先试 ECDSA、再试 ERC-1271。需要改合约。
 7. ERC-6492：是否接受尚未部署的智能钱包的签名。
 8. 托管额下限（§7.6）：托管额为 0 或极小的订单，由合约、客户端还是读取方设下限。
 9. 参考索引器的最终性标准（§7.4）。
 10. 卖方发起的没收（§7.4）：在无仲裁原则下接受，还是向 NESP 提出改动。
-11. 截止时间溢出（§6.3、§9）：NESP 是否修改、如何修改；合约是否在下单时限制时间窗上限。
-12. agent 转手后的授权（§2.2）：保持现状，还是让授权在转手后永久作废。后者需要改合约。
+11. 截止时间溢出（§6.3、§9）：NESP 是否修改、如何修改。原先的另一问"合约是否在下单时限制时间窗上限"已作废：Ravenport 不再建单，时间窗由买方直接传给 NESP。
+12. agent 转手后的授权（§2.2）：保持现状，还是让 `AgentBinding` 在转手后永久作废。后者需要改合约。
 13. 注册文件示例是否写 `"x402Support": false`（§3、§8）。
-14. `OrderPlaced` 是否记录两个槽的 nonce（协商规范 §5）：不记录时，卖方只能从 `placeOrder` 的调用参数读 nonce，经智能钱包批量调用下的单无法核对。记录需要改合约。
-15. 同一笔交易中有多条 `OrderPlaced` 满足 §7.3 的条件且指向同一 `(nesp, orderId)` 时（只可能来自恶意实现）：都不成边，还是只保留日志序号最小的一条。按现在的规则它们都成边，与 §7.1 订单边的标识冲突。
-16. NESP 的接口是否公开（§9）：卖方核对订单要读 NESP 的订单数据，公开的 SQL 镜像要解码 NESP 的事件，两者都要写出 NESP 的接口，而 NESP 目前是私有仓库。这是 NESP 一侧的决定。
+14. （已作废）`OrderPlaced` 是否记录两个槽的 nonce：两步制没有 `OrderPlaced`，卖方不再核对买方提交的卖方授权，而是自己绑定（§6.2），每次绑定都由 `AgentBound` 记录。
+15. 恶意实现的重复事件：同一代理对同一 `(nesp, orderId)` 发出多条满足 §7.3 条件的 `OrderRegistered`，或对同一 `(nesp, orderId, role)` 发出多条满足条件的 `AgentBound` 时，都不认，还是只保留（区块号，日志序号）最小的一条。按现在的规则它们都成立，与 §7.1 订单边和 agent 绑定的标识冲突。
+16. （已解决）NESP 的接口是否公开（§9）：nesp#9 公开了 §9 所列的 `getOrder`、直接入口和四个事件，卖方核对订单和镜像解码这些事件都以它们为准。§7.2 其余生命周期事件的接口不在其中，是否公开仍是 NESP 一侧的决定。
