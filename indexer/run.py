@@ -30,6 +30,7 @@ DATASETS = ("honest", "adversarial")
 # Each mutation breaks one rule in the SQL. A mutation the data does not expose would mean the comparison
 # proves nothing about that rule.
 MUTATIONS = {
+    # SPEC §7.4 decoding.
     "lenient_abi_decoding": [
         ("decode.sql", "AS substr(w, 1, (256 - bits) // 4) = repeat('0', (256 - bits) // 4);", "AS true;"),
         ("decode.sql", "WHERE off >= 32 * head_words AND", "WHERE"),
@@ -38,17 +39,39 @@ MUTATIONS = {
     "string_offset_assumed_canonical": [("decode.sql", "u32(word(data, i)) AS off", "32 * head_words AS off")],
     "uint256_high_half_dropped": [("decode.sql", "WHEN substr(w, 1, 32) = repeat('0', 32) THEN", "WHEN true THEN")],
     "upgraded_topic_count_unchecked": [("mirror.sql", "topic1 IS NOT NULL AND topic2 IS NULL AND fits", "topic1 IS NOT NULL AND fits")],
-    "edge_without_client_check": [("mirror.sql", "\n                                         AND c.client = r.client) AS qualifies", ") AS qualifies")],
-    "edge_without_emitter_check": [("mirror.sql", "WHERE c.emitter = r.nesp AND", "WHERE")],
+    "agentbound_topic_count_unchecked": [("mirror.sql", "AND topic3 IS NOT NULL\n  AND has_words(data, 4)", "AND has_words(data, 4)")],
+    "listing_kind_unchecked": [("mirror.sql", "  AND u256(word(data, 0)) IN ('0', '1')\n", "")],
+    "role_unchecked": [("mirror.sql", "  AND u256(word(data, 1)) IN ('0', '1')\n", "")],
+    "zero_identity_registry_kept": [("mirror.sql", "\n  AND addr(tword(topic2)) <> '0x' || repeat('0', 40);", ";")],
+    # SPEC §7.3 edge rule.
+    "edge_nesp_list_unchecked": [("mirror.sql", "EXISTS (SELECT 1 FROM cfg_proxy_nesps n WHERE n.proxy = r.proxy AND n.nesp = r.nesp) AS listed",
+                                  "TRUE AS listed")],
+    "edge_without_client_check": [("mirror.sql", "c.client = r.client AS same_client", "TRUE AS same_client")],
+    "edge_without_emitter_check": [("mirror.sql", "JOIN created c ON c.emitter = r.nesp AND c.order_id", "JOIN created c ON c.order_id")],
+    "edge_registration_before_order_created_kept": [
+        ("mirror.sql", "before(c.block_number, c.log_index, r.block_number, r.log_index) AS earlier", "TRUE AS earlier")],
+    "edge_registration_after_accepted_kept": [
+        ("mirror.sql", "AND before(a.block_number, a.log_index, r.block_number, r.log_index)) AS accepted_before",
+         "AND FALSE) AS accepted_before")],
     "duplicates_all_kept": [("mirror.sql", "qualifies AND survives(rn, n) AS is_edge", "qualifies AS is_edge"),
                             ("mirror.sql", "qualifies AND survives(rn, n) AS is_binding", "qualifies AS is_binding")],
-    "binding_after_accepted_kept": [("mirror.sql", "THEN 'after_accepted' END", "THEN NULL END")],
-    "binding_bad_role_kept": [("mirror.sql", "THEN 'bad_role' END", "THEN NULL END")],
+    # SPEC §7.3 binding rule.
+    "binding_after_accepted_kept": [("mirror.sql", "b.block_number, b.log_index))\n                THEN 'after_accepted' END",
+                                     "b.block_number, b.log_index))\n                THEN NULL END")],
     "binding_before_registration_kept": [("mirror.sql", "THEN 'before_registration' END", "THEN NULL END")],
     "binding_role0_any_transaction": [("mirror.sql", "THEN 'not_in_registration_tx' END", "THEN NULL END")],
     "binding_other_proxy_kept": [("mirror.sql", "THEN 'other_proxy' END", "THEN NULL END")],
     "binding_wallet_unchecked": [("mirror.sql", "THEN 'wallet_mismatch' END", "THEN NULL END")],
+    # SPEC §7.3 implementation tag.
     "tag_from_first_upgrade": [("mirror.sql", "last_value(implementation IGNORE NULLS)", "first_value(implementation IGNORE NULLS)")],
+    "tag_from_any_upgraded": [("mirror.sql", "JOIN cfg_proxies p ON p.proxy = u.proxy AND p.deployment_tx = u.tx_hash",
+                               "JOIN cfg_proxies p ON p.proxy = u.proxy")],
+    "tag_without_timelock": [("mirror.sql", "    UNION ALL SELECT proxy, block_number, log_index, implementation, FALSE FROM timelock_upgrades\n", "")],
+    "timelock_emitter_unchecked": [("mirror.sql", "    JOIN cfg_timelocks t ON contract_address = t.timelock\n", "")],
+    "timelock_target_unchecked": [("mirror.sql", "SELECT target AS proxy,", "SELECT p.proxy AS proxy,"),
+                                  ("mirror.sql", "JOIN cfg_proxies p ON p.proxy = target", "JOIN cfg_proxies p ON true")],
+    "timelock_selector_unchecked": [("mirror.sql", "WHERE substr(calldata, 1, 10) = '0x4f1ef286' AND", "WHERE")],
+    # SPEC §7.2 and §7.3 outputs.
     "lifecycle_joined_on_orderId_only": [("mirror.sql", "e.nesp = l.emitter AND e.order_id", "e.order_id")],
     "listing_owner_roles_swapped": [("mirror.sql", "(e.listing_kind = '0' AND b.role = '1') OR (e.listing_kind = '1' AND b.role = '0')",
                                      "(e.listing_kind = '0' AND b.role = '0') OR (e.listing_kind = '1' AND b.role = '1')")],
@@ -162,7 +185,7 @@ def main():
         entry = results["datasets"][ds] = {"logs": len(logs), "official_proxies": len(cfg["proxies"]), "rules": {}}
         ref, sql = {}, {}
         for rule in schema.DUPLICATE_RULES:
-            ref[rule] = reference.index(logs, cfg["chainId"], cfg["proxies"], nesp_abi, rule)
+            ref[rule] = reference.index(logs, cfg, nesp_abi, rule)
             sql[rule] = mirror.run(data, rule)
             digests = {impl: schema.write_canonical(t, data / impl / rule) for impl, t in (("reference", ref[rule]), ("sql", sql[rule]))}
             d = diff(ref[rule], sql[rule])

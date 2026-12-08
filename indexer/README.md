@@ -1,9 +1,9 @@
-<!-- Follows SPEC.md §7, §9, §10 and specs/spec-contract.md §9 @ c0268bf. The rules live there; change them in the spec. -->
+<!-- Follows SPEC.md §7, §8, §9, §10 and specs/spec-contract.md §9 @ bae54c3. The rules live there; change them in the spec. -->
 # Fact-graph indexer and SQL mirror
 
 This directory holds the reference indexer that SPEC §7.5 requires and a pure-SQL mirror of it. Both read raw logs and compute the SPEC §7 fact graph. A market generator produces the logs on a local anvil, and `run.py` compares the two implementations.
 
-The rules are in SPEC §7.3 and §7.4. SPEC §10 item 15 leaves duplicate events from a malicious implementation open, so both implementations take the rule as a parameter: `reject_all` or `keep_first`.
+The rules are in SPEC §7.3 and §7.4. Both implementations read the reader's SPEC §8 list from `config.json`: each official proxy with its deployment transaction and the NESP deployments listed for it, and the official timelocks. SPEC §10 item 15 leaves duplicate events from a malicious implementation open, so both implementations take the rule as a parameter: `reject_all` or `keep_first`.
 
 ## Run the comparison
 
@@ -28,8 +28,8 @@ To index one dataset with one implementation, run `python indexer/reference.py i
 | `schema.py` | The output tables and their canonical form: JSON lines, rows sorted. Two outputs agree when their files are byte-identical. |
 | `reference.py` | The reference indexer, in Python with eth_abi. |
 | `sql/load.sql`, `sql/decode.sql`, `sql/mirror.sql`, `mirror.py` | The mirror, in DuckDB SQL over a table shaped like Dune's `logs`. It shares no logic with `reference.py`. |
-| `market.py`, `contracts/MarketHelpers.sol` | The market generator. It runs NESPCore and Ravenport on anvil, then installs a malicious implementation by upgrade. It records the expected verdict of every Ravenport log in `expected.json`. |
-| `run.py` | Runs both implementations on both datasets under both rules. It compares their files, checks them against `expected.json`, runs 16 SQL mutations, and runs `leakcheck.py`. |
+| `market.py`, `contracts/MarketHelpers.sol` | The market generator. It runs NESPCore and Ravenport on anvil, then installs a malicious implementation through the timelock. It records the expected verdict of every Ravenport log in `expected.json`. |
+| `run.py` | Runs both implementations on both datasets under both rules. It compares their files, checks them against `expected.json`, runs 27 SQL mutations, and runs `leakcheck.py`. |
 | `leakcheck.py` | Fails when a file under `indexer/` names part of NESP's non-public interface. |
 | `results.json` | Counts, the verdict of every adversarial case, and mutation results from the last run of `run.py`. |
 
@@ -47,9 +47,9 @@ SPEC §9 makes four NESP functions and four events public. No other part of NESP
 `python indexer/run.py` on NESPCore 9a3fd04 and DuckDB 2.0.1 gave these results.
 
 - The two implementations wrote byte-identical files for all 9 tables, on both datasets, under both rules.
-- On the honest dataset, every table matches the generator's ground truth: 13 edges, 18 bindings, 10 listing nodes, and 50 lifecycle facts.
-- On the adversarial dataset, the verdict and implementation tag of all 84 Ravenport logs match the generator's expectations, and so do the 12 malformed logs.
-- Each of the 16 mutations changes the output. A mutation breaks one rule in the SQL, such as dropping the client check or tagging from the first upgrade.
+- On the honest dataset, every table matches the generator's ground truth: 14 edges, 19 bindings, 11 listing nodes, and 65 lifecycle facts.
+- On the adversarial dataset, the verdict and implementation tag of all 93 Ravenport logs match the generator's expectations, and so do the 19 malformed logs.
+- Each of the 27 mutations changes the output. A mutation breaks one rule in the SQL, such as dropping the client check or taking the tag from any `Upgraded`.
 
 Limits:
 
