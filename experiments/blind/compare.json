@@ -1,0 +1,946 @@
+{
+  "ambiguities": [
+    {
+      "blindDivergence": "yes",
+      "id": "AGENT-REGISTRY-STRING-CASE",
+      "notReplayedHere": [
+        "match-numeric-agentId-checksummed-registry"
+      ],
+      "replayedAndDiverged": [],
+      "replayedAndMatched": [
+        "service-checksummed-registry",
+        "service-lowercase-registry",
+        "lowercase-registry-string",
+        "revert-same-agent-different-case"
+      ]
+    },
+    {
+      "blindDivergence": "likely",
+      "id": "SIGNATURE-ACCEPTANCE-RULES",
+      "notReplayedHere": [
+        "contract-account-seller-erc1271"
+      ],
+      "replayedAndDiverged": [],
+      "replayedAndMatched": [
+        "revert-high-s-signature",
+        "revert-v-0-or-1",
+        "revert-7702-owner-ecdsa",
+        "ok-contract-account-owner",
+        "contract-account-signer"
+      ]
+    },
+    {
+      "blindDivergence": "likely",
+      "id": "LISTING-SIGNATURE-WHICH-REGISTRATION",
+      "notReplayedHere": [],
+      "replayedAndDiverged": [],
+      "replayedAndMatched": [
+        "service-checksummed-registry"
+      ]
+    },
+    {
+      "blindDivergence": "edge-case",
+      "id": "SLOT-CHECK-ORDER",
+      "notReplayedHere": [],
+      "replayedAndDiverged": [],
+      "replayedAndMatched": [
+        "revert-client-nonce-used-and-contractor-bad-sig"
+      ]
+    },
+    {
+      "blindDivergence": "edge-case",
+      "id": "ERROR-SIGNATURES",
+      "notReplayedHere": [],
+      "replayedAndDiverged": [],
+      "replayedAndMatched": [
+        "revert-unknown-agent"
+      ]
+    },
+    {
+      "blindDivergence": "no",
+      "id": "AUTHDIGEST-ABI",
+      "notReplayedHere": [],
+      "replayedAndDiverged": [],
+      "replayedAndMatched": [
+        "service-contractor-erc20"
+      ]
+    },
+    {
+      "blindDivergence": "edge-case",
+      "id": "TASKHASH-NULL",
+      "notReplayedHere": [],
+      "replayedAndDiverged": [],
+      "replayedAndMatched": [
+        "service-no-client-agent-no-taskHash"
+      ]
+    },
+    {
+      "blindDivergence": "edge-case",
+      "id": "LISTING-AND-DEAL-DOMAIN-VERSION",
+      "notReplayedHere": [],
+      "replayedAndDiverged": [],
+      "replayedAndMatched": [
+        "service-checksummed-registry",
+        "service-both-agents-taskHash"
+      ]
+    }
+  ],
+  "divergences": [],
+  "meta": {
+    "columns": "contract = the real contract (authDigest, eip712Domain, placeOrder replayed on a proxy at the vector's address); blind = the vector; expected = the vector's hand-written expect block, or a reference computed from the spec text with vm.eip712HashStruct/eip712HashType; n/a = no such column. Addresses are printed EIP-55.",
+    "contract": "src/Ravenport.sol",
+    "harness": "test/blind/BlindVectors.t.sol",
+    "vectors": "experiments/blind/vectors.json",
+    "vectorsSpecSha256": "SPEC.md d655ec19f0724ef7c594946b75580f2b6030ce279459563eff2654a0e6b2cae3, specs/spec-negotiation.md 1dac34f4511f219913e531f6b75507f7e830aea503d45713ab9eaf537ebe8157"
+  },
+  "summary": {
+    "agentOrderAuth": {
+      "checks": 57,
+      "checksMatched": 57,
+      "vectors": 8,
+      "vectorsMatched": 8
+    },
+    "calls": {
+      "checks": 8,
+      "checksMatched": 8,
+      "vectors": 3,
+      "vectorsMatched": 3
+    },
+    "constants": {
+      "checks": 31,
+      "checksMatched": 31,
+      "vectors": 5,
+      "vectorsMatched": 5
+    },
+    "placeOrder": {
+      "checks": 190,
+      "checksMatched": 190,
+      "vectors": 22,
+      "vectorsMatched": 22
+    },
+    "ravenportDeal": {
+      "checks": 110,
+      "checksMatched": 110,
+      "vectors": 5,
+      "vectorsMatched": 5
+    },
+    "ravenportListing": {
+      "checks": 30,
+      "checksMatched": 30,
+      "vectors": 5,
+      "vectorsMatched": 5
+    }
+  },
+  "vectors": [
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "AGENT_ORDER_AUTH_TYPEHASH",
+        "agentOrderAuthEncodeType",
+        "ravenportListingEncodeType",
+        "ravenportListingTypeHash",
+        "ravenportDealEncodeType",
+        "ravenportDealTypeHash",
+        "listingDomainSeparator",
+        "ROLE_CLIENT/ROLE_CONTRACTOR/KIND_SERVICE/KIND_DEMAND"
+      ],
+      "id": "typehashes-and-domain",
+      "kind": "constants",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "placeOrder",
+        "revokeAuth",
+        "nesp",
+        "owner",
+        "usedNonce",
+        "authDigest",
+        "eip712Domain",
+        "isValidSignature",
+        "erc1271MagicValue"
+      ],
+      "id": "selectors",
+      "kind": "constants",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "ErrBadListingKind",
+        "ErrListingOwnerMissing",
+        "ErrSameAgent",
+        "ErrBadAuth",
+        "ErrNonceUsed",
+        "ErrNotAgentOwner",
+        "ErrValueMismatch",
+        "ErrTransferMismatch"
+      ],
+      "id": "errors",
+      "kind": "constants",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "OrderPlaced",
+        "AuthRevoked",
+        "Upgraded",
+        "OwnershipTransferred"
+      ],
+      "id": "events",
+      "kind": "constants",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "namespace",
+        "slot (holds nesp in the proxy)"
+      ],
+      "id": "erc7201",
+      "kind": "constants",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "domain.name",
+        "domain.version",
+        "domainSeparator",
+        "structHash",
+        "digest (authDigest)",
+        "authDigestCalldata (replayed)",
+        "signer (ECDSA over the contract digest)"
+      ],
+      "id": "service-contractor-erc20",
+      "kind": "agentOrderAuth",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "domain.name",
+        "domain.version",
+        "domainSeparator",
+        "structHash",
+        "digest (authDigest)",
+        "authDigestCalldata (replayed)",
+        "signer (ECDSA over the contract digest)"
+      ],
+      "id": "service-client-role0",
+      "kind": "agentOrderAuth",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "domain.name",
+        "domain.version",
+        "domainSeparator",
+        "structHash",
+        "digest (authDigest)",
+        "authDigestCalldata (replayed)",
+        "signer (ECDSA over the contract digest)"
+      ],
+      "id": "agentId-zero",
+      "kind": "agentOrderAuth",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "domain.name",
+        "domain.version",
+        "domainSeparator",
+        "structHash",
+        "digest (authDigest)",
+        "authDigestCalldata (replayed)",
+        "signer (ECDSA over the contract digest)"
+      ],
+      "id": "empty-listing-uri",
+      "kind": "agentOrderAuth",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "domain.name",
+        "domain.version",
+        "domainSeparator",
+        "structHash",
+        "digest (authDigest)",
+        "authDigestCalldata (replayed)",
+        "signer (ECDSA over the contract digest)"
+      ],
+      "id": "max-uint48-windows-max-agentId",
+      "kind": "agentOrderAuth",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "domain.name",
+        "domain.version",
+        "domainSeparator",
+        "structHash",
+        "digest (authDigest)",
+        "authDigestCalldata (replayed)",
+        "signer (ECDSA over the contract digest)"
+      ],
+      "id": "eth-order-zero-windows",
+      "kind": "agentOrderAuth",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "domain.name",
+        "domain.version",
+        "domainSeparator",
+        "structHash",
+        "digest (authDigest)",
+        "authDigestCalldata (replayed)",
+        "signer (ECDSA over the contract digest)"
+      ],
+      "id": "demand-unicode-uri",
+      "kind": "agentOrderAuth",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "domain.name",
+        "domain.version",
+        "domainSeparator",
+        "structHash",
+        "digest (authDigest)",
+        "authDigestCalldata (replayed)",
+        "erc1271.calldata (what the contract asks the owner)",
+        "erc1271.expectedReturn"
+      ],
+      "id": "contract-account-signer",
+      "kind": "agentOrderAuth",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "domain keys",
+        "domain.name",
+        "domain.version",
+        "structHash",
+        "digest",
+        "signer (ECDSA over the reference digest)"
+      ],
+      "id": "service-checksummed-registry",
+      "kind": "ravenportListing",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "domain keys",
+        "domain.name",
+        "domain.version",
+        "structHash",
+        "digest",
+        "signer (ECDSA over the reference digest)"
+      ],
+      "id": "service-lowercase-registry",
+      "kind": "ravenportListing",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "domain keys",
+        "domain.name",
+        "domain.version",
+        "structHash",
+        "digest",
+        "signer (ECDSA over the reference digest)"
+      ],
+      "id": "demand-agentId-zero-empty-uri",
+      "kind": "ravenportListing",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "domain keys",
+        "domain.name",
+        "domain.version",
+        "structHash",
+        "digest",
+        "signer (ECDSA over the reference digest)"
+      ],
+      "id": "max-agentId",
+      "kind": "ravenportListing",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "domain keys",
+        "domain.name",
+        "domain.version",
+        "structHash",
+        "digest",
+        "signer (ECDSA over the reference digest)"
+      ],
+      "id": "empty-agentRegistry",
+      "kind": "ravenportListing",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "deal.offerId",
+        "deal.listingKind",
+        "deal.listingUri",
+        "deal.listingHash",
+        "deal.chainId",
+        "deal.nesp",
+        "deal.tokenAddr",
+        "deal.price",
+        "deal.dueSec",
+        "deal.revSec",
+        "deal.disSec",
+        "deal.client",
+        "deal.contractor",
+        "deal.clientAgentRegistry",
+        "deal.clientAgentId",
+        "deal.contractorAgentRegistry",
+        "deal.contractorAgentId",
+        "deal.taskHash",
+        "deal.expiresAt",
+        "structHash",
+        "digest",
+        "signatures.clientWallet (ECDSA over the reference digest)"
+      ],
+      "id": "service-both-agents-taskHash",
+      "kind": "ravenportDeal",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "deal.offerId",
+        "deal.listingKind",
+        "deal.listingUri",
+        "deal.listingHash",
+        "deal.chainId",
+        "deal.nesp",
+        "deal.tokenAddr",
+        "deal.price",
+        "deal.dueSec",
+        "deal.revSec",
+        "deal.disSec",
+        "deal.client",
+        "deal.contractor",
+        "deal.clientAgentRegistry",
+        "deal.clientAgentId",
+        "deal.contractorAgentRegistry",
+        "deal.contractorAgentId",
+        "deal.taskHash",
+        "deal.expiresAt",
+        "structHash",
+        "digest",
+        "signatures.clientWallet (ECDSA over the reference digest)"
+      ],
+      "id": "service-no-client-agent-no-taskHash",
+      "kind": "ravenportDeal",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "deal.offerId",
+        "deal.listingKind",
+        "deal.listingUri",
+        "deal.listingHash",
+        "deal.chainId",
+        "deal.nesp",
+        "deal.tokenAddr",
+        "deal.price",
+        "deal.dueSec",
+        "deal.revSec",
+        "deal.disSec",
+        "deal.client",
+        "deal.contractor",
+        "deal.clientAgentRegistry",
+        "deal.clientAgentId",
+        "deal.contractorAgentRegistry",
+        "deal.contractorAgentId",
+        "deal.taskHash",
+        "deal.expiresAt",
+        "structHash",
+        "digest",
+        "signatures.clientWallet (ECDSA over the reference digest)"
+      ],
+      "id": "max-values",
+      "kind": "ravenportDeal",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "deal.offerId",
+        "deal.listingKind",
+        "deal.listingUri",
+        "deal.listingHash",
+        "deal.chainId",
+        "deal.nesp",
+        "deal.tokenAddr",
+        "deal.price",
+        "deal.dueSec",
+        "deal.revSec",
+        "deal.disSec",
+        "deal.client",
+        "deal.contractor",
+        "deal.clientAgentRegistry",
+        "deal.clientAgentId",
+        "deal.contractorAgentRegistry",
+        "deal.contractorAgentId",
+        "deal.taskHash",
+        "deal.expiresAt",
+        "structHash",
+        "digest",
+        "signatures.clientWallet (ECDSA over the reference digest)"
+      ],
+      "id": "demand-no-contractor-agent-unicode-uri",
+      "kind": "ravenportDeal",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "deal.offerId",
+        "deal.listingKind",
+        "deal.listingUri",
+        "deal.listingHash",
+        "deal.chainId",
+        "deal.nesp",
+        "deal.tokenAddr",
+        "deal.price",
+        "deal.dueSec",
+        "deal.revSec",
+        "deal.disSec",
+        "deal.client",
+        "deal.contractor",
+        "deal.clientAgentRegistry",
+        "deal.clientAgentId",
+        "deal.contractorAgentRegistry",
+        "deal.contractorAgentId",
+        "deal.taskHash",
+        "deal.expiresAt",
+        "structHash",
+        "digest",
+        "signatures.clientWallet (ECDSA over the reference digest)"
+      ],
+      "id": "lowercase-registry-string",
+      "kind": "ravenportDeal",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "outcome (revert or NESP call)",
+        "nespClient",
+        "consumedNonces",
+        "returned orderId",
+        "nesp order.contractor",
+        "nesp order.tokenAddr",
+        "nesp order.feeRecipient,feeBps",
+        "nesp order.escrow",
+        "OrderPlaced count",
+        "OrderPlaced.address",
+        "OrderPlaced.topic0",
+        "OrderPlaced.orderId",
+        "OrderPlaced.clientAgentId",
+        "OrderPlaced.contractorAgentId",
+        "OrderPlaced.nesp",
+        "OrderPlaced.client",
+        "OrderPlaced.contractor",
+        "OrderPlaced.clientRegistry",
+        "OrderPlaced.contractorRegistry",
+        "OrderPlaced.clientOwner",
+        "OrderPlaced.contractorOwner",
+        "OrderPlaced.listingKind",
+        "OrderPlaced.listingUri",
+        "OrderPlaced.listingHash",
+        "OrderPlaced.data (raw bytes)"
+      ],
+      "id": "ok-service-both-agents-erc20",
+      "kind": "placeOrder",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "outcome (revert or NESP call)",
+        "nespClient",
+        "consumedNonces",
+        "returned orderId",
+        "nesp order.contractor",
+        "nesp order.tokenAddr",
+        "nesp order.feeRecipient,feeBps",
+        "nesp order.escrow",
+        "OrderPlaced count",
+        "OrderPlaced.address",
+        "OrderPlaced.topic0",
+        "OrderPlaced.orderId",
+        "OrderPlaced.clientAgentId",
+        "OrderPlaced.contractorAgentId",
+        "OrderPlaced.nesp",
+        "OrderPlaced.client",
+        "OrderPlaced.contractor",
+        "OrderPlaced.clientRegistry",
+        "OrderPlaced.contractorRegistry",
+        "OrderPlaced.clientOwner",
+        "OrderPlaced.contractorOwner",
+        "OrderPlaced.listingKind",
+        "OrderPlaced.listingUri",
+        "OrderPlaced.listingHash",
+        "OrderPlaced.data (raw bytes)"
+      ],
+      "id": "ok-unfilled-client-slot-with-junk",
+      "kind": "placeOrder",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "outcome (revert or NESP call)",
+        "nespClient",
+        "consumedNonces",
+        "returned orderId",
+        "nesp order.contractor",
+        "nesp order.tokenAddr",
+        "nesp order.feeRecipient,feeBps",
+        "nesp order.escrow",
+        "OrderPlaced count",
+        "OrderPlaced.address",
+        "OrderPlaced.topic0",
+        "OrderPlaced.orderId",
+        "OrderPlaced.clientAgentId",
+        "OrderPlaced.contractorAgentId",
+        "OrderPlaced.nesp",
+        "OrderPlaced.client",
+        "OrderPlaced.contractor",
+        "OrderPlaced.clientRegistry",
+        "OrderPlaced.contractorRegistry",
+        "OrderPlaced.clientOwner",
+        "OrderPlaced.contractorOwner",
+        "OrderPlaced.listingKind",
+        "OrderPlaced.listingUri",
+        "OrderPlaced.listingHash",
+        "OrderPlaced.data (raw bytes)"
+      ],
+      "id": "ok-demand-unfilled-contractor-amount0",
+      "kind": "placeOrder",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "outcome (revert or NESP call)",
+        "nespClient",
+        "consumedNonces",
+        "returned orderId",
+        "nesp order.contractor",
+        "nesp order.tokenAddr",
+        "nesp order.feeRecipient,feeBps",
+        "nesp order.escrow",
+        "OrderPlaced count",
+        "OrderPlaced.address",
+        "OrderPlaced.topic0",
+        "OrderPlaced.orderId",
+        "OrderPlaced.clientAgentId",
+        "OrderPlaced.contractorAgentId",
+        "OrderPlaced.nesp",
+        "OrderPlaced.client",
+        "OrderPlaced.contractor",
+        "OrderPlaced.clientRegistry",
+        "OrderPlaced.contractorRegistry",
+        "OrderPlaced.clientOwner",
+        "OrderPlaced.contractorOwner",
+        "OrderPlaced.listingKind",
+        "OrderPlaced.listingUri",
+        "OrderPlaced.listingHash",
+        "OrderPlaced.data (raw bytes)"
+      ],
+      "id": "ok-eth-order",
+      "kind": "placeOrder",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "outcome (revert or NESP call)",
+        "nespClient",
+        "consumedNonces",
+        "returned orderId",
+        "nesp order.contractor",
+        "nesp order.tokenAddr",
+        "nesp order.feeRecipient,feeBps",
+        "nesp order.escrow",
+        "OrderPlaced count",
+        "OrderPlaced.address",
+        "OrderPlaced.topic0",
+        "OrderPlaced.orderId",
+        "OrderPlaced.clientAgentId",
+        "OrderPlaced.contractorAgentId",
+        "OrderPlaced.nesp",
+        "OrderPlaced.client",
+        "OrderPlaced.contractor",
+        "OrderPlaced.clientRegistry",
+        "OrderPlaced.contractorRegistry",
+        "OrderPlaced.clientOwner",
+        "OrderPlaced.contractorOwner",
+        "OrderPlaced.listingKind",
+        "OrderPlaced.listingUri",
+        "OrderPlaced.listingHash",
+        "OrderPlaced.data (raw bytes)"
+      ],
+      "id": "ok-agentId-zero-filled",
+      "kind": "placeOrder",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "outcome (revert or NESP call)",
+        "nespClient",
+        "consumedNonces",
+        "returned orderId",
+        "nesp order.contractor",
+        "nesp order.tokenAddr",
+        "nesp order.feeRecipient,feeBps",
+        "nesp order.escrow",
+        "OrderPlaced count",
+        "OrderPlaced.address",
+        "OrderPlaced.topic0",
+        "OrderPlaced.orderId",
+        "OrderPlaced.clientAgentId",
+        "OrderPlaced.contractorAgentId",
+        "OrderPlaced.nesp",
+        "OrderPlaced.client",
+        "OrderPlaced.contractor",
+        "OrderPlaced.clientRegistry",
+        "OrderPlaced.contractorRegistry",
+        "OrderPlaced.clientOwner",
+        "OrderPlaced.contractorOwner",
+        "OrderPlaced.listingKind",
+        "OrderPlaced.listingUri",
+        "OrderPlaced.listingHash",
+        "OrderPlaced.data (raw bytes)"
+      ],
+      "id": "ok-contract-account-owner",
+      "kind": "placeOrder",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "outcome (revert or NESP call)",
+        "nespClient",
+        "consumedNonces",
+        "returned orderId",
+        "nesp order.contractor",
+        "nesp order.tokenAddr",
+        "nesp order.feeRecipient,feeBps",
+        "nesp order.escrow",
+        "OrderPlaced count",
+        "OrderPlaced.address",
+        "OrderPlaced.topic0",
+        "OrderPlaced.orderId",
+        "OrderPlaced.clientAgentId",
+        "OrderPlaced.contractorAgentId",
+        "OrderPlaced.nesp",
+        "OrderPlaced.client",
+        "OrderPlaced.contractor",
+        "OrderPlaced.clientRegistry",
+        "OrderPlaced.contractorRegistry",
+        "OrderPlaced.clientOwner",
+        "OrderPlaced.contractorOwner",
+        "OrderPlaced.listingKind",
+        "OrderPlaced.listingUri",
+        "OrderPlaced.listingHash",
+        "OrderPlaced.data (raw bytes)"
+      ],
+      "id": "ok-max-uint48-zero-windows-mix",
+      "kind": "placeOrder",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "outcome (revert or NESP call)"
+      ],
+      "id": "revert-kind-2-also-owner-missing",
+      "kind": "placeOrder",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "outcome (revert or NESP call)"
+      ],
+      "id": "revert-service-without-contractor-slot",
+      "kind": "placeOrder",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "outcome (revert or NESP call)"
+      ],
+      "id": "revert-same-agent-different-case",
+      "kind": "placeOrder",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "outcome (revert or NESP call)"
+      ],
+      "id": "revert-signed-by-wallet-not-owner",
+      "kind": "placeOrder",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "outcome (revert or NESP call)"
+      ],
+      "id": "revert-auth-for-another-client",
+      "kind": "placeOrder",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "outcome (revert or NESP call)"
+      ],
+      "id": "revert-auth-for-another-proxy",
+      "kind": "placeOrder",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "outcome (revert or NESP call)"
+      ],
+      "id": "revert-high-s-signature",
+      "kind": "placeOrder",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "outcome (revert or NESP call)"
+      ],
+      "id": "revert-v-0-or-1",
+      "kind": "placeOrder",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "outcome (revert or NESP call)"
+      ],
+      "id": "revert-7702-owner-ecdsa",
+      "kind": "placeOrder",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "outcome (revert or NESP call)"
+      ],
+      "id": "revert-nonce-used",
+      "kind": "placeOrder",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "outcome (revert or NESP call)"
+      ],
+      "id": "revert-client-nonce-used-and-contractor-bad-sig",
+      "kind": "placeOrder",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "outcome (revert or NESP call)"
+      ],
+      "id": "revert-amount0-with-value",
+      "kind": "placeOrder",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "outcome (revert or NESP call)"
+      ],
+      "id": "revert-erc20-with-value",
+      "kind": "placeOrder",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "outcome (revert or NESP call)"
+      ],
+      "id": "revert-eth-value-short",
+      "kind": "placeOrder",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "outcome (revert or NESP call)"
+      ],
+      "id": "revert-unknown-agent",
+      "kind": "placeOrder",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "call succeeds",
+        "AuthRevoked count",
+        "AuthRevoked.address",
+        "AuthRevoked.topics",
+        "AuthRevoked.data",
+        "usedNonce after revoke"
+      ],
+      "id": "revokeAuth",
+      "kind": "calls",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "call decodes"
+      ],
+      "id": "usedNonce",
+      "kind": "calls",
+      "match": true
+    },
+    {
+      "divergentFields": [],
+      "fieldsChecked": [
+        "returndata"
+      ],
+      "id": "eip712Domain",
+      "kind": "calls",
+      "match": true
+    }
+  ]
+}
