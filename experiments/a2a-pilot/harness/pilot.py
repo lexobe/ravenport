@@ -273,11 +273,16 @@ class Run:
                     return row
         return None
 
-    def inject(self, template: dict, message: dict) -> list[dict]:
-        """POST `message` inside a copy of a logged request's envelope, with fresh A2A ids; the Ravenport answer."""
-        body = json.loads(template["req"])
-        env = copy.deepcopy(body)
-        _replace_ravenport(env, message)
+    def inject(self, template: dict, *messages: dict) -> list[dict]:
+        """POST `messages`, one DataPart each, inside a copy of a logged request's envelope, with fresh A2A ids;
+        the Ravenport answer."""
+        env = json.loads(template["req"])
+        parts = env["params"]["message"]["parts"]
+        at = next(i for i, p in enumerate(parts) if find_ravenport(p))
+        carriers = [copy.deepcopy(parts[at]) for _ in messages]
+        for part, message in zip(carriers, messages):
+            _replace_ravenport(part, message)
+        parts[at:at + 1] = carriers
         env["id"] = str(uuid.uuid4())
         msg = env.get("params", {}).get("message", {})
         if "messageId" in msg:
@@ -812,7 +817,8 @@ def _answered(answer: list[dict]) -> str:
 
 
 def s16_probes(r: Run) -> None:
-    r.begin("S16 probes on the f7a2acf and 9331f7c rules: ids, from, registry form, accepts, the decline oracle")
+    r.begin("S16 probes on the f7a2acf, 9331f7c and bc57626 rules: ids, from, registry form, accepts, the decline "
+            "oracle, supersession, terms.nesp, one message per A2A Message")
     buyer_key, owner_key = r.env["parties"]["buyer"]["walletKey"], r.env["parties"]["seller"]["ownerKey"]
     bid_row = next((row for row in reversed(r.wire_requests("seller"))
                     if any(m.get("type") == "ravenport.offer" for m in find_ravenport(json.loads(row["req"])))), None)
@@ -922,6 +928,7 @@ def s16_probes(r: Run) -> None:
     r.buyer.ctl("policy", maxPrice=str(BUDGET), counterPrice=str(BUDGET))
     bid = r.seller.ctl("bid", agent=r.buyer_ref, price=str(4 * 10**15), expiresIn=600)
     b7 = bid.get("reply")
+    acc = {}
     if r.check("P7 setup: a seller counter for the buyer to accept and a buyer counter for the seller to accept",
                _type(c7) == "ravenport.offer" and _type(b7) == "ravenport.offer", [c7, b7]):
         copy = {"seller": _answered(r.inject(buyer_row, accept_of(c7, r.buyer_ref, buyer_key))),
@@ -937,6 +944,93 @@ def s16_probes(r: Run) -> None:
                 and states == {"sellerCounter": ["deal", "deal"], "buyerCounter": ["deal", "deal"]},
                 {"answerToCopy": copy, "states": states,
                  **{k: {f: a.get(f) for f in ("deal", "reply", "error")} for k, a in acc.items()}})
+
+    # P8-P11 (bc57626). `variant` re-signs a model offer with changes, so every probe offer is valid but for the one
+    # rule under test. Prices are chosen so that each party answers a received offer with a counter: half the
+    # listing price to the seller, above the budget to the buyer (its policy since P7).
+    def variant(base: dict, key: str, *, msg_id: str | None = None, listing: dict | None = None, **terms) -> dict:
+        o = {k: v for k, v in base.items() if k not in ("replyTo", "dealSig")}
+        o.update(id=msg_id or _rand32(), terms={**base["terms"], **terms}, listing={**base["listing"], **(listing or {})})
+        return _signed(o, key)
+
+    def offers(**kw) -> dict:
+        """One probe offer per receiving side: {"seller": (offer, row), "buyer": (offer, row)}."""
+        (s, s_row), (b, b_row) = to_seller(), to_buyer()
+        seller_kw, buyer_kw = kw.pop("seller", {}), kw.pop("buyer", {})
+        return {"seller": (variant(s, buyer_key, price=str(PRICE // 2), **kw, **seller_kw), s_row),
+                "buyer": (variant(b, owner_key, price=str(4 * 10**15), **kw, **buyer_kw), b_row)}
+
+    party = {"seller": r.seller, "buyer": r.buyer}
+
+    # P8, rule 1: an accept that is not "not received" takes its id. In P7 each offerer made the deal on the
+    # runner's copy, then answered the real accept with the same deal; an offer reusing that real accept's id fails
+    # item 2 there. The same offer under a fresh id is the control.
+    if acc:
+        acc_ids = {"seller": (acc["buyerAccepts"].get("accept") or {}).get("id"),
+                   "buyer": (acc["sellerAccepts"].get("accept") or {}).get("id")}
+        reuse = offers(seller={"msg_id": acc_ids["seller"]}, buyer={"msg_id": acc_ids["buyer"]})
+        fresh = offers()
+        views = {side: [_answered(r.inject(reuse[side][1], reuse[side][0])),
+                        _answered(r.inject(fresh[side][1], fresh[side][0]))] for side in party}
+        r.check("P8 an offer reusing the id of an accept answered with the same deal is not received; the same offer "
+                "under a fresh id is answered (negotiation §5 item 2, bc57626)",
+                all(v[0] == "nothing" and v[1] != "nothing" for v in views.values()) and None not in acc_ids.values(),
+                {"answers [reused id, fresh id]": views, "reusedAcceptIds": acc_ids})
+
+    # P9a, rule 2: the same listing is kind, uri and contentHash. An offer that differs from an earlier one only in
+    # listing.contentHash leaves the earlier one valid, whatever the receiver makes of the later one.
+    first = offers()
+    later = {side: variant(first[side][0], key, listing={"contentHash": _rand32()})
+             for side, key in (("seller", buyer_key), ("buyer", owner_key))}
+    views = {side: {"first": _answered(r.inject(first[side][1], first[side][0])),
+                    "otherContentHash": _answered(r.inject(first[side][1], later[side])),
+                    "firstState": party[side].offer_state(first[side][0]["id"])} for side in party}
+    r.check("P9a an offer on the same kind and uri with another contentHash does not supersede the earlier offer "
+            "(negotiation §2, bc57626)",
+            all(v["first"] != "nothing" and v["firstState"] == "valid" for v in views.values()), views)
+    r.check("P9a both answer an offer naming another contentHash of a listing alike",
+            views["seller"]["otherContentHash"] == views["buyer"]["otherContentHash"],
+            {side: v["otherContentHash"] for side, v in views.items()})
+
+    # P9b, rule 2: only an offer actually sent supersedes. The buyer sends an offer, builds a second one on the same
+    # listing without sending it, and the seller accepts the first: a deal on both sides.
+    sent = r.buyer.ctl("offer", agent=r.seller_ref, listingUri=r.uri("svc-eth"), price=str(PRICE // 2), expiresIn=600)
+    a9 = sent.get("offer") or {}
+    built = r.buyer.ctl("offer", agent=r.seller_ref, listingUri=r.uri("svc-eth"), price=str(PRICE // 2),
+                        expiresIn=600, send=False)
+    acc9 = r.seller.ctl("accept", offerId=a9.get("id"))
+    states = {side: party[side].offer_state(a9.get("id")) for side in party}
+    r.check("P9b an offer built but not sent supersedes nothing: the seller's accept of the sent offer makes the "
+            "deal on both sides, no decline (negotiation §2, bc57626)",
+            acc9.get("deal") is True and _type(acc9.get("reply")) != "ravenport.decline"
+            and states == {"seller": "deal", "buyer": "deal"} and (built.get("offer") or {}).get("id") != a9.get("id"),
+            {"states": states, "answerToSent": _answered([sent["reply"]] if sent.get("reply") else []),
+             "builtUnsent": (built.get("offer") or {}).get("id"),
+             "sellerAccepts": {f: acc9.get(f) for f in ("deal", "reply", "error")}})
+
+    # P10, rule 3: terms.nesp must be the listing's settlement.nesp; another one is a format error.
+    nesp = bid0["terms"]["nesp"]
+    elsewhere = f"{nesp.rsplit(':', 1)[0]}:0x{os.urandom(20).hex()}"
+    probe = offers(nesp=elsewhere)
+    views = {side: {"answer": _answered(r.inject(row, o)), "recorded": party[side].offer_state(o["id"])}
+             for side, (o, row) in probe.items()}
+    r.check("P10 an offer whose terms.nesp is not the listing's settlement.nesp is not received: no decline, no "
+            "record (negotiation §3.2, bc57626)",
+            all(v == {"answer": "nothing", "recorded": None} for v in views.values()), {"nesp": elsewhere, **views})
+
+    # P11, rule 4: one A2A Message carrying two valid offers delivers neither; each alone afterwards is answered,
+    # so neither took its id.
+    pair, views = (offers(), offers()), {}
+    for side in party:
+        (o1, row), (o2, _) = pair[0][side], pair[1][side]
+        together = _answered(r.inject(row, o1, o2))
+        recorded = [party[side].offer_state(o["id"]) for o in (o1, o2)]
+        views[side] = {"together": together, "recorded": recorded,
+                       "alone": [_answered(r.inject(row, o)) for o in (o1, o2)]}
+    r.check("P11 a Message with two Ravenport messages delivers neither; each sent alone is answered (negotiation "
+            "§6, bc57626)",
+            all(v["together"] == "nothing" and v["recorded"] == [None, None] and "nothing" not in v["alone"]
+                for v in views.values()), views)
 
 
 def s17_supersession(r: Run) -> None:
