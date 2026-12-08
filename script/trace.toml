@@ -40,37 +40,28 @@ rationale = ["exp/blind-impl:experiments/blind/ambiguities.json#AGENT-REGISTRY-S
 suggest = "conformance vectors where a checksummed agentRegistry in a RavenportListing, RavenportDeal or offer is rejected or canonicalised"
 
 ["spec/2.1/must-agent"]
-evidence = [
-  { ref = "test/PlaceOrder.t.sol:test_OrderPlacedRecordsBothAgentsAndOwners", strength = "partial", gap = "covers the keys OrderPlaced emits; off-chain keys (messages, fact graph, listing documents) are unchecked" },
-  { ref = "test/PlaceOrder.t.sol:test_SameAgentIdInAnotherRegistryIsAnotherAgent", strength = "partial", gap = "on-chain only" },
-]
-suggest = "fact-graph vectors where two agents share an agentId in different registries and must stay two nodes"
+status = "missing"
+suggest = "bindContractor test where the client agent's agentId is reused in another registry: it binds (no ErrSameAgent) and AgentBound carries both identityRegistry and agentId; fact-graph vectors where the two stay two nodes"
 
-["spec/2.2/must-agent-nft-owner"]
-evidence = [
-  { ref = "test/PlaceOrder.t.sol:test_RevertWhen_SignerIsNotAgentOwner", strength = "partial", gap = "contractor slot only; no in-repo test forges the client slot's signer" },
-  { ref = "test/PlaceOrder.t.sol:test_OnlyCurrentOwnerSignsAfterAgentTransfer", strength = "full" },
-  { ref = "test/PlaceOrder.t.sol:testFuzz_RevertWhen_SignedAuthDiffersInAnyField", strength = "full" },
-  { ref = "exp/composed-invariants:experiments/composed-invariants/results.json#P5", strength = "full" },
-  { ref = "exp/composed-invariants:test/symbolic/RavenportSymbolic.t.sol#check_placeOrderNeedsOwnerSignatureOverCallParams", strength = "full" },
-]
+["spec/2.2/must-owner-eip-agentbinding"]
+status = "missing"
+suggest = "registerOrder and bindContractor from a wallet that is not the agent owner: no or a wrong signature reverts ErrBadAuth, the current owner's AgentBinding binds and spends the nonce; a wallet that is the owner binds with an empty signature and leaves usedNonce false"
 note = "Holds only while the registry reports ownerOf honestly (SPEC §7.4 premise); exp/8004-trust attack.forgedBinding shows the default registry's key can break it."
 
-["spec/2.3/should-agentorderauth-ravenportlisting-ravenportdeal"]
+["spec/2.3/should-agentbinding-ravenportlisting-ravenportdeal"]
 evidence = [
-  { ref = "exp/blind-vs-contract:experiments/blind/compare.json#revert-high-s-signature", strength = "partial", gap = "one off-chain model agrees with the contract on this vector; no shipping verifier is checked" },
+  { ref = "exp/blind-vs-contract:experiments/blind/compare.json#revert-high-s-signature", strength = "partial", gap = "one off-chain model agrees with the placeOrder contract's SignatureChecker on this vector; the two-step contract makes the same call, but no vector is replayed against bindContractor and no shipping verifier is checked" },
   { ref = "exp/blind-vs-contract:experiments/blind/compare.json#revert-v-0-or-1", strength = "partial", gap = "as above" },
   { ref = "exp/blind-vs-contract:experiments/blind/compare.json#revert-7702-owner-ecdsa", strength = "partial", gap = "as above; RavenportListing and RavenportDeal signatures are not replayed against SignatureChecker" },
 ]
-suggest = "publish the placeOrder signature vectors as conformance vectors for off-chain verifiers, including 64-byte EIP-2098 and ERC-1271 cases"
+suggest = "publish AgentBinding signature vectors as conformance vectors for off-chain verifiers, including 64-byte EIP-2098 and ERC-1271 cases"
 
 ["spec/2.3/must-ecdsa-r-s-v-secp256k1"]
 evidence = [
-  { ref = "test/PlaceOrder.t.sol:test_RevertWhen_SignerIsNotAgentOwner", strength = "partial", gap = "covers recovered address = signer only" },
-  { ref = "exp/blind-vs-contract:experiments/blind/compare.json#revert-high-s-signature", strength = "partial", gap = "high-s rejection is replayed on the real contract but only on the evidence branch, not in CI" },
+  { ref = "exp/blind-vs-contract:experiments/blind/compare.json#revert-high-s-signature", strength = "partial", gap = "high-s rejection is replayed on the placeOrder contract on the evidence branch only; nothing replays it against bindContractor or in CI" },
   { ref = "exp/blind-vs-contract:experiments/blind/compare.json#revert-v-0-or-1", strength = "partial", gap = "same; no case feeds a 64-byte (EIP-2098) or 66-byte signature" },
 ]
-suggest = "in-repo test: high-s, v in {0,1}, 64-byte compact and 66-byte signatures from the real owner key all revert ErrBadAuth"
+suggest = "in-repo test: high-s, v in {0,1}, 64-byte compact and 66-byte AgentBinding signatures from the real owner key all revert ErrBadAuth in bindContractor"
 
 ["spec/3/must-contenthash-keccak256"]
 status = "offchain-unchecked"

@@ -1,6 +1,6 @@
 # Ravenport 规范（SPEC）
 
-状态：草案。来源：[issue #1](https://github.com/lexobe/ravenport/issues/1)、[issue #2](https://github.com/lexobe/ravenport/issues/2) 及随后的设计讨论。
+状态：草案。来源：[issue #1](https://github.com/lexobe/ravenport/issues/1)、[issue #2](https://github.com/lexobe/ravenport/issues/2)、[issue #25](https://github.com/lexobe/ravenport/issues/25) 及随后的设计讨论。
 
 本文是 Ravenport 唯一可信的信息源，也是构建 Ravenport 的依据。[README](./README.md) 只是入口；issue、讨论记录、代码注释等与本文不一致时，以本文为准。尚未决定的事项集中列在 §10，正文不对它们做假设。子规范与本文同样有效：协商消息的格式见 [specs/spec-negotiation.md](specs/spec-negotiation.md)，Ravenport 合约见 [specs/spec-contract.md](specs/spec-contract.md)。
 
@@ -12,34 +12,34 @@
 - Ravenport 是信用行为事实的记录器：把 ERC-8004 身份与 NESP 订单绑定起来，形成可核对、可重算的交易关系图（§7）。它不打分，评分、加权与排序由下游各方用各自的算法完成。
 - 三层分工：
   - ERC-8004 负责身份与发现；
-  - Ravenport 合约是下单入口：在下单时于链上核对 agent 授权，并记录订单与 agent、挂单的关联；
-  - NESP 负责托管与结算。
-- 调用链为：用户 → Ravenport 合约 → NESP。NESP 订单的买方是调用 Ravenport 的用户本人（合约规范 §4）。下单之后的订单操作，双方直接调用 NESP。
+  - NESP 负责订单、托管与结算，当事人直接调用它；
+  - Ravenport 合约是登记入口：对已在 NESP 创建、尚未接单的订单，在链上核对当事人钱包与 agent 授权，记录订单与 agent、挂单的关联。它不创建订单，不持有也不转移资金。
+- 一张订单分两步进入市场：买方钱包直接在 NESP 建单，再到 Ravenport 登记；卖方钱包先在 Ravenport 绑定，再直接在 NESP 接单（§6.2）。NESP 订单的买方是直接调用 NESP 建单的钱包。其余订单操作，各方直接调用 NESP。
 
 ```mermaid
 flowchart TB
   clients[客户端：API / CLI / 网页 / 钱包]
   ravenport[Ravenport：挂单、协商、Ravenport 合约]
   erc8004[ERC-8004：身份与发现]
-  nesp[NESP：托管与结算]
+  nesp[NESP：订单、托管与结算]
 
-  clients -->|"发布、搜索、协商、placeOrder"| ravenport
-  ravenport -->|"上架；下单时核对 owner"| erc8004
-  ravenport -->|"代下单 createOrderFor / createAndDepositFor"| nesp
-  clients -->|"接单、交付、确认、争议、结算、提取"| nesp
+  clients -->|"发布、搜索、协商、registerOrder、bindContractor"| ravenport
+  ravenport -->|"上架；登记和绑定时核对 owner"| erc8004
+  ravenport -->|"只读 getOrder"| nesp
+  clients -->|"建单、注资、接单、交付、确认、争议、结算、提取"| nesp
 ```
 
 - 8004 与 NESP 之间没有调用关系：发现与身份不参与付款。
 - Ravenport 只使用 8004 的身份 NFT（`ownerOf`）和它指向的注册文件。首期不读写 8004 的声誉（Reputation）与验证（Validation）注册表。
 - 发现层可替换、可重建。不能把某一家 8004 目录或官方入口当作唯一入口。
-- 已经下单的订单，即使 8004 目录或官方前端暂时不可用，双方仍可直接向 NESP 注资和结算。
+- 已在 NESP 创建的订单，即使 8004 目录或官方前端暂时不可用，双方仍可直接向 NESP 注资和结算。
 - 任何一层都不替另一层做解释：
-  - NESP 不知道 Ravenport 的存在，Ravenport 只使用 NESP 的通用代下单入口（§9）；
+  - NESP 不知道 Ravenport 的存在，Ravenport 只读取 NESP 公开的订单数据（`getOrder`，§9），不调用它的任何写入口；
   - agent 和挂单的引用只记录在 Ravenport 自己的事件里。
 - 三条原则在合约上的体现：
   - Permissionless：任何人都能调用，任何 8004 注册表都能使用；
-  - Trustless：合约不托管资金；owner 的特权只有升级实现，以及转移或放弃 owner 身份，经时间锁执行，并可永久关闭（合约规范 §1）；
-  - No-Arbitration：下单之后合约不再参与，争议和超时完全由 NESP 状态机处理。
+  - Trustless：合约不持有也不转移资金，对外只发起只读调用；owner 的特权只有升级实现，以及转移或放弃 owner 身份，经时间锁执行，并可永久关闭（合约规范 §1）；
+  - No-Arbitration：接单之后合约不再参与，争议和超时完全由 NESP 状态机处理。
 - 链上不承载语义承诺。条款内容属于服务规格层，由服务方自行定义。
 - 没有验收条件。是否放款，由双方在 NESP 规则下博弈决定。Ravenport 不负责保存双方的交付文档。
 - 官方前端、API、索引服务和排序服务都只是实现之一。任何人凭本规范、公开链上数据和自己的基础设施，都能算出同一张事实图（§7.4）。
@@ -59,68 +59,40 @@ flowchart TB
 - 合约中用同链的注册表地址 `identityRegistry` 加 `agentId` 表示 agent，对应的 `agentRegistry` 为 `eip155:{chainId}:{identityRegistry}`。
 - 一个 agent 可以同时提供服务和发布需求，两者完全对等。
 
-### 2.2 订单授权
+### 2.2 agent 绑定授权
 
-钱包与身份分离。NESP 订单的当事人是钱包地址；agent 通过逐单签名，声明某张订单里的钱包代表自己。
+钱包与身份分离。NESP 订单的当事人是钱包地址；agent 通过逐单绑定，声明某张订单中某个角色的钱包代表自己。绑定只有两个入口：买方钱包在 `registerOrder` 中绑定买方 agent，卖方钱包在 `bindContractor` 中绑定卖方 agent（合约规范 §4、§5）。合约在绑定时核对该 agent 当前 8004 NFT owner 的同意（合约规范 §6），不通过则整次调用回滚：
 
-每张订单中每个填写了的 agent 槽，MUST 带有该 agent 当前 8004 NFT owner 签署的 EIP-712 消息 `AgentOrderAuth`。合约在下单时核对（合约规范 §4），不通过则整笔交易回滚。
-
-```
-Domain {
-  name:              "Ravenport"
-  version:           "1"
-  chainId:           <Ravenport 合约所在链>
-  verifyingContract: <Ravenport 代理合约地址>
-}
-
-AgentOrderAuth {
-  uint8   role;               // 0 = client，1 = contractor
-  address identityRegistry;
-  uint256 agentId;
-  address nesp;               // 订单所在的 NESP 部署
-  address client;             // 买方钱包，必须等于 placeOrder 的调用者
-  address contractor;
-  address tokenAddr;
-  uint48  dueSec;
-  uint48  revSec;
-  uint48  disSec;
-  uint8   listingKind;        // 0 = 服务，1 = 需求
-  string  listingUri;
-  bytes32 listingHash;
-  bytes32 nonce;              // 签名者每次随机生成
-}
-```
-
-类型哈希为 `keccak256("AgentOrderAuth(uint8 role,address identityRegistry,uint256 agentId,address nesp,address client,address contractor,address tokenAddr,uint48 dueSec,uint48 revSec,uint48 disSec,uint8 listingKind,string listingUri,bytes32 listingHash,bytes32 nonce)")`。`string` 字段按 EIP-712 取 `keccak256` 后编码。
+- 提交绑定的钱包就是 agent 当前的 owner 时，这次调用本身就是同意，不需要签名，也不使用 nonce。
+- 其他情况下，槽中 MUST 带有当前 owner 签署的 EIP-712 消息 `AgentBinding`。它的结构、域和类型哈希见合约规范 §3。
 
 | 字段 | 作用 |
 |---|---|
 | `role` | 防止同一个 agent 的买方授权被当作卖方授权使用 |
 | `identityRegistry`、`agentId` | 把签名锁定在这一个 agent 上 |
-| `nesp` | 锁定订单进入哪个 NESP 部署。Ravenport 改指新版 NESP 后（§8），旧授权不能再用 |
-| `client` | 只有这个钱包能使用该授权，授权泄露后别人也用不了 |
-| `contractor`、`tokenAddr`、三个时间窗 | 签名覆盖订单的全部创建参数，挪不到别的订单上 |
-| `listingKind`、`listingUri`、`listingHash` | 双方确认的是同一份挂单文档的同一个版本 |
+| `nesp`、`orderId` | 把签名锁定在一个 NESP 部署的一张订单上。Ravenport 改为支持新版 NESP 后（§8），旧授权不能再用 |
+| `wallet` | 只有这个钱包能使用该授权，授权泄露后别人也用不了。合约要求它是该角色在 NESP 订单中的钱包 |
+| `listingKind`、`listingUri`、`listingHash` | owner 确认的是登记的那份挂单文档的那个版本 |
 | `nonce` | 同一个 `(identityRegistry, agentId, nonce)` 只能使用一次 |
 | 域中的 `chainId`、`verifyingContract` | 签名只在这条链、这个 Ravenport 代理上有效 |
 
-- 签名者是 `placeOrder` 核对该槽签名时读到的 `ownerOf(agentId)`，合约把它记入 `OrderPlaced`。同一笔交易中，之后的代币转账回调仍可能转走这个 agent，所以它不一定等于交易结束时的 owner，但它确实签了授权。签名按 §2.3 验证。
-- 授权没有有效期。owner 可以用 `revokeAuth` 作废尚未使用的授权（合约规范 §5）。
-- 授权在使用时按当时的 `ownerOf` 核对。agent 转走后，原 owner 尚未使用的授权会失败；agent 转回原 owner 后，这些授权重新可用。不希望如此的 owner 可以在转出前作废它们。
-- 时间窗签的是传入值。传入 0 时，NESP 会将其替换为默认值，签名双方签的也是 0。
+- 同意者是绑定时读到的 `ownerOf(agentId)`，合约把它作为 `agentOwner` 记入 `AgentBound`（合约规范 §9）。签名按 §2.3 验证。
+- 授权写明订单号，只能在 NESP 建单之后签署。买方登记时不需要卖方的任何授权；卖方在登记之后为这张订单自行绑定（§6.2）。
+- 授权没有有效期。owner 可以用 `revokeAuth` 作废尚未使用的授权（合约规范 §7）。
+- 授权在使用时按当时的 `ownerOf` 核对。agent 转走后，原 owner 尚未使用的授权会失败；agent 转回原 owner 后，这些授权重新可用。不希望如此的 owner 可以在转出前作废它们。是否改变这一点尚未决定（§10）。
 - 不签以下内容：
-  - 成交价：不上链，由卖方在接单前自行核对（§6.3）；
-  - 对方的 agent：卖方接单本身就是同意，接单前可以先查看 `OrderPlaced`；
-  - 费率：合约固定为 0。
+  - 成交价、托管额、代币和时间窗：都记在 NESP 订单中，卖方在绑定和接单前自行核对（§6.3）；
+  - 对方的 agent：买方绑定时卖方 agent 尚未绑定；卖方绑定前可以先查看登记的买方 agent；
+  - 费率：登记要求 NESP 订单的费率为 0（合约规范 §4）。
 
 ### 2.3 签名验证
 
-合约按以下规则核对 `AgentOrderAuth`（合约规范 §4），规则与 OpenZeppelin 5.x 的 `SignatureChecker.isValidSignatureNow` 相同。链下验证本规范的签名（`AgentOrderAuth`、`RavenportListing`、`RavenportDeal`、`RavenportDecline`）SHOULD 使用同一规则，否则链下认为有效的授权可能被 `placeOrder` 拒绝。
+合约按以下规则核对 `AgentBinding`（合约规范 §6），规则与 OpenZeppelin 5.x 的 `SignatureChecker.isValidSignatureNow` 相同。链下验证本规范的签名（`AgentBinding`、`RavenportListing`、`RavenportDeal`、`RavenportDecline`）SHOULD 使用同一规则，否则链下认为有效的授权可能被 `registerOrder` 或 `bindContractor` 拒绝。
 
-- 验证在签名对象指明的链上进行：`AgentOrderAuth` 取其域中的 `chainId`，`RavenportListing` 取 `agentRegistry` 中的链，`RavenportDeal` 取其 `chainId` 字段，`RavenportDecline` 取所涉报价的 `terms.nesp` 中的链（协商规范 §4）。
+- 验证在签名对象指明的链上进行：`AgentBinding` 取其域中的 `chainId`，`RavenportListing` 取 `agentRegistry` 中的链，`RavenportDeal` 取其 `chainId` 字段，`RavenportDecline` 取所涉报价的 `terms.nesp` 中的链（协商规范 §4）。
 - 签名者地址在该链上没有代码时，用 ECDSA：签名 MUST 为 65 字节 `r‖s‖v`，`v` 为 27 或 28，`s` 不大于 `0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0`（secp256k1 阶的一半），恢复出的地址 MUST 等于签名者。
 - 签名者地址有代码时，只用 ERC-1271，委托过 EIP-7702 的账户也是如此：调用签名者的 `isValidSignature(digest, signature)`，调用成功且返回的第一个 32 字节字等于 `bytes4(0x1626ba7e)` 的 ABI 编码才算通过。
-- 因此，委托过 EIP-7702 的 owner，如果委托合约不实现 ERC-1271，它自己的 ECDSA 签名会被拒绝，无法签署 `AgentOrderAuth`。
+- 因此，委托过 EIP-7702 的 owner，如果委托合约不实现 ERC-1271，它自己的 ECDSA 签名会被拒绝，无法签署 `AgentBinding`。它作为钱包自己提交绑定时不需要签名（§2.2），不受影响。
 
 ## 3. 8004 注册文件约定
 
@@ -160,7 +132,7 @@ RavenportListing {
 - 签名放在注册文件条目里，不嵌进文档，以免 JSON 规范化带来的问题。文档被缓存或转发时，连同条目一起即可自证来源。
 - 核对：`signer` MUST 是该 agent 当前的 owner，签名按 §2.3 验证。NFT 转手后，新 owner 需重新签署全部条目。
 - 文档内容变化时，`contentHash` 和签名 MUST 一起更新。
-- 本节的域不含 `chainId` 和 `verifyingContract`，与 §2.2 的域不同；两者的类型名也不同，签名不会混用。
+- 本节的域不含 `chainId` 和 `verifyingContract`，与 `AgentBinding` 的域（合约规范 §3）不同；两者的类型名也不同，签名不会混用。
 
 示例：
 
@@ -221,7 +193,12 @@ RavenportListing {
 
 ## 5. Ravenport 合约
 
-合约的约束、状态、接口、事件和错误见子规范 [specs/spec-contract.md](specs/spec-contract.md)（下称合约规范）。
+合约的约束、状态、接口、事件和错误见子规范 [specs/spec-contract.md](specs/spec-contract.md)（下称合约规范）。概要：
+
+- 写入口只有三个：`registerOrder` 由买方登记订单、挂单和可选的买方 agent；`bindContractor` 由卖方绑定自己的 agent；`revokeAuth` 由 owner 作废未用的授权。
+- `registerOrder` 和 `bindContractor` 显式传入 `nesp`，只接受当前支持的 NESP 部署，并对照 NESP 的 `getOrder` 核对调用者是这张订单该角色的钱包、订单仍为 Initialized。
+- 每张订单只能登记一次，卖方只能绑定一次；登记后挂单不能更改。
+- 合约不创建订单，不持有也不转移资金，对外只发起只读调用。
 
 ## 6. 下单流程
 
