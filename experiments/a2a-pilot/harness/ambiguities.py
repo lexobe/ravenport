@@ -24,11 +24,14 @@ TOPICS = [
                "seller would have honoured.",
      "evidence": ["supersedes the first on both sides", "no deal on the superseded counter"]},
     {"topic": "supersession: what is the same listing, and does an unsent offer supersede",
-     "seller": ["supersede-listing-identity"], "buyer": ["supersession-scope"], "differ": "yes",
-     "how": "The seller takes a listing as (kind, uri); the buyer as the full ListingRef with contentHash, and "
-            "counts an offer built but not sent. After a listing document changes, a new offer on it supersedes "
-            "the old one for the seller only. Not exercised: no listing changed during the run.",
-     "evidence": []},
+     "seller": ["supersede-listing-identity"], "buyer": ["supersession-scope"], "differ": "resolved",
+     "how": "bc57626: the same listing is equal kind, uri and contentHash, and only an offer actually sent "
+            "supersedes.",
+     "before": "The seller compared (kind, uri); the buyer counted an offer built but not sent. On the 9331f7c "
+               "parties, P9a: an offer on another contentHash expired the earlier offer at the seller, not at the "
+               "buyer; P9b: after building an unsent offer the buyer held its sent offer expired and declined the "
+               "seller's accept of it.",
+     "evidence": ["P9a an offer on the same kind", "P9b"]},
     {"topic": "which ids a message takes",
      "seller": ["which-ids-are-used", "replayed-offer-silence"], "buyer": ["seen-id-scope"], "differ": "resolved",
      "how": "f7a2acf: only sent messages and messages that passed every check take an id, so a forged copy sent "
@@ -49,18 +52,19 @@ TOPICS = [
      "evidence": ["a replayed accept of an expired offer", "a replayed accept that made a deal", "P6 the real accept",
                   "P7 a valid accept copied"]},
     {"topic": "which accepted ids block a later offer with the same id",
-     "seller": ["deal-accept-id"], "buyer": ["accept-id-taken", "deal-record-first-accept"], "differ": "yes",
-     "how": "9331f7c says an accept's id does not matter for accepts but not whether an accept takes its id for "
-            "later offers (§5 item 2). The seller lets only the accept that made the deal take its id; the buyer "
-            "lets every validly signed accept of its offer take one (deal, same deal, or declined). A later offer "
-            "reusing the id of a declined or repeated accept is received by the seller and not by the buyer. Not "
-            "exercised. The buyer's deal record keeps the first of several valid accepts.",
-     "evidence": []},
+     "seller": ["deal-accept-id"], "buyer": ["accept-id-taken", "deal-record-first-accept"], "differ": "resolved",
+     "how": "bc57626: every accept not treated as not received takes its id (deal, same deal, or declined), so a "
+            "later offer reusing it fails item 2. The buyer's deal record keeps the first of several valid "
+            "accepts.",
+     "before": "The seller let only the accept that made the deal take its id. On the 9331f7c parties, P8: the "
+               "seller countered an offer reusing the id of an accept it had answered with the same deal; the "
+               "buyer stayed silent.",
+     "evidence": ["P8"]},
     {"topic": "negotiation §8's verification list against §5",
-     "seller": [], "buyer": ["verification-list-vs-accept-rule"], "differ": "one-sided",
-     "how": "§8 still tells implementations to reject accepts with a repeated id or of an expired offer, which "
-            "9331f7c's §5 no longer does (the id does not matter; an expired offer's accept gets a decline). The "
-            "buyer follows §5 and reads §8's 拒绝 as refusing to act. A spec inconsistency to reconcile.",
+     "seller": [], "buyer": ["verification-list-vs-accept-rule"], "differ": "resolved",
+     "how": "bc57626: §8 restates §5.",
+     "before": "§8 told implementations to reject accepts with a repeated id or of an expired offer, against "
+               "9331f7c's §5. The buyer followed §5; the seller had no entry.",
      "evidence": []},
     {"topic": "an accept undone by a later decline",
      "seller": ["offer-after-our-accept-is-declined"], "buyer": ["late-decline-of-accept-in-response"],
@@ -82,19 +86,40 @@ TOPICS = [
                "it; the three digests (buyer, seller, runner) split three ways. Probe P3 failed on the old base.",
      "evidence": ["P3 a checksummed agentRegistry"]},
     {"topic": "an offer on another NESP, or not naming the receiver",
-     "seller": ["official-nesp"], "buyer": ["offer-not-addressed-to-me"], "differ": "yes",
-     "how": "The seller declines an offer on another NESP by policy; the buyer treats it as a format failure and "
-            "stays silent. Not exercised: all traffic used one NESP.",
-     "evidence": []},
+     "seller": ["official-nesp"], "buyer": ["offer-not-addressed-to-me", "terms-nesp-vs-listing"],
+     "differ": "resolved",
+     "how": "bc57626: terms.nesp must equal the listing's settlement.nesp, else the offer is a format error: not "
+            "received, no decline. The rest of the buyer's offer-not-addressed-to-me (its wallet not in the "
+            "terms) is a choice only the buyer faces.",
+     "before": "The seller declined an offer on another NESP by policy; the buyer stayed silent. On the 9331f7c "
+               "parties, P10: the seller sent a decline and recorded the offer, the buyer did neither.",
+     "evidence": ["P10"]},
+    {"topic": "which listing document terms.nesp is checked against",
+     "seller": ["listing-nesp-source"], "buyer": ["listing-document-for-nesp-check"], "differ": "yes",
+     "how": "For its own listing each reads the document it publishes, whatever contentHash the offer names. For a "
+            "counterparty's listing the seller uses the settlement.nesp of its own bid on exactly that ListingRef "
+            "and fetches nothing; the buyer fetches the document at the uri when the counter arrives and treats an "
+            "unreadable one as not received. They part only when a counterparty's listing changes its NESP "
+            "between versions or cannot be fetched. Not exercised: every listing settles on one NESP and stayed "
+            "reachable.",
+     "evidence": ["P10"]},
+    {"topic": "when an offer counts as sent",
+     "seller": ["offer-delivered"], "buyer": ["offer-sent-moment"], "differ": "yes",
+     "how": "Both count a counter as sent when it goes into their response, and a request's offer once the "
+            "request is answered. The seller takes any HTTP response as an answer, the buyer only an A2A result, "
+            "so an HTTP error or a JSON-RPC error makes the offer sent for the seller and unsent for the buyer. "
+            "Not exercised: no delivery failed.",
+     "evidence": ["P9b"]},
     {"topic": "offers against a listing, and 0 windows",
      "seller": ["offer-matches-listing", "zero-window-listing-offer", "zero-window-demand-bid"],
      "buyer": ["bid-terms-vs-demand", "listing-check-scope", "accept-checks-on-counter", "zero-window-listing-offer"],
      "differ": "no",
      "how": "Both require the exact ListingRef, token and windows of the listing and decline a mismatch; only the "
             "price is negotiated. Neither signs terms with a 0 window: the buyer refuses to offer on svc-erc20, "
-            "the seller stays silent on a 0-window offer and refuses to bid on a 0-window demand.",
+            "the seller stays silent on a 0-window offer and refuses to bid on a 0-window demand. Both decline an "
+            "offer naming another contentHash of their listing (P9a).",
      "evidence": ["no deal on svc-erc20", "0 windows as not received", "seller counters at the listing price",
-                  "buyer counters the bid at its budget"]},
+                  "buyer counters the bid at its budget", "P9a both answer"]},
     {"topic": "which deal an order answers when no notice names it",
      "seller": ["order-to-deal-without-notice", "earliest-deal-clock", "task-hash-differs"],
      "buyer": ["order-to-deal-link", "unnotified-order-mapping", "task-hash"], "differ": "resolved",
@@ -150,9 +175,18 @@ TOPICS = [
             "control contract writes it.",
      "evidence": ["found svc-erc20-timed in the seller's registration file", "buyer counters the bid at its budget"]},
     {"topic": "DataParts per A2A Message",
-     "seller": ["datapart-recognition"], "buyer": ["datapart-form"], "differ": "yes",
-     "how": "The seller processes every Ravenport DataPart in a Message, the buyer only the first. Both send one "
-            "per Message, so it was not exercised.",
+     "seller": ["datapart-recognition"], "buyer": ["datapart-form"], "differ": "resolved",
+     "how": "bc57626: an A2A Message carries at most one Ravenport message; with several, none is received.",
+     "before": "The seller processed every Ravenport DataPart, the buyer only the first. On the 9331f7c parties, "
+               "P11: the seller countered both offers of one Message, the buyer the first; each offer a party had "
+               "processed then got silence when sent alone.",
+     "evidence": ["P11"]},
+    {"topic": "what counts as a Ravenport message in one A2A Message",
+     "seller": ["ravenport-message-count"], "buyer": ["one-message-count"], "differ": "yes",
+     "how": "The seller counts every DataPart whose data.type starts with ravenport., unknown types included; the "
+            "buyer counts only the four types of negotiation §3. A Message carrying a valid offer and a DataPart "
+            "of an unknown ravenport.* type delivers nothing to the seller and the offer to the buyer. Not "
+            "exercised.",
      "evidence": []},
     {"topic": "accepts of an unknown offer and declines of an unknown target",
      "seller": ["decline-signer-without-offer"], "buyer": ["decline-unknown-accept", "decline-type-of-unknown-target"],
