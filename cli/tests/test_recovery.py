@@ -210,8 +210,7 @@ def test_reorg_that_hands_the_order_id_to_another_client(env):
     order_id = setup_order(env)
     other = env.addr["other"]
     data = CREATE_ORDER.calldata("0x" + "00" * 20, env.addr["contractor"], 0, 0, 0, "0x" + "00" * 20, 0, 0)
-    raw, _ = sign_tx(env.keys["other"], env.chain_id, 0, env.nesp, data, 0, 500_000,
-                     int(env.rpc("eth_gasPrice"), 16) * 2)
+    raw, _ = sign_tx(env.keys["other"], env.chain_id, 0, env.nesp, data, 0, 500_000, *env.rpc.fees())
     try:
         env.rpc("anvil_reorg", 1, [[raw, 0]])
     except RpcError as e:

@@ -127,15 +127,22 @@ class Rpc:
         return self("eth_getLogs", {"address": address_, "topics": topics, "fromBlock": hex(from_block),
                                     "toBlock": "latest"})
 
+    def fees(self) -> tuple[int, int]:
+        """(maxFeePerGas, maxPriorityFeePerGas). Paying the suggested tip, not a multiple of eth_gasPrice, keeps
+        the price from feeding on our own past tips; twice the base fee covers its rise over a few blocks."""
+        base = int(self("eth_getBlockByNumber", "latest", False)["baseFeePerGas"], 16)
+        tip = int(self("eth_maxPriorityFeePerGas"), 16)
+        return 2 * base + tip, tip
+
     def timestamp(self) -> int:
         return int(self("eth_getBlockByNumber", "latest", False)["timestamp"], 16)
 
 
-def sign_tx(key: str, chain_id: int, nonce: int, to: str, data: bytes, value: int, gas: int, gas_price: int):
-    """A legacy EIP-155 transaction signed locally. Returns (raw hex, hash hex)."""
+def sign_tx(key: str, chain_id: int, nonce: int, to: str, data: bytes, value: int, gas: int, max_fee: int, tip: int):
+    """An EIP-1559 transaction signed locally. Returns (raw hex, hash hex)."""
     signed = Account.sign_transaction({
-        "chainId": chain_id, "nonce": nonce, "to": _checksum(to), "data": data,
-        "value": value, "gas": gas, "gasPrice": gas_price}, key)
+        "type": 2, "chainId": chain_id, "nonce": nonce, "to": _checksum(to), "data": data, "value": value,
+        "gas": gas, "maxFeePerGas": max_fee, "maxPriorityFeePerGas": tip}, key)
     return "0x" + bytes(signed.raw_transaction).hex(), "0x" + bytes(signed.hash).hex()
 
 

@@ -126,7 +126,7 @@ def cmd_bind(ctx: Ctx, a) -> int:
 
 def cmd_accept(ctx: Ctx, a) -> int:
     j = _order_journal(ctx, "contractor", a.order_id)
-    j.goals["accept"] = {"noAgent": a.no_agent}
+    j.goals["accept"] = {"noAgent": a.no_agent, "agent": str(Agent.parse(a.agent)) if a.agent else None}
     j.save()
     return _finish(ctx, j, "accept")
 
@@ -210,8 +210,29 @@ def cmd_status(ctx: Ctx, a) -> int:
     note = compensation(f) if f.order.exists and f.accepted_block is None and f.order.state == 0 else ""
     out = {"order": {"chainId": ctx.chain_id, "nesp": ctx.nesp, "orderId": order_id},
            "nespState": STATES[f.order.state] if f.order.exists else None, "situation": situation(f),
-           "ifAbandoned": note, "rows": [list(r) for r in rows], "journals": [_journal_line(ctx, j) for j in mine]}
+           "ifAbandoned": note, "rows": [list(r) for r in rows], "facts": _facts_json(f),
+           "journals": [_journal_line(ctx, j) for j in mine]}
     return _print_status(out, a.json)
+
+
+def _facts_json(f) -> dict:
+    """The chain facts a party checks against its deal (SPEC §6.3, negotiation §5), as data rather than prose."""
+    o = f.order
+    bound = lambda b: None if b is None else {"agent": str(b.agent), "agentOwner": b.agent_owner,
+                                              "wallet": b.wallet, "tx": b.tx, "block": b.block}
+    return {
+        "nespOrder": None if not o.exists else {
+            "client": o.client, "contractor": o.contractor, "token": o.token, "escrow": str(o.escrow),
+            "dueSec": o.due_sec, "revSec": o.rev_sec, "disSec": o.dis_sec, "feeRecipient": o.fee_recipient,
+            "feeBps": o.fee_bps, "forfeitPolicy": o.forfeit_policy},
+        "registered": f.registration.registered,
+        "listing": None if f.listing is None else {"kind": f.listing.kind, "uri": f.listing.uri,
+                                                   "contentHash": "0x" + f.listing.content_hash.hex()},
+        "registeredTx": f.registered_tx,
+        "clientBinding": bound(f.client_bound),
+        "contractorBinding": bound(f.contractor_bound),
+        "acceptedBlock": f.accepted_block,
+    }
 
 
 def _print_status(out: dict, as_json: bool) -> int:
@@ -305,6 +326,7 @@ def _parser() -> argparse.ArgumentParser:
     p = contractor.add_parser("accept", parents=[common])
     p.add_argument("--order-id", type=int, required=True)
     p.add_argument("--no-agent", action="store_true", help="accept without a contractor binding")
+    p.add_argument("--agent", help="REGISTRY:ID the binding must name; without it any binding counts, since only this wallet can bind")
     p.set_defaults(fn=cmd_accept)
 
     owner = roles.add_parser("owner").add_subparsers(dest="cmd", required=True)

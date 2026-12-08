@@ -7,8 +7,8 @@ functions of the facts, so a retry decides from the chain as it is, never from w
 from dataclasses import dataclass
 
 from .chain import ZERO_ADDR, Rpc, word
-from .contracts import (ACCEPTED, AGENT_BOUND, EXECUTING, GET_ORDER, INITIALIZED, KINDS, ORDER_REGISTERED,
-                        REGISTRATION, REVIEWING, ROLE_CLIENT, ROLE_CONTRACTOR, STATES, Agent, Listing, Order, OrderKey,
+from .contracts import (ACCEPTED, AGENT_BOUND, GET_ORDER, INITIALIZED, KINDS, ORDER_REGISTERED,
+                        REGISTRATION, ROLE_CLIENT, ROLE_CONTRACTOR, STATES, Agent, Listing, Order, OrderKey,
                         Registration)
 
 
@@ -128,7 +128,7 @@ def bind_verdict(f: Facts, me: str, agent: Agent, listing: Listing | None) -> Ve
     return GO
 
 
-def accept_verdict(f: Facts, me: str, no_agent: bool) -> Verdict:
+def accept_verdict(f: Facts, me: str, no_agent: bool, agent: Agent | None = None) -> Verdict:
     if (v := _party(f, me, "contractor")) is not None:
         return v
     if f.accepted_block is not None:
@@ -140,9 +140,14 @@ def accept_verdict(f: Facts, me: str, no_agent: bool) -> Verdict:
     if not f.registration.registered:
         return Verdict("waiting", f"order {f.key.order_id} is not registered on Ravenport; a market contractor "
                                   "does not accept before the client registers it (client register)")
-    if f.contractor_bound is None and not no_agent:
+    b = f.contractor_bound
+    if b is None and not no_agent:
         return Verdict("refused", "bind your agent first (contractor bind): a binding is possible only before "
                                   "acceptance. To accept without an agent, pass --no-agent")
+    if b is not None and agent is not None and (b.agent != agent or b.wallet != me):
+        return Verdict("refused", f"the contractor binding on order {f.key.order_id} is agent {b.agent} from "
+                                  f"wallet {b.wallet}, not agent {agent} from this wallet; SPEC §6.3 requires "
+                                  "this side's own binding before acceptance")
     return GO
 
 

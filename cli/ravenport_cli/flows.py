@@ -123,8 +123,7 @@ def send_new(ctx: Ctx, j: Journal, step: str, to: str, data: bytes, value: int =
     except RpcError as e:
         raise Stop("refused", f"{step} would revert: {revert_name(e.data, RAVENPORT_ERRORS)}") from None
     nonce = ctx.rpc.nonce(ctx.account, "pending")
-    gas_price = int(ctx.rpc("eth_gasPrice"), 16) * 2
-    raw, tx_hash = sign_tx(ctx.key, ctx.chain_id, nonce, to, data, value, gas * 13 // 10, gas_price)
+    raw, tx_hash = sign_tx(ctx.key, ctx.chain_id, nonce, to, data, value, gas * 13 // 10, *ctx.rpc.fees())
     tx = Tx(step, tx_hash, raw, nonce)
     j.txs.append(tx)
     j.save()
@@ -280,9 +279,11 @@ def ensure_bind(ctx: Ctx, j: Journal) -> str:
 
 def ensure_accept(ctx: Ctx, j: Journal) -> str:
     no_agent = j.goals["accept"].get("noAgent", False)
+    expected = j.goals["accept"].get("agent")
+    agent = Agent.parse(expected) if expected else None
 
     def decide(f, key):
-        v = accept_verdict(f, ctx.account, no_agent)
+        v = accept_verdict(f, ctx.account, no_agent, agent)
         return v if v.kind != "go" else (ctx.nesp, ACCEPT_ORDER.calldata(key.order_id))
 
     return _ravenport_step(ctx, j, "accept", decide)

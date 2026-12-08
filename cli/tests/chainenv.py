@@ -104,7 +104,7 @@ class Env:
                                                "gas": gas, "gasPrice": int(self.rpc("eth_gasPrice"), 16) * 2}, key)
             raw = "0x" + bytes(signed.raw_transaction).hex()
         else:
-            raw, _ = sign_tx(key, self.chain_id, nonce, to, data, value, gas, int(self.rpc("eth_gasPrice"), 16) * 2)
+            raw, _ = sign_tx(key, self.chain_id, nonce, to, data, value, gas, *self.rpc.fees())
         h = self.rpc("eth_sendRawTransaction", raw)
         receipt = self.rpc("eth_getTransactionReceipt", h)
         if receipt is None:

@@ -82,3 +82,29 @@ def test_owner_key_signs_the_client_binding_and_keys_stay_out_of_the_journal(env
     journal = "".join(p.read_text() for p in env.state_dir("client").rglob("*.json"))
     for key in env.keys.values():
         assert key.removeprefix("0x") not in journal
+
+
+def test_fees_do_not_feed_on_the_clis_own_tips(env):
+    start = int(env.rpc("eth_gasPrice"), 16)
+    for i in range(8):
+        assert env.cli("client", *create_args(env, f"burst-{i}")).returncode == 0
+
+    assert int(env.rpc("eth_gasPrice"), 16) <= 2 * start
+
+
+def test_accept_refuses_a_binding_of_another_agent_and_status_json_carries_the_order(env):
+    assert env.cli("client", *create_args(env, "job")).returncode == 0
+    order_id = str(status(env, "client", "--intent", "job")["order"]["orderId"])
+    assert env.cli("client", "client", "register", "--intent", "job", *LISTING).returncode == 0
+    assert env.cli("contractor", "contractor", "bind", "--order-id", order_id, "--agent", env.agent(2)).returncode == 0
+
+    wrong = env.cli("contractor", "contractor", "accept", "--order-id", order_id, "--agent", env.agent(3))
+    st = status(env, "contractor", "--order-id", order_id)
+
+    assert wrong.returncode == 2 and "SPEC §6.3" in wrong.stdout
+    assert not env.logs(env.nesp, ACCEPTED)
+    facts = st["facts"]
+    assert facts["nespOrder"]["contractor"] == env.addr["contractor"] and facts["nespOrder"]["feeBps"] == 0
+    assert facts["contractorBinding"]["agent"] == env.agent(2) and facts["clientBinding"] is None
+    assert facts["listing"]["uri"] == LISTING[3]
+    assert env.cli("contractor", "contractor", "accept", "--order-id", order_id).returncode == 0
