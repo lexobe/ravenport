@@ -1,0 +1,5139 @@
+{
+ "seller": {
+  "role": "seller",
+  "agent": {
+   "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+   "agentId": "1"
+  },
+  "wallet": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+  "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+  "ravenport": "0xdc64a140aa3e981100a9beca4e685f962f0cf6c9",
+  "policy": {
+   "minPrice": "1000000000000000",
+   "counterPrice": "1000000000000000",
+   "counterExpiresIn": 60
+  },
+  "listing": {
+   "kind": 0,
+   "uri": "http://127.0.0.1:8711/listing/service.json",
+   "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+  },
+  "offers": [
+   {
+    "id": "0xe0449062ad05a3d2df5770bf86b1b14873ab3916bdb112cc431ae11325d07974",
+    "dir": "received",
+    "replyTo": null,
+    "counterparty": [
+     "agent",
+     "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     0
+    ],
+    "price": "1000000000000000",
+    "expiresAt": 1796705977,
+    "state": "accepted",
+    "message": {
+     "type": "ravenport.offer",
+     "id": "0xe0449062ad05a3d2df5770bf86b1b14873ab3916bdb112cc431ae11325d07974",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705977,
+     "dealSig": "0x5e27232d58f53efe7ff506e9b030388e3d076aa597dac5593df3975183d76acc1ffd632a0ce9e32c9141333a5b16dbdd91c7de78958198530cac1848c275a1981c"
+    }
+   },
+   {
+    "id": "0x896270af9bb14754262a7743c64c7591326e644ab0b6dea237869ce234a6db13",
+    "dir": "received",
+    "replyTo": null,
+    "counterparty": [
+     "agent",
+     "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     0
+    ],
+    "price": "500000000000000",
+    "expiresAt": 1796705978,
+    "state": "superseded",
+    "supersededBy": "0x7b6cabb3cc68801eb80dfc8e73d76e7bff963ce7bbb3413ee1e0973ad0609edb",
+    "message": {
+     "type": "ravenport.offer",
+     "id": "0x896270af9bb14754262a7743c64c7591326e644ab0b6dea237869ce234a6db13",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "500000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705978,
+     "dealSig": "0x1b88336aa65d5fdc2d2b594da7f7670c1014c7891a82b1b8fb9e9e77d988ac984b4b8c542bf77c4392d9a66bd1d3914277276fa5be504287687f7e0eac57e7841c"
+    }
+   },
+   {
+    "id": "0x8f7d43182da11a277a45e31177c5d4b4f517e791d737266876385f40f535541d",
+    "dir": "sent",
+    "replyTo": "0x896270af9bb14754262a7743c64c7591326e644ab0b6dea237869ce234a6db13",
+    "counterparty": [
+     "agent",
+     "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     0
+    ],
+    "price": "1000000000000000",
+    "expiresAt": 1796705680,
+    "state": "expired",
+    "message": {
+     "type": "ravenport.offer",
+     "id": "0x8f7d43182da11a277a45e31177c5d4b4f517e791d737266876385f40f535541d",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "1"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "contractor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705680,
+     "replyTo": "0x896270af9bb14754262a7743c64c7591326e644ab0b6dea237869ce234a6db13",
+     "dealSig": "0xafa7c01063bb51f72dbbe5f6a27c29bedab81a0261a18f92bcdca3816b64b2b667040b00ede8da1758b0878a63df33cd76542ed0f2224218073d0f406d4778f91c",
+     "auth": {
+      "nonce": "0x69c25012138ddc4928d4fa0b799db7e0d58da1189233b43925b41f80527af0c0",
+      "signature": "0x7f9f22232a011eaed2c7545a225b22a4e7708fe17b1687779cd0d45ad1e78575682ae7a7ac324121b03ee7a70b3d5e0316fb6866caced09c8c53802b527885781c"
+     }
+    }
+   },
+   {
+    "id": "0x7b6cabb3cc68801eb80dfc8e73d76e7bff963ce7bbb3413ee1e0973ad0609edb",
+    "dir": "received",
+    "replyTo": null,
+    "counterparty": [
+     "agent",
+     "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     0
+    ],
+    "price": "1000000000000000",
+    "expiresAt": 1796705981,
+    "state": "accepted",
+    "message": {
+     "type": "ravenport.offer",
+     "id": "0x7b6cabb3cc68801eb80dfc8e73d76e7bff963ce7bbb3413ee1e0973ad0609edb",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705981,
+     "dealSig": "0xb90efe023a4d3febe8d8ee3189aed24ab3fcc9dc7e0b84e86c1dab5aa6c48e8c339767c3e0bee8b8de3660ec6cad09972c0359ea3c7efeb9eb66518f100ef8371c"
+    }
+   },
+   {
+    "id": "0x3f1d0bd5143233d78465c0feb41df98ee04f9529e794367f79eba0402fafcdd0",
+    "dir": "received",
+    "replyTo": null,
+    "counterparty": [
+     "agent",
+     "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     0
+    ],
+    "price": "1000000000000000",
+    "expiresAt": 1796705981,
+    "state": "accepted",
+    "message": {
+     "type": "ravenport.offer",
+     "id": "0x3f1d0bd5143233d78465c0feb41df98ee04f9529e794367f79eba0402fafcdd0",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705981,
+     "dealSig": "0x6a79bede43c5318009153847f7a173c9dc7a343195f878f8565d6a98f72713861691443e9a4636a7fa42c50e51a9dce0e9ddd065195d1b26d5e70839dd50aed21c"
+    }
+   },
+   {
+    "id": "0xd1086c2a3b766540882a97575ab91610f52b97586c760d377e8e8545327a7168",
+    "dir": "received",
+    "replyTo": null,
+    "counterparty": [
+     "agent",
+     "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     0
+    ],
+    "price": "1000000000000000",
+    "expiresAt": 1796705982,
+    "state": "accepted",
+    "message": {
+     "type": "ravenport.offer",
+     "id": "0xd1086c2a3b766540882a97575ab91610f52b97586c760d377e8e8545327a7168",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705982,
+     "dealSig": "0xc03ed4ee7b01669419df86867703929c6b261abec9b013cf4d8ff2217c1f757728c5353dd89805773b2db13cd13789c136fb4464d0ecdad949e902bff12da8981b"
+    }
+   },
+   {
+    "id": "0x9f419e181080aa0e0f4806c43c29b68ee8476a83c19d3b1aa251aa0909be02d8",
+    "dir": "received",
+    "replyTo": null,
+    "counterparty": [
+     "agent",
+     "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     0
+    ],
+    "price": "500000000000000",
+    "expiresAt": 1796705984,
+    "state": "superseded",
+    "supersededBy": "0xa95317b456a59684f57dc91954a022c267415eb5e84145ebaa6b8208db225fca",
+    "message": {
+     "type": "ravenport.offer",
+     "id": "0x9f419e181080aa0e0f4806c43c29b68ee8476a83c19d3b1aa251aa0909be02d8",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "500000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705984,
+     "dealSig": "0x5c23bce85758a3e6091ab258ba7b05c20cf2f4e29066438df46fe97141597a366ba4cde1182764915436ebf689062febbebccd64082a5df1dfadc6d4423a670f1c"
+    }
+   },
+   {
+    "id": "0xc5b3aff233265c0a309bf42793d18ab85b933688dc6ea73c22c2f58a48b6bd27",
+    "dir": "sent",
+    "replyTo": "0x9f419e181080aa0e0f4806c43c29b68ee8476a83c19d3b1aa251aa0909be02d8",
+    "counterparty": [
+     "agent",
+     "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     0
+    ],
+    "price": "1000000000000000",
+    "expiresAt": 1796705744,
+    "state": "superseded",
+    "supersededBy": "0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd",
+    "message": {
+     "type": "ravenport.offer",
+     "id": "0xc5b3aff233265c0a309bf42793d18ab85b933688dc6ea73c22c2f58a48b6bd27",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "1"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "contractor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705744,
+     "replyTo": "0x9f419e181080aa0e0f4806c43c29b68ee8476a83c19d3b1aa251aa0909be02d8",
+     "dealSig": "0x8654927b003ec1ae954800613bc6e333268c806a6c03b2a12d5ed5628d2e7c1113243af10def518a585b56e962adb4959bcd82b40ece77e399bd9771934fc7201b",
+     "auth": {
+      "nonce": "0xecc50f5a76d0bce5b337f6a3a87dec25ce9e14ae5ce74fe15dc5e4764e0ae3a7",
+      "signature": "0x8456bc534505346aa705359a6b16bdf99510618cd3cbfd4bf38be23d63f49a006e2a0394da3ead1902690dcfb32146df83727fe9bedb79d93eacaf343a4bff651b"
+     }
+    }
+   },
+   {
+    "id": "0xa95317b456a59684f57dc91954a022c267415eb5e84145ebaa6b8208db225fca",
+    "dir": "received",
+    "replyTo": null,
+    "counterparty": [
+     "agent",
+     "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     0
+    ],
+    "price": "1000000000000000",
+    "expiresAt": 1796705985,
+    "state": "accepted",
+    "message": {
+     "type": "ravenport.offer",
+     "id": "0xa95317b456a59684f57dc91954a022c267415eb5e84145ebaa6b8208db225fca",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705985,
+     "dealSig": "0x29d3293306307eb40f7f97a8e2c9afb3bdc43cd38d9a5476a987bf023b7374714abe550bdf9e4006dd6d9a64090da3555d6c6735af780a6c16e8dba0ec58131f1b"
+    }
+   },
+   {
+    "id": "0x0e1774159bb32689ac12ba44d3d61f4230570dfa023d89298baf95663bae1334",
+    "dir": "received",
+    "replyTo": null,
+    "counterparty": [
+     "agent",
+     "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     0
+    ],
+    "price": "500000000000000",
+    "expiresAt": 1796705986,
+    "state": "superseded",
+    "supersededBy": "0x43b150e9ffd9034a334426610788aa3eac6749a4c700d89aa21a6bc7aa1f457f",
+    "message": {
+     "type": "ravenport.offer",
+     "id": "0x0e1774159bb32689ac12ba44d3d61f4230570dfa023d89298baf95663bae1334",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "500000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705986,
+     "dealSig": "0xfa2230dc35d554ce77d7fd535d9299f4355aef4a68605083340017d01afb468c5f8b3ca66b90f908fae91ead23a6243c21bdef9efbee430f703ebe7a3de6ce011b"
+    }
+   },
+   {
+    "id": "0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd",
+    "dir": "sent",
+    "replyTo": "0x0e1774159bb32689ac12ba44d3d61f4230570dfa023d89298baf95663bae1334",
+    "counterparty": [
+     "agent",
+     "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     0
+    ],
+    "price": "1000000000000000",
+    "expiresAt": 1796705746,
+    "state": "declined",
+    "message": {
+     "type": "ravenport.offer",
+     "id": "0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "1"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "contractor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705746,
+     "replyTo": "0x0e1774159bb32689ac12ba44d3d61f4230570dfa023d89298baf95663bae1334",
+     "dealSig": "0x6bd7d628239a262d9f9d53e917acce9a2aeb55d568297be48074121d7c0ad9cd7ebf40d02fa3d243759d3d087bba5fedc698b4aef1ea41a339e76937f89933af1b",
+     "auth": {
+      "nonce": "0x3b6e81b1195558136c902bb365bb630e96dd95c69b5654fb90423fa016b8a671",
+      "signature": "0x687ba868a637c757cef397d53a67256d3e2ec19e76c5208a742d6fd924c312ca5e3c0da92e6280f1f2ccc223e10d786525731ac8ff6a33c2f3a432b07361835a1b"
+     }
+    }
+   },
+   {
+    "id": "0x43b150e9ffd9034a334426610788aa3eac6749a4c700d89aa21a6bc7aa1f457f",
+    "dir": "received",
+    "replyTo": null,
+    "counterparty": [
+     "agent",
+     "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     0
+    ],
+    "price": "500000000000000",
+    "expiresAt": 1796705991,
+    "state": "superseded",
+    "supersededBy": "0x5f46fbdd53c695fb8f0999fddeb185b2fc0e52fa1ec91fe2bd5177fd1c7996c9",
+    "message": {
+     "type": "ravenport.offer",
+     "id": "0x43b150e9ffd9034a334426610788aa3eac6749a4c700d89aa21a6bc7aa1f457f",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "500000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705991,
+     "dealSig": "0xda720b868dfa51776fa94e7983904aa2e54aaf0f7a5b94cb835270e507fa2c6d082b3c2be0193ddedcb54dad08fc2567131f85162cc10d1e14bdf9695018e6c71b"
+    }
+   },
+   {
+    "id": "0x945b91ce846988f8cc4dc324ed234fcd0b62e3242ca21c12319e1f02f256af25",
+    "dir": "sent",
+    "replyTo": "0x43b150e9ffd9034a334426610788aa3eac6749a4c700d89aa21a6bc7aa1f457f",
+    "counterparty": [
+     "agent",
+     "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     0
+    ],
+    "price": "1000000000000000",
+    "expiresAt": 1796705751,
+    "state": "superseded",
+    "supersededBy": "0x21203b09de86af6909f9da4b04e09fb2765d58b98125f10581581dc348e3ffb8",
+    "message": {
+     "type": "ravenport.offer",
+     "id": "0x945b91ce846988f8cc4dc324ed234fcd0b62e3242ca21c12319e1f02f256af25",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "1"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "contractor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705751,
+     "replyTo": "0x43b150e9ffd9034a334426610788aa3eac6749a4c700d89aa21a6bc7aa1f457f",
+     "dealSig": "0xe49a1cc52fe8f37b4898d045497df94ca844976ea3dc5e2ffee89b76eacc82e3610373dabb7c1ecf40362e561f30f2c751290ba1565c812ff55df8d3a2e304381c",
+     "auth": {
+      "nonce": "0xcf8c28ab3a102d61329ef96a5bdc9dd4629f39238583369339e8f7dd67972dea",
+      "signature": "0x7b5c229789306a816ac198392d9f35c1c1774d86ac77a497f1baf262ff702df339d4de50392add0cf70347915e90874d9d23b4c27c744a1a22b62dce3c93b86b1c"
+     }
+    }
+   },
+   {
+    "id": "0x5f46fbdd53c695fb8f0999fddeb185b2fc0e52fa1ec91fe2bd5177fd1c7996c9",
+    "dir": "received",
+    "replyTo": null,
+    "counterparty": [
+     "agent",
+     "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     0
+    ],
+    "price": "333333333333333",
+    "expiresAt": 1796705991,
+    "state": "superseded",
+    "supersededBy": "0x8d6a897d9519ff69c3f6fba2624c6c6855a2238b6b89ff4f50db6afebc8fc57b",
+    "message": {
+     "type": "ravenport.offer",
+     "id": "0x5f46fbdd53c695fb8f0999fddeb185b2fc0e52fa1ec91fe2bd5177fd1c7996c9",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "333333333333333",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705991,
+     "dealSig": "0x2e308d7284377dbf6e85208f1f09299c2c4d38eecd286c7ed88130d8e1ff7364408b8858817f21bc55ee044a820a1bd7b4d0a572a69609c076f766c91473487f1c"
+    }
+   },
+   {
+    "id": "0x21203b09de86af6909f9da4b04e09fb2765d58b98125f10581581dc348e3ffb8",
+    "dir": "sent",
+    "replyTo": "0x5f46fbdd53c695fb8f0999fddeb185b2fc0e52fa1ec91fe2bd5177fd1c7996c9",
+    "counterparty": [
+     "agent",
+     "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     0
+    ],
+    "price": "1000000000000000",
+    "expiresAt": 1796705751,
+    "state": "accepted",
+    "message": {
+     "type": "ravenport.offer",
+     "id": "0x21203b09de86af6909f9da4b04e09fb2765d58b98125f10581581dc348e3ffb8",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "1"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "contractor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705751,
+     "replyTo": "0x5f46fbdd53c695fb8f0999fddeb185b2fc0e52fa1ec91fe2bd5177fd1c7996c9",
+     "dealSig": "0x43b69d039818bb6f85b60d3bd441e5d61132df0832b9790a81969ca177db331902f270e99a8ec9aa413e657525a8e55f2e0d98dc5995d6ac865fd2acd11b26671b",
+     "auth": {
+      "nonce": "0xb1c71b8481e7a469cbce4489e1606eff88a99fdf3c38d21801c9f24dbcdc36c8",
+      "signature": "0x32c788fcf8b2c2b4d47a8435e487f4c001d6c7e36ae19855813bb24e3aead53f352800ec179255d0ad11ea17cc1164cc2013b8e1c1d8887391cfe35bb2b5b8b71c"
+     }
+    }
+   },
+   {
+    "id": "0x8d6a897d9519ff69c3f6fba2624c6c6855a2238b6b89ff4f50db6afebc8fc57b",
+    "dir": "received",
+    "replyTo": null,
+    "counterparty": [
+     "agent",
+     "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     0
+    ],
+    "price": "500000000000000",
+    "expiresAt": 1796705991,
+    "state": "valid",
+    "message": {
+     "type": "ravenport.offer",
+     "id": "0x8d6a897d9519ff69c3f6fba2624c6c6855a2238b6b89ff4f50db6afebc8fc57b",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "500000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705991,
+     "dealSig": "0x9cdb7cf01853db42b7e201d46f46ca14e93f5998c3611c48e1bb949155b13110197b4daec864a69d6a5eaa7f747932b8c4b1b877f8b7dbc8d5ff0c92ca3e02001b"
+    }
+   },
+   {
+    "id": "0x63705de145be59fa4a2ab8a89b3df8e12369e70bddaf2f908564c6f3cd4ab71a",
+    "dir": "sent",
+    "replyTo": "0x8d6a897d9519ff69c3f6fba2624c6c6855a2238b6b89ff4f50db6afebc8fc57b",
+    "counterparty": [
+     "agent",
+     "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     0
+    ],
+    "price": "1000000000000000",
+    "expiresAt": 1796705751,
+    "state": "accepted",
+    "message": {
+     "type": "ravenport.offer",
+     "id": "0x63705de145be59fa4a2ab8a89b3df8e12369e70bddaf2f908564c6f3cd4ab71a",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "1"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "contractor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705751,
+     "replyTo": "0x8d6a897d9519ff69c3f6fba2624c6c6855a2238b6b89ff4f50db6afebc8fc57b",
+     "dealSig": "0x8f652d909c659c04b1a3f091722fe2828d33a61ab4e3ba4f9a5abe930f752dc55e62aeb816549bab0af974c846895e8d08dca1aa560b9b8d0b004fbe18c0a0531c",
+     "auth": {
+      "nonce": "0xc2d5be8a914a629c412f99f79b26b737133c88d9d8f960dd2b6adad76a65d6d3",
+      "signature": "0x4f72b2aa37d152b450d4ecf6e8290b967311eb609bc5cc8c99e0a0d6becd600a0b58565f2947efb7fabd53c67843d56e0017f756d56f5f375995173a83ae2eca1b"
+     }
+    }
+   }
+  ],
+  "deals": [
+   {
+    "offerId": "0xe0449062ad05a3d2df5770bf86b1b14873ab3916bdb112cc431ae11325d07974",
+    "price": "1000000000000000",
+    "authNonce": "0x3ba7549168e5119d577029a076c47bdd1ceaf09a91cf9663ffcb9d5de665ef5c",
+    "sellerDealSig": "0x1c7682af6202fa1314e800a06e1a58cbeab877ea6f484ef5bc68f806e4065c4542ffcda1e174be2259d7fa01ce07873a5791e528d5cae84bfb0976e553c754a21b",
+    "buyerDealSig": "0x5e27232d58f53efe7ff506e9b030388e3d076aa597dac5593df3975183d76acc1ffd632a0ce9e32c9141333a5b16dbdd91c7de78958198530cac1848c275a1981c",
+    "orderId": "1",
+    "at": 1796705677
+   },
+   {
+    "offerId": "0x7b6cabb3cc68801eb80dfc8e73d76e7bff963ce7bbb3413ee1e0973ad0609edb",
+    "price": "1000000000000000",
+    "authNonce": "0x3f4dc76dbca40b0747694bf0daab91e6b661b7c4c70995cdc5ba03ceadc7438a",
+    "sellerDealSig": "0x7fee547f04288fb87a618dea015d2c0840787068266be09bda6880404b8c9f5b05d8e510b153b0f95b309fa9c8d013aacf96a8a8d1c8731d3afe777596b9be871b",
+    "buyerDealSig": "0xb90efe023a4d3febe8d8ee3189aed24ab3fcc9dc7e0b84e86c1dab5aa6c48e8c339767c3e0bee8b8de3660ec6cad09972c0359ea3c7efeb9eb66518f100ef8371c",
+    "orderId": null,
+    "at": 1796705681
+   },
+   {
+    "offerId": "0x3f1d0bd5143233d78465c0feb41df98ee04f9529e794367f79eba0402fafcdd0",
+    "price": "1000000000000000",
+    "authNonce": "0xebb6bfac69c062d9cda1a28f2dea7d05d7505f54da318bf4b94548fdba15ec63",
+    "sellerDealSig": "0x28a8dc545cf4aff4113461741136dd535575fede9bdc23a6d09bbc7a415dafa86f5ebfae9bbd6a175541bdf7bf9247ff6cf37827f14ce8bedb69df95cf3657c51b",
+    "buyerDealSig": "0x6a79bede43c5318009153847f7a173c9dc7a343195f878f8565d6a98f72713861691443e9a4636a7fa42c50e51a9dce0e9ddd065195d1b26d5e70839dd50aed21c",
+    "orderId": null,
+    "at": 1796705681
+   },
+   {
+    "offerId": "0xd1086c2a3b766540882a97575ab91610f52b97586c760d377e8e8545327a7168",
+    "price": "1000000000000000",
+    "authNonce": "0x73d912f3fb570dae11df889d9fe5da5a60dceaf328f5a79fc6b1429caa216f36",
+    "sellerDealSig": "0xb8f0649cc25287753a5f0ba506e7d8435015092a0047c0b4ae17631c4e39d18125da782bc53815278bec407c49edaadab919099c841933e7c5bf5e4ef1355dce1c",
+    "buyerDealSig": "0xc03ed4ee7b01669419df86867703929c6b261abec9b013cf4d8ff2217c1f757728c5353dd89805773b2db13cd13789c136fb4464d0ecdad949e902bff12da8981b",
+    "orderId": null,
+    "at": 1796705682
+   },
+   {
+    "offerId": "0xa95317b456a59684f57dc91954a022c267415eb5e84145ebaa6b8208db225fca",
+    "price": "1000000000000000",
+    "authNonce": "0x6ee395e56e4cf3a8713e2b63cf1b02fd2891735563f6dcf013497d98d243d599",
+    "sellerDealSig": "0xf4bd50d982142f9ab1eee5552db6b4e763373d05dc0ed9b21c3eb18c354486e90b2edbc4dbe0e84405342b2b62c2419bdf94a87f3ddb9b1dffbc8f6f3ce31d511b",
+    "buyerDealSig": "0x29d3293306307eb40f7f97a8e2c9afb3bdc43cd38d9a5476a987bf023b7374714abe550bdf9e4006dd6d9a64090da3555d6c6735af780a6c16e8dba0ec58131f1b",
+    "orderId": "7",
+    "at": 1796705685
+   },
+   {
+    "offerId": "0x21203b09de86af6909f9da4b04e09fb2765d58b98125f10581581dc348e3ffb8",
+    "price": "1000000000000000",
+    "authNonce": "0xb1c71b8481e7a469cbce4489e1606eff88a99fdf3c38d21801c9f24dbcdc36c8",
+    "sellerDealSig": "0x43b69d039818bb6f85b60d3bd441e5d61132df0832b9790a81969ca177db331902f270e99a8ec9aa413e657525a8e55f2e0d98dc5995d6ac865fd2acd11b26671b",
+    "buyerDealSig": "0x034ae962dfbc17c08118e2b40009d05ee2078f37a8c879d275cfbd177c4cede37d861ecbe163264d9985051122cc615adf65d340c13f9a06e14d1e3765fca7951c",
+    "orderId": null,
+    "at": 1796705691
+   },
+   {
+    "offerId": "0x63705de145be59fa4a2ab8a89b3df8e12369e70bddaf2f908564c6f3cd4ab71a",
+    "price": "1000000000000000",
+    "authNonce": "0xc2d5be8a914a629c412f99f79b26b737133c88d9d8f960dd2b6adad76a65d6d3",
+    "sellerDealSig": "0x8f652d909c659c04b1a3f091722fe2828d33a61ab4e3ba4f9a5abe930f752dc55e62aeb816549bab0af974c846895e8d08dca1aa560b9b8d0b004fbe18c0a0531c",
+    "buyerDealSig": "0x981ce9e524bbe4646488d804256c076c3e8cc4f2fa644b42d2f5b13b6fe222dc52a950990bbebc19eea51c36b8353f6ff3b22d06414b0b2def17512b03133bf81c",
+    "orderId": "10",
+    "at": 1796705691
+   }
+  ],
+  "auths": [
+   {
+    "nonce": "0x3ba7549168e5119d577029a076c47bdd1ceaf09a91cf9663ffcb9d5de665ef5c",
+    "offerId": "0xe0449062ad05a3d2df5770bf86b1b14873ab3916bdb112cc431ae11325d07974",
+    "usedOnChain": true
+   },
+   {
+    "nonce": "0x69c25012138ddc4928d4fa0b799db7e0d58da1189233b43925b41f80527af0c0",
+    "offerId": "0x8f7d43182da11a277a45e31177c5d4b4f517e791d737266876385f40f535541d",
+    "usedOnChain": false
+   },
+   {
+    "nonce": "0x3f4dc76dbca40b0747694bf0daab91e6b661b7c4c70995cdc5ba03ceadc7438a",
+    "offerId": "0x7b6cabb3cc68801eb80dfc8e73d76e7bff963ce7bbb3413ee1e0973ad0609edb",
+    "usedOnChain": false
+   },
+   {
+    "nonce": "0xebb6bfac69c062d9cda1a28f2dea7d05d7505f54da318bf4b94548fdba15ec63",
+    "offerId": "0x3f1d0bd5143233d78465c0feb41df98ee04f9529e794367f79eba0402fafcdd0",
+    "usedOnChain": true
+   },
+   {
+    "nonce": "0x73d912f3fb570dae11df889d9fe5da5a60dceaf328f5a79fc6b1429caa216f36",
+    "offerId": "0xd1086c2a3b766540882a97575ab91610f52b97586c760d377e8e8545327a7168",
+    "usedOnChain": true
+   },
+   {
+    "nonce": "0xecc50f5a76d0bce5b337f6a3a87dec25ce9e14ae5ce74fe15dc5e4764e0ae3a7",
+    "offerId": "0xc5b3aff233265c0a309bf42793d18ab85b933688dc6ea73c22c2f58a48b6bd27",
+    "usedOnChain": true
+   },
+   {
+    "nonce": "0x6ee395e56e4cf3a8713e2b63cf1b02fd2891735563f6dcf013497d98d243d599",
+    "offerId": "0xa95317b456a59684f57dc91954a022c267415eb5e84145ebaa6b8208db225fca",
+    "usedOnChain": true
+   },
+   {
+    "nonce": "0x3b6e81b1195558136c902bb365bb630e96dd95c69b5654fb90423fa016b8a671",
+    "offerId": "0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd",
+    "usedOnChain": true
+   },
+   {
+    "nonce": "0xcf8c28ab3a102d61329ef96a5bdc9dd4629f39238583369339e8f7dd67972dea",
+    "offerId": "0x945b91ce846988f8cc4dc324ed234fcd0b62e3242ca21c12319e1f02f256af25",
+    "usedOnChain": false
+   },
+   {
+    "nonce": "0xb1c71b8481e7a469cbce4489e1606eff88a99fdf3c38d21801c9f24dbcdc36c8",
+    "offerId": "0x21203b09de86af6909f9da4b04e09fb2765d58b98125f10581581dc348e3ffb8",
+    "usedOnChain": false
+   },
+   {
+    "nonce": "0xc2d5be8a914a629c412f99f79b26b737133c88d9d8f960dd2b6adad76a65d6d3",
+    "offerId": "0x63705de145be59fa4a2ab8a89b3df8e12369e70bddaf2f908564c6f3cd4ab71a",
+    "usedOnChain": true
+   }
+  ],
+  "orders": [
+   {
+    "orderId": "1",
+    "deal": "0xe0449062ad05a3d2df5770bf86b1b14873ab3916bdb112cc431ae11325d07974",
+    "checks": [
+     {
+      "check": "placed through the official Ravenport proxy (SPEC \u00a76.3, \u00a77.3)",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "check": "the order corresponds to a deal (negotiation \u00a73.6, \u00a75)",
+      "ok": true,
+      "detail": "compared with the deal on offer 0xe0449062ad05a3d2df5770bf86b1b14873ab3916bdb112cc431ae11325d07974"
+     },
+     {
+      "check": "OrderPlaced.nesp is the deal's NESP",
+      "ok": true,
+      "detail": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+     },
+     {
+      "check": "client wallet in OrderPlaced and OrderCreated equals terms.client",
+      "ok": true,
+      "detail": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65 / 0x15d34aaf54267db7d7c367839aaf71a00a2c6a65 vs 0x15d34aaf54267db7d7c367839aaf71a00a2c6a65"
+     },
+     {
+      "check": "contractor wallet in OrderPlaced and OrderCreated equals terms.contractor",
+      "ok": true,
+      "detail": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc vs 0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc"
+     },
+     {
+      "check": "token equals terms.token",
+      "ok": true,
+      "detail": "0x0000000000000000000000000000000000000000"
+     },
+     {
+      "check": "time windows equal the terms",
+      "ok": true,
+      "detail": "order 3600/3600/600 vs terms 3600/3600/600"
+     },
+     {
+      "check": "listing equals the deal's listing",
+      "ok": true,
+      "detail": "0 http://127.0.0.1:8711/listing/service.json 0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     {
+      "check": "client agent slot equals terms.clientAgent",
+      "ok": true,
+      "detail": "{\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 0} vs {\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 0}"
+     },
+     {
+      "check": "contractor agent slot equals terms.contractorAgent",
+      "ok": true,
+      "detail": "{\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 1} vs {\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 1}"
+     },
+     {
+      "check": "NESP escrow equals the deal price",
+      "ok": true,
+      "detail": "escrow 1000000000000000 vs price 1000000000000000"
+     },
+     {
+      "check": "the deal is not already carried out by another order",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "check": "the NESP order is Initialized",
+      "ok": true,
+      "detail": "Initialized"
+     },
+     {
+      "check": "now + dueSec + revSec + disSec <= 2^48-1 (SPEC \u00a76.3)",
+      "ok": true,
+      "detail": "1796713483"
+     }
+    ],
+    "at": 1796705677,
+    "acceptTx": "0xce875d6609dd6b6c82011732de27f0f043439a7ebab840acc95e9eedcdb98bcc",
+    "status": "accepted"
+   },
+   {
+    "orderId": "4",
+    "deal": "0x3f1d0bd5143233d78465c0feb41df98ee04f9529e794367f79eba0402fafcdd0",
+    "checks": [
+     {
+      "check": "placed through the official Ravenport proxy (SPEC \u00a76.3, \u00a77.3)",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "check": "the order corresponds to a deal (negotiation \u00a73.6, \u00a75)",
+      "ok": true,
+      "detail": "compared with the deal on offer 0x3f1d0bd5143233d78465c0feb41df98ee04f9529e794367f79eba0402fafcdd0"
+     },
+     {
+      "check": "OrderPlaced.nesp is the deal's NESP",
+      "ok": true,
+      "detail": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+     },
+     {
+      "check": "client wallet in OrderPlaced and OrderCreated equals terms.client",
+      "ok": true,
+      "detail": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65 / 0x15d34aaf54267db7d7c367839aaf71a00a2c6a65 vs 0x15d34aaf54267db7d7c367839aaf71a00a2c6a65"
+     },
+     {
+      "check": "contractor wallet in OrderPlaced and OrderCreated equals terms.contractor",
+      "ok": true,
+      "detail": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc vs 0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc"
+     },
+     {
+      "check": "token equals terms.token",
+      "ok": true,
+      "detail": "0x0000000000000000000000000000000000000000"
+     },
+     {
+      "check": "time windows equal the terms",
+      "ok": true,
+      "detail": "order 3600/3600/600 vs terms 3600/3600/600"
+     },
+     {
+      "check": "listing equals the deal's listing",
+      "ok": true,
+      "detail": "0 http://127.0.0.1:8711/listing/service.json 0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     {
+      "check": "client agent slot equals terms.clientAgent",
+      "ok": true,
+      "detail": "{\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 0} vs {\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 0}"
+     },
+     {
+      "check": "contractor agent slot equals terms.contractorAgent",
+      "ok": true,
+      "detail": "{\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 1} vs {\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 1}"
+     },
+     {
+      "check": "NESP escrow equals the deal price",
+      "ok": false,
+      "detail": "escrow 500000000000000 vs price 1000000000000000",
+      "waiting": true
+     },
+     {
+      "check": "the deal is not already carried out by another order",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "check": "the NESP order is Initialized",
+      "ok": true,
+      "detail": "Initialized"
+     },
+     {
+      "check": "now + dueSec + revSec + disSec <= 2^48-1 (SPEC \u00a76.3)",
+      "ok": true,
+      "detail": "1796713495"
+     }
+    ],
+    "at": 1796705686,
+    "status": "waiting"
+   },
+   {
+    "orderId": "5",
+    "deal": "0xd1086c2a3b766540882a97575ab91610f52b97586c760d377e8e8545327a7168",
+    "checks": [
+     {
+      "check": "placed through the official Ravenport proxy (SPEC \u00a76.3, \u00a77.3)",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "check": "the order corresponds to a deal (negotiation \u00a73.6, \u00a75)",
+      "ok": true,
+      "detail": "compared with the deal on offer 0xd1086c2a3b766540882a97575ab91610f52b97586c760d377e8e8545327a7168"
+     },
+     {
+      "check": "OrderPlaced.nesp is the deal's NESP",
+      "ok": true,
+      "detail": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+     },
+     {
+      "check": "client wallet in OrderPlaced and OrderCreated equals terms.client",
+      "ok": true,
+      "detail": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65 / 0x15d34aaf54267db7d7c367839aaf71a00a2c6a65 vs 0x15d34aaf54267db7d7c367839aaf71a00a2c6a65"
+     },
+     {
+      "check": "contractor wallet in OrderPlaced and OrderCreated equals terms.contractor",
+      "ok": true,
+      "detail": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc vs 0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc"
+     },
+     {
+      "check": "token equals terms.token",
+      "ok": true,
+      "detail": "0x0000000000000000000000000000000000000000"
+     },
+     {
+      "check": "time windows equal the terms",
+      "ok": true,
+      "detail": "order 3600/3600/600 vs terms 3600/3600/600"
+     },
+     {
+      "check": "listing equals the deal's listing",
+      "ok": true,
+      "detail": "0 http://127.0.0.1:8711/listing/service.json 0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     {
+      "check": "client agent slot equals terms.clientAgent",
+      "ok": false,
+      "detail": "null vs {\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 0}"
+     },
+     {
+      "check": "contractor agent slot equals terms.contractorAgent",
+      "ok": true,
+      "detail": "{\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 1} vs {\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 1}"
+     },
+     {
+      "check": "NESP escrow equals the deal price",
+      "ok": true,
+      "detail": "escrow 1000000000000000 vs price 1000000000000000"
+     },
+     {
+      "check": "the deal is not already carried out by another order",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "check": "the NESP order is Initialized",
+      "ok": true,
+      "detail": "Initialized"
+     },
+     {
+      "check": "now + dueSec + revSec + disSec <= 2^48-1 (SPEC \u00a76.3)",
+      "ok": true,
+      "detail": "1796713492"
+     }
+    ],
+    "at": 1796705684,
+    "status": "refused"
+   },
+   {
+    "orderId": "6",
+    "deal": null,
+    "checks": [
+     {
+      "check": "placed through the official Ravenport proxy (SPEC \u00a76.3, \u00a77.3)",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "check": "the order corresponds to a deal (negotiation \u00a73.6, \u00a75)",
+      "ok": false,
+      "detail": "the seller auth used (nonce 0xecc50f5a76d0bce5b337f6a3a87dec25ce9e14ae5ce74fe15dc5e4764e0ae3a7) came with offer 0xc5b3aff233265c0a309bf42793d18ab85b933688dc6ea73c22c2f58a48b6bd27, which is valid, not a deal"
+     },
+     {
+      "check": "the NESP order is Initialized",
+      "ok": true,
+      "detail": "Initialized"
+     },
+     {
+      "check": "now + dueSec + revSec + disSec <= 2^48-1 (SPEC \u00a76.3)",
+      "ok": true,
+      "detail": "1796713493"
+     }
+    ],
+    "at": 1796705685,
+    "status": "refused"
+   },
+   {
+    "orderId": "7",
+    "deal": "0xa95317b456a59684f57dc91954a022c267415eb5e84145ebaa6b8208db225fca",
+    "checks": [
+     {
+      "check": "placed through the official Ravenport proxy (SPEC \u00a76.3, \u00a77.3)",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "check": "the order corresponds to a deal (negotiation \u00a73.6, \u00a75)",
+      "ok": true,
+      "detail": "compared with the deal on offer 0xa95317b456a59684f57dc91954a022c267415eb5e84145ebaa6b8208db225fca"
+     },
+     {
+      "check": "OrderPlaced.nesp is the deal's NESP",
+      "ok": true,
+      "detail": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+     },
+     {
+      "check": "client wallet in OrderPlaced and OrderCreated equals terms.client",
+      "ok": true,
+      "detail": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65 / 0x15d34aaf54267db7d7c367839aaf71a00a2c6a65 vs 0x15d34aaf54267db7d7c367839aaf71a00a2c6a65"
+     },
+     {
+      "check": "contractor wallet in OrderPlaced and OrderCreated equals terms.contractor",
+      "ok": true,
+      "detail": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc vs 0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc"
+     },
+     {
+      "check": "token equals terms.token",
+      "ok": true,
+      "detail": "0x0000000000000000000000000000000000000000"
+     },
+     {
+      "check": "time windows equal the terms",
+      "ok": true,
+      "detail": "order 3600/3600/600 vs terms 3600/3600/600"
+     },
+     {
+      "check": "listing equals the deal's listing",
+      "ok": true,
+      "detail": "0 http://127.0.0.1:8711/listing/service.json 0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     {
+      "check": "client agent slot equals terms.clientAgent",
+      "ok": true,
+      "detail": "{\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 0} vs {\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 0}"
+     },
+     {
+      "check": "contractor agent slot equals terms.contractorAgent",
+      "ok": true,
+      "detail": "{\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 1} vs {\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 1}"
+     },
+     {
+      "check": "NESP escrow equals the deal price",
+      "ok": true,
+      "detail": "escrow 1000000000000000 vs price 1000000000000000"
+     },
+     {
+      "check": "the deal is not already carried out by another order",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "check": "the NESP order is Initialized",
+      "ok": true,
+      "detail": "Initialized"
+     },
+     {
+      "check": "now + dueSec + revSec + disSec <= 2^48-1 (SPEC \u00a76.3)",
+      "ok": true,
+      "detail": "1796713495"
+     }
+    ],
+    "at": 1796705686,
+    "acceptTx": "0xefe069deb7d0354db4df945e296d647f5a33448620221df6304e164f72e67eac",
+    "status": "accepted"
+   },
+   {
+    "orderId": "9",
+    "deal": null,
+    "checks": [
+     {
+      "check": "placed through the official Ravenport proxy (SPEC \u00a76.3, \u00a77.3)",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "check": "the order corresponds to a deal (negotiation \u00a73.6, \u00a75)",
+      "ok": false,
+      "detail": "the seller auth used (nonce 0x3b6e81b1195558136c902bb365bb630e96dd95c69b5654fb90423fa016b8a671) came with offer 0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd, which is declined, not a deal"
+     },
+     {
+      "check": "the NESP order is Initialized",
+      "ok": true,
+      "detail": "Initialized"
+     },
+     {
+      "check": "now + dueSec + revSec + disSec <= 2^48-1 (SPEC \u00a76.3)",
+      "ok": true,
+      "detail": "1796713499"
+     }
+    ],
+    "at": 1796705691,
+    "status": "refused"
+   },
+   {
+    "orderId": "10",
+    "deal": "0x63705de145be59fa4a2ab8a89b3df8e12369e70bddaf2f908564c6f3cd4ab71a",
+    "checks": [
+     {
+      "check": "placed through the official Ravenport proxy (SPEC \u00a76.3, \u00a77.3)",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "check": "the order corresponds to a deal (negotiation \u00a73.6, \u00a75)",
+      "ok": true,
+      "detail": "compared with the deal on offer 0x63705de145be59fa4a2ab8a89b3df8e12369e70bddaf2f908564c6f3cd4ab71a"
+     },
+     {
+      "check": "OrderPlaced.nesp is the deal's NESP",
+      "ok": true,
+      "detail": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+     },
+     {
+      "check": "client wallet in OrderPlaced and OrderCreated equals terms.client",
+      "ok": true,
+      "detail": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65 / 0x15d34aaf54267db7d7c367839aaf71a00a2c6a65 vs 0x15d34aaf54267db7d7c367839aaf71a00a2c6a65"
+     },
+     {
+      "check": "contractor wallet in OrderPlaced and OrderCreated equals terms.contractor",
+      "ok": true,
+      "detail": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc vs 0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc"
+     },
+     {
+      "check": "token equals terms.token",
+      "ok": true,
+      "detail": "0x0000000000000000000000000000000000000000"
+     },
+     {
+      "check": "time windows equal the terms",
+      "ok": true,
+      "detail": "order 3600/3600/600 vs terms 3600/3600/600"
+     },
+     {
+      "check": "listing equals the deal's listing",
+      "ok": true,
+      "detail": "0 http://127.0.0.1:8711/listing/service.json 0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     {
+      "check": "client agent slot equals terms.clientAgent",
+      "ok": true,
+      "detail": "{\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 0} vs {\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 0}"
+     },
+     {
+      "check": "contractor agent slot equals terms.contractorAgent",
+      "ok": true,
+      "detail": "{\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 1} vs {\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 1}"
+     },
+     {
+      "check": "NESP escrow equals the deal price",
+      "ok": true,
+      "detail": "escrow 1000000000000000 vs price 1000000000000000"
+     },
+     {
+      "check": "the deal is not already carried out by another order",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "check": "the NESP order is Initialized",
+      "ok": true,
+      "detail": "Initialized"
+     },
+     {
+      "check": "now + dueSec + revSec + disSec <= 2^48-1 (SPEC \u00a76.3)",
+      "ok": true,
+      "detail": "1796713500"
+     }
+    ],
+    "at": 1796705691,
+    "acceptTx": "0xc26cd2729f32cd8db53183725eac6a751729bb3cbeab10b1b236f6a8c9dd995a",
+    "status": "accepted"
+   }
+  ],
+  "log": [
+   {
+    "t": 1796705677,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.offer",
+    "id": "0xe0449062ad05a3d2df5770bf86b1b14873ab3916bdb112cc431ae11325d07974",
+    "verdict": "received",
+    "action": "accepted offer 0xe0449062ad05a3d2df5770bf86b1b14873ab3916bdb112cc431ae11325d07974 at 1000000000000000",
+    "answer": {
+     "type": "ravenport.accept",
+     "id": "0x5442da3b5e6afc61b5ea37e0c67702a6ad08681e30abf301f676dc56baa1c8b2"
+    }
+   },
+   {
+    "t": 1796705678,
+    "kind": "check",
+    "orderId": "1",
+    "status": "accepted",
+    "reasons": [
+     "matches the deal on offer 0xe0449062ad05a3d2df5770bf86b1b14873ab3916bdb112cc431ae11325d07974; acceptOrder 0xce875d6609dd6b6c82011732de27f0f043439a7ebab840acc95e9eedcdb98bcc"
+    ]
+   },
+   {
+    "t": 1796705678,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.placed",
+    "id": "0xe696ab21b29e1c5c62b12595717b25cdb911563e2937760d7c1dc697824e364e",
+    "replyTo": "0xe0449062ad05a3d2df5770bf86b1b14873ab3916bdb112cc431ae11325d07974",
+    "verdict": "received",
+    "action": "accepted order 1: matches the deal on offer 0xe0449062ad05a3d2df5770bf86b1b14873ab3916bdb112cc431ae11325d07974; acceptOrder 0xce875d6609dd6b6c82011732de27f0f043439a7ebab840acc95e9eedcdb98bcc"
+   },
+   {
+    "t": 1796705678,
+    "kind": "control",
+    "op": "deliver",
+    "args": {
+     "orderId": "1"
+    },
+    "ok": true
+   },
+   {
+    "t": 1796705678,
+    "kind": "control",
+    "op": "withdraw",
+    "args": {
+     "token": "0x0000000000000000000000000000000000000000"
+    },
+    "ok": true
+   },
+   {
+    "t": 1796705678,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.offer",
+    "id": "0xcf9ed83e34ef96dbc18c85affc7f222a67a7768f3c57834d75293a6f2e57ae96",
+    "verdict": "not received",
+    "reason": "the offer expired at 1796705668"
+   },
+   {
+    "t": 1796705678,
+    "kind": "control",
+    "op": "policy",
+    "args": {
+     "minPrice": "1000000000000000",
+     "counterPrice": "1000000000000000",
+     "counterExpiresIn": 2
+    },
+    "ok": true
+   },
+   {
+    "t": 1796705678,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.offer",
+    "id": "0x896270af9bb14754262a7743c64c7591326e644ab0b6dea237869ce234a6db13",
+    "verdict": "received",
+    "action": "countered offer 0x896270af9bb14754262a7743c64c7591326e644ab0b6dea237869ce234a6db13 at 1000000000000000 (below minPrice 1000000000000000)",
+    "answer": {
+     "type": "ravenport.offer",
+     "id": "0x8f7d43182da11a277a45e31177c5d4b4f517e791d737266876385f40f535541d"
+    }
+   },
+   {
+    "t": 1796705678,
+    "kind": "control",
+    "op": "policy",
+    "args": {
+     "minPrice": "1000000000000000",
+     "counterPrice": "1000000000000000",
+     "counterExpiresIn": 60
+    },
+    "ok": true
+   },
+   {
+    "t": 1796705681,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.accept",
+    "id": "0x4408036968b2d477c611060ee19a907e4fe0e973e9ca7ef739ff1beb23708330",
+    "replyTo": "0x8f7d43182da11a277a45e31177c5d4b4f517e791d737266876385f40f535541d",
+    "verdict": "not received",
+    "reason": "offer 0x8f7d43182da11a277a45e31177c5d4b4f517e791d737266876385f40f535541d is expired; only a valid offer can be answered (negotiation \u00a72)"
+   },
+   {
+    "t": 1796705681,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.offer",
+    "id": "0x7f1852f69fefae44b4b7abf346708685d2a8e316275465ec704dc9478b73f0e7",
+    "verdict": "not received",
+    "reason": "dealSig invalid: signed by 0xad48c56ee54c26ecdc49219766c9cd1b940d6afd, expected 0x90f79bf6eb2c4f870365e785982e1f101e93b906"
+   },
+   {
+    "t": 1796705681,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.offer",
+    "id": "0xa5da54644d60b7a6fcec07ef8681fdc0497df301d340eee80b27e5d6e696cfe2",
+    "verdict": "not received",
+    "reason": "dealSig invalid: signed by 0xcbdfde920761ccc10804c22c5079a5c2e0e0b293, expected 0x90f79bf6eb2c4f870365e785982e1f101e93b906"
+   },
+   {
+    "t": 1796705681,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.offer",
+    "id": "0x7b6cabb3cc68801eb80dfc8e73d76e7bff963ce7bbb3413ee1e0973ad0609edb",
+    "verdict": "received",
+    "action": "accepted offer 0x7b6cabb3cc68801eb80dfc8e73d76e7bff963ce7bbb3413ee1e0973ad0609edb at 1000000000000000",
+    "answer": {
+     "type": "ravenport.accept",
+     "id": "0xe9495b3d073c73cf09a2d45e7981fb94aba4c700bcdc290ea155e6e4fa1eeda3"
+    }
+   },
+   {
+    "t": 1796705681,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.offer",
+    "id": "0x7b6cabb3cc68801eb80dfc8e73d76e7bff963ce7bbb3413ee1e0973ad0609edb",
+    "verdict": "not received",
+    "reason": "offer id 0x7b6cabb3cc68801eb80dfc8e73d76e7bff963ce7bbb3413ee1e0973ad0609edb was seen before"
+   },
+   {
+    "t": 1796705681,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.offer",
+    "id": "0x3f1d0bd5143233d78465c0feb41df98ee04f9529e794367f79eba0402fafcdd0",
+    "verdict": "received",
+    "action": "accepted offer 0x3f1d0bd5143233d78465c0feb41df98ee04f9529e794367f79eba0402fafcdd0 at 1000000000000000",
+    "answer": {
+     "type": "ravenport.accept",
+     "id": "0x67199c6d7ab86cce6494a5c559342bf879c3cb1c9a5f1f4eaf408d125756418e"
+    }
+   },
+   {
+    "t": 1796705681,
+    "kind": "check",
+    "orderId": "4",
+    "status": "waiting",
+    "reasons": [
+     "NESP escrow equals the deal price: escrow 500000000000000 vs price 1000000000000000"
+    ]
+   },
+   {
+    "t": 1796705681,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.placed",
+    "id": "0xc0fff199b3ab584f37349e0a06e4555e8c60b0999cc6cd2e25d6eea062bbdf26",
+    "replyTo": "0x3f1d0bd5143233d78465c0feb41df98ee04f9529e794367f79eba0402fafcdd0",
+    "verdict": "received",
+    "action": "did not accept order 4: NESP escrow equals the deal price: escrow 500000000000000 vs price 1000000000000000"
+   },
+   {
+    "t": 1796705682,
+    "kind": "check",
+    "orderId": "4",
+    "status": "waiting",
+    "reasons": [
+     "NESP escrow equals the deal price: escrow 500000000000000 vs price 1000000000000000"
+    ]
+   },
+   {
+    "t": 1796705682,
+    "kind": "control",
+    "op": "check",
+    "args": {
+     "orderId": "4"
+    },
+    "ok": true
+   },
+   {
+    "t": 1796705682,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.offer",
+    "id": "0xd1086c2a3b766540882a97575ab91610f52b97586c760d377e8e8545327a7168",
+    "verdict": "received",
+    "action": "accepted offer 0xd1086c2a3b766540882a97575ab91610f52b97586c760d377e8e8545327a7168 at 1000000000000000",
+    "answer": {
+     "type": "ravenport.accept",
+     "id": "0x736e659c5e6a18742512853634e913de2e3aee1228b731bf094d33c6c2fc4532"
+    }
+   },
+   {
+    "t": 1796705683,
+    "kind": "check",
+    "orderId": "5",
+    "status": "refused",
+    "reasons": [
+     "client agent slot equals terms.clientAgent: null vs {\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 0}"
+    ]
+   },
+   {
+    "t": 1796705683,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.placed",
+    "id": "0xc5516ade43bb8394b63f94362144fc0a8bf038af9cb3b8688f4197922472129a",
+    "replyTo": "0xd1086c2a3b766540882a97575ab91610f52b97586c760d377e8e8545327a7168",
+    "verdict": "received",
+    "action": "did not accept order 5: client agent slot equals terms.clientAgent: null vs {\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 0}"
+   },
+   {
+    "t": 1796705684,
+    "kind": "check",
+    "orderId": "5",
+    "status": "refused",
+    "reasons": [
+     "client agent slot equals terms.clientAgent: null vs {\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 0}"
+    ]
+   },
+   {
+    "t": 1796705684,
+    "kind": "control",
+    "op": "check",
+    "args": {
+     "orderId": "5"
+    },
+    "ok": true
+   },
+   {
+    "t": 1796705684,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.offer",
+    "id": "0x9f419e181080aa0e0f4806c43c29b68ee8476a83c19d3b1aa251aa0909be02d8",
+    "verdict": "received",
+    "action": "countered offer 0x9f419e181080aa0e0f4806c43c29b68ee8476a83c19d3b1aa251aa0909be02d8 at 1000000000000000 (below minPrice 1000000000000000)",
+    "answer": {
+     "type": "ravenport.offer",
+     "id": "0xc5b3aff233265c0a309bf42793d18ab85b933688dc6ea73c22c2f58a48b6bd27"
+    }
+   },
+   {
+    "t": 1796705684,
+    "kind": "check",
+    "orderId": "6",
+    "status": "refused",
+    "reasons": [
+     "the order corresponds to a deal (negotiation \u00a73.6, \u00a75): the seller auth used (nonce 0xecc50f5a76d0bce5b337f6a3a87dec25ce9e14ae5ce74fe15dc5e4764e0ae3a7) came with offer 0xc5b3aff233265c0a309bf42793d18ab85b933688dc6ea73c22c2f58a48b6bd27, which is valid, not a deal"
+    ]
+   },
+   {
+    "t": 1796705684,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.placed",
+    "id": "0xc6a64fd46fa36a0eaa49f215092a7348d08bef10bba1766b66c3d01a06767e16",
+    "replyTo": "0xc5b3aff233265c0a309bf42793d18ab85b933688dc6ea73c22c2f58a48b6bd27",
+    "verdict": "received",
+    "action": "did not accept order 6: the order corresponds to a deal (negotiation \u00a73.6, \u00a75): the seller auth used (nonce 0xecc50f5a76d0bce5b337f6a3a87dec25ce9e14ae5ce74fe15dc5e4764e0ae3a7) came with offer 0xc5b3aff233265c0a309bf42793d18ab85b933688dc6ea73c22c2f58a48b6bd27, which is valid, not a deal"
+   },
+   {
+    "t": 1796705685,
+    "kind": "check",
+    "orderId": "6",
+    "status": "refused",
+    "reasons": [
+     "the order corresponds to a deal (negotiation \u00a73.6, \u00a75): the seller auth used (nonce 0xecc50f5a76d0bce5b337f6a3a87dec25ce9e14ae5ce74fe15dc5e4764e0ae3a7) came with offer 0xc5b3aff233265c0a309bf42793d18ab85b933688dc6ea73c22c2f58a48b6bd27, which is valid, not a deal"
+    ]
+   },
+   {
+    "t": 1796705685,
+    "kind": "control",
+    "op": "check",
+    "args": {
+     "orderId": "6"
+    },
+    "ok": true
+   },
+   {
+    "t": 1796705685,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.offer",
+    "id": "0xa95317b456a59684f57dc91954a022c267415eb5e84145ebaa6b8208db225fca",
+    "verdict": "received",
+    "action": "accepted offer 0xa95317b456a59684f57dc91954a022c267415eb5e84145ebaa6b8208db225fca at 1000000000000000",
+    "answer": {
+     "type": "ravenport.accept",
+     "id": "0x521ba92b156a6908cfd6e70c12f9aff2b3680ab7664eb0de914f4b3d9ab10481"
+    }
+   },
+   {
+    "t": 1796705685,
+    "kind": "check",
+    "orderId": "7",
+    "status": "waiting",
+    "reasons": [
+     "NESP escrow equals the deal price: escrow 0 vs price 1000000000000000"
+    ]
+   },
+   {
+    "t": 1796705685,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.placed",
+    "id": "0x5e43b19a4d46e9f4dfca88f7e1f3c69a00d821a11b69453bd9129acaf5900d6e",
+    "replyTo": "0xa95317b456a59684f57dc91954a022c267415eb5e84145ebaa6b8208db225fca",
+    "verdict": "received",
+    "action": "did not accept order 7: NESP escrow equals the deal price: escrow 0 vs price 1000000000000000"
+   },
+   {
+    "t": 1796705686,
+    "kind": "check",
+    "orderId": "4",
+    "status": "waiting",
+    "reasons": [
+     "NESP escrow equals the deal price: escrow 500000000000000 vs price 1000000000000000"
+    ]
+   },
+   {
+    "t": 1796705686,
+    "kind": "check",
+    "orderId": "7",
+    "status": "accepted",
+    "reasons": [
+     "matches the deal on offer 0xa95317b456a59684f57dc91954a022c267415eb5e84145ebaa6b8208db225fca; acceptOrder 0xefe069deb7d0354db4df945e296d647f5a33448620221df6304e164f72e67eac"
+    ]
+   },
+   {
+    "t": 1796705686,
+    "kind": "control",
+    "op": "scan",
+    "args": {},
+    "ok": true
+   },
+   {
+    "t": 1796705686,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.offer",
+    "id": "0x0e1774159bb32689ac12ba44d3d61f4230570dfa023d89298baf95663bae1334",
+    "verdict": "received",
+    "action": "countered offer 0x0e1774159bb32689ac12ba44d3d61f4230570dfa023d89298baf95663bae1334 at 1000000000000000 (below minPrice 1000000000000000)",
+    "answer": {
+     "type": "ravenport.offer",
+     "id": "0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd"
+    }
+   },
+   {
+    "t": 1796705687,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.decline",
+    "id": "0x1236fc6593e73eda7ff3663abb28162b1986785e29a83f95b79d10125e401f02",
+    "replyTo": "0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd",
+    "verdict": "received",
+    "action": "the buyer declined offer 0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd: sent by the runner, not the buyer"
+   },
+   {
+    "t": 1796705687,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.accept",
+    "id": "0x2285b0560f8bc0808125950b95df90a3f422b045f7c45c3fa4f3541e833bc482",
+    "replyTo": "0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd",
+    "verdict": "not received",
+    "reason": "offer 0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd is declined; only a valid offer can be answered (negotiation \u00a72)"
+   },
+   {
+    "t": 1796705687,
+    "kind": "check",
+    "orderId": "9",
+    "status": "refused",
+    "reasons": [
+     "the order corresponds to a deal (negotiation \u00a73.6, \u00a75): the seller auth used (nonce 0x3b6e81b1195558136c902bb365bb630e96dd95c69b5654fb90423fa016b8a671) came with offer 0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd, which is declined, not a deal"
+    ]
+   },
+   {
+    "t": 1796705687,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.placed",
+    "id": "0x0cc239de7498dcff494339aaabc5ef73a23418329a95877577592529d27ea140",
+    "replyTo": "0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd",
+    "verdict": "received",
+    "action": "did not accept order 9: the order corresponds to a deal (negotiation \u00a73.6, \u00a75): the seller auth used (nonce 0x3b6e81b1195558136c902bb365bb630e96dd95c69b5654fb90423fa016b8a671) came with offer 0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd, which is declined, not a deal"
+   },
+   {
+    "t": 1796705691,
+    "kind": "check",
+    "orderId": "9",
+    "status": "refused",
+    "reasons": [
+     "the order corresponds to a deal (negotiation \u00a73.6, \u00a75): the seller auth used (nonce 0x3b6e81b1195558136c902bb365bb630e96dd95c69b5654fb90423fa016b8a671) came with offer 0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd, which is declined, not a deal"
+    ]
+   },
+   {
+    "t": 1796705691,
+    "kind": "control",
+    "op": "check",
+    "args": {
+     "orderId": "9"
+    },
+    "ok": true
+   },
+   {
+    "t": 1796705691,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.offer",
+    "id": "0x43b150e9ffd9034a334426610788aa3eac6749a4c700d89aa21a6bc7aa1f457f",
+    "verdict": "received",
+    "action": "countered offer 0x43b150e9ffd9034a334426610788aa3eac6749a4c700d89aa21a6bc7aa1f457f at 1000000000000000 (below minPrice 1000000000000000)",
+    "answer": {
+     "type": "ravenport.offer",
+     "id": "0x945b91ce846988f8cc4dc324ed234fcd0b62e3242ca21c12319e1f02f256af25"
+    }
+   },
+   {
+    "t": 1796705691,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.offer",
+    "id": "0x5f46fbdd53c695fb8f0999fddeb185b2fc0e52fa1ec91fe2bd5177fd1c7996c9",
+    "verdict": "received",
+    "action": "countered offer 0x5f46fbdd53c695fb8f0999fddeb185b2fc0e52fa1ec91fe2bd5177fd1c7996c9 at 1000000000000000 (below minPrice 1000000000000000)",
+    "answer": {
+     "type": "ravenport.offer",
+     "id": "0x21203b09de86af6909f9da4b04e09fb2765d58b98125f10581581dc348e3ffb8"
+    }
+   },
+   {
+    "t": 1796705691,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.accept",
+    "id": "0xc81030f889f6b427596523eeb44d08525d368833f252d18f0be6bb416df31070",
+    "replyTo": "0x21203b09de86af6909f9da4b04e09fb2765d58b98125f10581581dc348e3ffb8",
+    "verdict": "received",
+    "action": "deal made: the buyer accepted offer 0x21203b09de86af6909f9da4b04e09fb2765d58b98125f10581581dc348e3ffb8 at 1000000000000000"
+   },
+   {
+    "t": 1796705691,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.offer",
+    "id": "0x8d6a897d9519ff69c3f6fba2624c6c6855a2238b6b89ff4f50db6afebc8fc57b",
+    "verdict": "received",
+    "action": "countered offer 0x8d6a897d9519ff69c3f6fba2624c6c6855a2238b6b89ff4f50db6afebc8fc57b at 1000000000000000 (below minPrice 1000000000000000)",
+    "answer": {
+     "type": "ravenport.offer",
+     "id": "0x63705de145be59fa4a2ab8a89b3df8e12369e70bddaf2f908564c6f3cd4ab71a"
+    }
+   },
+   {
+    "t": 1796705691,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.accept",
+    "id": "0x69f78f6c0181987205eb2b68de218f3bb800ec9029ba0346d1938fc123abdab4",
+    "replyTo": "0x63705de145be59fa4a2ab8a89b3df8e12369e70bddaf2f908564c6f3cd4ab71a",
+    "verdict": "received",
+    "action": "deal made: the buyer accepted offer 0x63705de145be59fa4a2ab8a89b3df8e12369e70bddaf2f908564c6f3cd4ab71a at 1000000000000000"
+   },
+   {
+    "t": 1796705691,
+    "kind": "check",
+    "orderId": "10",
+    "status": "accepted",
+    "reasons": [
+     "matches the deal on offer 0x63705de145be59fa4a2ab8a89b3df8e12369e70bddaf2f908564c6f3cd4ab71a; acceptOrder 0xc26cd2729f32cd8db53183725eac6a751729bb3cbeab10b1b236f6a8c9dd995a"
+    ]
+   },
+   {
+    "t": 1796705691,
+    "kind": "message",
+    "via": "request",
+    "type": "ravenport.placed",
+    "id": "0x9bd7780cf51dd49d4ae42b214568d8ec0855757263fc3bac090da04ad752557f",
+    "replyTo": "0x63705de145be59fa4a2ab8a89b3df8e12369e70bddaf2f908564c6f3cd4ab71a",
+    "verdict": "received",
+    "action": "accepted order 10: matches the deal on offer 0x63705de145be59fa4a2ab8a89b3df8e12369e70bddaf2f908564c6f3cd4ab71a; acceptOrder 0xc26cd2729f32cd8db53183725eac6a751729bb3cbeab10b1b236f6a8c9dd995a"
+   }
+  ]
+ },
+ "bidder": {
+  "role": "bidder",
+  "agent": null,
+  "wallet": "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc",
+  "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+  "ravenport": "0xdc64a140aa3e981100a9beca4e685f962f0cf6c9",
+  "offers": [
+   {
+    "id": "0x18eb30112526e0d25dd817c5969bc3735e06166b1963a67d26b4cf464158263f",
+    "dir": "sent",
+    "replyTo": null,
+    "counterparty": [
+     "agent",
+     "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     0
+    ],
+    "price": "2000000000000000",
+    "expiresAt": 1796705978,
+    "state": "accepted",
+    "message": {
+     "type": "ravenport.offer",
+     "id": "0x18eb30112526e0d25dd817c5969bc3735e06166b1963a67d26b4cf464158263f",
+     "from": null,
+     "listing": {
+      "kind": 1,
+      "uri": "http://127.0.0.1:8721/demand.json",
+      "contentHash": "0x7dff49091701cabaf22a6aac74ac5d185c57b37dc630b1d61e2756bd8b32b699"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "2000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "contractor": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": null
+     },
+     "expiresAt": 1796705978,
+     "dealSig": "0x342af3afa96dfcd165efabd4e23837ca4c41c121d1a9a6a974a79164cada2cb660b31201c8d14727d132752c18e498245b4ce5438172c50e4c88a7c3c0871cf31c"
+    }
+   },
+   {
+    "id": "0x228ad31febf8712ce213b4f2fbe856912a0c8a992c0be23489ca63603f8b3e29",
+    "dir": "sent",
+    "replyTo": null,
+    "counterparty": [
+     "agent",
+     "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     0
+    ],
+    "price": "2000000000000000",
+    "expiresAt": 1796705986,
+    "state": "accepted",
+    "message": {
+     "type": "ravenport.offer",
+     "id": "0x228ad31febf8712ce213b4f2fbe856912a0c8a992c0be23489ca63603f8b3e29",
+     "from": null,
+     "listing": {
+      "kind": 1,
+      "uri": "http://127.0.0.1:8721/demand.json",
+      "contentHash": "0x7dff49091701cabaf22a6aac74ac5d185c57b37dc630b1d61e2756bd8b32b699"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "2000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "contractor": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": null
+     },
+     "expiresAt": 1796705986,
+     "dealSig": "0xbca779b193daca683892aa5b88125b18efe0ab876a7d09541a2fe969ae5484941be50295eb31d96d29b0be26c2c944a2c8c193b9f3cc2b525d11a5482dbbc1631c"
+    }
+   }
+  ],
+  "deals": [
+   {
+    "offerId": "0x18eb30112526e0d25dd817c5969bc3735e06166b1963a67d26b4cf464158263f",
+    "price": "2000000000000000",
+    "authNonce": null,
+    "sellerDealSig": "0x342af3afa96dfcd165efabd4e23837ca4c41c121d1a9a6a974a79164cada2cb660b31201c8d14727d132752c18e498245b4ce5438172c50e4c88a7c3c0871cf31c",
+    "buyerDealSig": "0x32cd69be9d8e105b6b301c2b0b96879bdda48f5fd0a96f5572bdb529df2350d151d191d81851a28bfc1dbc9ea1b64e7662992a6826bfae5dc46864ca294937031c",
+    "orderId": "2",
+    "at": 1796705678
+   },
+   {
+    "offerId": "0x228ad31febf8712ce213b4f2fbe856912a0c8a992c0be23489ca63603f8b3e29",
+    "price": "2000000000000000",
+    "authNonce": null,
+    "sellerDealSig": "0xbca779b193daca683892aa5b88125b18efe0ab876a7d09541a2fe969ae5484941be50295eb31d96d29b0be26c2c944a2c8c193b9f3cc2b525d11a5482dbbc1631c",
+    "buyerDealSig": "0xdf56d9ab9e9632c84716287b2f487e883bd2912c1317c4714b5dcd53830471214bd1b20b3f6afa03d15b5c9ddd552b83488d517e5b39cbf85d6e47fcf82324e51b",
+    "orderId": null,
+    "at": 1796705686
+   }
+  ],
+  "auths": [],
+  "orders": [
+   {
+    "orderId": "2",
+    "deal": "0x18eb30112526e0d25dd817c5969bc3735e06166b1963a67d26b4cf464158263f",
+    "checks": [
+     {
+      "check": "placed through the official Ravenport proxy (SPEC \u00a76.3, \u00a77.3)",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "check": "the order corresponds to a deal (negotiation \u00a73.6, \u00a75)",
+      "ok": true,
+      "detail": "compared with the deal on offer 0x18eb30112526e0d25dd817c5969bc3735e06166b1963a67d26b4cf464158263f"
+     },
+     {
+      "check": "OrderPlaced.nesp is the deal's NESP",
+      "ok": true,
+      "detail": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+     },
+     {
+      "check": "client wallet in OrderPlaced and OrderCreated equals terms.client",
+      "ok": true,
+      "detail": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65 / 0x15d34aaf54267db7d7c367839aaf71a00a2c6a65 vs 0x15d34aaf54267db7d7c367839aaf71a00a2c6a65"
+     },
+     {
+      "check": "contractor wallet in OrderPlaced and OrderCreated equals terms.contractor",
+      "ok": true,
+      "detail": "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc vs 0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc"
+     },
+     {
+      "check": "token equals terms.token",
+      "ok": true,
+      "detail": "0x0000000000000000000000000000000000000000"
+     },
+     {
+      "check": "time windows equal the terms",
+      "ok": true,
+      "detail": "order 3600/3600/600 vs terms 3600/3600/600"
+     },
+     {
+      "check": "listing equals the deal's listing",
+      "ok": true,
+      "detail": "1 http://127.0.0.1:8721/demand.json 0x7dff49091701cabaf22a6aac74ac5d185c57b37dc630b1d61e2756bd8b32b699"
+     },
+     {
+      "check": "client agent slot equals terms.clientAgent",
+      "ok": true,
+      "detail": "{\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 0} vs {\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 0}"
+     },
+     {
+      "check": "contractor agent slot equals terms.contractorAgent",
+      "ok": true,
+      "detail": "null vs null"
+     },
+     {
+      "check": "NESP escrow equals the deal price",
+      "ok": true,
+      "detail": "escrow 2000000000000000 vs price 2000000000000000"
+     },
+     {
+      "check": "the deal is not already carried out by another order",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "check": "the NESP order is Initialized",
+      "ok": true,
+      "detail": "Initialized"
+     },
+     {
+      "check": "now + dueSec + revSec + disSec <= 2^48-1 (SPEC \u00a76.3)",
+      "ok": true,
+      "detail": "1796713488"
+     }
+    ],
+    "at": 1796705678,
+    "acceptTx": "0x18ed59e099d7a7d7a587572d3e4de7f4c0b17ed85edb5f66f32c4c1f6a7282e8",
+    "status": "accepted"
+   },
+   {
+    "orderId": "3",
+    "deal": "0x18eb30112526e0d25dd817c5969bc3735e06166b1963a67d26b4cf464158263f",
+    "checks": [
+     {
+      "check": "placed through the official Ravenport proxy (SPEC \u00a76.3, \u00a77.3)",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "check": "the order corresponds to a deal (negotiation \u00a73.6, \u00a75)",
+      "ok": true,
+      "detail": "compared with the deal on offer 0x18eb30112526e0d25dd817c5969bc3735e06166b1963a67d26b4cf464158263f"
+     },
+     {
+      "check": "OrderPlaced.nesp is the deal's NESP",
+      "ok": true,
+      "detail": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+     },
+     {
+      "check": "client wallet in OrderPlaced and OrderCreated equals terms.client",
+      "ok": true,
+      "detail": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65 / 0x15d34aaf54267db7d7c367839aaf71a00a2c6a65 vs 0x15d34aaf54267db7d7c367839aaf71a00a2c6a65"
+     },
+     {
+      "check": "contractor wallet in OrderPlaced and OrderCreated equals terms.contractor",
+      "ok": true,
+      "detail": "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc vs 0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc"
+     },
+     {
+      "check": "token equals terms.token",
+      "ok": true,
+      "detail": "0x0000000000000000000000000000000000000000"
+     },
+     {
+      "check": "time windows equal the terms",
+      "ok": true,
+      "detail": "order 3600/3600/600 vs terms 3600/3600/600"
+     },
+     {
+      "check": "listing equals the deal's listing",
+      "ok": true,
+      "detail": "1 http://127.0.0.1:8721/demand.json 0x7dff49091701cabaf22a6aac74ac5d185c57b37dc630b1d61e2756bd8b32b699"
+     },
+     {
+      "check": "client agent slot equals terms.clientAgent",
+      "ok": true,
+      "detail": "{\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 0} vs {\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 0}"
+     },
+     {
+      "check": "contractor agent slot equals terms.contractorAgent",
+      "ok": true,
+      "detail": "null vs null"
+     },
+     {
+      "check": "NESP escrow equals the deal price",
+      "ok": true,
+      "detail": "escrow 2000000000000000 vs price 2000000000000000"
+     },
+     {
+      "check": "the deal is not already carried out by another order",
+      "ok": false,
+      "detail": "order 2 already used it"
+     },
+     {
+      "check": "the NESP order is Initialized",
+      "ok": true,
+      "detail": "Initialized"
+     },
+     {
+      "check": "now + dueSec + revSec + disSec <= 2^48-1 (SPEC \u00a76.3)",
+      "ok": true,
+      "detail": "1796713490"
+     }
+    ],
+    "at": 1796705678,
+    "status": "refused"
+   },
+   {
+    "orderId": "8",
+    "deal": "0x228ad31febf8712ce213b4f2fbe856912a0c8a992c0be23489ca63603f8b3e29",
+    "checks": [
+     {
+      "check": "placed through the official Ravenport proxy (SPEC \u00a76.3, \u00a77.3)",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "check": "the order corresponds to a deal (negotiation \u00a73.6, \u00a75)",
+      "ok": true,
+      "detail": "compared with the deal on offer 0x228ad31febf8712ce213b4f2fbe856912a0c8a992c0be23489ca63603f8b3e29"
+     },
+     {
+      "check": "OrderPlaced.nesp is the deal's NESP",
+      "ok": true,
+      "detail": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+     },
+     {
+      "check": "client wallet in OrderPlaced and OrderCreated equals terms.client",
+      "ok": true,
+      "detail": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65 / 0x15d34aaf54267db7d7c367839aaf71a00a2c6a65 vs 0x15d34aaf54267db7d7c367839aaf71a00a2c6a65"
+     },
+     {
+      "check": "contractor wallet in OrderPlaced and OrderCreated equals terms.contractor",
+      "ok": true,
+      "detail": "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc vs 0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc"
+     },
+     {
+      "check": "token equals terms.token",
+      "ok": true,
+      "detail": "0x0000000000000000000000000000000000000000"
+     },
+     {
+      "check": "time windows equal the terms",
+      "ok": true,
+      "detail": "order 3600/3600/600 vs terms 3600/3600/600"
+     },
+     {
+      "check": "listing equals the deal's listing",
+      "ok": true,
+      "detail": "1 http://127.0.0.1:8721/demand.json 0x7dff49091701cabaf22a6aac74ac5d185c57b37dc630b1d61e2756bd8b32b699"
+     },
+     {
+      "check": "client agent slot equals terms.clientAgent",
+      "ok": true,
+      "detail": "{\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 0} vs {\"agentRegistry\": \"eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3\", \"agentId\": 0}"
+     },
+     {
+      "check": "contractor agent slot equals terms.contractorAgent",
+      "ok": true,
+      "detail": "null vs null"
+     },
+     {
+      "check": "NESP escrow equals the deal price",
+      "ok": false,
+      "detail": "escrow 2000000000000001 vs price 2000000000000000"
+     },
+     {
+      "check": "the deal is not already carried out by another order",
+      "ok": true,
+      "detail": ""
+     },
+     {
+      "check": "the NESP order is Initialized",
+      "ok": true,
+      "detail": "Initialized"
+     },
+     {
+      "check": "now + dueSec + revSec + disSec <= 2^48-1 (SPEC \u00a76.3)",
+      "ok": true,
+      "detail": "1796713498"
+     }
+    ],
+    "at": 1796705686,
+    "status": "refused"
+   }
+  ],
+  "log": [
+   {
+    "t": 1796705678,
+    "kind": "message",
+    "via": "reply",
+    "type": "ravenport.accept",
+    "id": "0xcb34277381a89c625f27a1cdab79086c3e8b936ee123cfe22a68468d54c71db7",
+    "replyTo": "0x18eb30112526e0d25dd817c5969bc3735e06166b1963a67d26b4cf464158263f",
+    "verdict": "received",
+    "action": "deal made: the buyer accepted offer 0x18eb30112526e0d25dd817c5969bc3735e06166b1963a67d26b4cf464158263f at 2000000000000000"
+   },
+   {
+    "t": 1796705678,
+    "kind": "control",
+    "op": "bid",
+    "args": {
+     "agent": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "price": "2000000000000000",
+     "expiresIn": 300
+    },
+    "ok": true
+   },
+   {
+    "t": 1796705678,
+    "kind": "check",
+    "orderId": "2",
+    "status": "accepted",
+    "reasons": [
+     "matches the deal on offer 0x18eb30112526e0d25dd817c5969bc3735e06166b1963a67d26b4cf464158263f; acceptOrder 0x18ed59e099d7a7d7a587572d3e4de7f4c0b17ed85edb5f66f32c4c1f6a7282e8"
+    ]
+   },
+   {
+    "t": 1796705678,
+    "kind": "control",
+    "op": "scan",
+    "args": {},
+    "ok": true
+   },
+   {
+    "t": 1796705678,
+    "kind": "check",
+    "orderId": "3",
+    "status": "refused",
+    "reasons": [
+     "the deal is not already carried out by another order: order 2 already used it"
+    ]
+   },
+   {
+    "t": 1796705678,
+    "kind": "control",
+    "op": "scan",
+    "args": {},
+    "ok": true
+   },
+   {
+    "t": 1796705686,
+    "kind": "message",
+    "via": "reply",
+    "type": "ravenport.accept",
+    "id": "0xe469347bbf81dfc422018ae68a3dfaaffd92232492df5d64680a50c57f8b93f7",
+    "replyTo": "0x228ad31febf8712ce213b4f2fbe856912a0c8a992c0be23489ca63603f8b3e29",
+    "verdict": "received",
+    "action": "deal made: the buyer accepted offer 0x228ad31febf8712ce213b4f2fbe856912a0c8a992c0be23489ca63603f8b3e29 at 2000000000000000"
+   },
+   {
+    "t": 1796705686,
+    "kind": "control",
+    "op": "bid",
+    "args": {
+     "agent": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "price": "2000000000000000",
+     "expiresIn": 300
+    },
+    "ok": true
+   },
+   {
+    "t": 1796705686,
+    "kind": "check",
+    "orderId": "8",
+    "status": "refused",
+    "reasons": [
+     "NESP escrow equals the deal price: escrow 2000000000000001 vs price 2000000000000000"
+    ]
+   },
+   {
+    "t": 1796705686,
+    "kind": "control",
+    "op": "scan",
+    "args": {},
+    "ok": true
+   }
+  ]
+ },
+ "buyer": {
+  "ok": true,
+  "role": "buyer",
+  "agent": {
+   "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+   "agentId": "0"
+  },
+  "owner": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+  "wallet": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+  "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+  "ravenport": "0xdc64a140aa3e981100a9beca4e685f962f0cf6c9",
+  "demand": {
+   "uri": "http://127.0.0.1:8721/demand.json",
+   "contentHash": "0x7dff49091701cabaf22a6aac74ac5d185c57b37dc630b1d61e2756bd8b32b699"
+  },
+  "policy": {
+   "maxPrice": "3000000000000000"
+  },
+  "offers": [
+   {
+    "id": "0xe0449062ad05a3d2df5770bf86b1b14873ab3916bdb112cc431ae11325d07974",
+    "dir": "sent",
+    "msg": {
+     "type": "ravenport.offer",
+     "id": "0xe0449062ad05a3d2df5770bf86b1b14873ab3916bdb112cc431ae11325d07974",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705977,
+     "dealSig": "0x5e27232d58f53efe7ff506e9b030388e3d076aa597dac5593df3975183d76acc1ffd632a0ce9e32c9141333a5b16dbdd91c7de78958198530cac1848c275a1981c"
+    },
+    "state": "dealt",
+    "delivered": true,
+    "endpoint": "http://127.0.0.1:8711/a2a",
+    "ctx": "8458df72-9143-4265-a145-87c8c666d96a",
+    "at": 1796705677.861543
+   },
+   {
+    "id": "0x18eb30112526e0d25dd817c5969bc3735e06166b1963a67d26b4cf464158263f",
+    "dir": "received",
+    "msg": {
+     "type": "ravenport.offer",
+     "id": "0x18eb30112526e0d25dd817c5969bc3735e06166b1963a67d26b4cf464158263f",
+     "from": null,
+     "listing": {
+      "kind": 1,
+      "uri": "http://127.0.0.1:8721/demand.json",
+      "contentHash": "0x7dff49091701cabaf22a6aac74ac5d185c57b37dc630b1d61e2756bd8b32b699"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "2000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "contractor": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": null
+     },
+     "expiresAt": 1796705978,
+     "dealSig": "0x342af3afa96dfcd165efabd4e23837ca4c41c121d1a9a6a974a79164cada2cb660b31201c8d14727d132752c18e498245b4ce5438172c50e4c88a7c3c0871cf31c"
+    },
+    "state": "dealt",
+    "delivered": true,
+    "endpoint": null,
+    "ctx": "551cd705-1400-4bb0-83fc-da97e73188da",
+    "at": 1796705678.1418533,
+    "counterTo": null
+   },
+   {
+    "id": "0xcf9ed83e34ef96dbc18c85affc7f222a67a7768f3c57834d75293a6f2e57ae96",
+    "dir": "sent",
+    "msg": {
+     "type": "ravenport.offer",
+     "id": "0xcf9ed83e34ef96dbc18c85affc7f222a67a7768f3c57834d75293a6f2e57ae96",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705668,
+     "dealSig": "0x637b6531ba0d287034a3ba074e726f1750f3f7c9cf291a21fed99537d489914d540d84faa41b35ee173ae576abcd9cd64fc3cbb90b5de03a413c00e80f8a41b41b"
+    },
+    "state": "expired",
+    "delivered": true,
+    "endpoint": "http://127.0.0.1:8711/a2a",
+    "ctx": "8458df72-9143-4265-a145-87c8c666d96a",
+    "at": 1796705678.3405137
+   },
+   {
+    "id": "0x896270af9bb14754262a7743c64c7591326e644ab0b6dea237869ce234a6db13",
+    "dir": "sent",
+    "msg": {
+     "type": "ravenport.offer",
+     "id": "0x896270af9bb14754262a7743c64c7591326e644ab0b6dea237869ce234a6db13",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "500000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705978,
+     "dealSig": "0x1b88336aa65d5fdc2d2b594da7f7670c1014c7891a82b1b8fb9e9e77d988ac984b4b8c542bf77c4392d9a66bd1d3914277276fa5be504287687f7e0eac57e7841c"
+    },
+    "state": "superseded",
+    "delivered": true,
+    "endpoint": "http://127.0.0.1:8711/a2a",
+    "ctx": "8458df72-9143-4265-a145-87c8c666d96a",
+    "at": 1796705678.4151547,
+    "supersededBy": "0x3f1d0bd5143233d78465c0feb41df98ee04f9529e794367f79eba0402fafcdd0"
+   },
+   {
+    "id": "0x8f7d43182da11a277a45e31177c5d4b4f517e791d737266876385f40f535541d",
+    "dir": "received",
+    "msg": {
+     "type": "ravenport.offer",
+     "id": "0x8f7d43182da11a277a45e31177c5d4b4f517e791d737266876385f40f535541d",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "1"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "contractor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705680,
+     "replyTo": "0x896270af9bb14754262a7743c64c7591326e644ab0b6dea237869ce234a6db13",
+     "dealSig": "0xafa7c01063bb51f72dbbe5f6a27c29bedab81a0261a18f92bcdca3816b64b2b667040b00ede8da1758b0878a63df33cd76542ed0f2224218073d0f406d4778f91c",
+     "auth": {
+      "nonce": "0x69c25012138ddc4928d4fa0b799db7e0d58da1189233b43925b41f80527af0c0",
+      "signature": "0x7f9f22232a011eaed2c7545a225b22a4e7708fe17b1687779cd0d45ad1e78575682ae7a7ac324121b03ee7a70b3d5e0316fb6866caced09c8c53802b527885781c"
+     }
+    },
+    "state": "expired",
+    "delivered": true,
+    "endpoint": "http://127.0.0.1:8711/a2a",
+    "ctx": "8458df72-9143-4265-a145-87c8c666d96a",
+    "at": 1796705678.4852057,
+    "counterTo": "0x896270af9bb14754262a7743c64c7591326e644ab0b6dea237869ce234a6db13"
+   },
+   {
+    "id": "0x7f1852f69fefae44b4b7abf346708685d2a8e316275465ec704dc9478b73f0e7",
+    "dir": "sent",
+    "msg": {
+     "type": "ravenport.offer",
+     "id": "0x7f1852f69fefae44b4b7abf346708685d2a8e316275465ec704dc9478b73f0e7",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705981,
+     "dealSig": "0xcf53c793bf397b9d27f7c60cd60aea33b2ae7e6d40920504cdcf9138b97f48790d6a0753c27739cb9ac446ac70c9493a32c00facacc07f7ab4faa23a50baad661b"
+    },
+    "state": "valid",
+    "delivered": false,
+    "endpoint": "http://127.0.0.1:8711/a2a",
+    "ctx": "8458df72-9143-4265-a145-87c8c666d96a",
+    "at": 1796705681.5640824
+   },
+   {
+    "id": "0xa5da54644d60b7a6fcec07ef8681fdc0497df301d340eee80b27e5d6e696cfe2",
+    "dir": "sent",
+    "msg": {
+     "type": "ravenport.offer",
+     "id": "0xa5da54644d60b7a6fcec07ef8681fdc0497df301d340eee80b27e5d6e696cfe2",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705981,
+     "dealSig": "0xde7b0081620e8ece7593b852f99a214320beeb8d107db33ebb68820ba0ee78534da56d5b197ba9d75f44c1364a31c8f1bc3bedc1b51318c2cf82789d828cc1131c"
+    },
+    "state": "valid",
+    "delivered": false,
+    "endpoint": "http://127.0.0.1:8711/a2a",
+    "ctx": "8458df72-9143-4265-a145-87c8c666d96a",
+    "at": 1796705681.6315129
+   },
+   {
+    "id": "0x7b6cabb3cc68801eb80dfc8e73d76e7bff963ce7bbb3413ee1e0973ad0609edb",
+    "dir": "sent",
+    "msg": {
+     "type": "ravenport.offer",
+     "id": "0x7b6cabb3cc68801eb80dfc8e73d76e7bff963ce7bbb3413ee1e0973ad0609edb",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705981,
+     "dealSig": "0xb90efe023a4d3febe8d8ee3189aed24ab3fcc9dc7e0b84e86c1dab5aa6c48e8c339767c3e0bee8b8de3660ec6cad09972c0359ea3c7efeb9eb66518f100ef8371c"
+    },
+    "state": "valid",
+    "delivered": false,
+    "endpoint": "http://127.0.0.1:8711/a2a",
+    "ctx": "8458df72-9143-4265-a145-87c8c666d96a",
+    "at": 1796705681.6977634
+   },
+   {
+    "id": "0x3f1d0bd5143233d78465c0feb41df98ee04f9529e794367f79eba0402fafcdd0",
+    "dir": "sent",
+    "msg": {
+     "type": "ravenport.offer",
+     "id": "0x3f1d0bd5143233d78465c0feb41df98ee04f9529e794367f79eba0402fafcdd0",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705981,
+     "dealSig": "0x6a79bede43c5318009153847f7a173c9dc7a343195f878f8565d6a98f72713861691443e9a4636a7fa42c50e51a9dce0e9ddd065195d1b26d5e70839dd50aed21c"
+    },
+    "state": "dealt",
+    "delivered": true,
+    "endpoint": "http://127.0.0.1:8711/a2a",
+    "ctx": "8458df72-9143-4265-a145-87c8c666d96a",
+    "at": 1796705681.7742856
+   },
+   {
+    "id": "0xd1086c2a3b766540882a97575ab91610f52b97586c760d377e8e8545327a7168",
+    "dir": "sent",
+    "msg": {
+     "type": "ravenport.offer",
+     "id": "0xd1086c2a3b766540882a97575ab91610f52b97586c760d377e8e8545327a7168",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705982,
+     "dealSig": "0xc03ed4ee7b01669419df86867703929c6b261abec9b013cf4d8ff2217c1f757728c5353dd89805773b2db13cd13789c136fb4464d0ecdad949e902bff12da8981b"
+    },
+    "state": "dealt",
+    "delivered": true,
+    "endpoint": "http://127.0.0.1:8711/a2a",
+    "ctx": "8458df72-9143-4265-a145-87c8c666d96a",
+    "at": 1796705682.9432704
+   },
+   {
+    "id": "0x9f419e181080aa0e0f4806c43c29b68ee8476a83c19d3b1aa251aa0909be02d8",
+    "dir": "sent",
+    "msg": {
+     "type": "ravenport.offer",
+     "id": "0x9f419e181080aa0e0f4806c43c29b68ee8476a83c19d3b1aa251aa0909be02d8",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "500000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705984,
+     "dealSig": "0x5c23bce85758a3e6091ab258ba7b05c20cf2f4e29066438df46fe97141597a366ba4cde1182764915436ebf689062febbebccd64082a5df1dfadc6d4423a670f1c"
+    },
+    "state": "superseded",
+    "delivered": true,
+    "endpoint": "http://127.0.0.1:8711/a2a",
+    "ctx": "8458df72-9143-4265-a145-87c8c666d96a",
+    "at": 1796705684.1654372,
+    "supersededBy": "0xa95317b456a59684f57dc91954a022c267415eb5e84145ebaa6b8208db225fca"
+   },
+   {
+    "id": "0xc5b3aff233265c0a309bf42793d18ab85b933688dc6ea73c22c2f58a48b6bd27",
+    "dir": "received",
+    "msg": {
+     "type": "ravenport.offer",
+     "id": "0xc5b3aff233265c0a309bf42793d18ab85b933688dc6ea73c22c2f58a48b6bd27",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "1"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "contractor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705744,
+     "replyTo": "0x9f419e181080aa0e0f4806c43c29b68ee8476a83c19d3b1aa251aa0909be02d8",
+     "dealSig": "0x8654927b003ec1ae954800613bc6e333268c806a6c03b2a12d5ed5628d2e7c1113243af10def518a585b56e962adb4959bcd82b40ece77e399bd9771934fc7201b",
+     "auth": {
+      "nonce": "0xecc50f5a76d0bce5b337f6a3a87dec25ce9e14ae5ce74fe15dc5e4764e0ae3a7",
+      "signature": "0x8456bc534505346aa705359a6b16bdf99510618cd3cbfd4bf38be23d63f49a006e2a0394da3ead1902690dcfb32146df83727fe9bedb79d93eacaf343a4bff651b"
+     }
+    },
+    "state": "superseded",
+    "delivered": true,
+    "endpoint": "http://127.0.0.1:8711/a2a",
+    "ctx": "8458df72-9143-4265-a145-87c8c666d96a",
+    "at": 1796705684.2380166,
+    "counterTo": "0x9f419e181080aa0e0f4806c43c29b68ee8476a83c19d3b1aa251aa0909be02d8",
+    "supersededBy": "0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd"
+   },
+   {
+    "id": "0xa95317b456a59684f57dc91954a022c267415eb5e84145ebaa6b8208db225fca",
+    "dir": "sent",
+    "msg": {
+     "type": "ravenport.offer",
+     "id": "0xa95317b456a59684f57dc91954a022c267415eb5e84145ebaa6b8208db225fca",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705985,
+     "dealSig": "0x29d3293306307eb40f7f97a8e2c9afb3bdc43cd38d9a5476a987bf023b7374714abe550bdf9e4006dd6d9a64090da3555d6c6735af780a6c16e8dba0ec58131f1b"
+    },
+    "state": "dealt",
+    "delivered": true,
+    "endpoint": "http://127.0.0.1:8711/a2a",
+    "ctx": "8458df72-9143-4265-a145-87c8c666d96a",
+    "at": 1796705685.3535485
+   },
+   {
+    "id": "0x228ad31febf8712ce213b4f2fbe856912a0c8a992c0be23489ca63603f8b3e29",
+    "dir": "received",
+    "msg": {
+     "type": "ravenport.offer",
+     "id": "0x228ad31febf8712ce213b4f2fbe856912a0c8a992c0be23489ca63603f8b3e29",
+     "from": null,
+     "listing": {
+      "kind": 1,
+      "uri": "http://127.0.0.1:8721/demand.json",
+      "contentHash": "0x7dff49091701cabaf22a6aac74ac5d185c57b37dc630b1d61e2756bd8b32b699"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "2000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "contractor": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": null
+     },
+     "expiresAt": 1796705986,
+     "dealSig": "0xbca779b193daca683892aa5b88125b18efe0ab876a7d09541a2fe969ae5484941be50295eb31d96d29b0be26c2c944a2c8c193b9f3cc2b525d11a5482dbbc1631c"
+    },
+    "state": "dealt",
+    "delivered": true,
+    "endpoint": null,
+    "ctx": "27e73049-4df0-4bb9-bb1d-f0f9147ad3b1",
+    "at": 1796705686.7238426,
+    "counterTo": null
+   },
+   {
+    "id": "0x0e1774159bb32689ac12ba44d3d61f4230570dfa023d89298baf95663bae1334",
+    "dir": "sent",
+    "msg": {
+     "type": "ravenport.offer",
+     "id": "0x0e1774159bb32689ac12ba44d3d61f4230570dfa023d89298baf95663bae1334",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "500000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705986,
+     "dealSig": "0xfa2230dc35d554ce77d7fd535d9299f4355aef4a68605083340017d01afb468c5f8b3ca66b90f908fae91ead23a6243c21bdef9efbee430f703ebe7a3de6ce011b"
+    },
+    "state": "superseded",
+    "delivered": true,
+    "endpoint": "http://127.0.0.1:8711/a2a",
+    "ctx": "8458df72-9143-4265-a145-87c8c666d96a",
+    "at": 1796705686.9198158,
+    "supersededBy": "0x43b150e9ffd9034a334426610788aa3eac6749a4c700d89aa21a6bc7aa1f457f"
+   },
+   {
+    "id": "0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd",
+    "dir": "received",
+    "msg": {
+     "type": "ravenport.offer",
+     "id": "0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "1"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "contractor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705746,
+     "replyTo": "0x0e1774159bb32689ac12ba44d3d61f4230570dfa023d89298baf95663bae1334",
+     "dealSig": "0x6bd7d628239a262d9f9d53e917acce9a2aeb55d568297be48074121d7c0ad9cd7ebf40d02fa3d243759d3d087bba5fedc698b4aef1ea41a339e76937f89933af1b",
+     "auth": {
+      "nonce": "0x3b6e81b1195558136c902bb365bb630e96dd95c69b5654fb90423fa016b8a671",
+      "signature": "0x687ba868a637c757cef397d53a67256d3e2ec19e76c5208a742d6fd924c312ca5e3c0da92e6280f1f2ccc223e10d786525731ac8ff6a33c2f3a432b07361835a1b"
+     }
+    },
+    "state": "dealt",
+    "delivered": true,
+    "endpoint": "http://127.0.0.1:8711/a2a",
+    "ctx": "8458df72-9143-4265-a145-87c8c666d96a",
+    "at": 1796705687.0015013,
+    "counterTo": "0x0e1774159bb32689ac12ba44d3d61f4230570dfa023d89298baf95663bae1334"
+   },
+   {
+    "id": "0x439fae8cddfa1002ed8c43efa2064d82b94f8fbf4ba247f89a73e01020f082d0",
+    "dir": "sent",
+    "msg": {
+     "type": "ravenport.offer",
+     "id": "0x439fae8cddfa1002ed8c43efa2064d82b94f8fbf4ba247f89a73e01020f082d0",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705987,
+     "dealSig": "0x66fe31e78adfcf4a5c33bb154b5db1a8478010fd589d337273e295f0dafd08ea7a49bb11119e60c48eeba0b5d7de7e97d0e2b59947f94036602a4742f1fbb1931c"
+    },
+    "state": "valid",
+    "delivered": false,
+    "endpoint": "http://127.0.0.1:8711/a2a",
+    "ctx": "8458df72-9143-4265-a145-87c8c666d96a",
+    "at": 1796705687.0560825
+   },
+   {
+    "id": "0x43b150e9ffd9034a334426610788aa3eac6749a4c700d89aa21a6bc7aa1f457f",
+    "dir": "sent",
+    "msg": {
+     "type": "ravenport.offer",
+     "id": "0x43b150e9ffd9034a334426610788aa3eac6749a4c700d89aa21a6bc7aa1f457f",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "500000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705991,
+     "dealSig": "0xda720b868dfa51776fa94e7983904aa2e54aaf0f7a5b94cb835270e507fa2c6d082b3c2be0193ddedcb54dad08fc2567131f85162cc10d1e14bdf9695018e6c71b"
+    },
+    "state": "superseded",
+    "delivered": true,
+    "endpoint": "http://127.0.0.1:8711/a2a",
+    "ctx": "8458df72-9143-4265-a145-87c8c666d96a",
+    "at": 1796705691.2773635,
+    "supersededBy": "0x5f46fbdd53c695fb8f0999fddeb185b2fc0e52fa1ec91fe2bd5177fd1c7996c9"
+   },
+   {
+    "id": "0x945b91ce846988f8cc4dc324ed234fcd0b62e3242ca21c12319e1f02f256af25",
+    "dir": "received",
+    "msg": {
+     "type": "ravenport.offer",
+     "id": "0x945b91ce846988f8cc4dc324ed234fcd0b62e3242ca21c12319e1f02f256af25",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "1"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "contractor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705751,
+     "replyTo": "0x43b150e9ffd9034a334426610788aa3eac6749a4c700d89aa21a6bc7aa1f457f",
+     "dealSig": "0xe49a1cc52fe8f37b4898d045497df94ca844976ea3dc5e2ffee89b76eacc82e3610373dabb7c1ecf40362e561f30f2c751290ba1565c812ff55df8d3a2e304381c",
+     "auth": {
+      "nonce": "0xcf8c28ab3a102d61329ef96a5bdc9dd4629f39238583369339e8f7dd67972dea",
+      "signature": "0x7b5c229789306a816ac198392d9f35c1c1774d86ac77a497f1baf262ff702df339d4de50392add0cf70347915e90874d9d23b4c27c744a1a22b62dce3c93b86b1c"
+     }
+    },
+    "state": "superseded",
+    "delivered": true,
+    "endpoint": "http://127.0.0.1:8711/a2a",
+    "ctx": "8458df72-9143-4265-a145-87c8c666d96a",
+    "at": 1796705691.3460894,
+    "counterTo": "0x43b150e9ffd9034a334426610788aa3eac6749a4c700d89aa21a6bc7aa1f457f",
+    "supersededBy": "0x21203b09de86af6909f9da4b04e09fb2765d58b98125f10581581dc348e3ffb8"
+   },
+   {
+    "id": "0x5f46fbdd53c695fb8f0999fddeb185b2fc0e52fa1ec91fe2bd5177fd1c7996c9",
+    "dir": "sent",
+    "msg": {
+     "type": "ravenport.offer",
+     "id": "0x5f46fbdd53c695fb8f0999fddeb185b2fc0e52fa1ec91fe2bd5177fd1c7996c9",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "333333333333333",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705991,
+     "dealSig": "0x2e308d7284377dbf6e85208f1f09299c2c4d38eecd286c7ed88130d8e1ff7364408b8858817f21bc55ee044a820a1bd7b4d0a572a69609c076f766c91473487f1c"
+    },
+    "state": "superseded",
+    "delivered": true,
+    "endpoint": "http://127.0.0.1:8711/a2a",
+    "ctx": "8458df72-9143-4265-a145-87c8c666d96a",
+    "at": 1796705691.402039,
+    "supersededBy": "0x8d6a897d9519ff69c3f6fba2624c6c6855a2238b6b89ff4f50db6afebc8fc57b"
+   },
+   {
+    "id": "0x21203b09de86af6909f9da4b04e09fb2765d58b98125f10581581dc348e3ffb8",
+    "dir": "received",
+    "msg": {
+     "type": "ravenport.offer",
+     "id": "0x21203b09de86af6909f9da4b04e09fb2765d58b98125f10581581dc348e3ffb8",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "1"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "contractor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705751,
+     "replyTo": "0x5f46fbdd53c695fb8f0999fddeb185b2fc0e52fa1ec91fe2bd5177fd1c7996c9",
+     "dealSig": "0x43b69d039818bb6f85b60d3bd441e5d61132df0832b9790a81969ca177db331902f270e99a8ec9aa413e657525a8e55f2e0d98dc5995d6ac865fd2acd11b26671b",
+     "auth": {
+      "nonce": "0xb1c71b8481e7a469cbce4489e1606eff88a99fdf3c38d21801c9f24dbcdc36c8",
+      "signature": "0x32c788fcf8b2c2b4d47a8435e487f4c001d6c7e36ae19855813bb24e3aead53f352800ec179255d0ad11ea17cc1164cc2013b8e1c1d8887391cfe35bb2b5b8b71c"
+     }
+    },
+    "state": "dealt",
+    "delivered": true,
+    "endpoint": "http://127.0.0.1:8711/a2a",
+    "ctx": "8458df72-9143-4265-a145-87c8c666d96a",
+    "at": 1796705691.4746127,
+    "counterTo": "0x5f46fbdd53c695fb8f0999fddeb185b2fc0e52fa1ec91fe2bd5177fd1c7996c9"
+   },
+   {
+    "id": "0x8d6a897d9519ff69c3f6fba2624c6c6855a2238b6b89ff4f50db6afebc8fc57b",
+    "dir": "sent",
+    "msg": {
+     "type": "ravenport.offer",
+     "id": "0x8d6a897d9519ff69c3f6fba2624c6c6855a2238b6b89ff4f50db6afebc8fc57b",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "500000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705991,
+     "dealSig": "0x9cdb7cf01853db42b7e201d46f46ca14e93f5998c3611c48e1bb949155b13110197b4daec864a69d6a5eaa7f747932b8c4b1b877f8b7dbc8d5ff0c92ca3e02001b"
+    },
+    "state": "valid",
+    "delivered": true,
+    "endpoint": "http://127.0.0.1:8711/a2a",
+    "ctx": "8458df72-9143-4265-a145-87c8c666d96a",
+    "at": 1796705691.6236641
+   },
+   {
+    "id": "0x63705de145be59fa4a2ab8a89b3df8e12369e70bddaf2f908564c6f3cd4ab71a",
+    "dir": "received",
+    "msg": {
+     "type": "ravenport.offer",
+     "id": "0x63705de145be59fa4a2ab8a89b3df8e12369e70bddaf2f908564c6f3cd4ab71a",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "1"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "contractor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705751,
+     "replyTo": "0x8d6a897d9519ff69c3f6fba2624c6c6855a2238b6b89ff4f50db6afebc8fc57b",
+     "dealSig": "0x8f652d909c659c04b1a3f091722fe2828d33a61ab4e3ba4f9a5abe930f752dc55e62aeb816549bab0af974c846895e8d08dca1aa560b9b8d0b004fbe18c0a0531c",
+     "auth": {
+      "nonce": "0xc2d5be8a914a629c412f99f79b26b737133c88d9d8f960dd2b6adad76a65d6d3",
+      "signature": "0x4f72b2aa37d152b450d4ecf6e8290b967311eb609bc5cc8c99e0a0d6becd600a0b58565f2947efb7fabd53c67843d56e0017f756d56f5f375995173a83ae2eca1b"
+     }
+    },
+    "state": "dealt",
+    "delivered": true,
+    "endpoint": "http://127.0.0.1:8711/a2a",
+    "ctx": "8458df72-9143-4265-a145-87c8c666d96a",
+    "at": 1796705691.6963298,
+    "counterTo": "0x8d6a897d9519ff69c3f6fba2624c6c6855a2238b6b89ff4f50db6afebc8fc57b"
+   }
+  ],
+  "deals": [
+   {
+    "offerId": "0xe0449062ad05a3d2df5770bf86b1b14873ab3916bdb112cc431ae11325d07974",
+    "offer": {
+     "type": "ravenport.offer",
+     "id": "0xe0449062ad05a3d2df5770bf86b1b14873ab3916bdb112cc431ae11325d07974",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705977,
+     "dealSig": "0x5e27232d58f53efe7ff506e9b030388e3d076aa597dac5593df3975183d76acc1ffd632a0ce9e32c9141333a5b16dbdd91c7de78958198530cac1848c275a1981c"
+    },
+    "myDealSig": "0x5e27232d58f53efe7ff506e9b030388e3d076aa597dac5593df3975183d76acc1ffd632a0ce9e32c9141333a5b16dbdd91c7de78958198530cac1848c275a1981c",
+    "theirDealSig": "0x1c7682af6202fa1314e800a06e1a58cbeab877ea6f484ef5bc68f806e4065c4542ffcda1e174be2259d7fa01ce07873a5791e528d5cae84bfb0976e553c754a21b",
+    "sellerAuth": {
+     "nonce": "0x3ba7549168e5119d577029a076c47bdd1ceaf09a91cf9663ffcb9d5de665ef5c",
+     "signature": "0xe3d8403a24622c2ac5473fed92326543130697254aa44a8834460bd1b678a5542e72e4373fdb08006639d6acf4c41d67d43cb64bece187cf486a949ec305e43d1c"
+    },
+    "via": "the seller accepted",
+    "at": 1796705677.922885
+   },
+   {
+    "offerId": "0x18eb30112526e0d25dd817c5969bc3735e06166b1963a67d26b4cf464158263f",
+    "offer": {
+     "type": "ravenport.offer",
+     "id": "0x18eb30112526e0d25dd817c5969bc3735e06166b1963a67d26b4cf464158263f",
+     "from": null,
+     "listing": {
+      "kind": 1,
+      "uri": "http://127.0.0.1:8721/demand.json",
+      "contentHash": "0x7dff49091701cabaf22a6aac74ac5d185c57b37dc630b1d61e2756bd8b32b699"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "2000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "contractor": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": null
+     },
+     "expiresAt": 1796705978,
+     "dealSig": "0x342af3afa96dfcd165efabd4e23837ca4c41c121d1a9a6a974a79164cada2cb660b31201c8d14727d132752c18e498245b4ce5438172c50e4c88a7c3c0871cf31c"
+    },
+    "myDealSig": "0x32cd69be9d8e105b6b301c2b0b96879bdda48f5fd0a96f5572bdb529df2350d151d191d81851a28bfc1dbc9ea1b64e7662992a6826bfae5dc46864ca294937031c",
+    "theirDealSig": "0x342af3afa96dfcd165efabd4e23837ca4c41c121d1a9a6a974a79164cada2cb660b31201c8d14727d132752c18e498245b4ce5438172c50e4c88a7c3c0871cf31c",
+    "sellerAuth": null,
+    "via": "this buyer accepted the bid",
+    "at": 1796705678.1491044
+   },
+   {
+    "offerId": "0x3f1d0bd5143233d78465c0feb41df98ee04f9529e794367f79eba0402fafcdd0",
+    "offer": {
+     "type": "ravenport.offer",
+     "id": "0x3f1d0bd5143233d78465c0feb41df98ee04f9529e794367f79eba0402fafcdd0",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705981,
+     "dealSig": "0x6a79bede43c5318009153847f7a173c9dc7a343195f878f8565d6a98f72713861691443e9a4636a7fa42c50e51a9dce0e9ddd065195d1b26d5e70839dd50aed21c"
+    },
+    "myDealSig": "0x6a79bede43c5318009153847f7a173c9dc7a343195f878f8565d6a98f72713861691443e9a4636a7fa42c50e51a9dce0e9ddd065195d1b26d5e70839dd50aed21c",
+    "theirDealSig": "0x28a8dc545cf4aff4113461741136dd535575fede9bdc23a6d09bbc7a415dafa86f5ebfae9bbd6a175541bdf7bf9247ff6cf37827f14ce8bedb69df95cf3657c51b",
+    "sellerAuth": {
+     "nonce": "0xebb6bfac69c062d9cda1a28f2dea7d05d7505f54da318bf4b94548fdba15ec63",
+     "signature": "0xf613b5106adce41e3a6456dc2890e03f7ee8c496a237d7711915f43b0845ba66093e7ae6fab46e02341869e0e0909a0947c17a8c018776c9b69a651e87fdccfa1b"
+    },
+    "via": "the seller accepted",
+    "at": 1796705681.8431935
+   },
+   {
+    "offerId": "0xd1086c2a3b766540882a97575ab91610f52b97586c760d377e8e8545327a7168",
+    "offer": {
+     "type": "ravenport.offer",
+     "id": "0xd1086c2a3b766540882a97575ab91610f52b97586c760d377e8e8545327a7168",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705982,
+     "dealSig": "0xc03ed4ee7b01669419df86867703929c6b261abec9b013cf4d8ff2217c1f757728c5353dd89805773b2db13cd13789c136fb4464d0ecdad949e902bff12da8981b"
+    },
+    "myDealSig": "0xc03ed4ee7b01669419df86867703929c6b261abec9b013cf4d8ff2217c1f757728c5353dd89805773b2db13cd13789c136fb4464d0ecdad949e902bff12da8981b",
+    "theirDealSig": "0xb8f0649cc25287753a5f0ba506e7d8435015092a0047c0b4ae17631c4e39d18125da782bc53815278bec407c49edaadab919099c841933e7c5bf5e4ef1355dce1c",
+    "sellerAuth": {
+     "nonce": "0x73d912f3fb570dae11df889d9fe5da5a60dceaf328f5a79fc6b1429caa216f36",
+     "signature": "0x11f9816cb3c254049d6c29426a1a621598b0c801e201466a3c6be080b6839559145e6763d9f4fb7b1c772b4b917a32846b9b436d96c07f32535315c1c13558aa1b"
+    },
+    "via": "the seller accepted",
+    "at": 1796705683.0569654
+   },
+   {
+    "offerId": "0xa95317b456a59684f57dc91954a022c267415eb5e84145ebaa6b8208db225fca",
+    "offer": {
+     "type": "ravenport.offer",
+     "id": "0xa95317b456a59684f57dc91954a022c267415eb5e84145ebaa6b8208db225fca",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+      "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705985,
+     "dealSig": "0x29d3293306307eb40f7f97a8e2c9afb3bdc43cd38d9a5476a987bf023b7374714abe550bdf9e4006dd6d9a64090da3555d6c6735af780a6c16e8dba0ec58131f1b"
+    },
+    "myDealSig": "0x29d3293306307eb40f7f97a8e2c9afb3bdc43cd38d9a5476a987bf023b7374714abe550bdf9e4006dd6d9a64090da3555d6c6735af780a6c16e8dba0ec58131f1b",
+    "theirDealSig": "0xf4bd50d982142f9ab1eee5552db6b4e763373d05dc0ed9b21c3eb18c354486e90b2edbc4dbe0e84405342b2b62c2419bdf94a87f3ddb9b1dffbc8f6f3ce31d511b",
+    "sellerAuth": {
+     "nonce": "0x6ee395e56e4cf3a8713e2b63cf1b02fd2891735563f6dcf013497d98d243d599",
+     "signature": "0x18d4e08d0b68e6ae24af9cf9656d28815d82299fb65f3b1115b18d405244c28809eec84439a70881270b96f64c2165d714223e86a4da7d41c7832492ce4b54b81c"
+    },
+    "via": "the seller accepted",
+    "at": 1796705685.4324043
+   },
+   {
+    "offerId": "0x228ad31febf8712ce213b4f2fbe856912a0c8a992c0be23489ca63603f8b3e29",
+    "offer": {
+     "type": "ravenport.offer",
+     "id": "0x228ad31febf8712ce213b4f2fbe856912a0c8a992c0be23489ca63603f8b3e29",
+     "from": null,
+     "listing": {
+      "kind": 1,
+      "uri": "http://127.0.0.1:8721/demand.json",
+      "contentHash": "0x7dff49091701cabaf22a6aac74ac5d185c57b37dc630b1d61e2756bd8b32b699"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "2000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "contractor": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": null
+     },
+     "expiresAt": 1796705986,
+     "dealSig": "0xbca779b193daca683892aa5b88125b18efe0ab876a7d09541a2fe969ae5484941be50295eb31d96d29b0be26c2c944a2c8c193b9f3cc2b525d11a5482dbbc1631c"
+    },
+    "myDealSig": "0xdf56d9ab9e9632c84716287b2f487e883bd2912c1317c4714b5dcd53830471214bd1b20b3f6afa03d15b5c9ddd552b83488d517e5b39cbf85d6e47fcf82324e51b",
+    "theirDealSig": "0xbca779b193daca683892aa5b88125b18efe0ab876a7d09541a2fe969ae5484941be50295eb31d96d29b0be26c2c944a2c8c193b9f3cc2b525d11a5482dbbc1631c",
+    "sellerAuth": null,
+    "via": "this buyer accepted the bid",
+    "at": 1796705686.7397664
+   },
+   {
+    "offerId": "0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd",
+    "offer": {
+     "type": "ravenport.offer",
+     "id": "0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "1"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "contractor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705746,
+     "replyTo": "0x0e1774159bb32689ac12ba44d3d61f4230570dfa023d89298baf95663bae1334",
+     "dealSig": "0x6bd7d628239a262d9f9d53e917acce9a2aeb55d568297be48074121d7c0ad9cd7ebf40d02fa3d243759d3d087bba5fedc698b4aef1ea41a339e76937f89933af1b",
+     "auth": {
+      "nonce": "0x3b6e81b1195558136c902bb365bb630e96dd95c69b5654fb90423fa016b8a671",
+      "signature": "0x687ba868a637c757cef397d53a67256d3e2ec19e76c5208a742d6fd924c312ca5e3c0da92e6280f1f2ccc223e10d786525731ac8ff6a33c2f3a432b07361835a1b"
+     }
+    },
+    "myDealSig": "0xd3603cb3e1063379c2cddcbea2163d05381f2a04fcf1f4216b3e3c32588328e916463cdf33e67ac1750de3daa4c0c1d34633e01395ddd2fa6706499f8c6b587b1c",
+    "theirDealSig": "0x6bd7d628239a262d9f9d53e917acce9a2aeb55d568297be48074121d7c0ad9cd7ebf40d02fa3d243759d3d087bba5fedc698b4aef1ea41a339e76937f89933af1b",
+    "sellerAuth": {
+     "nonce": "0x3b6e81b1195558136c902bb365bb630e96dd95c69b5654fb90423fa016b8a671",
+     "signature": "0x687ba868a637c757cef397d53a67256d3e2ec19e76c5208a742d6fd924c312ca5e3c0da92e6280f1f2ccc223e10d786525731ac8ff6a33c2f3a432b07361835a1b"
+    },
+    "via": "this buyer accepted",
+    "at": 1796705687.088849
+   },
+   {
+    "offerId": "0x21203b09de86af6909f9da4b04e09fb2765d58b98125f10581581dc348e3ffb8",
+    "offer": {
+     "type": "ravenport.offer",
+     "id": "0x21203b09de86af6909f9da4b04e09fb2765d58b98125f10581581dc348e3ffb8",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "1"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "contractor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705751,
+     "replyTo": "0x5f46fbdd53c695fb8f0999fddeb185b2fc0e52fa1ec91fe2bd5177fd1c7996c9",
+     "dealSig": "0x43b69d039818bb6f85b60d3bd441e5d61132df0832b9790a81969ca177db331902f270e99a8ec9aa413e657525a8e55f2e0d98dc5995d6ac865fd2acd11b26671b",
+     "auth": {
+      "nonce": "0xb1c71b8481e7a469cbce4489e1606eff88a99fdf3c38d21801c9f24dbcdc36c8",
+      "signature": "0x32c788fcf8b2c2b4d47a8435e487f4c001d6c7e36ae19855813bb24e3aead53f352800ec179255d0ad11ea17cc1164cc2013b8e1c1d8887391cfe35bb2b5b8b71c"
+     }
+    },
+    "myDealSig": "0x034ae962dfbc17c08118e2b40009d05ee2078f37a8c879d275cfbd177c4cede37d861ecbe163264d9985051122cc615adf65d340c13f9a06e14d1e3765fca7951c",
+    "theirDealSig": "0x43b69d039818bb6f85b60d3bd441e5d61132df0832b9790a81969ca177db331902f270e99a8ec9aa413e657525a8e55f2e0d98dc5995d6ac865fd2acd11b26671b",
+    "sellerAuth": {
+     "nonce": "0xb1c71b8481e7a469cbce4489e1606eff88a99fdf3c38d21801c9f24dbcdc36c8",
+     "signature": "0x32c788fcf8b2c2b4d47a8435e487f4c001d6c7e36ae19855813bb24e3aead53f352800ec179255d0ad11ea17cc1164cc2013b8e1c1d8887391cfe35bb2b5b8b71c"
+    },
+    "via": "this buyer accepted",
+    "at": 1796705691.5463803
+   },
+   {
+    "offerId": "0x63705de145be59fa4a2ab8a89b3df8e12369e70bddaf2f908564c6f3cd4ab71a",
+    "offer": {
+     "type": "ravenport.offer",
+     "id": "0x63705de145be59fa4a2ab8a89b3df8e12369e70bddaf2f908564c6f3cd4ab71a",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "1"
+     },
+     "listing": {
+      "kind": 0,
+      "uri": "http://127.0.0.1:8711/listing/service.json",
+      "contentHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db"
+     },
+     "terms": {
+      "nesp": "eip155:31337:0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "token": "0x0000000000000000000000000000000000000000",
+      "price": "1000000000000000",
+      "dueSec": 3600,
+      "revSec": 3600,
+      "disSec": 600,
+      "client": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+      "contractor": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      "clientAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "0"
+      },
+      "contractorAgent": {
+       "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+       "agentId": "1"
+      }
+     },
+     "expiresAt": 1796705751,
+     "replyTo": "0x8d6a897d9519ff69c3f6fba2624c6c6855a2238b6b89ff4f50db6afebc8fc57b",
+     "dealSig": "0x8f652d909c659c04b1a3f091722fe2828d33a61ab4e3ba4f9a5abe930f752dc55e62aeb816549bab0af974c846895e8d08dca1aa560b9b8d0b004fbe18c0a0531c",
+     "auth": {
+      "nonce": "0xc2d5be8a914a629c412f99f79b26b737133c88d9d8f960dd2b6adad76a65d6d3",
+      "signature": "0x4f72b2aa37d152b450d4ecf6e8290b967311eb609bc5cc8c99e0a0d6becd600a0b58565f2947efb7fabd53c67843d56e0017f756d56f5f375995173a83ae2eca1b"
+     }
+    },
+    "myDealSig": "0x981ce9e524bbe4646488d804256c076c3e8cc4f2fa644b42d2f5b13b6fe222dc52a950990bbebc19eea51c36b8353f6ff3b22d06414b0b2def17512b03133bf81c",
+    "theirDealSig": "0x8f652d909c659c04b1a3f091722fe2828d33a61ab4e3ba4f9a5abe930f752dc55e62aeb816549bab0af974c846895e8d08dca1aa560b9b8d0b004fbe18c0a0531c",
+    "sellerAuth": {
+     "nonce": "0xc2d5be8a914a629c412f99f79b26b737133c88d9d8f960dd2b6adad76a65d6d3",
+     "signature": "0x4f72b2aa37d152b450d4ecf6e8290b967311eb609bc5cc8c99e0a0d6becd600a0b58565f2947efb7fabd53c67843d56e0017f756d56f5f375995173a83ae2eca1b"
+    },
+    "via": "this buyer accepted",
+    "at": 1796705691.7249355
+   }
+  ],
+  "orders": [
+   {
+    "orderId": "1",
+    "offerId": "0xe0449062ad05a3d2df5770bf86b1b14873ab3916bdb112cc431ae11325d07974",
+    "txHash": "0x8738780b2be2d756b34c59c6838650a1e809a3a57112ef1d5305741de07ad1b9",
+    "amount": "1000000000000000",
+    "force": false,
+    "withClientAgent": true,
+    "checks": [
+     {
+      "check": "deal",
+      "ok": true,
+      "reason": "deal on this offer (the seller accepted)"
+     },
+     {
+      "check": "listing hash",
+      "ok": true,
+      "reason": "document bytes hash to listing.contentHash"
+     },
+     {
+      "check": "listing owner",
+      "ok": true,
+      "reason": "document registrations contain the listing owner's agent"
+     },
+     {
+      "check": "nesp",
+      "ok": true,
+      "reason": "terms.nesp is the proxy's current NESP"
+     },
+     {
+      "check": "amount",
+      "ok": true,
+      "reason": "amount 1000000000000000, deal price 1000000000000000"
+     }
+    ],
+    "orderPlaced": {
+     "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+     "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+     "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+     "clientRegistry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "contractorRegistry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "clientOwner": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+     "contractorOwner": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+     "listingKind": 0,
+     "listingUri": "http://127.0.0.1:8711/listing/service.json",
+     "listingHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db",
+     "clientAgentId": 0,
+     "contractorAgentId": 1
+    },
+    "orderCreatedFor": true,
+    "placed": {
+     "sent": true,
+     "reply": null
+    },
+    "actions": [
+     {
+      "op": "approveReceipt",
+      "txHash": "0x9bc9f930408c8cb5c007afe2e03de8cd42470e0a116fac14bcd037d89e96649b",
+      "after": "Settled"
+     }
+    ],
+    "nesp": {
+     "state": "Settled",
+     "escrow": "0",
+     "dueSec": 3600,
+     "revSec": 3600,
+     "disSec": 600
+    }
+   },
+   {
+    "orderId": "2",
+    "offerId": "0x18eb30112526e0d25dd817c5969bc3735e06166b1963a67d26b4cf464158263f",
+    "txHash": "0x93c372e23464cacbeebfd76ac4774802b0b1651dd77c66bb1383f7dc516c0491",
+    "amount": "2000000000000000",
+    "force": false,
+    "withClientAgent": true,
+    "checks": [
+     {
+      "check": "deal",
+      "ok": true,
+      "reason": "deal on this offer (this buyer accepted the bid)"
+     },
+     {
+      "check": "listing hash",
+      "ok": true,
+      "reason": "document bytes hash to listing.contentHash"
+     },
+     {
+      "check": "listing owner",
+      "ok": true,
+      "reason": "document registrations contain the listing owner's agent"
+     },
+     {
+      "check": "nesp",
+      "ok": true,
+      "reason": "terms.nesp is the proxy's current NESP"
+     },
+     {
+      "check": "amount",
+      "ok": true,
+      "reason": "amount 2000000000000000, deal price 2000000000000000"
+     }
+    ],
+    "orderPlaced": {
+     "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+     "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+     "contractor": "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc",
+     "clientRegistry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "contractorRegistry": "0x0000000000000000000000000000000000000000",
+     "clientOwner": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+     "contractorOwner": "0x0000000000000000000000000000000000000000",
+     "listingKind": 1,
+     "listingUri": "http://127.0.0.1:8721/demand.json",
+     "listingHash": "0x7dff49091701cabaf22a6aac74ac5d185c57b37dc630b1d61e2756bd8b32b699",
+     "clientAgentId": 0,
+     "contractorAgentId": 0
+    },
+    "orderCreatedFor": true,
+    "placed": {
+     "sent": false,
+     "reply": null
+    },
+    "actions": [],
+    "nesp": {
+     "state": "Executing",
+     "escrow": "2000000000000000",
+     "dueSec": 3600,
+     "revSec": 3600,
+     "disSec": 600
+    }
+   },
+   {
+    "orderId": "3",
+    "offerId": "0x18eb30112526e0d25dd817c5969bc3735e06166b1963a67d26b4cf464158263f",
+    "txHash": "0x58dda53c1cc1ed9075c2ea6f4c6de50779df482b42a8ba500e27026b8948a8f8",
+    "amount": "2000000000000000",
+    "force": true,
+    "withClientAgent": true,
+    "checks": [
+     {
+      "check": "deal",
+      "ok": true,
+      "reason": "deal on this offer (this buyer accepted the bid)"
+     },
+     {
+      "check": "listing hash",
+      "ok": true,
+      "reason": "document bytes hash to listing.contentHash"
+     },
+     {
+      "check": "listing owner",
+      "ok": true,
+      "reason": "document registrations contain the listing owner's agent"
+     },
+     {
+      "check": "nesp",
+      "ok": true,
+      "reason": "terms.nesp is the proxy's current NESP"
+     },
+     {
+      "check": "amount",
+      "ok": true,
+      "reason": "amount 2000000000000000, deal price 2000000000000000"
+     }
+    ],
+    "orderPlaced": {
+     "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+     "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+     "contractor": "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc",
+     "clientRegistry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "contractorRegistry": "0x0000000000000000000000000000000000000000",
+     "clientOwner": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+     "contractorOwner": "0x0000000000000000000000000000000000000000",
+     "listingKind": 1,
+     "listingUri": "http://127.0.0.1:8721/demand.json",
+     "listingHash": "0x7dff49091701cabaf22a6aac74ac5d185c57b37dc630b1d61e2756bd8b32b699",
+     "clientAgentId": 0,
+     "contractorAgentId": 0
+    },
+    "orderCreatedFor": true,
+    "placed": {
+     "sent": false,
+     "reply": null
+    },
+    "actions": [],
+    "nesp": {
+     "state": "Initialized",
+     "escrow": "2000000000000000",
+     "dueSec": 3600,
+     "revSec": 3600,
+     "disSec": 600
+    }
+   },
+   {
+    "orderId": "4",
+    "offerId": "0x3f1d0bd5143233d78465c0feb41df98ee04f9529e794367f79eba0402fafcdd0",
+    "txHash": "0xbc8194edca448db74b7b695138719df0ec0da25b13b85774de3c234e945955fe",
+    "amount": "500000000000000",
+    "force": false,
+    "withClientAgent": true,
+    "checks": [
+     {
+      "check": "deal",
+      "ok": true,
+      "reason": "deal on this offer (the seller accepted)"
+     },
+     {
+      "check": "listing hash",
+      "ok": true,
+      "reason": "document bytes hash to listing.contentHash"
+     },
+     {
+      "check": "listing owner",
+      "ok": true,
+      "reason": "document registrations contain the listing owner's agent"
+     },
+     {
+      "check": "nesp",
+      "ok": true,
+      "reason": "terms.nesp is the proxy's current NESP"
+     },
+     {
+      "check": "amount",
+      "ok": false,
+      "reason": "amount 500000000000000, deal price 1000000000000000"
+     }
+    ],
+    "orderPlaced": {
+     "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+     "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+     "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+     "clientRegistry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "contractorRegistry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "clientOwner": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+     "contractorOwner": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+     "listingKind": 0,
+     "listingUri": "http://127.0.0.1:8711/listing/service.json",
+     "listingHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db",
+     "clientAgentId": 0,
+     "contractorAgentId": 1
+    },
+    "orderCreatedFor": true,
+    "placed": {
+     "sent": true,
+     "reply": null
+    },
+    "actions": [],
+    "nesp": {
+     "state": "Initialized",
+     "escrow": "500000000000000",
+     "dueSec": 3600,
+     "revSec": 3600,
+     "disSec": 600
+    }
+   },
+   {
+    "orderId": "5",
+    "offerId": "0xd1086c2a3b766540882a97575ab91610f52b97586c760d377e8e8545327a7168",
+    "txHash": "0xbaf39e5bb364c881aa408c6111f71a5d3b991e173527decbc06eb7da83fa7420",
+    "amount": "1000000000000000",
+    "force": false,
+    "withClientAgent": false,
+    "checks": [
+     {
+      "check": "deal",
+      "ok": true,
+      "reason": "deal on this offer (the seller accepted)"
+     },
+     {
+      "check": "listing hash",
+      "ok": true,
+      "reason": "document bytes hash to listing.contentHash"
+     },
+     {
+      "check": "listing owner",
+      "ok": true,
+      "reason": "document registrations contain the listing owner's agent"
+     },
+     {
+      "check": "nesp",
+      "ok": true,
+      "reason": "terms.nesp is the proxy's current NESP"
+     },
+     {
+      "check": "amount",
+      "ok": true,
+      "reason": "amount 1000000000000000, deal price 1000000000000000"
+     }
+    ],
+    "orderPlaced": {
+     "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+     "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+     "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+     "clientRegistry": "0x0000000000000000000000000000000000000000",
+     "contractorRegistry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "clientOwner": "0x0000000000000000000000000000000000000000",
+     "contractorOwner": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+     "listingKind": 0,
+     "listingUri": "http://127.0.0.1:8711/listing/service.json",
+     "listingHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db",
+     "clientAgentId": 0,
+     "contractorAgentId": 1
+    },
+    "orderCreatedFor": true,
+    "placed": {
+     "sent": true,
+     "reply": null
+    },
+    "actions": [],
+    "nesp": {
+     "state": "Initialized",
+     "escrow": "1000000000000000",
+     "dueSec": 3600,
+     "revSec": 3600,
+     "disSec": 600
+    }
+   },
+   {
+    "orderId": "6",
+    "offerId": "0xc5b3aff233265c0a309bf42793d18ab85b933688dc6ea73c22c2f58a48b6bd27",
+    "txHash": "0xe762da9cbf9b7f02a8c36b4550b56c7d1bb1837eee00eaffd0142e12d79ea392",
+    "amount": "1000000000000000",
+    "force": true,
+    "withClientAgent": true,
+    "checks": [
+     {
+      "check": "deal",
+      "ok": false,
+      "reason": "no deal on this offer; placing because force is set"
+     },
+     {
+      "check": "listing hash",
+      "ok": true,
+      "reason": "document bytes hash to listing.contentHash"
+     },
+     {
+      "check": "listing owner",
+      "ok": true,
+      "reason": "document registrations contain the listing owner's agent"
+     },
+     {
+      "check": "nesp",
+      "ok": true,
+      "reason": "terms.nesp is the proxy's current NESP"
+     },
+     {
+      "check": "amount",
+      "ok": true,
+      "reason": "amount 1000000000000000, deal price 1000000000000000"
+     }
+    ],
+    "orderPlaced": {
+     "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+     "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+     "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+     "clientRegistry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "contractorRegistry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "clientOwner": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+     "contractorOwner": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+     "listingKind": 0,
+     "listingUri": "http://127.0.0.1:8711/listing/service.json",
+     "listingHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db",
+     "clientAgentId": 0,
+     "contractorAgentId": 1
+    },
+    "orderCreatedFor": true,
+    "placed": {
+     "sent": true,
+     "reply": null
+    },
+    "actions": [],
+    "nesp": {
+     "state": "Initialized",
+     "escrow": "1000000000000000",
+     "dueSec": 3600,
+     "revSec": 3600,
+     "disSec": 600
+    }
+   },
+   {
+    "orderId": "7",
+    "offerId": "0xa95317b456a59684f57dc91954a022c267415eb5e84145ebaa6b8208db225fca",
+    "txHash": "0x86d12f3d8c07190700fbe2f76f796f9d0573778f2ab5a413033f91c541c1ba7e",
+    "amount": "0",
+    "force": false,
+    "withClientAgent": true,
+    "checks": [
+     {
+      "check": "deal",
+      "ok": true,
+      "reason": "deal on this offer (the seller accepted)"
+     },
+     {
+      "check": "listing hash",
+      "ok": true,
+      "reason": "document bytes hash to listing.contentHash"
+     },
+     {
+      "check": "listing owner",
+      "ok": true,
+      "reason": "document registrations contain the listing owner's agent"
+     },
+     {
+      "check": "nesp",
+      "ok": true,
+      "reason": "terms.nesp is the proxy's current NESP"
+     },
+     {
+      "check": "amount",
+      "ok": false,
+      "reason": "amount 0, deal price 1000000000000000"
+     }
+    ],
+    "orderPlaced": {
+     "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+     "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+     "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+     "clientRegistry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "contractorRegistry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "clientOwner": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+     "contractorOwner": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+     "listingKind": 0,
+     "listingUri": "http://127.0.0.1:8711/listing/service.json",
+     "listingHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db",
+     "clientAgentId": 0,
+     "contractorAgentId": 1
+    },
+    "orderCreatedFor": true,
+    "placed": {
+     "sent": true,
+     "reply": null
+    },
+    "actions": [],
+    "nesp": {
+     "state": "Executing",
+     "escrow": "1000000000000000",
+     "dueSec": 3600,
+     "revSec": 3600,
+     "disSec": 600
+    }
+   },
+   {
+    "orderId": "8",
+    "offerId": "0x228ad31febf8712ce213b4f2fbe856912a0c8a992c0be23489ca63603f8b3e29",
+    "txHash": "0xdebf3eff514f876de670612376fb2afd336b62d9fbbeb2c0227f541d356068a7",
+    "amount": "2000000000000000",
+    "force": false,
+    "withClientAgent": true,
+    "checks": [
+     {
+      "check": "deal",
+      "ok": true,
+      "reason": "deal on this offer (this buyer accepted the bid)"
+     },
+     {
+      "check": "listing hash",
+      "ok": true,
+      "reason": "document bytes hash to listing.contentHash"
+     },
+     {
+      "check": "listing owner",
+      "ok": true,
+      "reason": "document registrations contain the listing owner's agent"
+     },
+     {
+      "check": "nesp",
+      "ok": true,
+      "reason": "terms.nesp is the proxy's current NESP"
+     },
+     {
+      "check": "amount",
+      "ok": true,
+      "reason": "amount 2000000000000000, deal price 2000000000000000"
+     }
+    ],
+    "orderPlaced": {
+     "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+     "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+     "contractor": "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc",
+     "clientRegistry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "contractorRegistry": "0x0000000000000000000000000000000000000000",
+     "clientOwner": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+     "contractorOwner": "0x0000000000000000000000000000000000000000",
+     "listingKind": 1,
+     "listingUri": "http://127.0.0.1:8721/demand.json",
+     "listingHash": "0x7dff49091701cabaf22a6aac74ac5d185c57b37dc630b1d61e2756bd8b32b699",
+     "clientAgentId": 0,
+     "contractorAgentId": 0
+    },
+    "orderCreatedFor": true,
+    "placed": {
+     "sent": false,
+     "reply": null
+    },
+    "actions": [],
+    "nesp": {
+     "state": "Initialized",
+     "escrow": "2000000000000001",
+     "dueSec": 3600,
+     "revSec": 3600,
+     "disSec": 600
+    }
+   },
+   {
+    "orderId": "9",
+    "offerId": "0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd",
+    "txHash": "0xcfcefc4ab31ca7107e90f4447d347249638726b648454cca0ea8b8670057c9d5",
+    "amount": "1000000000000000",
+    "force": false,
+    "withClientAgent": true,
+    "checks": [
+     {
+      "check": "deal",
+      "ok": true,
+      "reason": "deal on this offer (this buyer accepted)"
+     },
+     {
+      "check": "listing hash",
+      "ok": true,
+      "reason": "document bytes hash to listing.contentHash"
+     },
+     {
+      "check": "listing owner",
+      "ok": true,
+      "reason": "document registrations contain the listing owner's agent"
+     },
+     {
+      "check": "nesp",
+      "ok": true,
+      "reason": "terms.nesp is the proxy's current NESP"
+     },
+     {
+      "check": "amount",
+      "ok": true,
+      "reason": "amount 1000000000000000, deal price 1000000000000000"
+     }
+    ],
+    "orderPlaced": {
+     "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+     "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+     "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+     "clientRegistry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "contractorRegistry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "clientOwner": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+     "contractorOwner": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+     "listingKind": 0,
+     "listingUri": "http://127.0.0.1:8711/listing/service.json",
+     "listingHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db",
+     "clientAgentId": 0,
+     "contractorAgentId": 1
+    },
+    "orderCreatedFor": true,
+    "placed": {
+     "sent": true,
+     "reply": null
+    },
+    "actions": [],
+    "nesp": {
+     "state": "Initialized",
+     "escrow": "1000000000000000",
+     "dueSec": 3600,
+     "revSec": 3600,
+     "disSec": 600
+    }
+   },
+   {
+    "orderId": "10",
+    "offerId": "0x63705de145be59fa4a2ab8a89b3df8e12369e70bddaf2f908564c6f3cd4ab71a",
+    "txHash": "0x7a7d57b2fd29748d0b04587e15db2244d3ecfa285b48f34ef9500e444aa63a25",
+    "amount": "1000000000000000",
+    "force": false,
+    "withClientAgent": true,
+    "checks": [
+     {
+      "check": "deal",
+      "ok": true,
+      "reason": "deal on this offer (this buyer accepted)"
+     },
+     {
+      "check": "listing hash",
+      "ok": true,
+      "reason": "document bytes hash to listing.contentHash"
+     },
+     {
+      "check": "listing owner",
+      "ok": true,
+      "reason": "document registrations contain the listing owner's agent"
+     },
+     {
+      "check": "nesp",
+      "ok": true,
+      "reason": "terms.nesp is the proxy's current NESP"
+     },
+     {
+      "check": "amount",
+      "ok": true,
+      "reason": "amount 1000000000000000, deal price 1000000000000000"
+     }
+    ],
+    "orderPlaced": {
+     "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+     "client": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+     "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+     "clientRegistry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "contractorRegistry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "clientOwner": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+     "contractorOwner": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+     "listingKind": 0,
+     "listingUri": "http://127.0.0.1:8711/listing/service.json",
+     "listingHash": "0x2b6331261a7198858de7faeeec5348b45872b235841416fe89cc77110b3308db",
+     "clientAgentId": 0,
+     "contractorAgentId": 1
+    },
+    "orderCreatedFor": true,
+    "placed": {
+     "sent": true,
+     "reply": null
+    },
+    "actions": [
+     {
+      "op": "raiseDispute",
+      "txHash": "0x77d6999de1c4cb01a53630470dcb51aecb004821a16eec7c51b5c216f5f13a41",
+      "after": "Disputing"
+     },
+     {
+      "op": "timeoutForfeit",
+      "txHash": "0x3de150859b0405165503a55add6188f08a2ab32ffc12b4a024ec82840995901c",
+      "after": "Forfeited"
+     }
+    ],
+    "nesp": {
+     "state": "Forfeited",
+     "escrow": "0",
+     "dueSec": 3600,
+     "revSec": 3600,
+     "disSec": 600
+    }
+   }
+  ],
+  "log": [
+   {
+    "t": 1796705677.862,
+    "event": "control",
+    "type": "ravenport.offer",
+    "id": "0xe0449062ad05a3d2df5770bf86b1b14873ab3916bdb112cc431ae11325d07974",
+    "replyTo": null,
+    "decision": "offer built and sent",
+    "reason": "price 1000000000000000, expiresIn 300, listing http://127.0.0.1:8711/listing/service.json"
+   },
+   {
+    "t": 1796705677.862,
+    "event": "send",
+    "type": "ravenport.offer",
+    "id": "0xe0449062ad05a3d2df5770bf86b1b14873ab3916bdb112cc431ae11325d07974",
+    "replyTo": null,
+    "decision": "sent",
+    "reason": "to http://127.0.0.1:8711/a2a"
+   },
+   {
+    "t": 1796705677.923,
+    "event": "recv",
+    "type": "ravenport.accept",
+    "id": "0x5442da3b5e6afc61b5ea37e0c67702a6ad08681e30abf301f676dc56baa1c8b2",
+    "replyTo": "0xe0449062ad05a3d2df5770bf86b1b14873ab3916bdb112cc431ae11325d07974",
+    "decision": "deal",
+    "reason": "valid accept of offer 0xe0449062ad05a3d2df5770bf86b1b14873ab3916bdb112cc431ae11325d07974"
+   },
+   {
+    "t": 1796705677.967,
+    "event": "control",
+    "type": "place",
+    "id": "0xe0449062ad05a3d2df5770bf86b1b14873ab3916bdb112cc431ae11325d07974",
+    "replyTo": null,
+    "decision": "placed order 1",
+    "reason": "deal: deal on this offer (the seller accepted); listing hash: document bytes hash to listing.contentHash; listing owner: document registrations contain the listing owner's agent; nesp: terms.nesp is the proxy's current NESP; amount: amount 1000000000000000, deal price 1000000000000000"
+   },
+   {
+    "t": 1796705677.968,
+    "event": "send",
+    "type": "ravenport.placed",
+    "id": "0xe696ab21b29e1c5c62b12595717b25cdb911563e2937760d7c1dc697824e364e",
+    "replyTo": "0xe0449062ad05a3d2df5770bf86b1b14873ab3916bdb112cc431ae11325d07974",
+    "decision": "sent",
+    "reason": "to http://127.0.0.1:8711/a2a"
+   },
+   {
+    "t": 1796705678.008,
+    "event": "recv",
+    "type": null,
+    "id": null,
+    "replyTo": null,
+    "decision": "reply without a Ravenport message",
+    "reason": "answer to ravenport.placed 0xe696ab21b29e1c5c62b12595717b25cdb911563e2937760d7c1dc697824e364e"
+   },
+   {
+    "t": 1796705678.07,
+    "event": "control",
+    "type": "approveReceipt",
+    "id": "1",
+    "replyTo": null,
+    "decision": "approveReceipt",
+    "reason": "order 1 is now Settled"
+   },
+   {
+    "t": 1796705678.149,
+    "event": "recv",
+    "type": "ravenport.offer",
+    "id": "0x18eb30112526e0d25dd817c5969bc3735e06166b1963a67d26b4cf464158263f",
+    "replyTo": null,
+    "decision": "accepted",
+    "reason": "bid at 2000000000000000 <= maxPrice 3000000000000000; deal made"
+   },
+   {
+    "t": 1796705678.149,
+    "event": "send",
+    "type": "ravenport.accept",
+    "id": "0xcb34277381a89c625f27a1cdab79086c3e8b936ee123cfe22a68468d54c71db7",
+    "replyTo": "0x18eb30112526e0d25dd817c5969bc3735e06166b1963a67d26b4cf464158263f",
+    "decision": "answered",
+    "reason": "in the JSON-RPC result"
+   },
+   {
+    "t": 1796705678.204,
+    "event": "control",
+    "type": "place",
+    "id": "0x18eb30112526e0d25dd817c5969bc3735e06166b1963a67d26b4cf464158263f",
+    "replyTo": null,
+    "decision": "placed order 2",
+    "reason": "deal: deal on this offer (this buyer accepted the bid); listing hash: document bytes hash to listing.contentHash; listing owner: document registrations contain the listing owner's agent; nesp: terms.nesp is the proxy's current NESP; amount: amount 2000000000000000, deal price 2000000000000000"
+   },
+   {
+    "t": 1796705678.293,
+    "event": "control",
+    "type": "place",
+    "id": "0x18eb30112526e0d25dd817c5969bc3735e06166b1963a67d26b4cf464158263f",
+    "replyTo": null,
+    "decision": "placed order 3",
+    "reason": "deal: deal on this offer (this buyer accepted the bid); listing hash: document bytes hash to listing.contentHash; listing owner: document registrations contain the listing owner's agent; nesp: terms.nesp is the proxy's current NESP; amount: amount 2000000000000000, deal price 2000000000000000"
+   },
+   {
+    "t": 1796705678.341,
+    "event": "control",
+    "type": "ravenport.offer",
+    "id": "0xcf9ed83e34ef96dbc18c85affc7f222a67a7768f3c57834d75293a6f2e57ae96",
+    "replyTo": null,
+    "decision": "offer built and sent",
+    "reason": "price 1000000000000000, expiresIn -10, listing http://127.0.0.1:8711/listing/service.json"
+   },
+   {
+    "t": 1796705678.341,
+    "event": "send",
+    "type": "ravenport.offer",
+    "id": "0xcf9ed83e34ef96dbc18c85affc7f222a67a7768f3c57834d75293a6f2e57ae96",
+    "replyTo": null,
+    "decision": "sent",
+    "reason": "to http://127.0.0.1:8711/a2a"
+   },
+   {
+    "t": 1796705678.362,
+    "event": "recv",
+    "type": null,
+    "id": null,
+    "replyTo": null,
+    "decision": "reply without a Ravenport message",
+    "reason": "answer to ravenport.offer 0xcf9ed83e34ef96dbc18c85affc7f222a67a7768f3c57834d75293a6f2e57ae96"
+   },
+   {
+    "t": 1796705678.415,
+    "event": "control",
+    "type": "ravenport.offer",
+    "id": "0x896270af9bb14754262a7743c64c7591326e644ab0b6dea237869ce234a6db13",
+    "replyTo": null,
+    "decision": "offer built and sent",
+    "reason": "price 500000000000000, expiresIn 300, listing http://127.0.0.1:8711/listing/service.json"
+   },
+   {
+    "t": 1796705678.415,
+    "event": "send",
+    "type": "ravenport.offer",
+    "id": "0x896270af9bb14754262a7743c64c7591326e644ab0b6dea237869ce234a6db13",
+    "replyTo": null,
+    "decision": "sent",
+    "reason": "to http://127.0.0.1:8711/a2a"
+   },
+   {
+    "t": 1796705678.485,
+    "event": "recv",
+    "type": "ravenport.offer",
+    "id": "0x8f7d43182da11a277a45e31177c5d4b4f517e791d737266876385f40f535541d",
+    "replyTo": "0x896270af9bb14754262a7743c64c7591326e644ab0b6dea237869ce234a6db13",
+    "decision": "stored",
+    "reason": "valid offer on a service, countering 0x896270af9bb14754262a7743c64c7591326e644ab0b6dea237869ce234a6db13; waits for a control accept"
+   },
+   {
+    "t": 1796705681.509,
+    "event": "send",
+    "type": "ravenport.accept",
+    "id": "0x4408036968b2d477c611060ee19a907e4fe0e973e9ca7ef739ff1beb23708330",
+    "replyTo": "0x8f7d43182da11a277a45e31177c5d4b4f517e791d737266876385f40f535541d",
+    "decision": "sent",
+    "reason": "to http://127.0.0.1:8711/a2a"
+   },
+   {
+    "t": 1796705681.512,
+    "event": "recv",
+    "type": null,
+    "id": null,
+    "replyTo": null,
+    "decision": "reply without a Ravenport message",
+    "reason": "answer to ravenport.accept 0x4408036968b2d477c611060ee19a907e4fe0e973e9ca7ef739ff1beb23708330"
+   },
+   {
+    "t": 1796705681.512,
+    "event": "control",
+    "type": "ravenport.accept",
+    "id": "0x4408036968b2d477c611060ee19a907e4fe0e973e9ca7ef739ff1beb23708330",
+    "replyTo": "0x8f7d43182da11a277a45e31177c5d4b4f517e791d737266876385f40f535541d",
+    "decision": "accept sent with force; no deal",
+    "reason": "this buyer judged the offer expired"
+   },
+   {
+    "t": 1796705681.564,
+    "event": "control",
+    "type": "ravenport.offer",
+    "id": "0x7f1852f69fefae44b4b7abf346708685d2a8e316275465ec704dc9478b73f0e7",
+    "replyTo": null,
+    "decision": "offer built (not sent)",
+    "reason": "price 1000000000000000, expiresIn 300, listing http://127.0.0.1:8711/listing/service.json"
+   },
+   {
+    "t": 1796705681.632,
+    "event": "control",
+    "type": "ravenport.offer",
+    "id": "0xa5da54644d60b7a6fcec07ef8681fdc0497df301d340eee80b27e5d6e696cfe2",
+    "replyTo": null,
+    "decision": "offer built (not sent)",
+    "reason": "price 1000000000000000, expiresIn 300, listing http://127.0.0.1:8711/listing/service.json"
+   },
+   {
+    "t": 1796705681.698,
+    "event": "control",
+    "type": "ravenport.offer",
+    "id": "0x7b6cabb3cc68801eb80dfc8e73d76e7bff963ce7bbb3413ee1e0973ad0609edb",
+    "replyTo": null,
+    "decision": "offer built (not sent)",
+    "reason": "price 1000000000000000, expiresIn 300, listing http://127.0.0.1:8711/listing/service.json"
+   },
+   {
+    "t": 1796705681.774,
+    "event": "control",
+    "type": "ravenport.offer",
+    "id": "0x3f1d0bd5143233d78465c0feb41df98ee04f9529e794367f79eba0402fafcdd0",
+    "replyTo": null,
+    "decision": "offer built and sent",
+    "reason": "price 1000000000000000, expiresIn 300, listing http://127.0.0.1:8711/listing/service.json"
+   },
+   {
+    "t": 1796705681.774,
+    "event": "send",
+    "type": "ravenport.offer",
+    "id": "0x3f1d0bd5143233d78465c0feb41df98ee04f9529e794367f79eba0402fafcdd0",
+    "replyTo": null,
+    "decision": "sent",
+    "reason": "to http://127.0.0.1:8711/a2a"
+   },
+   {
+    "t": 1796705681.843,
+    "event": "recv",
+    "type": "ravenport.accept",
+    "id": "0x67199c6d7ab86cce6494a5c559342bf879c3cb1c9a5f1f4eaf408d125756418e",
+    "replyTo": "0x3f1d0bd5143233d78465c0feb41df98ee04f9529e794367f79eba0402fafcdd0",
+    "decision": "deal",
+    "reason": "valid accept of offer 0x3f1d0bd5143233d78465c0feb41df98ee04f9529e794367f79eba0402fafcdd0"
+   },
+   {
+    "t": 1796705681.889,
+    "event": "control",
+    "type": "place",
+    "id": "0x3f1d0bd5143233d78465c0feb41df98ee04f9529e794367f79eba0402fafcdd0",
+    "replyTo": null,
+    "decision": "placed order 4",
+    "reason": "deal: deal on this offer (the seller accepted); listing hash: document bytes hash to listing.contentHash; listing owner: document registrations contain the listing owner's agent; nesp: terms.nesp is the proxy's current NESP; amount: amount 500000000000000, deal price 1000000000000000"
+   },
+   {
+    "t": 1796705681.889,
+    "event": "send",
+    "type": "ravenport.placed",
+    "id": "0xc0fff199b3ab584f37349e0a06e4555e8c60b0999cc6cd2e25d6eea062bbdf26",
+    "replyTo": "0x3f1d0bd5143233d78465c0feb41df98ee04f9529e794367f79eba0402fafcdd0",
+    "decision": "sent",
+    "reason": "to http://127.0.0.1:8711/a2a"
+   },
+   {
+    "t": 1796705681.899,
+    "event": "recv",
+    "type": null,
+    "id": null,
+    "replyTo": null,
+    "decision": "reply without a Ravenport message",
+    "reason": "answer to ravenport.placed 0xc0fff199b3ab584f37349e0a06e4555e8c60b0999cc6cd2e25d6eea062bbdf26"
+   },
+   {
+    "t": 1796705682.943,
+    "event": "control",
+    "type": "ravenport.offer",
+    "id": "0xd1086c2a3b766540882a97575ab91610f52b97586c760d377e8e8545327a7168",
+    "replyTo": null,
+    "decision": "offer built and sent",
+    "reason": "price 1000000000000000, expiresIn 300, listing http://127.0.0.1:8711/listing/service.json"
+   },
+   {
+    "t": 1796705682.943,
+    "event": "send",
+    "type": "ravenport.offer",
+    "id": "0xd1086c2a3b766540882a97575ab91610f52b97586c760d377e8e8545327a7168",
+    "replyTo": null,
+    "decision": "sent",
+    "reason": "to http://127.0.0.1:8711/a2a"
+   },
+   {
+    "t": 1796705683.057,
+    "event": "recv",
+    "type": "ravenport.accept",
+    "id": "0x736e659c5e6a18742512853634e913de2e3aee1228b731bf094d33c6c2fc4532",
+    "replyTo": "0xd1086c2a3b766540882a97575ab91610f52b97586c760d377e8e8545327a7168",
+    "decision": "deal",
+    "reason": "valid accept of offer 0xd1086c2a3b766540882a97575ab91610f52b97586c760d377e8e8545327a7168"
+   },
+   {
+    "t": 1796705683.104,
+    "event": "control",
+    "type": "place",
+    "id": "0xd1086c2a3b766540882a97575ab91610f52b97586c760d377e8e8545327a7168",
+    "replyTo": null,
+    "decision": "placed order 5",
+    "reason": "deal: deal on this offer (the seller accepted); listing hash: document bytes hash to listing.contentHash; listing owner: document registrations contain the listing owner's agent; nesp: terms.nesp is the proxy's current NESP; amount: amount 1000000000000000, deal price 1000000000000000"
+   },
+   {
+    "t": 1796705683.104,
+    "event": "send",
+    "type": "ravenport.placed",
+    "id": "0xc5516ade43bb8394b63f94362144fc0a8bf038af9cb3b8688f4197922472129a",
+    "replyTo": "0xd1086c2a3b766540882a97575ab91610f52b97586c760d377e8e8545327a7168",
+    "decision": "sent",
+    "reason": "to http://127.0.0.1:8711/a2a"
+   },
+   {
+    "t": 1796705683.113,
+    "event": "recv",
+    "type": null,
+    "id": null,
+    "replyTo": null,
+    "decision": "reply without a Ravenport message",
+    "reason": "answer to ravenport.placed 0xc5516ade43bb8394b63f94362144fc0a8bf038af9cb3b8688f4197922472129a"
+   },
+   {
+    "t": 1796705684.165,
+    "event": "control",
+    "type": "ravenport.offer",
+    "id": "0x9f419e181080aa0e0f4806c43c29b68ee8476a83c19d3b1aa251aa0909be02d8",
+    "replyTo": null,
+    "decision": "offer built and sent",
+    "reason": "price 500000000000000, expiresIn 300, listing http://127.0.0.1:8711/listing/service.json"
+   },
+   {
+    "t": 1796705684.166,
+    "event": "send",
+    "type": "ravenport.offer",
+    "id": "0x9f419e181080aa0e0f4806c43c29b68ee8476a83c19d3b1aa251aa0909be02d8",
+    "replyTo": null,
+    "decision": "sent",
+    "reason": "to http://127.0.0.1:8711/a2a"
+   },
+   {
+    "t": 1796705684.238,
+    "event": "recv",
+    "type": "ravenport.offer",
+    "id": "0xc5b3aff233265c0a309bf42793d18ab85b933688dc6ea73c22c2f58a48b6bd27",
+    "replyTo": "0x9f419e181080aa0e0f4806c43c29b68ee8476a83c19d3b1aa251aa0909be02d8",
+    "decision": "stored",
+    "reason": "valid offer on a service, countering 0x9f419e181080aa0e0f4806c43c29b68ee8476a83c19d3b1aa251aa0909be02d8; waits for a control accept"
+   },
+   {
+    "t": 1796705684.282,
+    "event": "control",
+    "type": "place",
+    "id": "0xc5b3aff233265c0a309bf42793d18ab85b933688dc6ea73c22c2f58a48b6bd27",
+    "replyTo": null,
+    "decision": "placed order 6",
+    "reason": "deal: no deal on this offer; placing because force is set; listing hash: document bytes hash to listing.contentHash; listing owner: document registrations contain the listing owner's agent; nesp: terms.nesp is the proxy's current NESP; amount: amount 1000000000000000, deal price 1000000000000000"
+   },
+   {
+    "t": 1796705684.282,
+    "event": "send",
+    "type": "ravenport.placed",
+    "id": "0xc6a64fd46fa36a0eaa49f215092a7348d08bef10bba1766b66c3d01a06767e16",
+    "replyTo": "0xc5b3aff233265c0a309bf42793d18ab85b933688dc6ea73c22c2f58a48b6bd27",
+    "decision": "sent",
+    "reason": "to http://127.0.0.1:8711/a2a"
+   },
+   {
+    "t": 1796705684.294,
+    "event": "recv",
+    "type": null,
+    "id": null,
+    "replyTo": null,
+    "decision": "reply without a Ravenport message",
+    "reason": "answer to ravenport.placed 0xc6a64fd46fa36a0eaa49f215092a7348d08bef10bba1766b66c3d01a06767e16"
+   },
+   {
+    "t": 1796705685.354,
+    "event": "control",
+    "type": "ravenport.offer",
+    "id": "0xa95317b456a59684f57dc91954a022c267415eb5e84145ebaa6b8208db225fca",
+    "replyTo": null,
+    "decision": "offer built and sent",
+    "reason": "price 1000000000000000, expiresIn 300, listing http://127.0.0.1:8711/listing/service.json"
+   },
+   {
+    "t": 1796705685.354,
+    "event": "send",
+    "type": "ravenport.offer",
+    "id": "0xa95317b456a59684f57dc91954a022c267415eb5e84145ebaa6b8208db225fca",
+    "replyTo": null,
+    "decision": "sent",
+    "reason": "to http://127.0.0.1:8711/a2a"
+   },
+   {
+    "t": 1796705685.432,
+    "event": "recv",
+    "type": "ravenport.accept",
+    "id": "0x521ba92b156a6908cfd6e70c12f9aff2b3680ab7664eb0de914f4b3d9ab10481",
+    "replyTo": "0xa95317b456a59684f57dc91954a022c267415eb5e84145ebaa6b8208db225fca",
+    "decision": "deal",
+    "reason": "valid accept of offer 0xa95317b456a59684f57dc91954a022c267415eb5e84145ebaa6b8208db225fca"
+   },
+   {
+    "t": 1796705685.484,
+    "event": "control",
+    "type": "place",
+    "id": "0xa95317b456a59684f57dc91954a022c267415eb5e84145ebaa6b8208db225fca",
+    "replyTo": null,
+    "decision": "placed order 7",
+    "reason": "deal: deal on this offer (the seller accepted); listing hash: document bytes hash to listing.contentHash; listing owner: document registrations contain the listing owner's agent; nesp: terms.nesp is the proxy's current NESP; amount: amount 0, deal price 1000000000000000"
+   },
+   {
+    "t": 1796705685.484,
+    "event": "send",
+    "type": "ravenport.placed",
+    "id": "0x5e43b19a4d46e9f4dfca88f7e1f3c69a00d821a11b69453bd9129acaf5900d6e",
+    "replyTo": "0xa95317b456a59684f57dc91954a022c267415eb5e84145ebaa6b8208db225fca",
+    "decision": "sent",
+    "reason": "to http://127.0.0.1:8711/a2a"
+   },
+   {
+    "t": 1796705685.498,
+    "event": "recv",
+    "type": null,
+    "id": null,
+    "replyTo": null,
+    "decision": "reply without a Ravenport message",
+    "reason": "answer to ravenport.placed 0x5e43b19a4d46e9f4dfca88f7e1f3c69a00d821a11b69453bd9129acaf5900d6e"
+   },
+   {
+    "t": 1796705686.74,
+    "event": "recv",
+    "type": "ravenport.offer",
+    "id": "0x228ad31febf8712ce213b4f2fbe856912a0c8a992c0be23489ca63603f8b3e29",
+    "replyTo": null,
+    "decision": "accepted",
+    "reason": "bid at 2000000000000000 <= maxPrice 3000000000000000; deal made"
+   },
+   {
+    "t": 1796705686.74,
+    "event": "send",
+    "type": "ravenport.accept",
+    "id": "0xe469347bbf81dfc422018ae68a3dfaaffd92232492df5d64680a50c57f8b93f7",
+    "replyTo": "0x228ad31febf8712ce213b4f2fbe856912a0c8a992c0be23489ca63603f8b3e29",
+    "decision": "answered",
+    "reason": "in the JSON-RPC result"
+   },
+   {
+    "t": 1796705686.803,
+    "event": "control",
+    "type": "place",
+    "id": "0x228ad31febf8712ce213b4f2fbe856912a0c8a992c0be23489ca63603f8b3e29",
+    "replyTo": null,
+    "decision": "placed order 8",
+    "reason": "deal: deal on this offer (this buyer accepted the bid); listing hash: document bytes hash to listing.contentHash; listing owner: document registrations contain the listing owner's agent; nesp: terms.nesp is the proxy's current NESP; amount: amount 2000000000000000, deal price 2000000000000000"
+   },
+   {
+    "t": 1796705686.92,
+    "event": "control",
+    "type": "ravenport.offer",
+    "id": "0x0e1774159bb32689ac12ba44d3d61f4230570dfa023d89298baf95663bae1334",
+    "replyTo": null,
+    "decision": "offer built and sent",
+    "reason": "price 500000000000000, expiresIn 300, listing http://127.0.0.1:8711/listing/service.json"
+   },
+   {
+    "t": 1796705686.92,
+    "event": "send",
+    "type": "ravenport.offer",
+    "id": "0x0e1774159bb32689ac12ba44d3d61f4230570dfa023d89298baf95663bae1334",
+    "replyTo": null,
+    "decision": "sent",
+    "reason": "to http://127.0.0.1:8711/a2a"
+   },
+   {
+    "t": 1796705687.002,
+    "event": "recv",
+    "type": "ravenport.offer",
+    "id": "0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd",
+    "replyTo": "0x0e1774159bb32689ac12ba44d3d61f4230570dfa023d89298baf95663bae1334",
+    "decision": "stored",
+    "reason": "valid offer on a service, countering 0x0e1774159bb32689ac12ba44d3d61f4230570dfa023d89298baf95663bae1334; waits for a control accept"
+   },
+   {
+    "t": 1796705687.056,
+    "event": "control",
+    "type": "ravenport.offer",
+    "id": "0x439fae8cddfa1002ed8c43efa2064d82b94f8fbf4ba247f89a73e01020f082d0",
+    "replyTo": null,
+    "decision": "offer built (not sent)",
+    "reason": "price 1000000000000000, expiresIn 300, listing http://127.0.0.1:8711/listing/service.json"
+   },
+   {
+    "t": 1796705687.086,
+    "event": "send",
+    "type": "ravenport.accept",
+    "id": "0x2285b0560f8bc0808125950b95df90a3f422b045f7c45c3fa4f3541e833bc482",
+    "replyTo": "0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd",
+    "decision": "sent",
+    "reason": "to http://127.0.0.1:8711/a2a"
+   },
+   {
+    "t": 1796705687.089,
+    "event": "recv",
+    "type": null,
+    "id": null,
+    "replyTo": null,
+    "decision": "reply without a Ravenport message",
+    "reason": "answer to ravenport.accept 0x2285b0560f8bc0808125950b95df90a3f422b045f7c45c3fa4f3541e833bc482"
+   },
+   {
+    "t": 1796705687.089,
+    "event": "control",
+    "type": "ravenport.accept",
+    "id": "0x2285b0560f8bc0808125950b95df90a3f422b045f7c45c3fa4f3541e833bc482",
+    "replyTo": "0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd",
+    "decision": "deal",
+    "reason": "accepted a valid offer; the answer did not refuse it"
+   },
+   {
+    "t": 1796705687.182,
+    "event": "control",
+    "type": "place",
+    "id": "0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd",
+    "replyTo": null,
+    "decision": "placed order 9",
+    "reason": "deal: deal on this offer (this buyer accepted); listing hash: document bytes hash to listing.contentHash; listing owner: document registrations contain the listing owner's agent; nesp: terms.nesp is the proxy's current NESP; amount: amount 1000000000000000, deal price 1000000000000000"
+   },
+   {
+    "t": 1796705687.182,
+    "event": "send",
+    "type": "ravenport.placed",
+    "id": "0x0cc239de7498dcff494339aaabc5ef73a23418329a95877577592529d27ea140",
+    "replyTo": "0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd",
+    "decision": "sent",
+    "reason": "to http://127.0.0.1:8711/a2a"
+   },
+   {
+    "t": 1796705687.193,
+    "event": "recv",
+    "type": null,
+    "id": null,
+    "replyTo": null,
+    "decision": "reply without a Ravenport message",
+    "reason": "answer to ravenport.placed 0x0cc239de7498dcff494339aaabc5ef73a23418329a95877577592529d27ea140"
+   },
+   {
+    "t": 1796705691.277,
+    "event": "control",
+    "type": "ravenport.offer",
+    "id": "0x43b150e9ffd9034a334426610788aa3eac6749a4c700d89aa21a6bc7aa1f457f",
+    "replyTo": null,
+    "decision": "offer built and sent",
+    "reason": "price 500000000000000, expiresIn 300, listing http://127.0.0.1:8711/listing/service.json"
+   },
+   {
+    "t": 1796705691.277,
+    "event": "send",
+    "type": "ravenport.offer",
+    "id": "0x43b150e9ffd9034a334426610788aa3eac6749a4c700d89aa21a6bc7aa1f457f",
+    "replyTo": null,
+    "decision": "sent",
+    "reason": "to http://127.0.0.1:8711/a2a"
+   },
+   {
+    "t": 1796705691.346,
+    "event": "recv",
+    "type": "ravenport.offer",
+    "id": "0x945b91ce846988f8cc4dc324ed234fcd0b62e3242ca21c12319e1f02f256af25",
+    "replyTo": "0x43b150e9ffd9034a334426610788aa3eac6749a4c700d89aa21a6bc7aa1f457f",
+    "decision": "stored",
+    "reason": "valid offer on a service, countering 0x43b150e9ffd9034a334426610788aa3eac6749a4c700d89aa21a6bc7aa1f457f; waits for a control accept"
+   },
+   {
+    "t": 1796705691.402,
+    "event": "control",
+    "type": "ravenport.offer",
+    "id": "0x5f46fbdd53c695fb8f0999fddeb185b2fc0e52fa1ec91fe2bd5177fd1c7996c9",
+    "replyTo": null,
+    "decision": "offer built and sent",
+    "reason": "price 333333333333333, expiresIn 300, listing http://127.0.0.1:8711/listing/service.json"
+   },
+   {
+    "t": 1796705691.402,
+    "event": "send",
+    "type": "ravenport.offer",
+    "id": "0x5f46fbdd53c695fb8f0999fddeb185b2fc0e52fa1ec91fe2bd5177fd1c7996c9",
+    "replyTo": null,
+    "decision": "sent",
+    "reason": "to http://127.0.0.1:8711/a2a"
+   },
+   {
+    "t": 1796705691.475,
+    "event": "recv",
+    "type": "ravenport.offer",
+    "id": "0x21203b09de86af6909f9da4b04e09fb2765d58b98125f10581581dc348e3ffb8",
+    "replyTo": "0x5f46fbdd53c695fb8f0999fddeb185b2fc0e52fa1ec91fe2bd5177fd1c7996c9",
+    "decision": "stored",
+    "reason": "valid offer on a service, countering 0x5f46fbdd53c695fb8f0999fddeb185b2fc0e52fa1ec91fe2bd5177fd1c7996c9; waits for a control accept"
+   },
+   {
+    "t": 1796705691.528,
+    "event": "send",
+    "type": "ravenport.accept",
+    "id": "0xc81030f889f6b427596523eeb44d08525d368833f252d18f0be6bb416df31070",
+    "replyTo": "0x21203b09de86af6909f9da4b04e09fb2765d58b98125f10581581dc348e3ffb8",
+    "decision": "sent",
+    "reason": "to http://127.0.0.1:8711/a2a"
+   },
+   {
+    "t": 1796705691.546,
+    "event": "recv",
+    "type": null,
+    "id": null,
+    "replyTo": null,
+    "decision": "reply without a Ravenport message",
+    "reason": "answer to ravenport.accept 0xc81030f889f6b427596523eeb44d08525d368833f252d18f0be6bb416df31070"
+   },
+   {
+    "t": 1796705691.546,
+    "event": "control",
+    "type": "ravenport.accept",
+    "id": "0xc81030f889f6b427596523eeb44d08525d368833f252d18f0be6bb416df31070",
+    "replyTo": "0x21203b09de86af6909f9da4b04e09fb2765d58b98125f10581581dc348e3ffb8",
+    "decision": "deal",
+    "reason": "accepted a valid offer; the answer did not refuse it"
+   },
+   {
+    "t": 1796705691.624,
+    "event": "control",
+    "type": "ravenport.offer",
+    "id": "0x8d6a897d9519ff69c3f6fba2624c6c6855a2238b6b89ff4f50db6afebc8fc57b",
+    "replyTo": null,
+    "decision": "offer built and sent",
+    "reason": "price 500000000000000, expiresIn 300, listing http://127.0.0.1:8711/listing/service.json"
+   },
+   {
+    "t": 1796705691.624,
+    "event": "send",
+    "type": "ravenport.offer",
+    "id": "0x8d6a897d9519ff69c3f6fba2624c6c6855a2238b6b89ff4f50db6afebc8fc57b",
+    "replyTo": null,
+    "decision": "sent",
+    "reason": "to http://127.0.0.1:8711/a2a"
+   },
+   {
+    "t": 1796705691.696,
+    "event": "recv",
+    "type": "ravenport.offer",
+    "id": "0x63705de145be59fa4a2ab8a89b3df8e12369e70bddaf2f908564c6f3cd4ab71a",
+    "replyTo": "0x8d6a897d9519ff69c3f6fba2624c6c6855a2238b6b89ff4f50db6afebc8fc57b",
+    "decision": "stored",
+    "reason": "valid offer on a service, countering 0x8d6a897d9519ff69c3f6fba2624c6c6855a2238b6b89ff4f50db6afebc8fc57b; waits for a control accept"
+   },
+   {
+    "t": 1796705691.707,
+    "event": "send",
+    "type": "ravenport.accept",
+    "id": "0x69f78f6c0181987205eb2b68de218f3bb800ec9029ba0346d1938fc123abdab4",
+    "replyTo": "0x63705de145be59fa4a2ab8a89b3df8e12369e70bddaf2f908564c6f3cd4ab71a",
+    "decision": "sent",
+    "reason": "to http://127.0.0.1:8711/a2a"
+   },
+   {
+    "t": 1796705691.725,
+    "event": "recv",
+    "type": null,
+    "id": null,
+    "replyTo": null,
+    "decision": "reply without a Ravenport message",
+    "reason": "answer to ravenport.accept 0x69f78f6c0181987205eb2b68de218f3bb800ec9029ba0346d1938fc123abdab4"
+   },
+   {
+    "t": 1796705691.725,
+    "event": "control",
+    "type": "ravenport.accept",
+    "id": "0x69f78f6c0181987205eb2b68de218f3bb800ec9029ba0346d1938fc123abdab4",
+    "replyTo": "0x63705de145be59fa4a2ab8a89b3df8e12369e70bddaf2f908564c6f3cd4ab71a",
+    "decision": "deal",
+    "reason": "accepted a valid offer; the answer did not refuse it"
+   },
+   {
+    "t": 1796705691.764,
+    "event": "control",
+    "type": "place",
+    "id": "0x63705de145be59fa4a2ab8a89b3df8e12369e70bddaf2f908564c6f3cd4ab71a",
+    "replyTo": null,
+    "decision": "placed order 10",
+    "reason": "deal: deal on this offer (this buyer accepted); listing hash: document bytes hash to listing.contentHash; listing owner: document registrations contain the listing owner's agent; nesp: terms.nesp is the proxy's current NESP; amount: amount 1000000000000000, deal price 1000000000000000"
+   },
+   {
+    "t": 1796705691.764,
+    "event": "send",
+    "type": "ravenport.placed",
+    "id": "0x9bd7780cf51dd49d4ae42b214568d8ec0855757263fc3bac090da04ad752557f",
+    "replyTo": "0x63705de145be59fa4a2ab8a89b3df8e12369e70bddaf2f908564c6f3cd4ab71a",
+    "decision": "sent",
+    "reason": "to http://127.0.0.1:8711/a2a"
+   },
+   {
+    "t": 1796705691.791,
+    "event": "recv",
+    "type": null,
+    "id": null,
+    "replyTo": null,
+    "decision": "reply without a Ravenport message",
+    "reason": "answer to ravenport.placed 0x9bd7780cf51dd49d4ae42b214568d8ec0855757263fc3bac090da04ad752557f"
+   },
+   {
+    "t": 1796705691.815,
+    "event": "control",
+    "type": "raiseDispute",
+    "id": "10",
+    "replyTo": null,
+    "decision": "raiseDispute",
+    "reason": "order 10 is now Disputing"
+   },
+   {
+    "t": 1796705691.897,
+    "event": "control",
+    "type": "timeoutForfeit",
+    "id": "10",
+    "replyTo": null,
+    "decision": "timeoutForfeit",
+    "reason": "order 10 is now Forfeited"
+   }
+  ]
+ }
+}

@@ -1,0 +1,227 @@
+[
+  {
+    "id": "AMB-1",
+    "spec": "negotiation §2, §3.2",
+    "question": "Offer expiry: whose clock decides that an offer is past expiresAt, and is the expiresAt second itself still valid? The spec says only 'Unix 秒' and '过了 expiresAt'.",
+    "choice": "The receiver's local wall clock (time.time()). An offer is valid while now <= expiresAt and expired once now > expiresAt. Checked when a message arrives and again when a control call acts on the offer. In the pilot the runner warps anvil past disSec, after which chain time runs ahead of wall time by more than 600 s, so a party on chain time would see every 60-second offer from a wall-clock party as already expired.",
+    "alternatives": ["the latest block timestamp", "expired at now >= expiresAt", "a grace margin for clock skew and network latency"],
+    "couldDiffer": "likely",
+    "where": "buyer/party.py now(), Buyer.offer_state, Buyer._on_offer"
+  },
+  {
+    "id": "AMB-2",
+    "spec": "negotiation §3.1; SPEC §2.1",
+    "question": "Addresses, hashes, signatures and ids are '0x 开头的十六进制串' with no case rule; only agentRegistry has a canonical lowercase form. Is case significant when matching replyTo to an id, or comparing terms.nesp, client, contractor and token with each other and with settlement.nesp?",
+    "choice": "Write all hex lowercase, including the address inside terms.nesp and settlement.nesp. Read any case and compare by value, replyTo against id included.",
+    "alternatives": ["write addresses EIP-55 checksummed", "compare id and replyTo as exact strings", "reject non-lowercase hex as a format error"],
+    "couldDiffer": "possible",
+    "where": "buyer/party.py p_hex, p_caip"
+  },
+  {
+    "id": "AMB-3",
+    "spec": "negotiation §5 item 1, §3.1, §3.2",
+    "question": "'消息格式符合 §3' is a MUST, but how strict is it? Is a JSON-integer agentId, an EIP-55 agentRegistry, a missing from, or a breach of a §3.2 rule (listing owner's agent missing, both agents the same, an agent registry on another chain, terms.nesp not the proxy's NESP) a format failure that makes the message 'not received'?",
+    "choice": "Strict. agentId must be a decimal string without leading zeros, agentRegistry must equal its canonical form, from must be present (null allowed), every terms field must be present, integers must be JSON integers in range. The §3.2 rules and terms.nesp == the proxy's nesp() are checked on receipt too. Any failure means not received.",
+    "alternatives": ["canonicalize lenient forms (checksummed registry, integer agentId) and go on", "treat the §3.2 rules as the sender's duty only and let placeOrder catch breaches", "skip the terms.nesp check because the seller's auth would fail on chain anyway"],
+    "couldDiffer": "possible",
+    "where": "buyer/party.py check_offer, check_accept, p_agent, Buyer._on_offer"
+  },
+  {
+    "id": "AMB-4",
+    "spec": "negotiation §3.1-§3.4",
+    "question": "Optional fields (offer replyTo, taskHash and auth; decline reason) may be absent. Is an explicit JSON null the same as absent?",
+    "choice": "null counts as absent. This buyer omits absent fields and never writes null for them.",
+    "alternatives": ["null is a format error, since it is not 0x hex"],
+    "couldDiffer": "possible",
+    "where": "buyer/party.py optional()"
+  },
+  {
+    "id": "AMB-5",
+    "spec": "SPEC §4.1",
+    "question": "settlement is '{ nesp, token, dueSec, revSec, disSec }' with no JSON types. price is said to be an integer string, and the integer rule of negotiation §3.1 covers messages, not documents. Are the windows (and a demand's expiresAt) JSON integers or decimal strings in a listing document?",
+    "choice": "Write JSON integers. Read a JSON integer or a decimal string.",
+    "alternatives": ["decimal strings, like price", "accept one form only and reject the listing otherwise"],
+    "couldDiffer": "possible",
+    "where": "buyer/party.py parse_settlement, Buyer._publish"
+  },
+  {
+    "id": "AMB-6",
+    "spec": "negotiation §6",
+    "question": "§6 describes the DataPart by mediaType 'application/json' and says older A2A marks it with kind 'data'. A2A 0.3.0, the harness binding, is the kind-based version. Which fields to write, how to recognise a Ravenport part, and may one A2A Message carry several Ravenport messages?",
+    "choice": "Write {kind: 'data', mediaType: 'application/json', data}. Read a part as Ravenport when kind is 'data' or mediaType is 'application/json', and data.type starts with 'ravenport.'. Message.extensions is written but not required on receipt. Every Ravenport part of a Message is processed in order and the answers share one Message.",
+    "alternatives": ["write kind only (strict 0.3.0 schema)", "require mediaType", "require the extension URI in Message.extensions", "only the first part counts"],
+    "couldDiffer": "possible",
+    "where": "buyer/party.py a2a_message, ravenport_parts"
+  },
+  {
+    "id": "AMB-7",
+    "spec": "SPEC §3",
+    "question": "Every Ravenport entry MUST carry name, endpoint and version, but the spec never says what version means or which value it takes. The example shows \"1\".",
+    "choice": "Write \"1\". Do not check version when reading an entry.",
+    "alternatives": ["require version == \"1\"", "read version as the document's own version"],
+    "couldDiffer": "possible",
+    "where": "buyer/party.py Buyer._publish, Buyer._verify_entry"
+  },
+  {
+    "id": "AMB-8",
+    "spec": "SPEC §3 (上架判定 and the note on active)",
+    "question": "上架 is defined by the entry, its signature and the document's backlink. Is an entry still listed when the registration file has active false, lacks active (agent0 tools read that as false), or has registrations[] without the agent?",
+    "choice": "Only type == registration-v1 is checked. active and the file's own registrations[] are ignored, since the chain's tokenURI already binds the file to the agent.",
+    "alternatives": ["require active == true", "require the file's registrations[] to contain the agent"],
+    "couldDiffer": "possible",
+    "where": "buyer/party.py Buyer.registration"
+  },
+  {
+    "id": "AMB-9",
+    "spec": "SPEC §4.1, §3, §6.3",
+    "question": "§4.1 marks registrations, name, description, inputs, outputs, price and settlement as MUST, but 上架判定 (§3) and the buyer's pre-order check (§6.3) name only the hash, the entry signature and the backlink. Is a document missing a MUST field still a usable listing?",
+    "choice": "No. Discovery rejects it: every MUST field must be present, price must be a decimal string, and settlement must parse and name the proxy's NESP. Contents such as the JSON Schemas are not validated.",
+    "alternatives": ["only the §3 and §6.3 checks", "full type validation of every field"],
+    "couldDiffer": "possible",
+    "where": "buyer/party.py Buyer._verify_entry"
+  },
+  {
+    "id": "AMB-10",
+    "spec": "negotiation §2",
+    "question": "'同一发出方针对同一份挂单、发给同一个对方的新报价，取代它此前尚未被接受的报价'. What is 'the same listing' (uri, or uri plus contentHash), what is 'the same counterparty' (agent or wallet), and what makes an offer newer?",
+    "choice": "Same listing = same kind and uri, whatever the contentHash. Counterparty = the seller-side agent when there is one, else the contractor wallet. Newer = sent or received later. An offer built with send false does not count as sent: it neither supersedes nor is superseded.",
+    "alternatives": ["listing = (kind, uri, contentHash)", "counterparty by wallet always", "order offers by expiresAt or by A2A contextId"],
+    "couldDiffer": "possible",
+    "where": "buyer/party.py Buyer._add_offer"
+  },
+  {
+    "id": "AMB-11",
+    "spec": "negotiation §5 item 4, §3.6; SPEC §6.3",
+    "question": "Negotiation §5 says the receiver MUST check that an attached auth is valid, while SPEC §6.3 says 'agent 授权由合约核对，买方无须再在链下验签'. Which wins, and does 'valid' cover only the signature, or also the current owner and an unused nonce?",
+    "choice": "Negotiation §5 wins. The role-1 AgentOrderAuth digest must equal the proxy's authDigest, the signature must come from the agent's current ownerOf under the SPEC §2.3 rules, and usedNonce must be false. A failure means the offer or accept is not received.",
+    "alternatives": ["skip the auth check as SPEC §6.3 allows and let placeOrder fail", "signature only, without reading usedNonce"],
+    "couldDiffer": "possible",
+    "where": "buyer/party.py Buyer._check_seller_sigs"
+  },
+  {
+    "id": "AMB-12",
+    "spec": "negotiation §5",
+    "question": "An invalid offer or accept is 'treated as not received', yet the receiver 'MAY 回一条拒绝说明原因'. A decline moves the offer to 已拒绝 on the sender's side although the receiver never took it in. Should the receiver answer, and how?",
+    "choice": "An offer pushed to this buyer's endpoint with a readable 32-byte id gets a decline whose replyTo is that id and whose reason starts 'treated as not received:'. A message that arrived inside a JSON-RPC result gets no answer, because there is no channel for one.",
+    "alternatives": ["never answer: return a Message with no Ravenport part", "answer with a TextPart only"],
+    "couldDiffer": "likely",
+    "where": "buyer/party.py Buyer._on_offer"
+  },
+  {
+    "id": "AMB-13",
+    "spec": "negotiation §2, §3.2 (replyTo '被还价的报价')",
+    "question": "Does a counter-offer end the offer it answers? The state table lists only accept, decline, expiry and the sender's own newer offer.",
+    "choice": "No. This buyer's offer stays valid until it expires or this buyer supersedes it, so the seller could still accept it after countering.",
+    "alternatives": ["a counter implicitly declines the countered offer"],
+    "couldDiffer": "possible",
+    "where": "buyer/party.py Buyer._on_offer"
+  },
+  {
+    "id": "AMB-14",
+    "spec": "SPEC §4.1 (demand price = 预算上限, settlement = 期望的结算条件); negotiation §7",
+    "question": "How must a bid relate to the demand document? The spec does not say whether a bid must keep the demand's token and windows, whether 0 (NESP default) equals the demand's values, whether price may exceed the budget, or whether the bid must name the current contentHash.",
+    "choice": "Decline unless the bid names the current demand (uri and contentHash), keeps the token and the three windows exactly, and is priced at or below maxPrice (default: the budget).",
+    "alternatives": ["price is the only criterion", "compare windows after substituting NESP defaults for 0", "accept bids on an older contentHash of the same uri"],
+    "couldDiffer": "possible",
+    "where": "buyer/party.py Buyer._decide_bid"
+  },
+  {
+    "id": "AMB-15",
+    "spec": "negotiation §7 (需求挂单的流程 step 2)",
+    "question": "'买方接受其中一个报价' suggests one winner per demand, but nothing closes a demand. Does accepting one bid end the demand?",
+    "choice": "No. Every qualifying bid is accepted and becomes its own deal. The demand stays open.",
+    "alternatives": ["the first accepted bid wins and later bids are declined", "the demand closes only at its expiresAt"],
+    "couldDiffer": "possible",
+    "where": "buyer/party.py Buyer._decide_bid"
+  },
+  {
+    "id": "AMB-16",
+    "spec": "negotiation §3.4, §2",
+    "question": "Declines (and placed) carry no signature. Who may move an offer to 已拒绝?",
+    "choice": "Any decline that names a valid offer this buyer sent marks it declined, whichever channel delivered it.",
+    "alternatives": ["only a decline in the answer to this buyer's own request counts", "check decline.from against the offer's counterparty"],
+    "couldDiffer": "possible",
+    "where": "buyer/party.py Buyer._on_decline"
+  },
+  {
+    "id": "AMB-17",
+    "spec": "negotiation §3.2; SPEC §4.1",
+    "question": "When the buyer offers on a service, must terms follow the listing's settlement (token, dueSec, revSec, disSec)? The spec defines terms and the listing separately and never links them.",
+    "choice": "token and the three windows are copied from the listing's settlement. price is whatever the runner asks. contractor is the seller agent's agentWallet.",
+    "alternatives": ["send 0 windows (NESP defaults)", "send the buyer's own windows"],
+    "couldDiffer": "possible",
+    "where": "buyer/party.py Buyer.c_offer"
+  },
+  {
+    "id": "AMB-18",
+    "spec": "negotiation §3.4, §5",
+    "question": "How does an offerer tell the acceptor that an accept came too late or was invalid? decline.replyTo must name '被拒绝的报价', which here is the offerer's own offer, and the spec has no message that rejects an accept.",
+    "choice": "A decline in the answer whose replyTo is the offer's id or the accept's id counts as a refusal, and no deal is recorded.",
+    "alternatives": ["only replyTo == offer id counts", "only replyTo == accept id counts", "the offerer stays silent and the acceptor cannot tell"],
+    "couldDiffer": "likely",
+    "where": "buyer/party.py Buyer.c_accept"
+  },
+  {
+    "id": "AMB-19",
+    "spec": "negotiation §2 ('对方在 expiresAt 之前接受即成交'), §5",
+    "question": "When does the accepting side know a deal exists? The offerer treats a late or invalid accept as not received and only MAY say so; there is no acknowledgement message.",
+    "choice": "This buyer records a deal when it accepted an offer it judged valid, the offer is still valid when the answer arrives, and the answer does not refuse it. An answer with no Ravenport part counts as agreement.",
+    "alternatives": ["deal as soon as the accept is sent", "deal only after an explicit acknowledgement, which the spec does not define"],
+    "couldDiffer": "likely",
+    "where": "buyer/party.py Buyer.c_accept"
+  },
+  {
+    "id": "AMB-20",
+    "spec": "SPEC §6.2 steps 4-5, §6.3; negotiation §3.5, §5",
+    "question": "amount 0 with a later depositEscrow is allowed, and nothing forbids amount < price with a top-up. Yet placed goes out right after placeOrder, and the seller must find escrow == price before acceptOrder. When is escrow judged, and may the buyer place with amount != price?",
+    "choice": "Place with the amount asked (default: the deal price) and send placed at once. A mismatch is recorded as a failed, non-blocking check. This buyer never tops up afterwards.",
+    "alternatives": ["refuse amount != price", "deposit the rest before sending placed", "send placed only once escrow == price"],
+    "couldDiffer": "likely",
+    "where": "buyer/party.py Buyer.c_place"
+  },
+  {
+    "id": "AMB-21",
+    "spec": "negotiation §3.1, §5",
+    "question": "from is 'the sender's agent', but §5 does not list it among the checks. Must from match the sender-side agent in terms? And what does a buyer that leaves its agent out of the order put there?",
+    "choice": "from is not checked on receipt; the dealSig and auth signers decide who sent a message. Outgoing from is terms.clientAgent: this buyer's agent, or null when the terms leave it out.",
+    "alternatives": ["reject when from differs from the sender-side agent in terms", "always put the party's own agent in from"],
+    "couldDiffer": "possible",
+    "where": "buyer/party.py Buyer._check_seller_sigs, Buyer.c_accept, Buyer.c_place"
+  },
+  {
+    "id": "AMB-22",
+    "spec": "SPEC §6.3, §7.3; negotiation §5",
+    "question": "Before placeOrder the buyer MUST check that the document hashes to contentHash and belongs to the expected agent. Fetched when? Is the listing's registration entry (上架) checked again? For a demand the expected agent is the buyer itself.",
+    "choice": "Fetch the document again at place time, compare its keccak with listing.contentHash, and check that its registrations[] contain the listing owner's agent from terms (service: contractorAgent, demand: clientAgent). The entry and its signature are checked at discovery only.",
+    "alternatives": ["reuse the copy fetched at discovery", "re-run the full 上架 check", "skip the check for the buyer's own demand"],
+    "couldDiffer": "possible",
+    "where": "buyer/party.py Buyer.listing_doc_checks, Buyer.c_place"
+  },
+  {
+    "id": "AMB-23",
+    "spec": "negotiation §3.2, §3.3 ('要改条件，就发新的报价')",
+    "question": "A counter-offer may change any field. What must a buyer require of a counter before it stores it as acceptable?",
+    "choice": "Only that it is addressed to this buyer (terms.client is its wallet; clientAgent is its agent or null) and passes the §5 checks. A changed listing, token or windows is allowed; the control accept decides.",
+    "alternatives": ["only price may differ from the countered offer", "the listing must equal the countered offer's listing"],
+    "couldDiffer": "possible",
+    "where": "buyer/party.py Buyer._on_offer"
+  },
+  {
+    "id": "AMB-24",
+    "spec": "negotiation §4",
+    "question": "'挂了 agent 的一方' signs the deal with 'that agent's AgentOrderAuth signer'. Is 'has an agent' read from terms or from from? Is the signer the owner when the deal was signed or the owner when it is checked?",
+    "choice": "From terms. A non-null agent in terms means its ownerOf at check time; otherwise the terms wallet. A transfer of the agent NFT between signing and checking makes the dealSig fail.",
+    "alternatives": ["read it from from", "the owner at signing time, which needs transfer history"],
+    "couldDiffer": "unlikely",
+    "where": "buyer/party.py Buyer._check_seller_sigs, Buyer._my_key"
+  },
+  {
+    "id": "AMB-25",
+    "spec": "negotiation §5 ('订单对应一笔成交'); SPEC §6.2",
+    "question": "May one deal back more than one order? A deal with a seller agent is limited by its auth nonce, but nothing on chain stops a second order for a deal with an agentless seller.",
+    "choice": "One order per deal. A second place on the same offer is refused unless force is set.",
+    "alternatives": ["no limit; the seller's check decides"],
+    "couldDiffer": "possible",
+    "where": "buyer/party.py Buyer.c_place"
+  }
+]

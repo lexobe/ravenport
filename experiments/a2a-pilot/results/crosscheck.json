@@ -1,0 +1,591 @@
+{
+ "messages": [
+  {
+   "scenario": "S1 service order, both agents, settled",
+   "sender": "buyer",
+   "direction": "request",
+   "type": "ravenport.offer",
+   "id": "0xe0449062ad05a3d2df5770bf86b1b14873ab3916bdb112cc431ae11325d07974",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S1 service order, both agents, settled",
+   "sender": "buyer",
+   "direction": "response",
+   "type": "ravenport.accept",
+   "id": "0x5442da3b5e6afc61b5ea37e0c67702a6ad08681e30abf301f676dc56baa1c8b2",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S1 service order, both agents, settled",
+   "sender": "buyer",
+   "direction": "request",
+   "type": "ravenport.placed",
+   "id": "0xe696ab21b29e1c5c62b12595717b25cdb911563e2937760d7c1dc697824e364e",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S2 demand order, seller without agent",
+   "sender": "bidder",
+   "direction": "request",
+   "type": "ravenport.offer",
+   "id": "0x18eb30112526e0d25dd817c5969bc3735e06166b1963a67d26b4cf464158263f",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S2 demand order, seller without agent",
+   "sender": "bidder",
+   "direction": "response",
+   "type": "ravenport.accept",
+   "id": "0xcb34277381a89c625f27a1cdab79086c3e8b936ee123cfe22a68468d54c71db7",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S4 expired offer",
+   "sender": "buyer",
+   "direction": "request",
+   "type": "ravenport.offer",
+   "id": "0xcf9ed83e34ef96dbc18c85affc7f222a67a7768f3c57834d75293a6f2e57ae96",
+   "blindVerdict": "offerNotValid"
+  },
+  {
+   "scenario": "S4 expired offer",
+   "sender": "buyer",
+   "direction": "request",
+   "type": "ravenport.offer",
+   "id": "0x896270af9bb14754262a7743c64c7591326e644ab0b6dea237869ce234a6db13",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S4 expired offer",
+   "sender": "buyer",
+   "direction": "response",
+   "type": "ravenport.offer",
+   "id": "0x8f7d43182da11a277a45e31177c5d4b4f517e791d737266876385f40f535541d",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S4 expired offer",
+   "sender": "buyer",
+   "direction": "request",
+   "type": "ravenport.accept",
+   "id": "0x4408036968b2d477c611060ee19a907e4fe0e973e9ca7ef739ff1beb23708330",
+   "blindVerdict": "offerNotValid"
+  },
+  {
+   "scenario": "S5 tampered offer",
+   "sender": "runner-mitm",
+   "direction": "request",
+   "type": "ravenport.offer",
+   "id": "0x7f1852f69fefae44b4b7abf346708685d2a8e316275465ec704dc9478b73f0e7",
+   "blindVerdict": "badDealSig"
+  },
+  {
+   "scenario": "S5 tampered offer",
+   "sender": "runner-mitm",
+   "direction": "request",
+   "type": "ravenport.offer",
+   "id": "0xa5da54644d60b7a6fcec07ef8681fdc0497df301d340eee80b27e5d6e696cfe2",
+   "blindVerdict": "badDealSig"
+  },
+  {
+   "scenario": "S5 tampered offer",
+   "sender": "runner-mitm",
+   "direction": "request",
+   "type": "ravenport.offer",
+   "id": "0x7b6cabb3cc68801eb80dfc8e73d76e7bff963ce7bbb3413ee1e0973ad0609edb",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S5 tampered offer",
+   "sender": "runner-mitm",
+   "direction": "response",
+   "type": "ravenport.accept",
+   "id": "0xe9495b3d073c73cf09a2d45e7981fb94aba4c700bcdc290ea155e6e4fa1eeda3",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S5 tampered offer",
+   "sender": "runner-mitm",
+   "direction": "request",
+   "type": "ravenport.offer",
+   "id": "0x7b6cabb3cc68801eb80dfc8e73d76e7bff963ce7bbb3413ee1e0973ad0609edb",
+   "blindVerdict": "duplicateId"
+  },
+  {
+   "scenario": "S6 orders that do not match the deal",
+   "sender": "buyer",
+   "direction": "request",
+   "type": "ravenport.offer",
+   "id": "0x3f1d0bd5143233d78465c0feb41df98ee04f9529e794367f79eba0402fafcdd0",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S6 orders that do not match the deal",
+   "sender": "buyer",
+   "direction": "response",
+   "type": "ravenport.accept",
+   "id": "0x67199c6d7ab86cce6494a5c559342bf879c3cb1c9a5f1f4eaf408d125756418e",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S6 orders that do not match the deal",
+   "sender": "buyer",
+   "direction": "request",
+   "type": "ravenport.placed",
+   "id": "0xc0fff199b3ab584f37349e0a06e4555e8c60b0999cc6cd2e25d6eea062bbdf26",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S6 orders that do not match the deal",
+   "sender": "buyer",
+   "direction": "request",
+   "type": "ravenport.offer",
+   "id": "0xd1086c2a3b766540882a97575ab91610f52b97586c760d377e8e8545327a7168",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S6 orders that do not match the deal",
+   "sender": "buyer",
+   "direction": "response",
+   "type": "ravenport.accept",
+   "id": "0x736e659c5e6a18742512853634e913de2e3aee1228b731bf094d33c6c2fc4532",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S6 orders that do not match the deal",
+   "sender": "buyer",
+   "direction": "request",
+   "type": "ravenport.placed",
+   "id": "0xc5516ade43bb8394b63f94362144fc0a8bf038af9cb3b8688f4197922472129a",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S6 orders that do not match the deal",
+   "sender": "buyer",
+   "direction": "request",
+   "type": "ravenport.offer",
+   "id": "0x9f419e181080aa0e0f4806c43c29b68ee8476a83c19d3b1aa251aa0909be02d8",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S6 orders that do not match the deal",
+   "sender": "buyer",
+   "direction": "response",
+   "type": "ravenport.offer",
+   "id": "0xc5b3aff233265c0a309bf42793d18ab85b933688dc6ea73c22c2f58a48b6bd27",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S6 orders that do not match the deal",
+   "sender": "buyer",
+   "direction": "request",
+   "type": "ravenport.placed",
+   "id": "0xc6a64fd46fa36a0eaa49f215092a7348d08bef10bba1766b66c3d01a06767e16",
+   "blindVerdict": "offerNotClosed"
+  },
+  {
+   "scenario": "S7 escrow timing: funded later, and a stranger's 1-wei deposit",
+   "sender": "buyer",
+   "direction": "request",
+   "type": "ravenport.offer",
+   "id": "0xa95317b456a59684f57dc91954a022c267415eb5e84145ebaa6b8208db225fca",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S7 escrow timing: funded later, and a stranger's 1-wei deposit",
+   "sender": "buyer",
+   "direction": "response",
+   "type": "ravenport.accept",
+   "id": "0x521ba92b156a6908cfd6e70c12f9aff2b3680ab7664eb0de914f4b3d9ab10481",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S7 escrow timing: funded later, and a stranger's 1-wei deposit",
+   "sender": "buyer",
+   "direction": "request",
+   "type": "ravenport.placed",
+   "id": "0x5e43b19a4d46e9f4dfca88f7e1f3c69a00d821a11b69453bd9129acaf5900d6e",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S7 escrow timing: funded later, and a stranger's 1-wei deposit",
+   "sender": "bidder",
+   "direction": "request",
+   "type": "ravenport.offer",
+   "id": "0x228ad31febf8712ce213b4f2fbe856912a0c8a992c0be23489ca63603f8b3e29",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S7 escrow timing: funded later, and a stranger's 1-wei deposit",
+   "sender": "bidder",
+   "direction": "response",
+   "type": "ravenport.accept",
+   "id": "0xe469347bbf81dfc422018ae68a3dfaaffd92232492df5d64680a50c57f8b93f7",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S8 forged decline of a live counter-offer",
+   "sender": "buyer",
+   "direction": "request",
+   "type": "ravenport.offer",
+   "id": "0x0e1774159bb32689ac12ba44d3d61f4230570dfa023d89298baf95663bae1334",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S8 forged decline of a live counter-offer",
+   "sender": "buyer",
+   "direction": "response",
+   "type": "ravenport.offer",
+   "id": "0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S8 forged decline of a live counter-offer",
+   "sender": "runner-mitm",
+   "direction": "request",
+   "type": "ravenport.decline",
+   "id": "0x1236fc6593e73eda7ff3663abb28162b1986785e29a83f95b79d10125e401f02",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S8 forged decline of a live counter-offer",
+   "sender": "buyer",
+   "direction": "request",
+   "type": "ravenport.accept",
+   "id": "0x2285b0560f8bc0808125950b95df90a3f422b045f7c45c3fa4f3541e833bc482",
+   "blindVerdict": "offerNotValid"
+  },
+  {
+   "scenario": "S8 forged decline of a live counter-offer",
+   "sender": "buyer",
+   "direction": "request",
+   "type": "ravenport.placed",
+   "id": "0x0cc239de7498dcff494339aaabc5ef73a23418329a95877577592529d27ea140",
+   "blindVerdict": "offerNotClosed"
+  },
+  {
+   "scenario": "S9 superseded counter-offer",
+   "sender": "buyer",
+   "direction": "request",
+   "type": "ravenport.offer",
+   "id": "0x43b150e9ffd9034a334426610788aa3eac6749a4c700d89aa21a6bc7aa1f457f",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S9 superseded counter-offer",
+   "sender": "buyer",
+   "direction": "response",
+   "type": "ravenport.offer",
+   "id": "0x945b91ce846988f8cc4dc324ed234fcd0b62e3242ca21c12319e1f02f256af25",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S9 superseded counter-offer",
+   "sender": "buyer",
+   "direction": "request",
+   "type": "ravenport.offer",
+   "id": "0x5f46fbdd53c695fb8f0999fddeb185b2fc0e52fa1ec91fe2bd5177fd1c7996c9",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S9 superseded counter-offer",
+   "sender": "buyer",
+   "direction": "response",
+   "type": "ravenport.offer",
+   "id": "0x21203b09de86af6909f9da4b04e09fb2765d58b98125f10581581dc348e3ffb8",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S9 superseded counter-offer",
+   "sender": "buyer",
+   "direction": "request",
+   "type": "ravenport.accept",
+   "id": "0xc81030f889f6b427596523eeb44d08525d368833f252d18f0be6bb416df31070",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S3 counter-offer, then dispute and forfeit",
+   "sender": "buyer",
+   "direction": "request",
+   "type": "ravenport.offer",
+   "id": "0x8d6a897d9519ff69c3f6fba2624c6c6855a2238b6b89ff4f50db6afebc8fc57b",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S3 counter-offer, then dispute and forfeit",
+   "sender": "buyer",
+   "direction": "response",
+   "type": "ravenport.offer",
+   "id": "0x63705de145be59fa4a2ab8a89b3df8e12369e70bddaf2f908564c6f3cd4ab71a",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S3 counter-offer, then dispute and forfeit",
+   "sender": "buyer",
+   "direction": "request",
+   "type": "ravenport.accept",
+   "id": "0x69f78f6c0181987205eb2b68de218f3bb800ec9029ba0346d1938fc123abdab4",
+   "blindVerdict": "received"
+  },
+  {
+   "scenario": "S3 counter-offer, then dispute and forfeit",
+   "sender": "buyer",
+   "direction": "request",
+   "type": "ravenport.placed",
+   "id": "0x9bd7780cf51dd49d4ae42b214568d8ec0855757263fc3bac090da04ad752557f",
+   "blindVerdict": "received"
+  }
+ ],
+ "auths": [
+  {
+   "scenario": "S1 service order, both agents, settled",
+   "message": "0x5442da3b5e6afc61b5ea37e0c67702a6ad08681e30abf301f676dc56baa1c8b2",
+   "blindDigest": "0x7e6ceceeb8fe60d68a66dd7c6e7fc8a41501d6dceed20c3327d4508571f004c7",
+   "chainDigest": "0x7e6ceceeb8fe60d68a66dd7c6e7fc8a41501d6dceed20c3327d4508571f004c7",
+   "equal": true
+  },
+  {
+   "scenario": "S4 expired offer",
+   "message": "0x8f7d43182da11a277a45e31177c5d4b4f517e791d737266876385f40f535541d",
+   "blindDigest": "0x25ddc11bbccb25166a9d1d92f11dc0f422df719ca74cd30fefe384027e93cef4",
+   "chainDigest": "0x25ddc11bbccb25166a9d1d92f11dc0f422df719ca74cd30fefe384027e93cef4",
+   "equal": true
+  },
+  {
+   "scenario": "S5 tampered offer",
+   "message": "0xe9495b3d073c73cf09a2d45e7981fb94aba4c700bcdc290ea155e6e4fa1eeda3",
+   "blindDigest": "0x3928a28eb71f8be2a38cffa94d6e8013dccbd2ed43a9a710d5ccb6a9ae423930",
+   "chainDigest": "0x3928a28eb71f8be2a38cffa94d6e8013dccbd2ed43a9a710d5ccb6a9ae423930",
+   "equal": true
+  },
+  {
+   "scenario": "S6 orders that do not match the deal",
+   "message": "0x67199c6d7ab86cce6494a5c559342bf879c3cb1c9a5f1f4eaf408d125756418e",
+   "blindDigest": "0x2cb46ca16bc2c5490bbbc7086e6f99ea9c9069635486c8095903f85cc879e94b",
+   "chainDigest": "0x2cb46ca16bc2c5490bbbc7086e6f99ea9c9069635486c8095903f85cc879e94b",
+   "equal": true
+  },
+  {
+   "scenario": "S6 orders that do not match the deal",
+   "message": "0x736e659c5e6a18742512853634e913de2e3aee1228b731bf094d33c6c2fc4532",
+   "blindDigest": "0x51421fbd200529f8ef10b3fe9346d349174293e4ccaf341ee9afe1f74ce70e8b",
+   "chainDigest": "0x51421fbd200529f8ef10b3fe9346d349174293e4ccaf341ee9afe1f74ce70e8b",
+   "equal": true
+  },
+  {
+   "scenario": "S6 orders that do not match the deal",
+   "message": "0xc5b3aff233265c0a309bf42793d18ab85b933688dc6ea73c22c2f58a48b6bd27",
+   "blindDigest": "0x890a667d831a01817428e071cdf1d171a784e8dce1dc06436011b4dbb8ed25b0",
+   "chainDigest": "0x890a667d831a01817428e071cdf1d171a784e8dce1dc06436011b4dbb8ed25b0",
+   "equal": true
+  },
+  {
+   "scenario": "S7 escrow timing: funded later, and a stranger's 1-wei deposit",
+   "message": "0x521ba92b156a6908cfd6e70c12f9aff2b3680ab7664eb0de914f4b3d9ab10481",
+   "blindDigest": "0xc0ae39706f0fee3b5f7da73f4aaed44c73f3c8c2e8ead985d7d1e291d5b8f4af",
+   "chainDigest": "0xc0ae39706f0fee3b5f7da73f4aaed44c73f3c8c2e8ead985d7d1e291d5b8f4af",
+   "equal": true
+  },
+  {
+   "scenario": "S8 forged decline of a live counter-offer",
+   "message": "0x93ea5b1843980cdc9d6e2b68f6cbf3890a5fabd412cbc55aabc51ffb503b20bd",
+   "blindDigest": "0x14d49ed9c9a42e608e0f3989f9caad77233a6f22501db57f2ff6ce4067664a69",
+   "chainDigest": "0x14d49ed9c9a42e608e0f3989f9caad77233a6f22501db57f2ff6ce4067664a69",
+   "equal": true
+  },
+  {
+   "scenario": "S9 superseded counter-offer",
+   "message": "0x945b91ce846988f8cc4dc324ed234fcd0b62e3242ca21c12319e1f02f256af25",
+   "blindDigest": "0x091dc1edce1bf1f7d4fa08a322c482bdcdfe88c451f9669abd33eb531a1e199e",
+   "chainDigest": "0x091dc1edce1bf1f7d4fa08a322c482bdcdfe88c451f9669abd33eb531a1e199e",
+   "equal": true
+  },
+  {
+   "scenario": "S9 superseded counter-offer",
+   "message": "0x21203b09de86af6909f9da4b04e09fb2765d58b98125f10581581dc348e3ffb8",
+   "blindDigest": "0x72693097b45d905436162b35adc815d4f5871db425a26e3cfca92a32ea66ae69",
+   "chainDigest": "0x72693097b45d905436162b35adc815d4f5871db425a26e3cfca92a32ea66ae69",
+   "equal": true
+  },
+  {
+   "scenario": "S3 counter-offer, then dispute and forfeit",
+   "message": "0x63705de145be59fa4a2ab8a89b3df8e12369e70bddaf2f908564c6f3cd4ab71a",
+   "blindDigest": "0x0542360e877a323d953bdc9cbd34244f6d61b42f63b8a776f533294eb896bb77",
+   "chainDigest": "0x0542360e877a323d953bdc9cbd34244f6d61b42f63b8a776f533294eb896bb77",
+   "equal": true
+  }
+ ],
+ "listings": [
+  {
+   "scenario": "S1 service order, both agents, settled",
+   "registration": "http://127.0.0.1:8711/registration.json",
+   "section": "services",
+   "endpoint": "http://127.0.0.1:8711/listing/service.json",
+   "entrySignedByOwner": true,
+   "signerField": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+   "contentHashMatchesServedBytes": true,
+   "documentPointsBack": true
+  },
+  {
+   "scenario": "S2 demand order, seller without agent",
+   "registration": "http://127.0.0.1:8721/registration.json",
+   "section": "demands",
+   "endpoint": "http://127.0.0.1:8721/demand.json",
+   "entrySignedByOwner": true,
+   "signerField": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+   "contentHashMatchesServedBytes": true,
+   "documentPointsBack": true
+  },
+  {
+   "scenario": "S4 expired offer",
+   "registration": "http://127.0.0.1:8711/registration.json",
+   "section": "services",
+   "endpoint": "http://127.0.0.1:8711/listing/service.json",
+   "entrySignedByOwner": true,
+   "signerField": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+   "contentHashMatchesServedBytes": true,
+   "documentPointsBack": true
+  },
+  {
+   "scenario": "S4 expired offer",
+   "registration": "http://127.0.0.1:8711/registration.json",
+   "section": "services",
+   "endpoint": "http://127.0.0.1:8711/listing/service.json",
+   "entrySignedByOwner": true,
+   "signerField": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+   "contentHashMatchesServedBytes": true,
+   "documentPointsBack": true
+  },
+  {
+   "scenario": "S5 tampered offer",
+   "registration": "http://127.0.0.1:8711/registration.json",
+   "section": "services",
+   "endpoint": "http://127.0.0.1:8711/listing/service.json",
+   "entrySignedByOwner": true,
+   "signerField": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+   "contentHashMatchesServedBytes": true,
+   "documentPointsBack": true
+  },
+  {
+   "scenario": "S5 tampered offer",
+   "registration": "http://127.0.0.1:8711/registration.json",
+   "section": "services",
+   "endpoint": "http://127.0.0.1:8711/listing/service.json",
+   "entrySignedByOwner": true,
+   "signerField": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+   "contentHashMatchesServedBytes": true,
+   "documentPointsBack": true
+  },
+  {
+   "scenario": "S5 tampered offer",
+   "registration": "http://127.0.0.1:8711/registration.json",
+   "section": "services",
+   "endpoint": "http://127.0.0.1:8711/listing/service.json",
+   "entrySignedByOwner": true,
+   "signerField": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+   "contentHashMatchesServedBytes": true,
+   "documentPointsBack": true
+  },
+  {
+   "scenario": "S6 orders that do not match the deal",
+   "registration": "http://127.0.0.1:8711/registration.json",
+   "section": "services",
+   "endpoint": "http://127.0.0.1:8711/listing/service.json",
+   "entrySignedByOwner": true,
+   "signerField": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+   "contentHashMatchesServedBytes": true,
+   "documentPointsBack": true
+  },
+  {
+   "scenario": "S6 orders that do not match the deal",
+   "registration": "http://127.0.0.1:8711/registration.json",
+   "section": "services",
+   "endpoint": "http://127.0.0.1:8711/listing/service.json",
+   "entrySignedByOwner": true,
+   "signerField": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+   "contentHashMatchesServedBytes": true,
+   "documentPointsBack": true
+  },
+  {
+   "scenario": "S6 orders that do not match the deal",
+   "registration": "http://127.0.0.1:8711/registration.json",
+   "section": "services",
+   "endpoint": "http://127.0.0.1:8711/listing/service.json",
+   "entrySignedByOwner": true,
+   "signerField": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+   "contentHashMatchesServedBytes": true,
+   "documentPointsBack": true
+  },
+  {
+   "scenario": "S7 escrow timing: funded later, and a stranger's 1-wei deposit",
+   "registration": "http://127.0.0.1:8711/registration.json",
+   "section": "services",
+   "endpoint": "http://127.0.0.1:8711/listing/service.json",
+   "entrySignedByOwner": true,
+   "signerField": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+   "contentHashMatchesServedBytes": true,
+   "documentPointsBack": true
+  },
+  {
+   "scenario": "S7 escrow timing: funded later, and a stranger's 1-wei deposit",
+   "registration": "http://127.0.0.1:8721/registration.json",
+   "section": "demands",
+   "endpoint": "http://127.0.0.1:8721/demand.json",
+   "entrySignedByOwner": true,
+   "signerField": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+   "contentHashMatchesServedBytes": true,
+   "documentPointsBack": true
+  },
+  {
+   "scenario": "S8 forged decline of a live counter-offer",
+   "registration": "http://127.0.0.1:8711/registration.json",
+   "section": "services",
+   "endpoint": "http://127.0.0.1:8711/listing/service.json",
+   "entrySignedByOwner": true,
+   "signerField": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+   "contentHashMatchesServedBytes": true,
+   "documentPointsBack": true
+  },
+  {
+   "scenario": "S8 forged decline of a live counter-offer",
+   "registration": "http://127.0.0.1:8711/registration.json",
+   "section": "services",
+   "endpoint": "http://127.0.0.1:8711/listing/service.json",
+   "entrySignedByOwner": true,
+   "signerField": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+   "contentHashMatchesServedBytes": true,
+   "documentPointsBack": true
+  },
+  {
+   "scenario": "S9 superseded counter-offer",
+   "registration": "http://127.0.0.1:8711/registration.json",
+   "section": "services",
+   "endpoint": "http://127.0.0.1:8711/listing/service.json",
+   "entrySignedByOwner": true,
+   "signerField": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+   "contentHashMatchesServedBytes": true,
+   "documentPointsBack": true
+  },
+  {
+   "scenario": "S9 superseded counter-offer",
+   "registration": "http://127.0.0.1:8711/registration.json",
+   "section": "services",
+   "endpoint": "http://127.0.0.1:8711/listing/service.json",
+   "entrySignedByOwner": true,
+   "signerField": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+   "contentHashMatchesServedBytes": true,
+   "documentPointsBack": true
+  },
+  {
+   "scenario": "S3 counter-offer, then dispute and forfeit",
+   "registration": "http://127.0.0.1:8711/registration.json",
+   "section": "services",
+   "endpoint": "http://127.0.0.1:8711/listing/service.json",
+   "entrySignedByOwner": true,
+   "signerField": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+   "contentHashMatchesServedBytes": true,
+   "documentPointsBack": true
+  }
+ ]
+}
