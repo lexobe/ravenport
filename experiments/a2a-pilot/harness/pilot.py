@@ -4,7 +4,8 @@ Usage (from experiments/a2a-pilot/): PY harness/pilot.py --out results [--only s
 Writes OUT/scenarios.json (every check with what was observed), OUT/outcomes.json (per scenario: the orders
 it touched, their final NESP state and the Ravenport and NESP events they got), OUT/wire.jsonl (every HTTP
 exchange) and OUT/cli.jsonl (every CLI run), both with a marker line at each scenario start, and
-OUT/party-state.json (each party's final record). Then metrics.py and crosscheck.py read them.
+OUT/party-state.json (each party's record before the probe scenarios S16-S18, which inject messages)
+and OUT/party-state-final.json. Then metrics.py and crosscheck.py read them.
 """
 
 import argparse
@@ -21,9 +22,10 @@ import uuid
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import transport  # noqa: E402
 from chain import Abi, Chain  # noqa: E402
-from crosscheck import crosscheck  # noqa: E402
+from crosscheck import crosscheck, deal_digest  # noqa: E402
 from eth_account import Account  # noqa: E402
 from eth_account.messages import encode_typed_data  # noqa: E402
+from eth_utils import to_checksum_address  # noqa: E402
 from metrics import find_ravenport, summarize  # noqa: E402
 
 PILOT = pathlib.Path(__file__).resolve().parents[1]
@@ -765,7 +767,10 @@ def s15_window_overflow(r: Run) -> None:
     offer = service_deal(r, "svc-long", PRICE)
     if not offer:
         return
-    oid = place(r, offer["id"])
+    res = r.buyer.ctl("place", offerId=offer["id"])
+    r.check("observed: whether the buyer creates an order its seller must refuse (spec puts the check on the seller)",
+            True, {k: res.get(k) for k in ("orderId", "error")})
+    oid = r.track(res.get("orderId")) if res.get("orderId") else place(r, offer["id"], force=True)
     if oid is None:
         return
     o = r.order(oid)
@@ -773,6 +778,130 @@ def s15_window_overflow(r: Run) -> None:
     r.check("the order's windows overflow uint48 from the latest block", total > MAX48, {"sum": total, "max": MAX48})
     expect_refused(r, oid, "latest timestamp + windows > 2^48 - 1")
     r.buyer.ctl("cancel", orderId=str(oid))
+
+
+def _signed(offer: dict, key: str, canonical: dict | None = None) -> dict:
+    """`offer` with a dealSig by `key` over the RavenportDeal of `canonical` (default: the offer itself)."""
+    sig = Account.sign_message(deal_digest(canonical or offer), key).signature
+    return {**offer, "dealSig": "0x" + bytes(sig).hex()}
+
+
+def _checksummed(agent: dict) -> dict:
+    _, chain_id, registry = agent["agentRegistry"].split(":")
+    return {**agent, "agentRegistry": f"eip155:{chain_id}:{to_checksum_address(registry)}"}
+
+
+def _answered(answer: list[dict]) -> str:
+    return ",".join(m["type"] for m in answer) or "nothing"
+
+
+def s16_probes(r: Run) -> None:
+    r.begin("S16 probes where the two ambiguity lists differ: ids, from, registry case, unknown accepts")
+    buyer_key, owner_key = r.env["parties"]["buyer"]["walletKey"], r.env["parties"]["seller"]["ownerKey"]
+    bid_row = next((row for row in reversed(r.wire_requests("seller"))
+                    if any(m.get("type") == "ravenport.offer" for m in find_ravenport(json.loads(row["req"])))), None)
+    if not r.check("found a seller bid to model bids on", bid_row, None):
+        return
+    bid0 = next(m for m in find_ravenport(json.loads(bid_row["req"])) if m["type"] == "ravenport.offer")
+
+    def to_seller():
+        d = r.buyer.ctl("offer", agent=r.seller_ref, listingUri=r.uri("svc-eth"), price=str(PRICE), expiresIn=600,
+                        send=False)
+        return d["offer"], {"url": d["endpoint"], "req": json.dumps(d["envelope"])}
+
+    def to_buyer():
+        bid = {k: v for k, v in bid0.items() if k not in ("replyTo", "dealSig")}
+        bid.update(id=_rand32(), expiresAt=int(time.time()) + 600, terms={**bid0["terms"], "price": str(2 * 10**15)})
+        return _signed(bid, owner_key), bid_row
+
+    views = {}
+    offer, row = to_seller()
+    r.inject(row, {**offer, "terms": {**offer["terms"], "price": "1"}})
+    views["seller"] = _answered(r.post_raw(row["url"], row["req"].encode()))
+    bid, row = to_buyer()
+    r.inject(row, {**bid, "terms": {**bid["terms"], "price": "1"}})
+    views["buyer"] = _answered(r.inject(row, bid))
+    r.check("a real message after a forged copy of its id is handled alike (negotiation §5 item 2)",
+            views["seller"] == views["buyer"], views)
+
+    offer, row = to_seller()
+    views["seller"] = _answered(r.inject(row, _signed({**offer, "from": None}, buyer_key)))
+    bid, row = to_buyer()
+    views["buyer"] = _answered(r.inject(row, _signed({**bid, "from": None}, owner_key)))
+    r.check("a validly signed offer whose from is null though its side names an agent is handled alike",
+            views["seller"] == views["buyer"], views)
+
+    offer, row = to_seller()
+    ca = _checksummed(offer["terms"]["clientAgent"])
+    odd = {**offer, "from": ca, "terms": {**offer["terms"], "clientAgent": ca}}
+    views["seller"] = _answered(r.inject(row, _signed(odd, buyer_key, canonical=offer)))
+    bid, row = to_buyer()
+    ka = _checksummed(bid["terms"]["contractorAgent"])
+    odd = {**bid, "from": ka, "terms": {**bid["terms"], "contractorAgent": ka}}
+    views["buyer"] = _answered(r.inject(row, _signed(odd, owner_key, canonical=bid)))
+    r.check("an agentRegistry with a checksummed address, signed in canonical form, is handled alike (SPEC §2.1)",
+            views["seller"] == views["buyer"], views)
+
+    _, row = to_seller()
+    views["seller"] = _answered(r.inject(row, {"type": "ravenport.accept", "id": _rand32(), "replyTo": _rand32(),
+                                               "from": r.buyer_ref, "dealSig": "0x" + "11" * 65}))
+    _, row = to_buyer()
+    views["buyer"] = _answered(r.inject(row, {"type": "ravenport.accept", "id": _rand32(), "replyTo": _rand32(),
+                                              "from": r.seller_ref, "dealSig": "0x" + "11" * 65}))
+    r.check("an accept naming an offer the receiver never sent is handled alike (negotiation §5)",
+            views["seller"] == views["buyer"], views)
+
+    offer, row = to_seller()
+    answer = r.inject(row, {"type": "ravenport.accept", "id": offer["id"], "replyTo": _rand32(), "from": r.buyer_ref,
+                            "dealSig": "0x" + "11" * 65})
+    declines = [m for m in answer if m["type"] == "ravenport.decline"]
+    forwarded = r.inject(bid_row, declines[0]) if declines else None
+    buyer_view = r.buyer.offer_state(offer["id"])
+    real = _answered(r.post_raw(row["url"], row["req"].encode()))
+    r.check("a forged accept reusing an in-flight offer's id cannot get that offer declined (negotiation §5)",
+            buyer_view != "declined" and real != "nothing",
+            {"sellerAnswer": _answered(answer), "forwardedToBuyer": forwarded is not None,
+             "buyerOfferState": buyer_view, "sellerAnswerToRealOffer": real})
+
+
+def s17_supersession(r: Run) -> None:
+    r.begin("S17 supersession: counters to the buyer with and without its agent")
+    first = r.buyer.ctl("offer", agent=r.seller_ref, listingUri=r.uri("svc-eth"), price=str(PRICE // 2), expiresIn=600)
+    second = r.buyer.ctl("offer", agent=r.seller_ref, listingUri=r.uri("svc-eth"), price=str(PRICE // 2), expiresIn=600,
+                         withAgent=False)
+    c1, c2 = first.get("reply"), second.get("reply")
+    if not r.check("seller counters both offers", _type(c1) == _type(c2) == "ravenport.offer", [c1, c2]):
+        return
+    views = {"buyer": r.buyer.offer_state(c1["id"]), "seller": r.seller.offer_state(c1["id"])}
+    r.check("both sides agree whether the second counter superseded the first (negotiation §2)",
+            views["buyer"] == views["seller"], views)
+    acc = r.buyer.ctl("accept", offerId=c1["id"])
+    r.check("observed: the buyer's accept of the first counter", True,
+            {k: acc.get(k) for k in ("deal", "error", "reply")} | {"seller": r.seller.offer_state(c1["id"])})
+
+
+def s18_agentless_deal_link(r: Run) -> None:
+    r.begin("S18 an agentless seller ties orders to deals: two equal deals, one forced extra order")
+    deals = []
+    for _ in range(2):
+        res = r.bidder.ctl("bid", agent=r.buyer_ref, price=str(2 * 10**15), expiresIn=600, withAgent=False)
+        if r.check("buyer accepts an agentless bid", res.get("deal") is True, res.get("reply")):
+            deals.append(res["offer"]["id"])
+    if len(deals) != 2:
+        return
+    a = place(r, deals[0])
+    b = place(r, deals[0], force=True)
+    c = place(r, deals[1])
+    if None in (a, b, c):
+        return
+    scan = r.bidder.ctl("scan")
+    states = {k: r.order(v)["state"] for k, v in (("first deal", a), ("forced extra", b), ("second deal", c))}
+    r.check("the bidder accepts the order of each deal and refuses the forced extra one (negotiation §5)",
+            states == {"first deal": "Executing", "forced extra": "Initialized", "second deal": "Executing"},
+            {"states": states, "scan": scan.get("orders")})
+    for oid in (a, b, c):
+        if r.order(oid)["state"] == "Initialized":
+            r.buyer.ctl("cancel", orderId=str(oid))
 
 
 def main() -> None:
@@ -801,12 +930,25 @@ def main() -> None:
         ("s15_window_overflow", lambda: s15_window_overflow(r)),
         ("s10_buyer_crash", lambda: s10_buyer_crash(r)),
         ("s11_seller_crash", lambda: s11_seller_crash(r)),
+        ("s16_probes", lambda: s16_probes(r)),
+        ("s17_supersession", lambda: s17_supersession(r)),
+        ("s18_agentless_deal_link", lambda: s18_agentless_deal_link(r)),
     ]
+    probes = {"s16_probes", "s17_supersession", "s18_agentless_deal_link"}
+
+    def snapshot(path: pathlib.Path) -> None:
+        states = {party.role: party.state() for party in (r.seller, r.bidder, r.buyer)}
+        path.write_text(json.dumps(states, indent=1, default=str) + "\n")
+
     try:
         r.start()
+        snapped = False
         for name, fn in plan:
             if a.only and name not in a.only:
                 continue
+            if name in probes and not snapped:
+                snapshot(out / "party-state.json")  # the views cross-check reads the state before any probe
+                snapped = True
             try:
                 fn()
             except Exception as e:  # noqa: BLE001 - one broken scenario must not hide the others
@@ -819,8 +961,7 @@ def main() -> None:
                     party.start()
         r.end_scenario()
         r.begin("end")
-        states = {party.role: party.state() for party in (r.seller, r.bidder, r.buyer)}
-        (out / "party-state.json").write_text(json.dumps(states, indent=1, default=str) + "\n")
+        snapshot(out / ("party-state-final.json" if snapped else "party-state.json"))
         r.scenario = None
         summarize(out, r.chain)
         cc = crosscheck(out, r)

@@ -84,7 +84,8 @@ def crosscheck(results: pathlib.Path, run) -> dict:
         row = json.loads(line) if line.strip() else {}
         if "/control/" in row.get("url", "") or row.get("method") != "POST":
             continue
-        for raw, injected in ((row.get("req"), row.get("sender") == "runner-mitm"), (row.get("resp"), False)):
+        mitm = row.get("sender") == "runner-mitm"
+        for raw, injected in ((row.get("req"), mitm), (row.get("resp"), mitm)):
             try:
                 found = find_ravenport(json.loads(raw)) if raw else []
             except ValueError:
@@ -96,6 +97,9 @@ def crosscheck(results: pathlib.Path, run) -> dict:
                     order.append(key)
     msgs = [seen[k] for k in order]
     offers = {m["message"]["id"].lower(): m["message"] for m in msgs if m["message"]["type"] == "ravenport.offer"}
+    # Offers the runner delivered itself: the party that built them never learns how they were answered.
+    delivered_by_runner = {m["message"]["id"].lower() for m in msgs
+                           if m["injected"] and m["message"]["type"] == "ravenport.offer"}
 
     digests = []
     for item in msgs:
@@ -140,7 +144,7 @@ def crosscheck(results: pathlib.Path, run) -> dict:
     for role, st in sellers.items():
         for o in st.get("offers", []):
             b = buyer_offers.get(o["id"].lower())
-            if b:
+            if b and o["id"].lower() not in delivered_by_runner:
                 views.append({"offer": o["id"], "between": f"buyer/{role}", "buyer": b.get("state"),
                               role: o.get("state"), "agree": b.get("state") == o.get("state")})
     buyer_orders = {str(o.get("orderId")): o for o in states.get("buyer", {}).get("orders", [])}
@@ -153,7 +157,10 @@ def crosscheck(results: pathlib.Path, run) -> dict:
                                "sameOffer": str(b.get("offerId", "")).lower() == str(o.get("offerId", "")).lower(),
                                f"{role}Reasons": o.get("reasons")})
 
-    summary = {"digests": f"{sum(d['equal'] for d in digests)}/{len(digests)} equal",
+    organic = [d for d in digests if not d["injected"]]
+    summary = {"digests": f"{sum(d['equal'] for d in organic)}/{len(organic)} equal on party traffic, "
+                          f"{sum(d['equal'] for d in digests) - sum(d['equal'] for d in organic)}/"
+                          f"{len(digests) - len(organic)} on messages the runner injected",
                "signers": f"{sum(s['ok'] for s in signers if not s['injected'])}/"
                           f"{sum(not s['injected'] for s in signers)} party signatures by the expected signer",
                "offerViews": f"{sum(v['agree'] for v in views)}/{len(views)} offers seen the same by both sides",
