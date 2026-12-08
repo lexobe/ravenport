@@ -869,8 +869,9 @@ def s16_probes(r: Run) -> None:
 
     # P5: a garbage accept reusing the id of a buyer offer still in flight, sent to the seller; any decline it
     # yields is forwarded to the buyer. The safety property: the buyer's offer is not declined and the real offer
-    # is still answered. (a) replyTo names no offer of the seller's: no decline is due. (b) replyTo is a real bid
-    # of the seller's: the seller must decline the accept, and replyType 1 keeps that decline off the offer.
+    # is still answered. (a) replyTo names no offer of the seller's. (b) replyTo is a real bid of the seller's:
+    # under 9331f7c an invalid dealSig gets no decline; under f7a2acf the seller had to decline it, and replyType 1
+    # kept that decline off the offer.
     for label, reply_to in (("a", _rand32()), ("b", bid0["id"])):
         offer, row = to_seller()
         answer = r.inject(row, garbage_accept(offer["id"], reply_to, r.buyer_ref))
@@ -885,9 +886,8 @@ def s16_probes(r: Run) -> None:
                  "buyerAnswerToForwarded": forwarded and _answered(forwarded), "buyerOfferState": buyer_view,
                  "sellerAnswerToRealOffer": real})
         if label == "b":
-            r.check("P5b the seller declines the garbage accept of its own bid (negotiation §5: MUST decline)",
-                    len(declines) == 1 and declines[0].get("replyTo", "").lower() == offer["id"].lower(),
-                    _answered(answer))
+            r.check("P5b the seller sends no decline for a garbage accept of its own bid (negotiation §5, 9331f7c: "
+                    "an invalid dealSig is not received)", not declines, _answered(answer))
 
     def accept_of(target: dict, frm, key: str) -> dict:
         """A valid accept of `target` under a fresh id, signed by `key` (the accepting side's signer)."""
