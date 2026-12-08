@@ -18,14 +18,14 @@
     "id": "which-ids-are-used",
     "spec": "negotiation §5 check 2: \"消息的 id 此前没有收到或发出过。\" and \"对当作没有收到的报价……拒绝只签 replyTo，回给一份沿用真实报价 id 的伪造副本，就拒掉了真实报价。\"",
     "question": "Does a message treated as not received still use up its id?",
-    "choice": "Offers, declines and notices: only messages this party sent and messages that passed every receive check take an id, so a copy that fails a check first does not block the real one (f7a2acf). Accepts: the id of a received accept is not looked at (negotiation §5, 9331f7c); an accept treated as not received is not recorded at all. Whether a deal-making accept takes its id is deal-accept-id.",
+    "choice": "Only messages this party sent and received messages that passed every check take an id, so a copy that fails a check first does not block the real one (f7a2acf). Every accept not treated as not received takes its id (bc57626, see deal-accept-id); an accept treated as not received is not recorded. When this party judges an accept, the accept's own id is not looked at (9331f7c).",
     "alternatives": [
       "every id ever seen is used up, forged or not",
       "only valid messages are recorded, including accepts"
     ],
     "couldDiffer": "likely",
     "where": "seller/negotiation.py offer_problem, receive_accept, receive_decline, receive_registered",
-    "resolvedBy": "9331f7c"
+    "resolvedBy": "bc57626"
   },
   {
     "id": "repeat-decline-bytes",
@@ -91,21 +91,22 @@
   },
   {
     "id": "official-nesp",
-    "spec": "negotiation §3.2: \"nesp MUST 是官方 Ravenport 代理当前支持的 NESP（SPEC §8）……SPEC §8 列出官方代理之前，这一条无法核对。\"",
+    "spec": "negotiation §3.2 (bc57626): \"nesp MUST 与挂单文档 settlement.nesp 中的 NESP 相同，否则报价格式错误。它 MUST 是官方 Ravenport 代理当前支持的 NESP（SPEC §8）\"",
     "question": "Which proxy is official before SPEC §8 lists one, and is a wrong nesp a format error or a reason to decline?",
-    "choice": "ENV.contracts.ravenport is the official proxy; its nesp() is the supported NESP. A received offer with another nesp is valid but declined by policy; a bid is refused before sending; an order on another nesp fails the `nesp` check.",
+    "choice": "terms.nesp of a received offer must equal the settlement.nesp of the listing it names; otherwise it is a format error: not received, no decline, no record, no id (see listing-nesp-source). There is no policy decline for another NESP any more: this party's listings all settle on the supported NESP. ENV.contracts.ravenport is the official proxy and its nesp() the supported NESP: a bid on a demand on another NESP is refused before sending, and an order on another NESP fails the order's `nesp` check.",
     "alternatives": [
       "treat a wrong nesp as a format error (not received, no decline)",
       "skip the check until SPEC §8 lists a proxy"
     ],
     "couldDiffer": "possible",
-    "where": "seller/negotiation.py Negotiation.judge, bid; seller/orders.py CHECKS nesp"
+    "where": "seller/negotiation.py Negotiation.listing_nesp, offer_problem, bid; seller/orders.py CHECKS nesp",
+    "resolvedBy": "bc57626"
   },
   {
     "id": "offer-matches-listing",
     "spec": "negotiation §1: \"本文不规定传输层、报价策略和自然语言交流。\"",
     "question": "When does an offer on our service 'match' the listing, and what is the answer to a valid offer that does not?",
-    "choice": "It matches when the ListingRef equals the published one (same contentHash), nesp, token and all three windows equal the listing's settlement, terms.contractor is our wallet and terms.contractorAgent our agent. A mismatch is declined with the differing fields as reason; only a low price is countered. A counter copies the offer's terms (client, clientAgent, windows, taskHash), sets the listing price, replyTo the offer and expires counterExpiresIn seconds from now.",
+    "choice": "It matches when the ListingRef equals the published one (same contentHash), token and all three windows equal the listing's settlement, terms.contractor is our wallet and terms.contractorAgent our agent. A mismatch is declined with the differing fields as reason; only a low price is countered. A counter copies the offer's terms (client, clientAgent, windows, taskHash), sets the listing price, replyTo the offer and expires counterExpiresIn seconds from now. terms.nesp is no longer part of the match: a wrong one is a format error (official-nesp).",
     "alternatives": [
       "counter with corrected terms",
       "accept an older contentHash of the same URI",
@@ -227,14 +228,15 @@
   },
   {
     "id": "datapart-recognition",
-    "spec": "negotiation §6: \"新版 A2A 用 mediaType 为 application/json 标识 DataPart，旧版用 \\\"kind\\\": \\\"data\\\"。接收方 MUST 接受带其中任一种标识的 DataPart。\"",
+    "spec": "negotiation §6 (bc57626): \"一条 A2A Message MUST 至多带一条本规范的消息；带了多条时，接收方把其中每一条都当作没有收到。\"",
     "question": "How many Ravenport messages may one A2A Message carry, and what marks one?",
-    "choice": "Every part with kind data or mediaType application/json whose data has a type starting ravenport. is processed, in order; replies are returned together. We send one message per Message.",
+    "choice": "An A2A Message may carry at most one Ravenport message. With two or more, each is logged as not received: no answer, no record, no id. This applies to requests and to the result Message of a response. With exactly one, it is handled as before. A Ravenport message is a part marked kind data or mediaType application/json whose data has a type starting `ravenport.` (see ravenport-message-count). This party sends one message per Message.",
     "alternatives": [
       "process only the first DataPart"
     ],
     "couldDiffer": "unlikely",
-    "where": "seller/a2a.py data_parts; seller/negotiation.py Negotiation.on_request"
+    "where": "seller/a2a.py data_parts; seller/negotiation.py Negotiation._several, on_request, send",
+    "resolvedBy": "bc57626"
   },
   {
     "id": "decline-signer-without-offer",
@@ -348,15 +350,16 @@
   },
   {
     "id": "supersede-listing-identity",
-    "spec": "negotiation §2: \"同一发出方针对同一份挂单、发给同一个对方的新报价，取代它此前尚未被接受的报价。\"",
+    "spec": "negotiation §2 (bc57626): \"同一份挂单指 listing 的 kind、uri、contentHash 都相同\"",
     "question": "f7a2acf fixes who the sender and counterparty are, but not what 'the same listing' is. Does a new contentHash of the same URI count as the same listing?",
-    "choice": "Yes: a listing is (kind, uri). SPEC §4.2 makes the URI the listing's identity, and contentHash only pins one version of it.",
+    "choice": "The same listing is kind, uri and contentHash all equal (the whole ListingRef), so an offer on another version of a URI supersedes nothing. Only an offer actually sent supersedes (see offer-delivered).",
     "alternatives": [
       "(kind, uri, contentHash): a new version is a new listing",
       "the listingDigest"
     ],
     "couldDiffer": "possible",
-    "where": "seller/negotiation.py Negotiation._keep_offer"
+    "where": "seller/negotiation.py Negotiation._keep_offer",
+    "resolvedBy": "bc57626"
   },
   {
     "id": "task-hash-differs",
@@ -384,14 +387,52 @@
   },
   {
     "id": "deal-accept-id",
-    "spec": "negotiation §5 item 2: \"消息的 id 不同于本方发出过的消息，也不同于此前通过全部核对的消息\"; (9331f7c) \"报价方收到接受时……不看接受的 id 是否与此前的消息相同\"",
+    "spec": "negotiation §5 item 2 (bc57626): \"接受只要不属于下文当作没有收到的情况，就占用它的 id。\"",
     "question": "An accept's own id no longer matters when accepts are judged. Does an accept that made a deal still take its id, so a later offer, decline or notice carrying that id is not received?",
-    "choice": "Yes. The accept that moved the offer to deal is recorded and takes its id, unless the id is already taken (then it is not recorded and the deal still stands). Valid accepts of an offer already in deal, and accepts answered with a decline, are not recorded and take no id.",
+    "choice": "Every accept that is not treated as not received takes its id (negotiation §5 item 2, bc57626): the one that makes the deal, a later valid accept of an offer already in deal, and one answered with a decline. It is recorded unless its id is already taken (then the answer is the same and nothing is recorded). A later offer, decline or notice with that id is not received. Accepts are still answered by the offer's state, whatever their id.",
     "alternatives": [
       "no received accept takes an id",
       "every valid accept takes its id, whatever the answer"
     ],
     "couldDiffer": "possible",
-    "where": "seller/negotiation.py Negotiation.receive_accept"
+    "where": "seller/negotiation.py Negotiation.receive_accept",
+    "resolvedBy": "bc57626"
+  },
+  {
+    "id": "listing-nesp-source",
+    "spec": "negotiation §3.2 (bc57626): \"nesp MUST 与挂单文档 settlement.nesp 中的 NESP 相同，否则报价格式错误\"",
+    "question": "Which listing document gives settlement.nesp: the one with the offer's exact contentHash, or the one at its URI? And for a listing that is not this party's own?",
+    "choice": "For this party's own listing, its published listing at that URI (and kind), whatever contentHash the offer names; a contentHash that differs is then a policy decline (listing version). For a counterparty's listing, the settlement.nesp this party copied into its own bid on exactly that ListingRef. An offer on a listing that is neither is not received (format: cannot be checked); the document is not fetched.",
+    "alternatives": [
+      "fetch the document at listing.uri and require keccak256 = contentHash",
+      "treat a contentHash that is not this party's current one as a format error",
+      "receive an offer whose listing cannot be checked"
+    ],
+    "couldDiffer": "possible",
+    "where": "seller/negotiation.py Negotiation.listing_nesp, offer_problem"
+  },
+  {
+    "id": "offer-delivered",
+    "spec": "negotiation §2 (bc57626): \"取代它此前发出、尚未被接受的报价\"",
+    "question": "When has an offer of this party been 'sent', so that it supersedes?",
+    "choice": "A bid supersedes once its request got any HTTP response back; if every attempt fails to connect, it is kept (state valid) and supersedes nothing. A counter supersedes when it is put into the response to the offer it answers, since this party cannot tell whether that response arrived.",
+    "alternatives": [
+      "supersede only when the response is a 200 with a result Message",
+      "supersede when the offer is built"
+    ],
+    "couldDiffer": "possible",
+    "where": "seller/negotiation.py Negotiation.send, bid, answer_offer, _supersede"
+  },
+  {
+    "id": "ravenport-message-count",
+    "spec": "negotiation §6 (bc57626): \"一条 A2A Message MUST 至多带一条本规范的消息\"",
+    "question": "What counts as a Ravenport message when counting: only the four known types, or any part that claims to be one?",
+    "choice": "Any DataPart (kind data or mediaType application/json) whose data has a `type` starting `ravenport.` counts, including unknown ravenport.* types and malformed ones. TextParts and other DataParts do not.",
+    "alternatives": [
+      "count only well-formed messages of the four types",
+      "count every DataPart"
+    ],
+    "couldDiffer": "possible",
+    "where": "seller/a2a.py data_parts; seller/negotiation.py Negotiation._several"
   }
 ]

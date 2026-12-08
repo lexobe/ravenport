@@ -19,8 +19,8 @@ import transport
 
 from . import a2a, discovery
 from .chain import Chain
-from .codec import (KIND_DEMAND, Accept, AgentRef, Decline, FormatError, Offer, Registered, Terms, hx, message_id,
-                    parse_message)
+from .codec import (KIND_DEMAND, Accept, AgentRef, Decline, FormatError, ListingRef, NespRef, Offer, Registered,
+                    Terms, hx, message_id, parse_message)
 from .eip712 import REPLY_TO_ACCEPT, REPLY_TO_OFFER, deal_digest, decline_digest, sign
 from .publish import MyListing
 from .store import Store, order_key
@@ -83,21 +83,30 @@ class Negotiation:
             self.store.save()
         return rec
 
-    def _keep_offer(self, o: Offer, sent_by_me: bool, endpoint: str | None, context_id: str | None) -> dict:
-        """Store an offer and supersede the same sender's earlier unaccepted offers on the same listing to the
-        same counterparty (negotiation §2). Both sides are the terms wallets, whether or not an agent is named."""
+    def _keep_offer(self, o: Offer, sent_by_me: bool, endpoint: str | None, context_id: str | None,
+                    supersede: bool = True) -> dict:
+        """Store an offer; with `supersede`, it also replaces the sender's earlier offers (see _supersede). An
+        offer this party builds before sending is stored with supersede False and supersedes once delivered."""
+        with self.store.lock:
+            if supersede:
+                self._supersede(o, sent_by_me)
+            return self._keep(o.json(), sent_by_me, status="valid", endpoint=endpoint, contextId=context_id,
+                              acceptId=None, orderKey=None)
+
+    def _supersede(self, o: Offer, sent_by_me: bool) -> None:
+        """negotiation §2: a sent offer replaces the same sender's earlier unaccepted offers on the same listing
+        (kind, uri and contentHash equal) to the same counterparty (the terms wallets, agent or not)."""
         wallets = (o.terms.client, o.terms.contractor)
         with self.store.lock:
             for rid, rec in self.store.msgs.items():
-                if rec["type"] != "ravenport.offer" or rec["sentByMe"] != sent_by_me or rec["status"] != "valid":
+                if rid == o.id or rec["type"] != "ravenport.offer" or rec["sentByMe"] != sent_by_me \
+                        or rec["status"] != "valid":
                     continue
                 old = self.offer(rec)
-                if (old.listing.kind, old.listing.uri) == (o.listing.kind, o.listing.uri) and \
-                        (old.terms.client, old.terms.contractor) == wallets:
+                if old.listing == o.listing and (old.terms.client, old.terms.contractor) == wallets:
                     rec["status"] = "superseded"
                     self.store.log("offer-superseded", rid, f"by {o.id}")
-            return self._keep(o.json(), sent_by_me, status="valid", endpoint=endpoint, contextId=context_id,
-                              acceptId=None, orderKey=None)
+            self.store.save()
 
     # ---------- signing ----------
 
@@ -125,10 +134,26 @@ class Negotiation:
 
     # ---------- receiving (negotiation §5) ----------
 
+    def listing_nesp(self, ref: ListingRef) -> NespRef | None:
+        """settlement.nesp of the listing document an offer names, as this party knows it: its own listing at that
+        URI, or a listing it bid on (a bid copies the verified settlement.nesp into terms.nesp). None if neither."""
+        mine = self.listings.get(ref.uri)
+        if mine is not None and mine.ref.kind == ref.kind:
+            return mine.nesp
+        for rec in self.store.msgs.values():
+            if rec["type"] == "ravenport.offer" and rec["sentByMe"] and (o := self.offer(rec)).listing == ref:
+                return o.terms.nesp
+        return None
+
     def offer_problem(self, o: Offer) -> str | None:
         """Why a received offer is treated as not received, or None. Checks run in the order of negotiation §5."""
         if o.sender != o.terms.client_agent:
             return "format: from is not terms.clientAgent (negotiation §3.1)"
+        if (nesp := self.listing_nesp(o.listing)) is None:
+            return ("format: terms.nesp cannot be checked: the listing is neither mine nor one I bid on "
+                    "(negotiation §3.2)")
+        if o.terms.nesp != nesp:
+            return f"format: terms.nesp {o.terms.nesp} is not the listing's settlement.nesp {nesp} (negotiation §3.2)"
         if o.id in self.store.msgs:
             return "id already sent, or taken by a message that passed the checks"
         if (why := self._client_signature_ok(o, deal_digest(o), o.deal_sig)) is not None:
@@ -161,7 +186,6 @@ class Negotiation:
         t = o.terms
         wrong = [name for name, ok in (
             ("listing version", o.listing == mine.ref),
-            ("nesp", t.nesp == mine.nesp and t.nesp.address == self.supported_nesp),
             ("token", t.token == mine.token),
             ("windows", (t.due, t.rev, t.dis) == (mine.due, mine.rev, mine.dis)),
             ("contractor wallet", t.contractor == self.me.wallet),
@@ -223,12 +247,13 @@ class Negotiation:
         if (why := self._client_signature_ok(o, deal_digest(o), a.deal_sig)) is not None:
             return self._accept_not_received(a.id, f"dealSig: {why}")
         state = self.offer_state(rec)
-        if state == "valid":
-            with self.store.lock:
+        with self.store.lock:
+            if state == "valid":
                 rec.update(status="deal", acceptId=a.id, dealAt=time.time())
-                if a.id not in self.store.msgs:  # the accept that made the deal takes its id, if it is free
-                    self._keep(raw, False, verdict="deal")
-                self.store.save()
+            if a.id not in self.store.msgs:  # every accept answered here takes its id (negotiation §5 item 2)
+                self._keep(a.json(), False, verdict={"valid": "deal", "deal": "same-deal"}.get(state, "declined"))
+            self.store.save()
+        if state == "valid":
             self.store.log("deal", o.id, f"accept {a.id}")
             return True, None, ""
         if state == "deal":
@@ -336,7 +361,9 @@ class Negotiation:
     # ---------- the A2A endpoint ----------
 
     def on_request(self, msgs: list[dict], context_id: str | None) -> tuple[list[dict], list[str], list[str]]:
-        """(reply messages, order keys to check, notes) for the Ravenport messages of one request."""
+        """(reply messages, order keys to check, notes) for the Ravenport message of one request."""
+        if self._several(msgs):
+            return [], [], ["several Ravenport messages in one A2A Message: none received (negotiation §6)"]
         replies, orders, notes = [], [], []
         for raw in msgs:
             with self.store.lock:  # one message at a time: id uniqueness and offer state are check-then-act
@@ -368,9 +395,19 @@ class Negotiation:
 
     # ---------- sending ----------
 
-    def send(self, url: str, msgs: list[dict], context_id: str | None) -> tuple[list[dict] | None, bytes]:
-        """POST one request; the Ravenport messages of the result Message (None when no answer came back).
-        Without an answer the same bytes are sent again (negotiation §5 lets an acceptor resend its accept)."""
+    def _several(self, msgs: list[dict]) -> bool:
+        """negotiation §6: an A2A Message with more than one Ravenport message carries none that is received."""
+        if len(msgs) < 2:
+            return False
+        for raw in msgs:
+            self.store.log("not-received", message_id(raw),
+                           f"one of {len(msgs)} Ravenport messages in one A2A Message (negotiation §6)")
+        return True
+
+    def send(self, url: str, msgs: list[dict], context_id: str | None) -> tuple[list[dict] | None, bool]:
+        """POST one request: (the Ravenport messages of the result Message, or None when no usable answer came
+        back; whether the request was delivered, i.e. any HTTP response came back). Without a response the same
+        bytes are sent again (negotiation §5 lets an acceptor resend its accept)."""
         body = a2a.request(msgs, context_id)
         for _ in range(3):
             try:
@@ -378,8 +415,11 @@ class Negotiation:
             except OSError:
                 continue
             result = a2a.parse_response(raw) if status == 200 else None
-            return (a2a.data_parts(result) if result is not None else None), body
-        return None, body
+            if result is None:
+                return None, True
+            parts = a2a.data_parts(result)
+            return ([] if self._several(parts) else parts), True
+        return None, False
 
     def endpoint_of(self, rec: dict) -> str | None:
         if rec.get("endpoint"):
@@ -425,9 +465,11 @@ class Negotiation:
                   self.me.wallet, agent, mine),
             None, now() + expires_in, b""))
         context_id = str(uuid.uuid4())
-        rec = self._keep_offer(o, True, url, context_id)
-        self.store.log("bid-sent", o.id, f"{lst.ref.uri} price {price}")
-        replies, _ = self.send(url, [o.json()], context_id)
+        rec = self._keep_offer(o, True, url, context_id, supersede=False)
+        replies, delivered = self.send(url, [o.json()], context_id)
+        if delivered:  # negotiation §2: only an offer actually sent supersedes
+            self._supersede(o, True)
+        self.store.log("bid-sent" if delivered else "bid-undelivered", o.id, f"{lst.ref.uri} price {price}")
         reply = self._take_replies(replies or [], rec)
         return {"offer": o.json(), "reply": reply, "deal": self.offer_state(rec) == "deal"}
 

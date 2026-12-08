@@ -10,7 +10,7 @@ from dataclasses import replace
 
 import pytest
 
-from seller.codec import Accept, AgentRef, hx, parse_message
+from seller.codec import Accept, AgentRef, NespRef, hx, parse_message
 from seller.eip712 import REPLY_TO_ACCEPT, REPLY_TO_OFFER, deal_digest, decline_digest
 
 ETH_PRICE = 10**15
@@ -163,14 +163,48 @@ def test_07a_accept_answered_by_offer_state(seller, buyer, ctx):
     assert buyer.post(url, [{**real, "id": hx(os.urandom(32)), "from": None}])[1] == []  # wrong from: silence
     assert {x["id"]: x["state"] for x in seller.ctl("state")["offers"]}[counter] == "valid"
     assert buyer.post(url, [real])[1] == []                                     # the real accept: deal
-    assert buyer.post(url, [{**real, "id": hx(os.urandom(32))}])[1] == []      # copy under a fresh id: same deal
+    copy = {**real, "id": hx(os.urandom(32))}
+    assert buyer.post(url, [copy])[1] == []                                     # copy under a fresh id: same deal
     assert {x["id"]: x["state"] for x in seller.ctl("state")["offers"]}[counter] == "deal"
-    # the accept that made the deal holds its id: an offer reusing it is not received
-    fresh = parse_message(buyer.offer(ctx["agent"], ctx["svc"]("svc-eth"), ETH_PRICE, send=False)["offer"])
-    reused = buyer._signed(replace(fresh, id=real["id"], deal_sig=b""))
-    assert buyer.post(url, [reused.json()])[1] == []
-    log = [e for e in seller.ctl("state")["log"] if e["id"] == real["id"]]
-    assert log[-1]["event"] == "offer-not-received" and log[-1]["detail"].startswith("id "), log
+    # bc57626: every accept answered takes its id (deal, same deal, declined); an offer reusing one is not received
+    for taken in (real["id"], copy["id"], ctx["expired_accept"]["accept"]["id"]):
+        fresh = parse_message(buyer.offer(ctx["agent"], ctx["svc"]("svc-eth"), ETH_PRICE, send=False)["offer"])
+        reused = buyer._signed(replace(fresh, id=taken, deal_sig=b""))
+        assert buyer.post(url, [reused.json()])[1] == []
+        log = [e for e in seller.ctl("state")["log"] if e["id"] == taken]
+        assert log[-1]["event"] == "offer-not-received" and log[-1]["detail"].startswith("id "), log
+
+
+def test_07d_other_content_hash_is_another_listing(seller, buyer, ctx):
+    """negotiation §2 (bc57626): same listing = kind, uri and contentHash; another version supersedes nothing."""
+    first = buyer.offer(ctx["agent"], ctx["svc"]("svc-eth"), ETH_PRICE // 2)
+    assert first["reply"]["type"] == "ravenport.offer"                         # countered
+    other = buyer.offer(ctx["agent"], ctx["svc"]("svc-eth"), ETH_PRICE // 2, content_hash=hx(os.urandom(32)))
+    assert other["reply"]["type"] == "ravenport.decline" and "listing version" in other["reply"]["reason"], other
+    states = {x["id"]: x["state"] for x in seller.ctl("state")["offers"]}
+    assert states[first["offer"]["id"]] == "valid" and states[first["reply"]["id"]] == "valid"
+    assert states[other["offer"]["id"]] == "declined"
+
+
+def test_07e_terms_nesp_must_be_the_listings(env, seller, buyer, ctx):
+    """negotiation §3.2 (bc57626): terms.nesp other than settlement.nesp is a format error: silence, no record."""
+    r = buyer.offer(ctx["agent"], ctx["svc"]("svc-eth"), ETH_PRICE, nesp=NespRef(env["chainId"], "0x" + "11" * 20))
+    assert r["reply"] is None and not r["deal"]
+    state = seller.ctl("state")
+    assert r["offer"]["id"] not in {x["id"] for x in state["offers"]}
+    log = [e for e in state["log"] if e["id"] == r["offer"]["id"]]
+    assert log[-1]["event"] == "offer-not-received" and log[-1]["detail"].startswith("format: terms.nesp"), log
+
+
+def test_07f_one_ravenport_message_per_a2a_message(seller, buyer, ctx):
+    """negotiation §6 (bc57626): two offers in one Message are both not received; either alone is."""
+    a = buyer.offer(ctx["agent"], ctx["svc"]("svc-eth"), ETH_PRICE, send=False)
+    b = buyer.offer(ctx["agent"], ctx["svc"]("svc-erc20-timed"), 5 * 10**18, with_agent=False, send=False)
+    assert buyer.post(a["endpoint"], [a["offer"], b["offer"]])[1] == []
+    ids = {x["id"] for x in seller.ctl("state")["offers"]}
+    assert a["offer"]["id"] not in ids and b["offer"]["id"] not in ids
+    replies = buyer.post(a["endpoint"], [a["offer"]])[1]
+    assert [m["type"] for m in replies] == ["ravenport.accept"], replies
 
 
 def test_07b_failed_message_takes_no_id(seller, buyer, ctx):

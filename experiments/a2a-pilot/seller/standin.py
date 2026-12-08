@@ -10,6 +10,7 @@ import re
 import tempfile
 import time
 import uuid
+from dataclasses import replace
 
 from eth_abi import encode
 
@@ -134,7 +135,8 @@ class Buyer:
         return body, a2a.data_parts(res) if res else []
 
     def offer(self, seller: AgentRef, listing_uri: str, price: int, expires_in: int = 60, with_agent: bool = True,
-              send: bool = True, task_hash: str | None = None, **term_overrides) -> dict:
+              send: bool = True, task_hash: str | None = None, content_hash: str | None = None,
+              **term_overrides) -> dict:
         found, bad = discovery.listings(self.chain, seller, KIND_SERVICE, "buyer")
         lst = next(x for x in found if x.ref.uri == listing_uri)
         url = discovery.endpoint(self.chain, seller, "buyer")
@@ -142,7 +144,8 @@ class Buyer:
                       self.chain.agent_wallet(seller), self.agent if with_agent else None, seller)
         if term_overrides:
             terms = Terms(**{**terms.__dict__, **term_overrides})
-        o = self._signed(Offer(hx(os.urandom(32)), None, self.agent if with_agent else None, lst.ref, terms, task_hash,
+        ref = lst.ref if content_hash is None else replace(lst.ref, content_hash=content_hash)
+        o = self._signed(Offer(hx(os.urandom(32)), None, self.agent if with_agent else None, ref, terms, task_hash,
                                int(time.time()) + expires_in, b""))
         self.offers[o.id] = {"offer": o, "sentByMe": True, "status": "valid", "endpoint": url}
         if not send:
