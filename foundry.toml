@@ -14,7 +14,11 @@ remappings = [
     "@openzeppelin/contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/contracts/",
     "forge-std/=lib/forge-std/src/",
 ]
-fs_permissions = [{ access = "read", path = "./out" }, { access = "read", path = "./.nesp" }]
+fs_permissions = [
+    { access = "read", path = "./out" },
+    { access = "read", path = "./.nesp" },
+    { access = "read", path = "./script/nesp.commit" },
+]
 
 [fuzz]
 runs = 1000
