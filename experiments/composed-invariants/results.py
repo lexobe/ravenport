@@ -249,16 +249,19 @@ def load_json(path, default=None):
 
 def forge_status(out):
     statuses, invariant = {}, {}
+    names = {"Success": "pass", "Failure": "fail", "Skipped": "skipped"}
     for suite, body in (load_json(os.path.join(out, "forge.json"), {}) or {}).items():
         contract = suite.split(":")[-1]
         for name, r in body.get("test_results", {}).items():
-            key = "forge:%s.%s" % (contract, name.split("(")[0])
-            statuses[key] = {"Success": "pass", "Failure": "fail", "Skipped": "skipped"}.get(r["status"], r["status"])
+            # Forge runs every invariant of a contract in one campaign, reported under the first invariant's name.
+            predicates = r.get("invariant_predicate_results") or [{"name": name, "status": r["status"]}]
+            for p in predicates:
+                statuses["forge:%s.%s" % (contract, p["name"].split("(")[0])] = names.get(p["status"], p["status"])
             kind = r.get("kind") or {}
             if "Invariant" in kind:
-                invariant[key] = {k: kind["Invariant"].get(k) for k in ("runs", "calls", "reverts")}
-            if r["status"] == "Failure":
-                statuses[key + ".reason"] = r.get("reason")
+                invariant[contract] = dict({k: kind["Invariant"].get(k) for k in ("runs", "calls", "reverts")},
+                                           invariants=[p["name"] for p in predicates], duration=r.get("duration"),
+                                           reason=r.get("reason"))
     return statuses, invariant
 
 
@@ -340,7 +343,7 @@ def main(out, runs, depth):
                    for k, v in sorted(halmos_detail.items())},
         "mutants": load_json(os.path.join(out, "mutants.json"), []),
         "slither": {"raw": raw, "triage": load_json(os.path.join(HERE, "slither-triage.json"))},
-        "forge_status": {k: v for k, v in sorted(forge.items()) if not k.endswith(".reason")},
+        "forge_status": dict(sorted(forge.items())),
     }, indent=1))
 
 

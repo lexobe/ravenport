@@ -51,17 +51,29 @@ def run(cmd, cwd, env, timeout):
     return p.returncode, p.stdout, ANSI.sub("", p.stdout + p.stderr)
 
 
+def forge_results(report):
+    """(name, result) per test in `forge test --json` output. Forge runs all invariants of a contract in one
+    campaign and reports them under the first one, with each invariant in invariant_predicate_results."""
+    for suite in report.values():
+        for name, result in suite["test_results"].items():
+            predicates = result.get("invariant_predicate_results") or []
+            for p in predicates:
+                yield p["name"], p
+            if not predicates:
+                yield name, result
+
+
 def check_fails(check, work, env):
     """A check kills a mutant only when a test reports a failure; a build error or a timeout does not count."""
     if check == "invariant":
         code, stdout, _ = run(["forge", "test", "--match-path", "test/invariant/ComposedInvariants.t.sol", "--json"],
                               work, dict(env, FOUNDRY_INVARIANT_RUNS="64", FOUNDRY_INVARIANT_DEPTH="100"), 1800)
         try:
-            tests = {n: r for suite in json.loads(stdout).values() for n, r in suite["test_results"].items()}
+            tests = {n.split("(")[0]: r["status"] for n, r in forge_results(json.loads(stdout))}
         except (ValueError, KeyError, AttributeError):
             tests = {}
-        failed = sorted(n.split("(")[0] for n, r in tests.items() if r["status"] == "Failure")
-        passed = sum(r["status"] == "Success" for r in tests.values())
+        failed = sorted(n for n, st in tests.items() if st == "Failure")
+        passed = sum(st == "Success" for st in tests.values())
     else:
         name = check.split(":", 1)[1]
         cmd = ["halmos", "--match-contract", "RavenportSymbolicTest", "--match-test", "^" + name + r"\(",
