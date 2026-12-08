@@ -10,7 +10,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from eth_abi import decode
 from eth_account import Account
+from eth_utils import keccak
 
 ROOT = Path(__file__).resolve().parents[2]
 PY = sys.executable
@@ -85,6 +87,9 @@ class World:
                                      headers={"Content-Type": "application/json"})
         return json.loads(urllib.request.urlopen(req, timeout=timeout).read())
 
+    def get_raw(self, role: str, path: str) -> bytes:
+        return urllib.request.urlopen(self.env["parties"][role]["baseUrl"] + path, timeout=30).read()
+
     def post_raw(self, role: str, body: bytes) -> dict:
         req = urllib.request.Request(self.env["parties"][role]["baseUrl"] + "/a2a", data=body, method="POST",
                                      headers={"Content-Type": "application/json"})
@@ -113,12 +118,19 @@ class World:
             time.sleep(0.05)
         raise RuntimeError("no receipt")
 
-    def calm_gas_oracle(self) -> None:
-        """The CLI signs at 2x eth_gasPrice and anvil's eth_gasPrice follows recent transaction prices, so the price
-        doubles with every CLI transaction. One empty block resets the oracle; a test calls this between cases."""
-        self.rpc("anvil_mine", "0x1")
-
-    def order_count(self) -> int:
-        from buyer.chain import Rpc, abi_read
-        return abi_read(Rpc(self.env["rpcUrl"]), self.env["nespArtifact"], self.env["contracts"]["nesp"],
-                        "nextOrderId", [])[0]
+    def created_orders(self) -> list[int]:
+        """Every order id in NESP's OrderCreated logs (a SPEC §9 event; its signature comes from the ABI)."""
+        with open(self.env["nespArtifact"]) as f:
+            (event,) = [e for e in json.load(f)["abi"] if e.get("type") == "event" and e.get("name") == "OrderCreated"]
+        inputs = event["inputs"]
+        topic = "0x" + keccak(text=f"OrderCreated({','.join(i['type'] for i in inputs)})").hex()
+        logs = self.rpc("eth_getLogs", {"address": self.env["contracts"]["nesp"], "fromBlock": "0x0",
+                                        "toBlock": "latest", "topics": [topic]})
+        indexed = [i for i in inputs if i.get("indexed")]
+        plain = [i for i in inputs if not i.get("indexed")]
+        out = []
+        for log in logs:
+            row = {i["name"]: decode([i["type"]], bytes.fromhex(t[2:]))[0] for i, t in zip(indexed, log["topics"][1:])}
+            row.update(zip([i["name"] for i in plain], decode([i["type"] for i in plain], bytes.fromhex(log["data"][2:]))))
+            out.append(row["orderId"])
+        return out

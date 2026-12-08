@@ -14,10 +14,10 @@ from dataclasses import replace
 import transport
 
 from . import a2a
-from .chain import NESP_STATES, RpcError, abi_calldata, abi_read
+from .chain import NESP_STATES, RpcError, abi_calldata
 from .listings import ListingError, ListingSpec, Published, check_document, verify_listing
 from .model import (DEMAND, SERVICE, ZERO_ADDR, Agent, FormatError, ListingRef, Offer, Registered, Terms,
-                    owner_role, uint256)
+                    hexstr, owner_role, uint256)
 from .negotiation import OpError, Party, now, rand32
 
 DEMAND_ETH = "demand-eth"
@@ -79,6 +79,7 @@ class Buyer(Party):
         try:
             agent = Agent.parse(body["agent"], "agent")
             price = uint256(str(body["price"]), "price")
+            task_hash = hexstr(body["taskHash"], 32, "taskHash") if body.get("taskHash") is not None else None
         except FormatError as e:
             raise OpError(str(e)) from None
         try:
@@ -94,7 +95,7 @@ class Buyer(Party):
         if mine == agent:
             raise OpError("my agent cannot be the seller's agent too")
         context = str(uuid.uuid4())
-        o = self.new_offer(listing.ref, terms, now() + int(body["expiresIn"]), context)
+        o = self.new_offer(listing.ref, terms, now() + int(body["expiresIn"]), context, task_hash=task_hash)
         endpoint = self.peer_endpoint(o)
         if not body.get("send", True):
             return {"offer": o.wire(), "envelope": json.loads(a2a.request(o.wire(), context)), "endpoint": endpoint}
@@ -106,12 +107,6 @@ class Buyer(Party):
     # ---------- placing an order for a deal ----------
     def placements_for(self, offer_id: str) -> list[dict]:
         return [p for p in self.store["placements"].values() if p["offerId"] == offer_id]
-
-    def window(self, value: int, name: str) -> int:
-        """A window as NESP records it: 0 means the deployment's default (read by name from the ABI)."""
-        if value:
-            return value
-        return abi_read(self.rpc, self.env["nespArtifact"], self.nesp, f"DEFAULT_{name}_SEC", [])[0]
 
     def refusals(self, o: Offer, plan: dict) -> list[str]:
         """Why a careful buyer would not create this order. `force` places anyway."""
@@ -127,7 +122,7 @@ class Buyer(Party):
             check_document(self.fetch(o.listing.uri), o.listing, owner)
         except ListingError as e:
             out.append(f"SPEC §6.3 listing check failed: {e}")
-        total = sum(self.window(plan[k], n) for k, n in (("due", "DUE"), ("rev", "REV"), ("dis", "DIS")))
+        total = o.terms.due + o.terms.rev + o.terms.dis  # the deal's windows, all above 0 (negotiation §3.2)
         if self.rpc.timestamp() + total > MAX_U48:
             out.append(f"windows sum to {total}: latest block time plus that exceeds 2^48-1, so the seller MUST "
                        "refuse the order (SPEC §6.3) and a dispute would lock the escrow (SPEC §9)")
@@ -200,12 +195,10 @@ class Buyer(Party):
         self._save(p, f"{step}.failed", p["reasons"][-1])
         return OpError(p["reasons"][-1] + ("" if code in (2, 3) else "; run resume later"))
 
-    def intent_order(self, intent: str, crash: str | None) -> int | None:
+    def intent_status(self, intent: str, crash: str | None) -> dict:
+        """The CLI's `status --intent --json`: `order.orderId` once the order exists, and the chain `facts`."""
         code, out = self.cli(["status", "--intent", intent, "--json"], crash)
-        if code != 0:
-            return None
-        st = json.loads(out)
-        return (st.get("order") or {}).get("orderId", st.get("orderId"))
+        return json.loads(out) if code == 0 else {}
 
     def create(self, p: dict, crash: str | None) -> None:
         plan = p["plan"]
@@ -213,7 +206,7 @@ class Buyer(Party):
                               "--token", "eth" if plan["token"] == ZERO_ADDR else plan["token"],
                               "--amount", str(plan["amount"]), "--due", str(plan["due"]), "--rev", str(plan["rev"]),
                               "--dis", str(plan["dis"]), "--forfeit-policy", str(plan["forfeitPolicy"])], crash)
-        order_id = self.intent_order(p["intent"], crash)
+        order_id = (self.intent_status(p["intent"], crash).get("order") or {}).get("orderId")
         if order_id is None:
             raise self._cli_failed(p, "create", code, out, "failed")
         p["order"] = {"chainId": self.chain_id, "nesp": self.nesp, "orderId": int(order_id)}
@@ -232,7 +225,7 @@ class Buyer(Party):
         code, out = self.cli(args, crash)
         if code != 0:
             raise self._cli_failed(p, "register", code, out, "unregistered")
-        p["registerTx"] = self.rpc.registered_tx(self.ravenport, self.nesp, order_id)
+        p["registerTx"] = (self.intent_status(p["intent"], crash).get("facts") or {}).get("registeredTx")
         p["phase"] = "registered"
         self._save(p, "order.registered", f"order {order_id} in tx {p['registerTx']}")
 

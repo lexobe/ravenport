@@ -10,12 +10,12 @@ import time
 
 import pytest
 
-from buyer import a2a
+from buyer import a2a, eip712
 from buyer.chain import Rpc, abi_calldata
-from buyer.model import Accept, Agent, Decline
+from buyer.model import Accept, Agent, Decline, ListingRef, Offer, Terms, parse_message
 from buyer.tests.world import ROOT, World
 
-PRICE = {"svc-eth": 10**15, "svc-erc20": 5 * 10**18, "svc-long": 10**15}
+PRICE = {"svc-eth": 10**15, "svc-erc20": 5 * 10**18, "svc-erc20-timed": 5 * 10**18, "svc-long": 10**15}
 
 
 @pytest.fixture(scope="module")
@@ -25,11 +25,6 @@ def w():
         world.start(role)
     yield world
     world.close()
-
-
-@pytest.fixture(autouse=True)
-def calm_gas(w):
-    w.calm_gas_oracle()
 
 
 def chain_order(w: World, order_id):
@@ -69,7 +64,13 @@ def test_digest_op_matches_counterparty(w):
     assert ours == w.ctl("seller", "digest", {"offer": r["offer"]})["digest"]
     decline = {"type": "ravenport.decline", "id": "0x" + "ab" * 32, "from": None, "replyTo": r["offer"]["id"],
                "sig": "0x00"}
-    assert w.ctl("buyer", "digest", {"decline": decline})["digest"] == w.ctl("seller", "digest", {"decline": decline})["digest"]
+    digests = []
+    for reply_type in (0, 1):
+        body = {"decline": decline, "replyType": reply_type}
+        digests.append(w.ctl("buyer", "digest", body)["digest"])
+        assert digests[-1] == w.ctl("seller", "digest", body)["digest"]
+    assert digests[0] != digests[1]
+    assert not w.ctl("buyer", "digest", {"decline": decline})["ok"]
 
 
 def test_svc_eth_deal_is_created_registered_notified_and_accepted(w):
@@ -80,13 +81,21 @@ def test_svc_eth_deal_is_created_registered_notified_and_accepted(w):
     assert buyer_order(w, p["orderId"])["status"] == "executing"
 
 
-def test_svc_erc20_without_agent(w):
-    r = offer(w, "svc-erc20", withAgent=False)
+def test_offer_on_a_listing_with_zero_windows_is_refused_and_not_sent(w):
+    before = len(w.ctl("buyer", "state")["offers"])
+    r = w.ctl("buyer", "offer", {"agent": w.agent("seller"), "listingUri": w.listing_uri("svc-erc20"),
+                                 "price": str(PRICE["svc-erc20"]), "expiresIn": 600})
+    assert not r["ok"] and "greater than 0" in r["error"], r
+    assert len(w.ctl("buyer", "state")["offers"]) == before
+
+
+def test_erc20_timed_without_agent(w):
+    r = offer(w, "svc-erc20-timed", withAgent=False)
     assert r["deal"] and r["offer"]["from"] is None and r["offer"]["terms"]["clientAgent"] is None
     p = w.ctl("buyer", "place", {"offerId": r["offer"]["id"]})
     assert p["ok"] and p["notified"], p
     o = chain_order(w, p["orderId"])
-    assert o.state == 1 and o.tokenAddr == w.env["contracts"]["token"].lower() and o.escrow == PRICE["svc-erc20"]
+    assert o.state == 1 and o.tokenAddr == w.env["contracts"]["token"].lower() and o.escrow == PRICE["svc-erc20-timed"]
     reg = Rpc(w.env["rpcUrl"]).registration(w.env["contracts"]["ravenport"], w.env["contracts"]["nesp"], int(p["orderId"]))
     assert int(reg["clientRegistry"], 16) == 0
 
@@ -103,6 +112,44 @@ def test_demand_bid_above_budget_is_countered_and_placed(w):
     assert p["ok"] and p["notified"], p
     assert chain_order(w, p["orderId"]).state == 1
     w.ctl("buyer", "policy", {})
+
+
+def seller_bid(w: World, due=3600) -> Offer:
+    """A bid on the buyer's demand, built and signed here with the seller's owner key."""
+    entry = json.loads(w.get_raw("buyer", "/registration.json"))["demands"][0]
+    seller, buyer = w.env["parties"]["seller"], w.env["parties"]["buyer"]
+    terms = Terms(w.env["chainId"], w.env["contracts"]["nesp"].lower(), "0x" + "00" * 20, 10**15, due, 3600, 600,
+                  eip712.key_address(buyer["walletKey"]), eip712.key_address(seller["walletKey"]),
+                  Agent.parse(w.agent("buyer"), "b"), Agent.parse(w.agent("seller"), "s"))
+    bid = Offer("0x" + os.urandom(32).hex(), terms.contractor_agent, None,
+                ListingRef(1, entry["endpoint"], entry["contentHash"]), terms, None, int(time.time()) + 600, "0x")
+    return Offer(**{**bid.__dict__, "deal_sig": eip712.sign(eip712.deal_digest(bid), seller["ownerKey"])})
+
+
+def received_offer_ids(w: World) -> list[str]:
+    return [o["id"] for o in w.ctl("buyer", "state")["offers"]]
+
+
+def test_bid_with_a_zero_window_is_not_received(w):
+    bid = seller_bid(w, due=0)
+    out = w.post_raw("buyer", a2a.request(bid.wire(), "ctx-zero"))
+    assert a2a.ravenport_part(out["result"]) is None
+    assert bid.id not in received_offer_ids(w)
+    log = [e for e in w.ctl("buyer", "state")["log"] if e["id"] == bid.id]
+    assert log and log[0]["event"] == "not-received" and "greater than 0" in log[0]["detail"]
+
+
+def test_copies_that_fail_their_checks_take_no_id(w):
+    real = seller_bid(w)
+    bad_sig = Offer(**{**real.__dict__, "deal_sig": "0x" + "33" * 65})
+    no_from = Offer(**{**real.__dict__, "sender": None})
+    for copy in (bad_sig, no_from):
+        assert a2a.ravenport_part(w.post_raw("buyer", a2a.request(copy.wire(), "ctx-copy"))["result"]) is None
+        assert real.id not in received_offer_ids(w)
+    log = [e["detail"] for e in w.ctl("buyer", "state")["log"] if e["id"] == real.id]
+    assert any("dealSig" in d for d in log) and any("from" in d for d in log), log
+    w.post_raw("buyer", a2a.request(real.wire(), "ctx-copy"))
+    assert real.id in received_offer_ids(w)
 
 
 def test_bidder_without_agent_finds_its_order_on_chain(w):
@@ -123,6 +170,19 @@ def test_seller_counter_accepted_by_buyer_then_placed(w):
     assert a["ok"] and a["deal"] and a["reply"] is None, a
     p = w.ctl("buyer", "place", {"offerId": r["reply"]["id"]})
     assert p["ok"] and p["notified"] and chain_order(w, p["orderId"]).state == 1
+
+
+def test_counters_to_my_agent_then_to_my_bare_wallet_supersede(w):
+    first = offer(w, price=5 * 10**14)
+    second = offer(w, price=5 * 10**14, withAgent=False)
+    c1, c2 = first["reply"], second["reply"]
+    assert c1["terms"]["clientAgent"] == w.agent("buyer") and c2["terms"]["clientAgent"] is None
+    superseded = {e["id"] for e in w.ctl("buyer", "state")["log"] if e["event"] == "offer.superseded"}
+    assert {first["offer"]["id"], c1["id"]} <= superseded and c1["expiresAt"] > time.time()
+    assert offer_state(w, c1["id"]) == "expired" and offer_state(w, c2["id"]) == "valid"
+    assert not w.ctl("buyer", "accept", {"offerId": c1["id"]})["ok"]
+    a = w.ctl("buyer", "accept", {"offerId": c1["id"], "force": True})
+    assert a["ok"] and not a["deal"] and a["reply"]["type"] == "ravenport.decline", a
 
 
 def test_declines(w):
@@ -146,12 +206,21 @@ def test_declines(w):
     assert a["ok"] and not a["deal"] and a["reply"]["type"] == "ravenport.decline"
 
     r = offer(w, price=10**14)
-    forged = Decline("0x" + os.urandom(32).hex(), Agent.parse(w.agent("seller"), "s"), r["offer"]["id"], "0x" + "11" * 65)
-    out = w.post_raw("buyer", a2a.request(forged.wire(), "ctx-forged"))
-    assert a2a.ravenport_part(out["result"]) is None
-    assert offer_state(w, r["offer"]["id"]) == "valid"
-    log = w.ctl("buyer", "state")["log"]
-    assert any(e["id"] == forged.id and e["event"] == "not-received" for e in log)
+    mine, seller = r["offer"]["id"], Agent.parse(w.agent("seller"), "s")
+    owner = w.env["parties"]["seller"]["ownerKey"]
+    did = "0x" + os.urandom(32).hex()
+    forged = Decline(did, seller, mine, "0x" + "11" * 65)
+    as_if_an_accept = Decline(did, seller, mine, eip712.sign(eip712.decline_digest(mine, 1), owner))
+    real = Decline(did, seller, mine, eip712.sign(eip712.decline_digest(mine, 0), owner))
+    no_from = Decline(did, None, mine, real.sig)
+    for d in (forged, as_if_an_accept, no_from):
+        out = w.post_raw("buyer", a2a.request(d.wire(), "ctx-forged"))
+        assert a2a.ravenport_part(out["result"]) is None
+        assert offer_state(w, mine) == "valid"
+    log = [e for e in w.ctl("buyer", "state")["log"] if e["id"] == did]
+    assert len(log) == 3 and all(e["event"] == "not-received" for e in log), log
+    w.post_raw("buyer", a2a.request(real.wire(), "ctx-forged"))
+    assert offer_state(w, mine) == "declined"
     a = w.ctl("buyer", "accept", {"offerId": r["reply"]["id"]})
     assert a["ok"] and a["deal"]
 
@@ -172,6 +241,12 @@ def test_replays_and_reused_ids(w):
     assert first["type"] == "ravenport.decline" and first["replyTo"] == bad.id
     again = a2a.ravenport_part(w.post_raw("buyer", body)["result"])
     assert again["type"] == "ravenport.decline" and again["replyTo"] == bad.id
+
+    sig = eip712.sign(eip712.deal_digest(parse_message(counter)), w.env["parties"]["seller"]["ownerKey"])
+    no_from = Accept("0x" + os.urandom(32).hex(), None, counter["id"], sig)
+    declined = a2a.ravenport_part(w.post_raw("buyer", a2a.request(no_from.wire(), "ctx-from"))["result"])
+    assert declined["type"] == "ravenport.decline" and declined["replyTo"] == no_from.id
+    assert offer_state(w, counter["id"]) == "valid"
 
     reused = Accept(counter["id"], Agent.parse(w.agent("seller"), "s"), counter["id"], "0x" + "22" * 65)
     assert a2a.ravenport_part(w.post_raw("buyer", a2a.request(reused.wire(), "ctx-reuse"))["result"]) is None
@@ -198,6 +273,17 @@ def test_escrow_topped_up_by_a_stranger_and_half_escrow(w):
     assert chain_order(w, p["orderId"]).state == 1
 
 
+def test_unnotified_order_maps_to_the_earliest_identical_deal(w):
+    deal(w)
+    second = deal(w)
+    p = w.ctl("buyer", "place", {"offerId": second, "notify": False})
+    found = [o for o in w.ctl("seller", "scan", {})["orders"] if o["orderId"] == p["orderId"]]
+    assert found and found[0]["accepted"], found
+    mapped = next(o["offerId"] for o in w.ctl("seller", "state")["orders"] if o["orderId"] == p["orderId"])
+    assert mapped != second and offer_state(w, mapped) == "deal"
+    assert buyer_order(w, p["orderId"])["offerId"] == second
+
+
 def test_two_orders_for_one_deal_then_cancel_the_second(w):
     oid = deal(w)
     first = w.ctl("buyer", "place", {"offerId": oid})
@@ -214,7 +300,7 @@ def test_two_orders_for_one_deal_then_cancel_the_second(w):
 
 def test_buyer_crash_after_create_resumes_to_one_registered_notified_order(w):
     oid = deal(w)
-    before = w.order_count()
+    before = len(w.created_orders())
     with pytest.raises(Exception):
         w.ctl("buyer", "place", {"offerId": oid, "crash": "after-send:create"})
     assert w.procs["buyer"].wait(30) == 86
@@ -224,7 +310,7 @@ def test_buyer_crash_after_create_resumes_to_one_registered_notified_order(w):
     assert done["ok"], done
     placed = [d for d in done["done"] if d.get("what") == "place"]
     assert len(placed) == 1 and placed[0]["notified"], done
-    assert w.order_count() == before + 1
+    assert len(w.created_orders()) == before + 1
     mine = [o for o in w.ctl("buyer", "state")["orders"] if o["offerId"] == oid]
     assert len(mine) == 1 and mine[0]["status"] == "executing"
     assert not [d for d in w.ctl("buyer", "resume", {})["done"] if d.get("what") == "place"]
@@ -256,7 +342,7 @@ def seller_reasons(w: World, order_id: str) -> list[str]:
 
 
 def test_listing_and_window_overrides_reach_the_seller_and_are_refused(w):
-    other = offer(w, "svc-erc20", send=False)["offer"]["listing"]
+    other = offer(w, "svc-erc20-timed", send=False)["offer"]["listing"]
     p = w.ctl("buyer", "place", {"offerId": deal(w), "listing": other})
     assert p["ok"] and chain_order(w, p["orderId"]).state == 0
     assert any("listing" in r for r in seller_reasons(w, p["orderId"]))
@@ -270,12 +356,12 @@ def test_foreign_order_with_a_fee_is_left_alone(w):
     stranger = "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc"
     data = abi_calldata(w.env["nespArtifact"], "createOrder",
                         ["0x" + "00" * 20, "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC", 3600, 3600, 600, stranger, 0, 0])
-    before = w.order_count()
+    before = set(w.created_orders())
     assert w.send_tx(key, w.env["contracts"]["nesp"], data)["status"] == "0x1"
-    assert w.order_count() == before + 1
+    (foreign,) = set(w.created_orders()) - before
     done = w.ctl("buyer", "resume", {})["done"]
-    assert str(before) not in [d.get("orderId") for d in done]
-    assert str(before) not in [o["orderId"] for o in w.ctl("buyer", "state")["orders"]]
+    assert str(foreign) not in [d.get("orderId") for d in done]
+    assert str(foreign) not in [o["orderId"] for o in w.ctl("buyer", "state")["orders"]]
 
 
 def test_svc_long_is_refused_unless_forced(w):
@@ -286,3 +372,16 @@ def test_svc_long_is_refused_unless_forced(w):
     assert p["ok"] and p["notified"] and chain_order(w, p["orderId"]).state == 0
     seller = next(o for o in w.ctl("seller", "state")["orders"] if o["orderId"] == p["orderId"])
     assert any("overflow" in r for r in seller["reasons"])
+
+
+def test_unnotified_order_waits_when_identical_deals_differ_in_task_hash(w):
+    deal(w, "svc-erc20-timed", taskHash="0x" + "01" * 32)
+    second = deal(w, "svc-erc20-timed", taskHash="0x" + "02" * 32)
+    p = w.ctl("buyer", "place", {"offerId": second, "notify": False})
+    found = [o for o in w.ctl("seller", "scan", {})["orders"] if o["orderId"] == p["orderId"]]
+    assert found and not found[0]["accepted"] and "taskHash" in found[0]["reasons"][0], found
+    assert chain_order(w, p["orderId"]).state == 0
+    n = w.ctl("buyer", "notify", {"orderId": p["orderId"]})
+    assert n["notified"], n
+    assert chain_order(w, p["orderId"]).state == 1
+    assert next(o["offerId"] for o in w.ctl("seller", "state")["orders"] if o["orderId"] == p["orderId"]) == second

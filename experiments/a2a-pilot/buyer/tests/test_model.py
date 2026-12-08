@@ -33,6 +33,8 @@ def test_unknown_fields_are_ignored_and_upper_case_hex_is_read_by_value():
     lambda w: w.update(id="0x1234"),
     lambda w: w.pop("from"),
     lambda w: w["listing"].update(kind=2),
+    lambda w: w["terms"].update(dueSec=0),
+    lambda w: w["terms"].update(disSec=0),
 ])
 def test_malformed_offers_are_not_received(mutate):
     w = copy.deepcopy(wire())

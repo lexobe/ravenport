@@ -262,8 +262,9 @@ def parse_message(obj, rules: bool = True) -> Message:
 
 
 def check_offer_rules(o: Offer) -> None:
-    """Negotiation §3.2: the listing owner's agent is filled, the two agents differ, agents sit on the NESP chain."""
+    """Negotiation §3.2: windows above 0, the listing owner's agent filled, two different agents on the NESP chain."""
     t = o.terms
+    need(min(t.due, t.rev, t.dis) > 0, "terms: dueSec, revSec and disSec MUST be greater than 0")
     need(t.agent_of(owner_role(o.listing)) is not None,
          f"terms.{owner_role(o.listing)}Agent: MUST be filled for a {'service' if o.listing.kind == SERVICE else 'demand'} listing")
     need(t.client_agent is None or t.client_agent != t.contractor_agent, "terms: clientAgent equals contractorAgent")

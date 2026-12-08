@@ -15,9 +15,9 @@ import uuid
 
 import transport
 
-from .chain import RpcError, abi_read, word
+from .chain import RpcError, word
 from .listings import ListingError, ListingSpec, Published, a2a_endpoint, verify_listing
-from .model import DEMAND, SERVICE, ZERO_ADDR, Agent, FormatError, ListingRef, Offer, Registered, Terms, uint256
+from .model import DEMAND, SERVICE, ZERO32, ZERO_ADDR, Agent, FormatError, ListingRef, Offer, Registered, Terms, uint256
 from .negotiation import OpError, Party, now
 
 ORDER_REGISTERED_TOPIC = "0x3ac1df4dd8ff70ba13def2e7cc17b770ce99fa0152f46df3d53550969aa63d55"
@@ -28,6 +28,7 @@ def seller_specs(env: dict) -> list[ListingSpec]:
     big = 140737488355328
     return [ListingSpec("svc-eth", SERVICE, 10**15, ZERO_ADDR, 3600, 3600, 600),
             ListingSpec("svc-erc20", SERVICE, 5 * 10**18, env["contracts"]["token"], 0, 0, 0),
+            ListingSpec("svc-erc20-timed", SERVICE, 5 * 10**18, env["contracts"]["token"], 7200, 7200, 1200),
             ListingSpec("svc-long", SERVICE, 10**15, ZERO_ADDR, big, big, big)]
 
 
@@ -103,11 +104,12 @@ class Standin(Party):
 
     # ---------- orders ----------
     def _on_registered(self, r: Registered, obj: dict, context: str) -> dict | None:
-        self._seen(r.id, "in", "ravenport.registered", "received")
         deal = self.store["deals"].get(r.reply_to)
         if deal is None:
-            self.store.log("registered.unknown", r.id, f"replyTo {r.reply_to} is no deal of mine")
-            return None
+            return self._not_received(r.id, "ravenport.registered", f"replyTo {r.reply_to} is no deal of mine")
+        if (why := self._from_error(r, self.offer_of({"msg": deal["offer"]}))) is not None:
+            return self._not_received(r.id, "ravenport.registered", why)
+        self._seen(r.id, "in", "ravenport.registered", "received")
         self.store.log("registered", r.id, f"order {r.order_id} for deal {r.reply_to}")
         self.tls.pending.append((r.order_id, r.reply_to))
         return None
@@ -126,9 +128,6 @@ class Standin(Party):
         except Exception as e:  # noqa: BLE001 - logged for the test to read
             self.store.log("check.error", None, f"order {order_id}: {e}")
 
-    def window(self, v: int, name: str) -> int:
-        return v or abi_read(self.rpc, self.env["nespArtifact"], self.nesp, f"DEFAULT_{name}_SEC", [])[0]
-
     def deal_reasons(self, order_id: int, deal: dict) -> list[str]:
         o = self.offer_of({"msg": deal["offer"]})
         t, why = o.terms, []
@@ -145,7 +144,7 @@ class Standin(Party):
             why.append(f"order is {g.state_name}")
         if int(g.feeRecipient, 16) or g.feeBps:
             why.append("fee is not zero")
-        want = (self.window(t.due, "DUE"), self.window(t.rev, "REV"), self.window(t.dis, "DIS"))
+        want = (t.due, t.rev, t.dis)
         if (g.dueSec, g.revSec, g.disSec) != want:
             why.append(f"windows {(g.dueSec, g.revSec, g.disSec)} differ from the deal's {want}")
         if self.rpc.timestamp() + g.dueSec + g.revSec + g.disSec > MAX_U48:
@@ -160,23 +159,36 @@ class Standin(Party):
                 why.append(f"deal already served by order {oid}")
         return why
 
+    def served(self, offer_id: str) -> bool:
+        return any(rec["offerId"] == offer_id and rec["accepted"] for rec in self.store["orders"].values())
+
     def check(self, order_id: int, offer_id: str | None = None) -> dict:
-        """Judge an order against the deal its registered message named, or else against every deal of mine."""
+        """Judge an order against the deal its registered message named. Without one, negotiation §3.5: the
+        earliest (by my deal time) of the deals that have no order yet and match the order, unless their
+        taskHash values differ; then wait for the registered notice."""
         crash = self.policy.pop("crash", None)
         with self.lock:
-            best = None
-            for oid, deal in self.store["deals"].items():
+            judged = []
+            deals = sorted(self.store["deals"].items(), key=lambda kv: kv[1]["t"])
+            for oid, deal in deals:
                 if deal["offer"]["terms"]["contractor"].lower() != self.wallet or offer_id not in (None, oid):
                     continue
-                why = self.deal_reasons(order_id, deal)
-                if best is None or len(why) < len(best[1]):
-                    best = (oid, why)
-            if best is None:
-                result = {"accepted": False, "reasons": ["no deal of mine"], "offerId": None}
-            elif best[1]:
-                result = {"accepted": False, "reasons": best[1], "offerId": best[0]}
+                if offer_id is None and self.served(oid):
+                    continue
+                judged.append((oid, self.deal_reasons(order_id, deal)))
+            matching = [oid for oid, why in judged if not why]
+            tasks = {self.store["deals"][oid]["offer"].get("taskHash") or ZERO32 for oid in matching}
+            if offer_id is None and len(tasks) > 1:
+                result = {"accepted": False, "offerId": None,
+                          "reasons": [f"deals {matching} match the order but their taskHash differ: waiting for "
+                                      "the registered notice (negotiation §3.5)"]}
+            elif matching:
+                result = self.bind_and_accept(order_id, matching[0], crash)
+            elif judged:
+                oid, why = min(judged, key=lambda j: len(j[1]))
+                result = {"accepted": False, "reasons": why, "offerId": oid}
             else:
-                result = self.bind_and_accept(order_id, best[0], crash)
+                result = {"accepted": False, "reasons": ["no deal of mine"], "offerId": None}
             with self.store.lock:
                 self.store["orders"][str(order_id)] = {"offerId": result["offerId"], "accepted": result["accepted"],
                                                        "reasons": result["reasons"], "t": time.time()}

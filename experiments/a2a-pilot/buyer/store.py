@@ -3,7 +3,10 @@
 Shapes (all JSON):
   offers[id]       {"msg": wire offer, "sentByMe", "state": valid|deal|declined|superseded, "contextId",
                     "myAccept": {"msg", "outcome": sent|deal|declined|unanswered} | absent}
-  seen[id]         every message id sent or received: {"type", "outcome", "decline": wire | null}
+  seen[id]         ids taken (negotiation §5): every message sent, and every one received that passed all checks:
+                    {"dir": in|out, "type", "outcome", "decline": null}
+  acceptsIn[id]    the first conclusion on an accept of one of my offers, for answering a repeat of its id:
+                    {"outcome": deal|not-received, "decline": wire | null}
   deals[offerId]   {"offer": wire, "accept": wire, "t"}  (both signatures, kept by each side, SPEC §4.3)
   placements[intent] {"intent", "offerId", "plan", "notify", "phase": planned|created|registered|failed,
                     "order": {"chainId", "nesp", "orderId"} | null, "registerTx", "notified", "reply", "reasons"}
@@ -17,14 +20,16 @@ import threading
 import time
 from pathlib import Path
 
-EMPTY = {"offers": {}, "seen": {}, "deals": {}, "placements": {}, "cancels": {}, "log": []}
+EMPTY = {"offers": {}, "seen": {}, "acceptsIn": {}, "deals": {}, "placements": {}, "cancels": {}, "log": []}
 
 
 class Store:
     def __init__(self, path: Path):
         self.path = path
         self.lock = threading.RLock()
-        self.data = json.loads(path.read_text()) if path.exists() else json.loads(json.dumps(EMPTY))
+        self.data = json.loads(path.read_text()) if path.exists() else {}
+        for key, empty in EMPTY.items():
+            self.data.setdefault(key, json.loads(json.dumps(empty)))
 
     def save(self) -> None:
         with self.lock:

@@ -19,8 +19,8 @@ import transport
 from . import a2a, eip712
 from .chain import Rpc, RpcError
 from .listings import ListingError, Published, a2a_endpoint
-from .model import (Accept, Agent, Decline, FormatError, ListingRef, Offer, Registered, Terms, message_id,
-                    parse_message)
+from .model import (Accept, Agent, Decline, FormatError, ListingRef, Offer, Registered, Terms, check_offer_rules,
+                    message_id, parse_message)
 from .store import Store
 
 OTHER = {"client": "contractor", "contractor": "client"}
@@ -64,6 +64,13 @@ class Party:
         """negotiation §4: a side with an agent signs as the agent's current owner, else as its wallet."""
         agent = terms.agent_of(side)
         return self.rpc.owner_of(agent.registry, agent.agent_id) if agent else terms.wallet_of(side)
+
+    def signable(self, o: Offer) -> None:
+        """Nothing this party signs breaks negotiation §3.2, so it never sends an offer or accept a receiver must drop."""
+        try:
+            check_offer_rules(o)
+        except FormatError as e:
+            raise OpError(f"refusing to sign: {e}") from None
 
     def key_for(self, terms: Terms) -> str:
         agent = terms.agent_of(self.side)
@@ -163,6 +170,7 @@ class Party:
     def new_offer(self, listing: ListingRef, terms: Terms, expires_at: int, context: str, reply_to: str | None = None,
                   task_hash: str | None = None) -> Offer:
         o = Offer(rand32(), terms.agent_of(self.side), reply_to, listing, terms, task_hash, expires_at, "0x")
+        self.signable(o)
         o = replace(o, deal_sig=eip712.sign(eip712.deal_digest(o), self.key_for(terms)))
         with self.store.lock:
             self._supersede(o, self.side)
@@ -173,6 +181,7 @@ class Party:
         return o
 
     def new_accept(self, o: Offer, outcome: str) -> Accept:
+        self.signable(o)
         a = Accept(rand32(), o.terms.agent_of(self.side), o.id, eip712.sign(eip712.deal_digest(o), self.key_for(o.terms)))
         with self.store.lock:
             rec = self.offer_rec(o.id)
@@ -184,8 +193,10 @@ class Party:
         return a
 
     def new_decline(self, reply_to: str, o: Offer, reason: str | None) -> Decline:
+        """Decline offer o (reply_to is o's id) or an accept of o (reply_to is the accept's id), negotiation §4."""
+        reply_type = eip712.DECLINES_OFFER if reply_to == o.id else eip712.DECLINES_ACCEPT
         d = Decline(rand32(), o.terms.agent_of(self.side), reply_to,
-                    eip712.sign(eip712.decline_digest(reply_to), self.key_for(o.terms)), reason)
+                    eip712.sign(eip712.decline_digest(reply_to, reply_type), self.key_for(o.terms)), reason)
         with self.store.lock:
             self._seen(d.id, "out", "ravenport.decline", "sent")
             self.store.log("decline.sent", d.id, f"of {reply_to}: {reason}")
@@ -205,22 +216,33 @@ class Party:
             return out
 
     def _not_received(self, mid: str | None, mtype, why: str, decline: dict | None = None) -> dict | None:
-        if mid is not None:
-            self._seen(mid, "in", str(mtype), "not-received", decline)
+        """negotiation §5: a message that fails a check takes no id. Only an accept of my offer keeps its
+        conclusion (the decline), so that a repeat of its id is answered as the first time."""
+        if decline is not None:
+            self.store["acceptsIn"][mid] = {"outcome": "not-received", "decline": decline}
         self.store.log("not-received", mid, f"{mtype}: {why}")
         return decline
+
+    def _from_error(self, m, o: Offer) -> str | None:
+        """negotiation §3.1: `from` is the sender's agent in the terms of the offer concerned. Every message I
+        receive comes from the side of those terms that is not me."""
+        want = o.terms.agent_of(OTHER[self.side])
+        if m.sender == want:
+            return None
+        return f"format: from {m.sender and m.sender.wire()} is not terms.{OTHER[self.side]}Agent {want and want.wire()}"
 
     def _receive(self, obj, context: str) -> dict | None:
         mid = message_id(obj)
         mtype = obj.get("type") if isinstance(obj, dict) else None
         if mid is None:
             return self._not_received(None, mtype, "no well-formed 32-byte id")
+        first = self.store["acceptsIn"].get(mid) if mtype == "ravenport.accept" else None
+        if first is not None:
+            self.store.log("accept.repeated", mid, f"same id as an earlier accept; answering as then "
+                                                   f"({first['outcome']})")
+            return first["decline"]
         prior = self.store["seen"].get(mid)
         if prior is not None:
-            if mtype == "ravenport.accept" and prior["dir"] == "in" and prior["type"] == "ravenport.accept":
-                self.store.log("accept.repeated", mid, f"same id as an earlier accept; answering as then "
-                                                       f"({prior['outcome']})")
-                return prior["decline"]
             self.store.log("not-received", mid, f"{mtype}: id already {'sent' if prior['dir'] == 'out' else 'received'}"
                                                 f" as a {prior['type']}")
             return None
@@ -252,6 +274,8 @@ class Party:
             return self._not_received(o.id, "ravenport.offer", "terms.nesp is not the official proxy's NESP")
         if o.terms.agent_of(me) not in (None, self.agent):
             return self._not_received(o.id, "ravenport.offer", f"terms.{me}Agent is an agent that is not mine")
+        if (why := self._from_error(o, o)) is not None:
+            return self._not_received(o.id, "ravenport.offer", why)
         if not self.valid_sig(o.terms, peer, eip712.deal_digest(o), o.deal_sig):
             return self._not_received(o.id, "ravenport.offer", "dealSig is not the sender's valid signature")
         if now() > o.expires_at:
@@ -269,8 +293,8 @@ class Party:
         if rec is None or not rec["sentByMe"]:
             return self._not_received(a.id, "ravenport.accept", f"replyTo {a.reply_to} is not an offer I sent")
         o = self.offer_of(rec)
-        why = None
-        if not self.valid_sig(o.terms, OTHER[self.side], eip712.deal_digest(o), a.deal_sig):
+        why = self._from_error(a, o)
+        if why is None and not self.valid_sig(o.terms, OTHER[self.side], eip712.deal_digest(o), a.deal_sig):
             why = "dealSig is not the acceptor's valid signature"
         elif self.state_of(rec) != "valid":
             why = f"offer {o.id} is {self.state_of(rec)}"
@@ -279,6 +303,7 @@ class Party:
         self.store.log("accept.received", a.id, f"valid accept of my offer {o.id}")
         self._conclude(rec, obj)
         self._seen(a.id, "in", "ravenport.accept", "deal")
+        self.store["acceptsIn"][a.id] = {"outcome": "deal", "decline": None}
         return None
 
     def _on_decline(self, d: Decline, obj: dict, context: str) -> dict | None:
@@ -292,8 +317,12 @@ class Party:
         if rec is None:
             return self._not_received(d.id, "ravenport.decline", f"replyTo {d.reply_to} is nothing I sent")
         o = self.offer_of(rec)
-        if not self.valid_sig(o.terms, OTHER[self.side], eip712.decline_digest(d.reply_to), d.sig):
-            return self._not_received(d.id, "ravenport.decline", "sig is not the counterparty's valid signature")
+        if (why := self._from_error(d, o)) is not None:
+            return self._not_received(d.id, "ravenport.decline", why)
+        reply_type = eip712.DECLINES_OFFER if target == "offer" else eip712.DECLINES_ACCEPT
+        if not self.valid_sig(o.terms, OTHER[self.side], eip712.decline_digest(d.reply_to, reply_type), d.sig):
+            return self._not_received(d.id, "ravenport.decline", "sig is not the counterparty's valid signature "
+                                                                 f"of a decline of my {target}")
         self._seen(d.id, "in", "ravenport.decline", "received")
         if target == "offer":
             if self.state_of(rec) == "valid":
@@ -365,7 +394,10 @@ class Party:
                 m = parse_message(body["offer"], rules=False)
                 return {"digest": "0x" + eip712.deal_digest(m).hex()}
             d = parse_message(body["decline"], rules=False)
-            return {"digest": "0x" + eip712.decline_digest(d.reply_to).hex()}
+            reply_type = body.get("replyType")
+            if isinstance(reply_type, bool) or reply_type not in (eip712.DECLINES_OFFER, eip712.DECLINES_ACCEPT):
+                raise OpError("replyType must be 0 (a decline of an offer) or 1 (of an accept)")
+            return {"digest": "0x" + eip712.decline_digest(d.reply_to, reply_type).hex()}
         except FormatError as e:
             raise OpError(f"format: {e}") from None
 

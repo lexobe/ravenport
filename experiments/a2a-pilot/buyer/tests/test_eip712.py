@@ -47,8 +47,10 @@ def test_deal_digest_matches_eth_account():
 
 def test_decline_and_listing_digests_match_eth_account():
     reply_to = "0x" + os.urandom(32).hex()
-    assert eip712.decline_digest(reply_to) == reference("RavenportDecline", eip712.DECLINE_FIELDS,
-                                                        {"replyTo": bytes.fromhex(reply_to[2:])})
+    for reply_type in (eip712.DECLINES_OFFER, eip712.DECLINES_ACCEPT):
+        assert eip712.decline_digest(reply_to, reply_type) == reference(
+            "RavenportDecline", eip712.DECLINE_FIELDS, {"replyTo": bytes.fromhex(reply_to[2:]), "replyType": reply_type})
+    assert eip712.decline_digest(reply_to, 0) != eip712.decline_digest(reply_to, 1)
     h = "0x" + os.urandom(32).hex()
     reg = "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3"
     ours = eip712.listing_digest(1, reg, 0, "http://x/listings/demand-eth.json", h)

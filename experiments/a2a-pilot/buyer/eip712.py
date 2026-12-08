@@ -18,7 +18,8 @@ DEAL_FIELDS = [
     ("contractorAgentRegistry", "string"), ("contractorAgentId", "uint256"), ("taskHash", "bytes32"),
     ("expiresAt", "uint64"),
 ]
-DECLINE_FIELDS = [("replyTo", "bytes32")]
+DECLINE_FIELDS = [("replyTo", "bytes32"), ("replyType", "uint8")]
+DECLINES_OFFER, DECLINES_ACCEPT = 0, 1
 LISTING_FIELDS = [("kind", "uint8"), ("agentRegistry", "string"), ("agentId", "uint256"), ("uri", "string"),
                   ("contentHash", "bytes32")]
 DOMAIN_FIELDS = [("name", "string"), ("version", "string")]
@@ -45,11 +46,11 @@ def struct_hash(name: str, fields: list[tuple[str, str]], values: dict) -> bytes
     return keccak(body)
 
 
-DOMAIN_SEPARATOR = struct_hash("EIP712Domain", DOMAIN_FIELDS, {"name": "Ravenport", "version": "1"})
+DOMAIN_HASH = struct_hash("EIP712Domain", DOMAIN_FIELDS, {"name": "Ravenport", "version": "1"})
 
 
 def digest(name: str, fields: list[tuple[str, str]], values: dict) -> bytes:
-    return keccak(b"\x19\x01" + DOMAIN_SEPARATOR + struct_hash(name, fields, values))
+    return keccak(b"\x19\x01" + DOMAIN_HASH + struct_hash(name, fields, values))
 
 
 def deal_values(o: Offer) -> dict:
@@ -70,8 +71,9 @@ def deal_digest(o: Offer) -> bytes:
     return digest("RavenportDeal", DEAL_FIELDS, deal_values(o))
 
 
-def decline_digest(reply_to: str) -> bytes:
-    return digest("RavenportDecline", DECLINE_FIELDS, {"replyTo": reply_to})
+def decline_digest(reply_to: str, reply_type: int) -> bytes:
+    """negotiation §4: replyType is 0 for a declined offer, 1 for a declined accept, from the party's own record."""
+    return digest("RavenportDecline", DECLINE_FIELDS, {"replyTo": reply_to, "replyType": reply_type})
 
 
 def listing_digest(kind: int, agent_registry: str, agent_id: int, uri: str, content_hash: str) -> bytes:

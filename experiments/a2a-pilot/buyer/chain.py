@@ -21,7 +21,6 @@ ORDER_FIELDS = ("client", "contractor", "tokenAddr", "state", "dueSec", "revSec"
                 "disputeStart", "disSec", "feeRecipient", "feeBps", "forfeitPolicy")
 ORDER_TYPES = ["address", "address", "address", "uint8", "uint48", "uint48", "uint256", "uint48", "uint48", "uint48",
                "uint48", "address", "uint16", "uint8"]
-ORDER_REGISTERED_TOPIC = "0x3ac1df4dd8ff70ba13def2e7cc17b770ce99fa0152f46df3d53550969aa63d55"
 
 
 class RpcError(RuntimeError):
@@ -119,11 +118,6 @@ class Rpc:
     def agent_wallet(self, registry: str, agent_id: int) -> str:
         return self.call(registry, "getAgentWallet(uint256)", ["uint256"], [agent_id], ["address"])[0].lower()
 
-    def registered_tx(self, ravenport: str, nesp: str, order_id: int) -> str | None:
-        """The hash of the transaction that emitted OrderRegistered for (nesp, orderId) on this proxy."""
-        logs = self.logs(ravenport, [ORDER_REGISTERED_TOPIC, word(order_id), word(nesp)])
-        return logs[0]["transactionHash"] if logs else None
-
     # --- SPEC §2.3 ---
     def signature_valid(self, chain_id: int, signer: str, digest: bytes, sig_hex: str) -> bool:
         """ECDSA when the signer has no code on that chain, else ERC-1271 only. Only this RPC's chain is reachable."""
@@ -190,10 +184,3 @@ def abi_calldata(artifact: str, name: str, args: list) -> bytes:
     """Calldata for the NESP function `name`, taken from the build artifact's ABI at run time."""
     types = [i["type"] for i in _abi_function(artifact, name, len(args))["inputs"]]
     return keccak(text=f"{name}({','.join(types)})")[:4] + encode(types, args)
-
-
-def abi_read(rpc: Rpc, artifact: str, to: str, name: str, args: list) -> tuple:
-    """Call a NESP view outside SPEC §9 (for example a default window), found by name in the ABI at run time."""
-    fn = _abi_function(artifact, name, len(args))
-    raw = rpc("eth_call", {"to": to, "data": "0x" + abi_calldata(artifact, name, args).hex()}, "latest")
-    return decode([o["type"] for o in fn["outputs"]], bytes.fromhex(raw[2:]))
