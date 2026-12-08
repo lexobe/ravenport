@@ -18,10 +18,16 @@ fs_permissions = [
     { access = "read", path = "./out" },
     { access = "read", path = "./.nesp" },
     { access = "read", path = "./script/nesp.commit" },
+    { access = "read-write", path = "./cache/two-step-invariants" },
 ]
 
 [fuzz]
 runs = 1000
+
+# CI budget. experiments/two-step/run.sh raises it with FOUNDRY_INVARIANT_RUNS and FOUNDRY_INVARIANT_DEPTH.
+[invariant]
+runs = 64
+depth = 128
 
 [fmt]
 line_length = 120
