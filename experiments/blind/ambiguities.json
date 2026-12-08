@@ -1,0 +1,453 @@
+{
+ "meta": {
+  "inputs": ["SPEC.md", "specs/spec-negotiation.md", "EIP-712", "ERC-1271", "ERC-8004 (Draft)", "A2A 1.0.0", "OpenZeppelin 5.x SignatureChecker/ECDSA docs (named in SPEC §5.4)"],
+  "severity": {
+   "high": "two careful implementers following the text would likely produce different digests, call outcomes, message verdicts or fact graphs, or a spec-only implementer cannot build the part at all",
+   "medium": "divergence is plausible on edge cases, or the reading needs outside information",
+   "low": "one reading is clearly intended, or only diagnostics (revert reason, naming) differ"
+  },
+  "fields": "id, severity, divergence (yes | likely | edge-case | no), sections, quote (verbatim from the spec), issue, assumption (what experiments/blind does), vectors (names in vectors.json that exercise it), inconsistency (true when two spec passages disagree), proposal {section, current, proposed} or null"
+ },
+ "items": [
+  {
+   "id": "AGENT-REGISTRY-STRING-CASE",
+   "severity": "high",
+   "divergence": "yes",
+   "sections": ["SPEC §2.1", "SPEC §3", "SPEC §7.1", "SPEC §7.4", "negotiation §4"],
+   "quote": "`agentRegistry` 的格式为 `{namespace}:{chainId}:{identityRegistry}`，例如 `eip155:8453:0x742…`",
+   "issue": "The letter case of the address inside the agentRegistry string is not fixed, and ERC-8004 does not fix it either. RavenportListing.agentRegistry and RavenportDeal.clientAgentRegistry/contractorAgentRegistry are EIP-712 `string` fields, so their keccak256 changes with case: a checksummed and a lowercase registry give different digests for the same agent. The fact-graph agent node id is the same string, so two indexers that print it differently break the §7.4 rule that every implementation MUST produce the same fact graph.",
+   "assumption": "Signatures cover the string exactly as written (registration file entry or offer terms). Agent identity comparisons (same agent, from vs terms, listing check) parse the string and compare the address case-insensitively. Fact-graph node ids use the lowercase address.",
+   "vectors": ["service-checksummed-registry", "service-lowercase-registry", "lowercase-registry-string", "revert-same-agent-different-case", "match-numeric-agentId-checksummed-registry"],
+   "inconsistency": false,
+   "proposal": {
+    "section": "SPEC §2.1",
+    "current": "`agentRegistry` 的格式为 `{namespace}:{chainId}:{identityRegistry}`，例如 `eip155:8453:0x742…`；",
+    "proposed": "`agentRegistry` 的格式为 `{namespace}:{chainId}:{identityRegistry}`，例如 `eip155:8453:0x742…`。`chainId` 写成不带前导零的十进制，`identityRegistry` 写成全小写十六进制。签名、事实图节点和一切比较都只用这个规范形式；不是规范形式的值 MUST 拒绝。"
+   }
+  },
+  {
+   "id": "NESP-EVENT-ABI",
+   "severity": "high",
+   "divergence": "likely",
+   "sections": ["SPEC §7.2", "SPEC §7.3", "SPEC §9"],
+   "quote": "每条订单边带有 NESP 事件记录的生命周期事实，连同区块时间和行为人。",
+   "issue": "The fold works on raw logs, which needs each NESP event's full signature (for topic0), which parameters are indexed, and which field carries orderId. The spec gives event names and actor field names only, and §9 says the NESP change (createOrderFor, OrderCreatedFor) is not merged yet. It is also unclear whether BalanceCredited and Forfeited carry an orderId at all, and how Settled distinguishes confirm, timeout and negotiated settlement. A spec-only implementer cannot decode NESP logs; one who reads NESP source picks whichever NESP version is current.",
+   "assumption": "An assumed NESP ABI (vectors.json factGraph[].nespAbi) with `uint256 indexed orderId` first in every event and the actor fields named in §7.2. The fold takes the ABI as data, so the real ABI can be dropped in.",
+   "vectors": ["two-orders-upgrade-rogue-proxy-other-nesp-duplicate-finality"],
+   "inconsistency": false,
+   "proposal": {
+    "section": "SPEC §7.2",
+    "current": "| 事实 | NESP 事件 | 行为人 |",
+    "proposed": "在表前加一句：所列事件按 NESP 版本 <tag/commit> 的 ABI 解码，完整签名见下表；每个事件都以 `uint256 indexed orderId` 标识订单。表中增加一列\"签名\"，逐个写出 `OrderCreated(...)` 等完整签名。"
+   }
+  },
+  {
+   "id": "EDGE-NEEDS-NESP-CREATION",
+   "severity": "high",
+   "divergence": "yes",
+   "sections": ["SPEC §7.1", "SPEC §7.3", "SPEC §7.4"],
+   "quote": "官方代理的 `OrderPlaced`，连接 NESP 的 `OrderCreated`",
+   "issue": "§7.1 says an order edge comes from the official proxy's OrderPlaced joined to NESP's OrderCreated; §7.3 says an order went through Ravenport iff the official proxy emitted OrderPlaced. Whether an edge exists without a matching OrderCreated/OrderCreatedFor (creator = that proxy, same transaction) is open. A malicious implementation (which §7.4 admits) can emit OrderPlaced for an order created directly on NESP or for one that does not exist; one indexer then shows an edge with that order's lifecycle and another drops it.",
+   "assumption": "OrderPlaced alone makes the edge (the §7.3 reading); NESP facts attach when present, so a forged edge shows up with no `created` fact.",
+   "vectors": ["two-orders-upgrade-rogue-proxy-other-nesp-duplicate-finality", "order-before-any-upgraded"],
+   "inconsistency": true,
+   "proposal": {
+    "section": "SPEC §7.3",
+    "current": "一张订单经 Ravenport 下单，当且仅当官方 Ravenport 代理发出了对应的 `OrderPlaced`（§8）。",
+    "proposed": "一张订单经 Ravenport 下单，当且仅当在同一笔交易中，官方 Ravenport 代理发出了 `OrderPlaced`，且该事件 `nesp` 字段所指的合约发出了 `orderId` 相同、`creator` 等于该代理的 `OrderCreatedFor`（§8）。缺任何一条都不成边。"
+   }
+  },
+  {
+   "id": "NEGOTIATION-JSON-NUMBER-TYPES",
+   "severity": "high",
+   "divergence": "yes",
+   "sections": ["negotiation §3.1", "negotiation §3.2", "SPEC §3", "SPEC §4.1"],
+   "quote": "金额、`agentId` 和订单号写成十进制整数字符串。地址、哈希、签名和 `id` 写成 `0x` 开头的十六进制串。",
+   "issue": "listing.kind, dueSec, revSec, disSec and expiresAt are not in the list, so it is unclear whether they are JSON numbers or decimal strings. The canonical form of decimal strings (leading zeros, '+') is not given. Under §5 a message that fails the format check is treated as never received, so a sender writing \"86400\" and a receiver expecting 86400 lose offers silently. The ERC-8004 example and SPEC §3 write registrations[].agentId as the JSON number 22, while negotiation §3.1 requires strings for agentId.",
+   "assumption": "kind, dueSec, revSec, disSec, expiresAt are JSON integers; price, agentId, orderId are decimal strings matching 0|[1-9][0-9]*; anything else is malformed. In listing documents (§7.3) agentId is accepted as a number or a canonical decimal string.",
+   "vectors": ["format-rules", "match-string-agentId", "match-numeric-agentId-checksummed-registry"],
+   "inconsistency": true,
+   "proposal": {
+    "section": "negotiation §3.1",
+    "current": "金额、`agentId` 和订单号写成十进制整数字符串。地址、哈希、签名和 `id` 写成 `0x` 开头的十六进制串。",
+    "proposed": "`price`、`agentId`、`orderId` 写成十进制整数字符串，不带前导零和正负号；`listing.kind`、`dueSec`、`revSec`、`disSec`、`expiresAt` 写成 JSON 整数。地址、哈希、签名和 `id` 写成 `0x` 开头的十六进制串，大小写不限。挂单文档和注册文件中 `registrations[].agentId` 同样写成十进制整数字符串。"
+   }
+  },
+  {
+   "id": "SIGNATURE-ACCEPTANCE-RULES",
+   "severity": "high",
+   "divergence": "likely",
+   "sections": ["SPEC §2.2", "SPEC §3", "SPEC §5.4", "negotiation §4"],
+   "quote": "owner 是外部账户时用 ECDSA 验证，是合约时用 ERC-1271 验证。",
+   "issue": "Off-chain checkers (listing signatures, dealSig, seller auth) need the exact acceptance rules, and the spec does not give them: 65-byte only or also 64-byte EIP-2098, v in {27,28} or also {0,1}, low-s required, and what makes an owner a contract. An EIP-7702 delegated EOA has code. SPEC §5.4 pins the on-chain check to SignatureChecker.isValidSignatureNow, whose behaviour depends on the OpenZeppelin version: the current 5.x docs dispatch on code (code -> ERC-1271 only), while earlier versions tried ECDSA first and then ERC-1271. Common off-chain libraries accept v=0/1 and high-s. So an off-chain check can accept a seller auth that placeOrder then rejects, or the reverse.",
+   "assumption": "Mirror the current OpenZeppelin 5.x docs everywhere: a signer with code is checked only by ERC-1271 (magic 0x1626ba7e); a signer without code needs 65 bytes, v in {27,28}, 0 < s <= n/2.",
+   "vectors": ["revert-high-s-signature", "revert-v-0-or-1", "revert-7702-owner-ecdsa", "ok-contract-account-owner", "contract-account-signer", "contract-account-seller-erc1271"],
+   "inconsistency": false,
+   "proposal": {
+    "section": "SPEC §2.2",
+    "current": "签名者是下单时刻该 agent 的 owner，取自 `ownerOf(agentId)`。owner 是外部账户时用 ECDSA 验证，是合约时用 ERC-1271 验证。",
+    "proposed": "签名者是下单时刻该 agent 的 owner，取自 `ownerOf(agentId)`。本规范的全部签名（`AgentOrderAuth`、`RavenportListing`、`RavenportDeal`）按同一规则验证：签名者地址有代码（含 EIP-7702 委托账户）时，只用 ERC-1271，返回 `0x1626ba7e` 才算通过；没有代码时用 ECDSA，签名 MUST 为 65 字节 `r‖s‖v`，`v` 为 27 或 28，`s` 不超过 secp256k1 阶的一半。链下验证与 OpenZeppelin 5.x `SignatureChecker.isValidSignatureNow` 的结果 MUST 一致。"
+   }
+  },
+  {
+   "id": "LISTING-SIGNATURE-WHICH-REGISTRATION",
+   "severity": "medium",
+   "divergence": "likely",
+   "sections": ["SPEC §3"],
+   "quote": "`signer`、`signature`：owner 为该条目签署的 `RavenportListing`（见下）。",
+   "issue": "RavenportListing signs agentRegistry and agentId, but the entry carries neither. They come from the registration file's agent, and an ERC-8004 registration file may list several `registrations` (several registries or chains). The verifier does not know which pair was signed, and the signer does not know which to pick.",
+   "assumption": "The pair is the (registry, agentId) through which the verifier reached the registration file, i.e. the agent being listed.",
+   "vectors": ["service-checksummed-registry"],
+   "inconsistency": false,
+   "proposal": {
+    "section": "SPEC §3",
+    "current": "核对：`signer` MUST 是该 agent 当前的 owner。",
+    "proposed": "签名中的 `agentRegistry`、`agentId` 是读取方据以取得该注册文件的那个 agent（即 `tokenURI` 指向本文件的那一个）；注册文件列出多个 `registrations` 时，每个 agent 各签一份条目。核对：`signer` MUST 是该 agent 当前的 owner。"
+   }
+  },
+  {
+   "id": "DUPLICATE-ORDERPLACED",
+   "severity": "medium",
+   "divergence": "likely",
+   "sections": ["SPEC §5.7", "SPEC §7.1"],
+   "quote": "不同 NESP 部署的 `orderId` 各自从 1 开始，订单的唯一键是 `(nesp, orderId)`。",
+   "issue": "No rule for two official OrderPlaced logs with the same (nesp, orderId): a malicious implementation, or two official proxies during a NESP switch. Keep first, keep last, or drop both all fit the text.",
+   "assumption": "The first by (blockNumber, logIndex) wins; later ones are reported in duplicateOrderPlaced and do not change the edge. The EDGE-NEEDS-NESP-CREATION proposal removes the case.",
+   "vectors": ["two-orders-upgrade-rogue-proxy-other-nesp-duplicate-finality"],
+   "inconsistency": false,
+   "proposal": null
+  },
+  {
+   "id": "SUPERSEDE-IDENTITY",
+   "severity": "medium",
+   "divergence": "likely",
+   "sections": ["negotiation §2"],
+   "quote": "同一发出方针对同一份挂单、发给同一个对方的新报价，取代它此前尚未被接受的报价。",
+   "issue": "The identities are not defined. Is the same listing the URI or the whole ListingRef (kind, uri, contentHash), and does a new document version count as the same listing? Is the sender or counterparty identified by agent or by wallet when there is no agent? Does 'new' mean received later, or a later expiresAt? And 'not yet accepted' from whose view, when an accept for the old offer is already in flight?",
+   "assumption": "Listing = (kind, uri, contentHash) as in the §7.1 listing node; party = agent when present, else the wallet in terms; newer = received later; only offers still valid are superseded. A different contentHash is a different listing.",
+   "vectors": ["supersede-same-sender-same-listing"],
+   "inconsistency": false,
+   "proposal": {
+    "section": "negotiation §2",
+    "current": "同一发出方针对同一份挂单、发给同一个对方的新报价，取代它此前尚未被接受的报价。",
+    "proposed": "接收方后收到的报价，取代同一发出方此前发给同一对方、针对同一份挂单且仍处于\"有效\"的报价。一方挂了 agent 时以 agent 为准，否则以 `terms` 中的钱包为准；挂单以 `listing` 的 `(kind, uri, contentHash)` 三者为准。"
+   }
+  },
+  {
+   "id": "COUNTER-OFFER-EFFECT",
+   "severity": "medium",
+   "divergence": "likely",
+   "sections": ["negotiation §2", "negotiation §3.2"],
+   "quote": "`replyTo` | MAY | 被还价的报价",
+   "issue": "The spec does not say whether a counter-offer ends the offer it replies to (declined? superseded?) or leaves it open for acceptance until it expires.",
+   "assumption": "A counter-offer changes nothing about the offer it replies to; that offer stays valid until it expires, is superseded by its own sender, or is declined.",
+   "vectors": ["counter-offer-then-accept"],
+   "inconsistency": false,
+   "proposal": {
+    "section": "negotiation §3.2",
+    "current": "| `replyTo` | MAY | 被还价的报价 |",
+    "proposed": "| `replyTo` | MAY | 被还价的报价。还价不改变被还价报价的状态；要结束它，发 `ravenport.decline` |"
+   }
+  },
+  {
+   "id": "EXPIRY-BOUNDARY-AND-CLOCK",
+   "severity": "medium",
+   "divergence": "edge-case",
+   "sections": ["negotiation §2", "negotiation §5"],
+   "quote": "报价（`ravenport.offer`）都是确定报价。发出方已经对成交记录签名，对方在 `expiresAt` 之前接受即成交。",
+   "issue": "Is an accept at exactly expiresAt in time? Whose clock decides: the acceptor's send time (§2 'before expiresAt') or the offerer's receive time (§5 check 3)? Messages carry no timestamp, so the two parties can disagree on whether a deal exists.",
+   "assumption": "The receiver's clock at receipt; an offer is valid iff now < expiresAt.",
+   "vectors": ["expiry-boundary"],
+   "inconsistency": false,
+   "proposal": {
+    "section": "negotiation §2",
+    "current": "| 有效 | 报价已发出，签名有效，未过 `expiresAt` |",
+    "proposed": "| 有效 | 报价已发出，签名有效，且接收方收到时的时间早于 `expiresAt`（相等即已失效） |"
+   }
+  },
+  {
+   "id": "SENDER-SIDE-FROM-TERMS",
+   "severity": "medium",
+   "divergence": "likely",
+   "sections": ["negotiation §3.1", "negotiation §3.6", "negotiation §4"],
+   "quote": "`from` | MUST | 发出方的 agent，格式为 `{ \"agentRegistry\", \"agentId\" }`；未挂 agent 时为 `null`",
+   "issue": "The sender's side (buyer or seller) decides who must sign dealSig and whether auth is required or forbidden, but the spec never says how to derive it. It does not require `from` to equal terms.clientAgent or terms.contractorAgent, and it does not say what a null `from` means when both or neither side lacks an agent.",
+   "assumption": "`from` must equal one side's agent (compared canonically); a null `from` means the single side whose agent is null; anything else is rejected. accept and decline must come from the counterparty of the offer; placed must come from the buyer.",
+   "vectors": ["seller-auth-presence-rules", "buyer-without-agent-signs-with-wallet"],
+   "inconsistency": false,
+   "proposal": {
+    "section": "negotiation §3.1",
+    "current": "| `from` | MUST | 发出方的 agent，格式为 `{ \"agentRegistry\", \"agentId\" }`；未挂 agent 时为 `null` |",
+    "proposed": "| `from` | MUST | 发出方的 agent，格式为 `{ \"agentRegistry\", \"agentId\" }`；未挂 agent 时为 `null`。报价的 `from` MUST 等于 `terms` 中发出方一侧的 agent，接收方据此判定发出方是买方还是卖方；为 `null` 时，发出方是 `terms` 中唯一未挂 agent 的一方 |"
+   }
+  },
+  {
+   "id": "OFFCHAIN-AUTH-DOMAIN",
+   "severity": "medium",
+   "divergence": "likely",
+   "sections": ["negotiation §3.6", "negotiation §5", "SPEC §8"],
+   "quote": "消息带 `auth` 时，授权有效。接收方可以调用 Ravenport 合约的 `authDigest` 取得摘要，再验证签名（SPEC §5.6）。",
+   "issue": "To check auth off-chain the buyer needs the AgentOrderAuth domain's chainId and verifyingContract (the Ravenport proxy). No message carries the proxy, and §8's official proxy list is still empty. It is also not said whether 'valid' includes usedNonce (an auth that is revoked or already used) or the §10.3 rule that the seller's registry must be on the same chain.",
+   "assumption": "chainId comes from terms.nesp; verifyingContract is the official proxy currently bound to terms.nesp; valid = signed by the current owner, nonce unused, and registry chain equal to terms chain.",
+   "vectors": ["revoked-seller-auth", "seller-auth-presence-rules"],
+   "inconsistency": false,
+   "proposal": {
+    "section": "negotiation §5",
+    "current": "4. 消息带 `auth` 时，授权有效。接收方可以调用 Ravenport 合约的 `authDigest` 取得摘要，再验证签名（SPEC §5.6）。",
+    "proposed": "4. 消息带 `auth` 时，授权有效：域取 `terms.nesp` 的 `chainId` 和当前绑定该 NESP 的官方 Ravenport 代理；签名者是卖方 agent 当前的 owner；`usedNonce` 为 false；卖方 agent 的注册表与 `terms.nesp` 在同一条链上。接收方可以调用 Ravenport 合约的 `authDigest` 取得摘要（SPEC §5.6）。"
+   }
+  },
+  {
+   "id": "CROSS-CHAIN-AGENT-1271-CHAIN",
+   "severity": "medium",
+   "divergence": "edge-case",
+   "sections": ["SPEC §3", "negotiation §4", "SPEC §10.3"],
+   "quote": "外部账户的签名用 ECDSA 验证。合约账户的签名在 `chainId` 所在的链上用 ERC-1271 验证。",
+   "issue": "RavenportDeal can name an agent whose registry is on another chain, since the registry is just a string. SPEC §3 checks a contract owner on the agentRegistry chain, while negotiation §4 checks it on the deal's chainId chain. The owner contract may exist on only one of them.",
+   "assumption": "ownerOf is read on the registry's chain, and ERC-1271 is called on the terms chain (negotiation §4 as written). Seller auth additionally requires the same chain.",
+   "vectors": [],
+   "inconsistency": true,
+   "proposal": {
+    "section": "negotiation §4",
+    "current": "外部账户的签名用 ECDSA 验证。合约账户的签名在 `chainId` 所在的链上用 ERC-1271 验证。",
+    "proposed": "外部账户的签名用 ECDSA 验证。签名者由 agent 决定时，合约账户的签名在该 agent 注册表所在的链上用 ERC-1271 验证；签名者是钱包时，在 `chainId` 所在的链上验证。"
+   }
+  },
+  {
+   "id": "LISTING-CHECK-MATCHING",
+   "severity": "medium",
+   "divergence": "likely",
+   "sections": ["SPEC §7.3", "SPEC §4.1"],
+   "quote": "取得 `keccak256` 等于 `listingHash` 的原文后，结论只取决于这份字节：文档的 `registrations` 包含挂单所属的 agent（服务对应卖方，需求对应买方）即为相符，否则为不符；",
+   "issue": "'Contains the agent' needs a comparison rule: agentRegistry case (see AGENT-REGISTRY-STRING-CASE), agentId as a JSON number or a string (ERC-8004 example: number; negotiation: string), and the verdict for bytes that are not JSON. The spec says only 'unverified' may vary between implementations, so match/mismatch must be deterministic.",
+   "assumption": "Parse as JSON (failure -> mismatch); compare agentRegistry case-insensitively; accept agentId as a JSON integer or a canonical decimal string.",
+   "vectors": ["match-string-agentId", "match-numeric-agentId-checksummed-registry", "mismatch-other-agent", "mismatch-not-json", "unverified-hash-differs", "unverified-no-document"],
+   "inconsistency": false,
+   "proposal": null
+  },
+  {
+   "id": "OFFICIAL-PROXY-SET",
+   "severity": "medium",
+   "divergence": "edge-case",
+   "sections": ["SPEC §8", "SPEC §7.3"],
+   "quote": "每条链上同一时刻有一个官方 Ravenport 代理，指向一个 NESP 部署。官方代理地址（含先后启用的各个代理）在部署后列于本节。",
+   "issue": "The list is empty, and a list of addresses carries no time ranges. If an old official proxy emits OrderPlaced after a newer proxy is enabled (between the new deployment and the old NESP being paused), it is unclear whether that order counts.",
+   "assumption": "The official set is an input list with no time bounds; every OrderPlaced from a listed proxy counts.",
+   "vectors": ["two-orders-upgrade-rogue-proxy-other-nesp-duplicate-finality"],
+   "inconsistency": false,
+   "proposal": {
+    "section": "SPEC §8",
+    "current": "官方代理地址（含先后启用的各个代理）在部署后列于本节。",
+    "proposed": "官方代理在部署后列于本节，每项写明链、代理地址、启用区块和（如有）停用区块；只有在启用区间内发出的 `OrderPlaced` 计入事实图。"
+   }
+  },
+  {
+   "id": "SLOT-CHECK-ORDER",
+   "severity": "low",
+   "divergence": "edge-case",
+   "sections": ["SPEC §5.4"],
+   "quote": "对每个已填写的槽依次执行：",
+   "issue": "The order in which the two slots are checked is not stated. When both slots fail, the revert reason depends on it.",
+   "assumption": "clientAgent first, then contractorAgent (parameter order). Within a slot: ownerOf, signature, then nonce, as listed.",
+   "vectors": ["revert-client-nonce-used-and-contractor-bad-sig"],
+   "inconsistency": false,
+   "proposal": {
+    "section": "SPEC §5.4",
+    "current": "3. 对每个已填写的槽依次执行：",
+    "proposed": "3. 先买方槽、后卖方槽，对每个已填写的槽依次执行："
+   }
+  },
+  {
+   "id": "ERROR-SIGNATURES",
+   "severity": "low",
+   "divergence": "edge-case",
+   "sections": ["SPEC §5.8", "SPEC §5.4"],
+   "quote": "| `ErrBadListingKind` | `listing.kind` 不是 0 或 1 |",
+   "issue": "The errors are listed without parameter lists, so their selectors are not fixed. A failing ownerOf has no named error ('调用失败时回滚').",
+   "assumption": "All errors take no parameters (selectors in vectors.json constants.errors). A failing ownerOf bubbles up its revert; the model reports 'ownerOf call failed'.",
+   "vectors": ["revert-unknown-agent"],
+   "inconsistency": false,
+   "proposal": {
+    "section": "SPEC §5.8",
+    "current": "| 错误 | 触发条件 |",
+    "proposed": "在表前加一句：全部错误都不带参数，例如 `error ErrBadListingKind();`；`ownerOf` 调用失败时原样抛出其回滚数据。"
+   }
+  },
+  {
+   "id": "AUTHDIGEST-ABI",
+   "severity": "low",
+   "divergence": "no",
+   "sections": ["SPEC §5.6"],
+   "quote": "`authDigest(AgentOrderAuth)` | 返回待签摘要，供 agent 与签名工具对照",
+   "issue": "The struct is passed as a tuple in §2.2 field order, but this is not written out.",
+   "assumption": "authDigest((uint8,address,uint256,address,address,address,address,uint48,uint48,uint48,uint8,string,bytes32,bytes32)) returns bytes32, computed with the proxy's own domain.",
+   "vectors": ["service-contractor-erc20"],
+   "inconsistency": false,
+   "proposal": null
+  },
+  {
+   "id": "IMPLEMENTATION-TAG-GAPS",
+   "severity": "low",
+   "divergence": "edge-case",
+   "sections": ["SPEC §7.3"],
+   "quote": "每条 `OrderPlaced` MUST 标上发出时生效的 Ravenport 实现地址，按代理的 `Upgraded` 事件确定。",
+   "issue": "No rule for an OrderPlaced with no earlier Upgraded in the indexed range, or for order within a block.",
+   "assumption": "Order by (blockNumber, logIndex); the tag is null when no Upgraded precedes the log.",
+   "vectors": ["order-before-any-upgraded", "two-orders-upgrade-rogue-proxy-other-nesp-duplicate-finality"],
+   "inconsistency": false,
+   "proposal": null
+  },
+  {
+   "id": "FACT-GRAPH-NODE-SCOPE",
+   "severity": "low",
+   "divergence": "edge-case",
+   "sections": ["SPEC §7.1", "SPEC §7.2"],
+   "quote": "| 钱包节点 | 地址 | 订单的买方与卖方 |",
+   "issue": "It is not said whether owners (clientOwner/contractorOwner) and NESP actors (EscrowDeposited.from/via, Settled.actor) are wallet nodes, or only attributes. The listing node's 'agent' is presumably the listing owner's agent. The actor for Accepted/ReadyMarked has no field.",
+   "assumption": "Wallet nodes are client and contractor only; owners live on the agent binding; NESP actors live on the fact; the listing agent is the contractor for kind 0 and the client for kind 1; Accepted/ReadyMarked carry the edge's contractor as actor.",
+   "vectors": ["two-orders-upgrade-rogue-proxy-other-nesp-duplicate-finality"],
+   "inconsistency": false,
+   "proposal": null
+  },
+  {
+   "id": "FINALITY-STANDARD",
+   "severity": "low",
+   "divergence": "no",
+   "sections": ["SPEC §7.4"],
+   "quote": "实现 MUST 声明所用的最终性标准；标准相同时，任何实现对同一段链上数据 MUST 得出相同的事实图。",
+   "issue": "No default standard, and 'the same fact graph' needs a canonical serialization (ordering, number and address formats) before two outputs can be compared byte for byte.",
+   "assumption": "Finality is a finalizedBlock parameter; output is ordered by (blockNumber, logIndex), with uint256 values as decimal strings and lowercase addresses.",
+   "vectors": ["two-orders-upgrade-rogue-proxy-other-nesp-duplicate-finality"],
+   "inconsistency": false,
+   "proposal": null
+  },
+  {
+   "id": "DECLINE-AND-PLACED-CHECKS",
+   "severity": "low",
+   "divergence": "edge-case",
+   "sections": ["negotiation §3.4", "negotiation §3.5", "negotiation §5"],
+   "quote": "接收方收到报价或接受时，MUST 核对以下各项。",
+   "issue": "§5 covers offer and accept only. It does not say who may decline, whether a decline of a non-valid offer counts, or what placed requires.",
+   "assumption": "decline: only the offer's counterparty, only while the offer is valid. placed: only the buyer, only for a closed offer, with no state change.",
+   "vectors": ["service-offer-accept-placed", "demand-bids-accept-one-decline-other"],
+   "inconsistency": false,
+   "proposal": null
+  },
+  {
+   "id": "AUTH-FROM-SELLER-WITHOUT-AGENT",
+   "severity": "low",
+   "divergence": "edge-case",
+   "sections": ["negotiation §3.6"],
+   "quote": "买方发出的消息 MUST NOT 带 `auth`。",
+   "issue": "Not said for a seller without an agent, who has nothing to sign an auth for.",
+   "assumption": "Rejected like a buyer's auth.",
+   "vectors": ["demand-bids-accept-one-decline-other"],
+   "inconsistency": false,
+   "proposal": null
+  },
+  {
+   "id": "DUPLICATE-MESSAGE-ID",
+   "severity": "low",
+   "divergence": "edge-case",
+   "sections": ["negotiation §3.1"],
+   "quote": "`id` | MUST | 发出方随机生成的 32 字节",
+   "issue": "No rule for a repeated id. replyTo and offerId (signed in RavenportDeal) assume uniqueness.",
+   "assumption": "A message whose id was already accepted is ignored; a rejected message's id may be reused.",
+   "vectors": ["format-rules", "buyer-without-agent-signs-with-wallet"],
+   "inconsistency": false,
+   "proposal": null
+  },
+  {
+   "id": "TASKHASH-NULL",
+   "severity": "low",
+   "divergence": "edge-case",
+   "sections": ["negotiation §3.2", "negotiation §4"],
+   "quote": "报价没有 `taskHash` 时，`taskHash` 为零值。",
+   "issue": "An explicit null, as opposed to an absent field, is not covered.",
+   "assumption": "null is the same as absent (zero bytes32).",
+   "vectors": ["service-no-client-agent-no-taskHash"],
+   "inconsistency": false,
+   "proposal": null
+  },
+  {
+   "id": "AGENT-NAMESPACE",
+   "severity": "low",
+   "divergence": "edge-case",
+   "sections": ["SPEC §2.1", "negotiation §3.1"],
+   "quote": "`agentRegistry` 的格式为 `{namespace}:{chainId}:{identityRegistry}`",
+   "issue": "Any namespace is allowed by the format, but only eip155 can be resolved to ownerOf.",
+   "assumption": "Negotiation messages require eip155:<decimal chainId>:<20-byte hex>.",
+   "vectors": ["format-rules"],
+   "inconsistency": false,
+   "proposal": null
+  },
+  {
+   "id": "LISTING-AND-DEAL-DOMAIN-VERSION",
+   "severity": "low",
+   "divergence": "edge-case",
+   "sections": ["SPEC §5.1", "SPEC §3", "negotiation §4"],
+   "quote": "`AgentOrderAuth` 结构改变时，EIP-712 域的 `version` 递增，旧签名随之失效。",
+   "issue": "RavenportListing and RavenportDeal use {name: \"Ravenport\", version: \"1\"} too. It is not said whether their version moves with the contract's domain version.",
+   "assumption": "Their domain stays version \"1\" independently of the contract.",
+   "vectors": ["service-checksummed-registry", "service-both-agents-taskHash"],
+   "inconsistency": false,
+   "proposal": null
+  },
+  {
+   "id": "ERC7201-LAYOUT",
+   "severity": "low",
+   "divergence": "no",
+   "sections": ["SPEC §5.1", "SPEC §5.2"],
+   "quote": "存储使用 ERC-7201 命名空间布局，命名空间 id 为 `ravenport.storage.Ravenport`",
+   "issue": "The member order inside the namespace (nesp, usedNonce) and whether owner lives there or in the Ownable library's own namespace are not given. This only matters for upgrade compatibility checks.",
+   "assumption": "Only the namespace root slot is vectored (constants.erc7201).",
+   "vectors": [],
+   "inconsistency": false,
+   "proposal": null
+  },
+  {
+   "id": "OWNER-PRIVILEGE-WORDING",
+   "severity": "low",
+   "divergence": "no",
+   "sections": ["SPEC §1", "SPEC §5.1"],
+   "quote": "Trustless：合约不托管资金；唯一的特权是升级，经时间锁执行，并可永久关闭（§5.1）；",
+   "issue": "§5.1 also gives the owner transferOwnership and renounceOwnership.",
+   "assumption": "§5.1 is authoritative.",
+   "vectors": [],
+   "inconsistency": true,
+   "proposal": {
+    "section": "SPEC §1",
+    "current": "Trustless：合约不托管资金；唯一的特权是升级，经时间锁执行，并可永久关闭（§5.1）；",
+    "proposed": "Trustless：合约不托管资金；唯一的特权是升级及转移、放弃升级权，经时间锁执行，并可永久关闭（§5.1）；"
+   }
+  },
+  {
+   "id": "SELLER-CHECK-UNFILLED-SLOT",
+   "severity": "low",
+   "divergence": "edge-case",
+   "sections": ["SPEC §6.3", "negotiation §5"],
+   "quote": "MUST 核对 `OrderPlaced` 中卖方的 agent 是自己（卖方槽已填写时），且挂单正是协商的那一份；",
+   "issue": "On a demand listing the buyer may leave the seller's slot empty even though terms.contractorAgent names the seller's agent. SPEC §6.3 then passes (the slot is empty), while negotiation §5 fails ('字段与成交的 terms 一致'). A seller following only SPEC accepts an order that drops their agent binding.",
+   "assumption": "Not modelled; the negotiation rule is the stricter and both are MUST.",
+   "vectors": [],
+   "inconsistency": true,
+   "proposal": {
+    "section": "SPEC §6.3",
+    "current": "MUST 核对 `OrderPlaced` 中卖方的 agent 是自己（卖方槽已填写时），且挂单正是协商的那一份；",
+    "proposed": "MUST 核对 `OrderPlaced` 中两个 agent 槽与成交 `terms` 中的 `clientAgent`、`contractorAgent` 一致（`null` 对应未填写），且挂单正是协商的那一份；"
+   }
+  },
+  {
+   "id": "A2A-DATAPART-NAMING",
+   "severity": "low",
+   "divergence": "no",
+   "sections": ["negotiation §6"],
+   "quote": "每条消息放在 A2A Message 的一个 DataPart 中。DataPart 的 `data` 是消息对象，`mediaType` 为 `application/json`。旧版 A2A 用 `\"kind\": \"data\"` 标识 DataPart，`data` 的内容相同。",
+   "issue": "This agrees with A2A 1.0.0 (Part with exactly one of text/raw/url/data, plus mediaType; Appendix A.2.1 shows the 0.3 form {\"kind\":\"data\",\"data\":...}). However, 1.0 has no type named DataPart, and the extension URI points at a mutable blob on main.",
+   "assumption": "Not implemented (transport out of scope); no divergence found.",
+   "vectors": [],
+   "inconsistency": false,
+   "proposal": null
+  }
+ ]
+}
