@@ -330,11 +330,13 @@ def main(out, runs, depth):
     raw = [{"check": r["check"], "impact": r["impact"], "confidence": r["confidence"]}
            for r in slither.get("results", {}).get("detectors", [])]
     nesp_commit = open(".nesp/commit").read().strip() if os.path.exists(".nesp/commit") else None
+    versions = os.path.join(out, "versions.txt")
 
     print(json.dumps({
         "generated_by": "experiments/composed-invariants/run.sh",
         "reproduce": "script/build-nesp.sh <nesp-checkout> 9fadae7 && experiments/composed-invariants/run.sh",
         "nesp_commit": nesp_commit,
+        "tools": [l.strip() for l in open(versions)] if os.path.exists(versions) else [],
         "fork_block": 67112655,
         "method": METHOD,
         "claims": claims,

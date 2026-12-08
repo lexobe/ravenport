@@ -1,0 +1,884 @@
+{
+ "generated_by": "experiments/composed-invariants/run.sh",
+ "reproduce": "script/build-nesp.sh <nesp-checkout> 9fadae7 && experiments/composed-invariants/run.sh",
+ "nesp_commit": "9fadae78bbe27f7007ca5df899c75781bbd7d092",
+ "tools": [
+  "forge Version: 1.10.1",
+  "halmos halmos 0.3.3",
+  "slither 0.11.6"
+ ],
+ "fork_block": 67112655,
+ "method": {
+  "tla_plus": {
+   "decision": "skipped",
+   "reason": "Every property here is about the deployed bytecode and is checked on it: Foundry runs the real NESPCore and Ravenport over random call sequences, and Halmos proves the one-step transitions P1's induction needs on the same bytecode. The cross-transaction state is NESP's 7-state machine per order plus Ravenport's nonce set; a TLA+ model of it would restate the Solidity guards and could drift from them, without reaching the overflow (F1) or registry (F2) findings, which depend on uint48 arithmetic and deployed code. TLA+ would add value for the off-chain negotiation protocol (specs/spec-negotiation.md), which is outside this workstream."
+  },
+  "halmos_scope": "Halmos assumes keccak256 is collision-free. NESP checks make one symbolic call (any of 24 entry points, split into four groups that each run as their own check; any sender, value and later time) from a fresh order with symbolic windows and escrow; an order argument is the order under test or a second real order, and token arguments are ETH or one deployed ERC-20. Global NESP state other than these orders is concrete: unpaused, no fee validator.",
+  "local_vs_ci": "CI has no .nesp/ artifact and no BASE_RPC_URL, so it skips every suite in this workstream (ComposedInvariants, ComposedProbes, ComposedRegistryFork) and runs no Halmos, Slither or mutants. All numbers below come from local runs against NESPCore built from the pinned commit."
+ },
+ "claims": [
+  {
+   "id": "P1",
+   "claim": "A Ravenport order whose contractor agent slot is filled reaches Disputing or Forfeited in NESP only if order.contractor called acceptOrder, and the slot carried a signature of ownerOf(agentId) at placement over the SPEC 2.2 digest of the call's own parameters (client = caller, bound nesp).",
+   "spec": [
+    "1",
+    "2.2",
+    "7.4"
+   ],
+   "trust": [
+    "the identity registry's ownerOf is honest (see P1-registry for the registry SPEC 8 names)",
+    "an ERC-1271 owner answers isValidSignature for its own key",
+    "keccak256 is collision-free",
+    "order.contractor is the wallet the agent owner named in the signed auth; acceptance is by that wallet"
+   ],
+   "evidence": [
+    "forge:ComposedInvariantsTest.invariant_P1_AntiSmear",
+    "forge:ComposedProbesTest.test_P1_UnacceptedOrderCanOnlyBeCancelledWithFullRefund",
+    "forge:ComposedProbesTest.test_P1_FakeRegistryBindsItselfNotTheRealAgent",
+    "halmos:NespStateMachineSymbolicTest.check_createdOrderStartsInitialized",
+    "halmos:NespStateMachineSymbolicTest.check_initializedExit_create",
+    "halmos:NespStateMachineSymbolicTest.check_initializedExit_lifecycle",
+    "halmos:NespStateMachineSymbolicTest.check_initializedExit_windows",
+    "halmos:NespStateMachineSymbolicTest.check_initializedExit_admin",
+    "halmos:NespStateMachineSymbolicTest.check_cancelledTerminal_create",
+    "halmos:NespStateMachineSymbolicTest.check_cancelledTerminal_lifecycle",
+    "halmos:NespStateMachineSymbolicTest.check_cancelledTerminal_windows",
+    "halmos:NespStateMachineSymbolicTest.check_cancelledTerminal_admin",
+    "halmos:RavenportSymbolicTest.check_placeOrderNeedsOwnerSignatureOverCallParams",
+    "halmos:RavenportSymbolicTest.check_digestBindsEveryField",
+    "mutant:sig-ignored",
+    "mutant:client-not-bound",
+    "mutant:hash-unsigned"
+   ],
+   "counterexamples": [],
+   "coverage": {
+    "P1.disputeOnFilledContractorSlot": 880,
+    "P1.forfeitOnFilledContractorSlot": 263,
+    "smear.attempt.disputeUnaccepted": 2955,
+    "smear.attempt.acceptByNonContractor": 2015
+   },
+   "verdict": "VERIFIED",
+   "checks": {
+    "forge:ComposedInvariantsTest.invariant_P1_AntiSmear": "pass",
+    "forge:ComposedProbesTest.test_P1_UnacceptedOrderCanOnlyBeCancelledWithFullRefund": "pass",
+    "forge:ComposedProbesTest.test_P1_FakeRegistryBindsItselfNotTheRealAgent": "pass",
+    "halmos:NespStateMachineSymbolicTest.check_createdOrderStartsInitialized": "pass",
+    "halmos:NespStateMachineSymbolicTest.check_initializedExit_create": "pass",
+    "halmos:NespStateMachineSymbolicTest.check_initializedExit_lifecycle": "pass",
+    "halmos:NespStateMachineSymbolicTest.check_initializedExit_windows": "pass",
+    "halmos:NespStateMachineSymbolicTest.check_initializedExit_admin": "pass",
+    "halmos:NespStateMachineSymbolicTest.check_cancelledTerminal_create": "pass",
+    "halmos:NespStateMachineSymbolicTest.check_cancelledTerminal_lifecycle": "pass",
+    "halmos:NespStateMachineSymbolicTest.check_cancelledTerminal_windows": "pass",
+    "halmos:NespStateMachineSymbolicTest.check_cancelledTerminal_admin": "pass",
+    "halmos:RavenportSymbolicTest.check_placeOrderNeedsOwnerSignatureOverCallParams": "pass",
+    "halmos:RavenportSymbolicTest.check_digestBindsEveryField": "pass",
+    "mutant:sig-ignored": "pass",
+    "mutant:client-not-bound": "pass",
+    "mutant:hash-unsigned": "pass"
+   }
+  },
+  {
+   "id": "P1-registry",
+   "claim": "P1 holds for agents of the registry SPEC 8 names (0x8004A169...a432 on Base) without trusting any single key.",
+   "spec": [
+    "7.4",
+    "8"
+   ],
+   "trust": [],
+   "evidence": [],
+   "counterexamples": [
+    "forge:ComposedRegistryForkTest.test_RegistryTrust_UpgradeableByOneEoa",
+    "forge:ComposedRegistryForkTest.test_RegistryTrust_OwnerUpgradeDefeatsAntiSmear"
+   ],
+   "coverage": {},
+   "attack_cost": "one signature from the registry owner EOA (0x5472...2603 at block 67112655): upgradeToAndCall to an implementation whose ownerOf names the attacker; no delay",
+   "verdict": "NOT VERIFIED",
+   "checks": {
+    "forge:ComposedRegistryForkTest.test_RegistryTrust_UpgradeableByOneEoa": "pass",
+    "forge:ComposedRegistryForkTest.test_RegistryTrust_OwnerUpgradeDefeatsAntiSmear": "pass"
+   }
+  },
+  {
+   "id": "P2",
+   "claim": "No call to Ravenport changes Ravenport's balance of ETH or of any token, or leaves it an allowance to NESP, on every placeOrder path (ETH, ERC-20, unfunded), with fee-on-transfer and re-entrant tokens.",
+   "spec": [
+    "1",
+    "5.1",
+    "5.4"
+   ],
+   "trust": [
+    "the order's token reports balances honestly (a token is chosen by the client)"
+   ],
+   "evidence": [
+    "forge:ComposedInvariantsTest.invariant_P2_NoCustody",
+    "forge:ComposedProbesTest.test_P2_DonationsStayAndCallsLeaveHoldingsUnchanged",
+    "halmos:RavenportSymbolicTest.check_placeOrderEthLeavesHoldingsUnchanged",
+    "halmos:RavenportSymbolicTest.check_placeOrderErc20LeavesHoldingsUnchanged",
+    "mutant:allowance-left"
+   ],
+   "counterexamples": [],
+   "coverage": {
+    "placeOrder.ok.eth": 2331,
+    "placeOrder.ok.erc20": 7622,
+    "placeOrder.ok.unfunded": 3985,
+    "setHook.1": 2389,
+    "setHook.2": 2066
+   },
+   "verdict": "VERIFIED",
+   "checks": {
+    "forge:ComposedInvariantsTest.invariant_P2_NoCustody": "pass",
+    "forge:ComposedProbesTest.test_P2_DonationsStayAndCallsLeaveHoldingsUnchanged": "pass",
+    "halmos:RavenportSymbolicTest.check_placeOrderEthLeavesHoldingsUnchanged": "pass",
+    "halmos:RavenportSymbolicTest.check_placeOrderErc20LeavesHoldingsUnchanged": "pass",
+    "mutant:allowance-left": "pass"
+   }
+  },
+  {
+   "id": "P2-literal",
+   "claim": "Ravenport holds no funds at the end of every transaction (SPEC 5.1 wording).",
+   "spec": [
+    "5.1"
+   ],
+   "trust": [],
+   "evidence": [],
+   "counterexamples": [
+    "forge:ComposedProbesTest.test_P2_DonationsStayAndCallsLeaveHoldingsUnchanged"
+   ],
+   "coverage": {},
+   "verdict": "NOT VERIFIED",
+   "checks": {
+    "forge:ComposedProbesTest.test_P2_DonationsStayAndCallsLeaveHoldingsUnchanged": "pass"
+   }
+  },
+  {
+   "id": "P3",
+   "claim": "A (registry, agentId, nonce) is consumed or revoked at most once, a revoked nonce never works, and usedNonce reports exactly the keys spent.",
+   "spec": [
+    "2.2",
+    "5.5"
+   ],
+   "trust": [],
+   "evidence": [
+    "forge:ComposedInvariantsTest.invariant_P3_NonceOnce",
+    "halmos:RavenportSymbolicTest.check_revokedNonceIsNeverUsable",
+    "halmos:RavenportSymbolicTest.check_unrevokedNonceIsUsable",
+    "mutant:nonce-not-marked"
+   ],
+   "counterexamples": [],
+   "coverage": {
+    "placeOrder.attempt.replay": 5402,
+    "revokeAuth.attempt.replay": 4234,
+    "revokeAuth.ok": 6861,
+    "revokeAuth.revert.0xa34a246b": 2132
+   },
+   "verdict": "VERIFIED",
+   "checks": {
+    "forge:ComposedInvariantsTest.invariant_P3_NonceOnce": "pass",
+    "halmos:RavenportSymbolicTest.check_revokedNonceIsNeverUsable": "pass",
+    "halmos:RavenportSymbolicTest.check_unrevokedNonceIsUsable": "pass",
+    "mutant:nonce-not-marked": "pass"
+   }
+  },
+  {
+   "id": "P3-transfer",
+   "claim": "An unused auth signed by an owner can never be used once that owner has sold the agent.",
+   "spec": [
+    "2.2",
+    "5.5"
+   ],
+   "trust": [],
+   "evidence": [],
+   "counterexamples": [
+    "forge:ComposedProbesTest.test_P3_UnusedAuthRevivesWhenAgentReturnsToSigner"
+   ],
+   "coverage": {},
+   "verdict": "NOT VERIFIED",
+   "checks": {
+    "forge:ComposedProbesTest.test_P3_UnusedAuthRevivesWhenAgentReturnsToSigner": "pass"
+   }
+  },
+  {
+   "id": "P4",
+   "claim": "Every OrderPlaced pairs with a NESP order created in the same transaction with OrderCreatedFor creator = Ravenport, client = caller, the signed contractor, token and windows (0 becomes NESP's default), zero fee, escrow = amount and state Initialized; every NESP order Ravenport created has an OrderPlaced. Holds with NESP orders interleaved by token callbacks.",
+   "spec": [
+    "5.4",
+    "5.7",
+    "7.3"
+   ],
+   "trust": [
+    "readers take OrderPlaced only from the official proxy and its accepted implementations (SPEC 7.3)"
+   ],
+   "evidence": [
+    "forge:ComposedInvariantsTest.invariant_P4_Correspondence",
+    "halmos:RavenportSymbolicTest.check_placeOrderEthLeavesHoldingsUnchanged",
+    "halmos:RavenportSymbolicTest.check_placeOrderErc20LeavesHoldingsUnchanged",
+    "mutant:fee-recipient-set"
+   ],
+   "counterexamples": [],
+   "coverage": {
+    "placeOrder.ok": 27876,
+    "createDirect.ok": 9124,
+    "setHook.2": 2066
+   },
+   "verdict": "VERIFIED",
+   "checks": {
+    "forge:ComposedInvariantsTest.invariant_P4_Correspondence": "pass",
+    "halmos:RavenportSymbolicTest.check_placeOrderEthLeavesHoldingsUnchanged": "pass",
+    "halmos:RavenportSymbolicTest.check_placeOrderErc20LeavesHoldingsUnchanged": "pass",
+    "mutant:fee-recipient-set": "pass"
+   }
+  },
+  {
+   "id": "P5",
+   "claim": "Each filled slot in OrderPlaced names the slot's (registry, agentId) and the ownerOf read at the signature check, and that owner signed; unfilled slots record registry, agentId and owner as 0.",
+   "spec": [
+    "5.4",
+    "5.7",
+    "7.1"
+   ],
+   "trust": [
+    "the identity registry's ownerOf is honest"
+   ],
+   "evidence": [
+    "forge:ComposedInvariantsTest.invariant_P5_Binding",
+    "mutant:unfilled-id-leaks",
+    "mutant:owner-swapped",
+    "mutant:sig-ignored"
+   ],
+   "counterexamples": [],
+   "coverage": {
+    "placeOrder.ok.clientFilled": 9829,
+    "placeOrder.ok.contractorFilled": 8731,
+    "placeOrder.ok.erc1271Owner": 4859,
+    "transferAgent.ok": 11603
+   },
+   "verdict": "VERIFIED",
+   "checks": {
+    "forge:ComposedInvariantsTest.invariant_P5_Binding": "pass",
+    "mutant:unfilled-id-leaks": "pass",
+    "mutant:owner-swapped": "pass",
+    "mutant:sig-ignored": "pass"
+   }
+  },
+  {
+   "id": "P5-endOfTx",
+   "claim": "The owner recorded in OrderPlaced is ownerOf at the end of the placing transaction (or block).",
+   "spec": [
+    "5.7"
+   ],
+   "trust": [],
+   "evidence": [],
+   "counterexamples": [
+    "forge:ComposedProbesTest.test_P5_RecordedOwnerIsOwnerAtCheckNotAtEndOfTx"
+   ],
+   "coverage": {
+    "P5.ownerMovedLaterInSameTx": 48
+   },
+   "verdict": "NOT VERIFIED",
+   "checks": {
+    "forge:ComposedProbesTest.test_P5_RecordedOwnerIsOwnerAtCheckNotAtEndOfTx": "pass"
+   }
+  },
+  {
+   "id": "P6",
+   "claim": "Per order, deposits = live escrow + payouts + refunds + forfeits; per asset, NESP's balance = live escrow + withdrawable balances + forfeit pool; once a Ravenport order is terminal, deposits = payouts + refunds + forfeits.",
+   "spec": [
+    "1",
+    "9"
+   ],
+   "trust": [],
+   "evidence": [
+    "forge:ComposedInvariantsTest.invariant_P6_EscrowConservation"
+   ],
+   "counterexamples": [],
+   "coverage": {
+    "depositEscrow.ok": 8675,
+    "settleWithSigs.ok": 947,
+    "settleWithSigs.ok.erc1271": 579,
+    "timeoutForfeit.ok": 554,
+    "timeoutSettle.ok": 117,
+    "approve.ok": 3870,
+    "cancelOrder.ok": 5880,
+    "withdraw.ok": 2139,
+    "drain.forfeit.ok": 199
+   },
+   "verdict": "VERIFIED",
+   "checks": {
+    "forge:ComposedInvariantsTest.invariant_P6_EscrowConservation": "pass"
+   }
+  },
+  {
+   "id": "P6-liveness",
+   "claim": "Every funded Ravenport order can reach a terminal state, so its deposits end as payouts, refunds or forfeits.",
+   "spec": [
+    "1",
+    "7.4",
+    "9"
+   ],
+   "trust": [],
+   "evidence": [],
+   "counterexamples": [
+    "forge:ComposedProbesTest.test_P6Liveness_ContractorLocksEscrowWithOverflowingReviewWindow",
+    "forge:ComposedProbesTest.test_P6Liveness_OverflowingDisputeWindowLocksEscrow"
+   ],
+   "coverage": {
+    "liveness.runsWithStuckFundedOrder": 102
+   },
+   "verdict": "NOT VERIFIED",
+   "checks": {
+    "forge:ComposedProbesTest.test_P6Liveness_ContractorLocksEscrowWithOverflowingReviewWindow": "pass",
+    "forge:ComposedProbesTest.test_P6Liveness_OverflowingDisputeWindowLocksEscrow": "pass"
+   }
+  }
+ ],
+ "findings": [
+  {
+   "id": "F1",
+   "where": "NESPCore 9fadae7 (not Ravenport)",
+   "claims": [
+    "P6-liveness"
+   ],
+   "summary": "uint48 window arithmetic overflows. In Reviewing every exit computes readyAt + revSec, and in Disputing every exit computes disputeStart + disSec; when the sum passes 2^48-1 each exit panics with 0x11 and the escrow is locked for good. The contractor alone can do it to a funded order: acceptOrder, extendReview(id, type(uint48).max), markReady. A dispute window signed at placement near 2^48 does the same once either side disputes.",
+   "reproduce": [
+    "forge test --match-path test/invariant/ComposedProbes.t.sol --match-test test_P6Liveness_ContractorLocksEscrowWithOverflowingReviewWindow",
+    "forge test --match-path test/invariant/ComposedProbes.t.sol --match-test test_P6Liveness_OverflowingDisputeWindowLocksEscrow"
+   ]
+  },
+  {
+   "id": "F2",
+   "where": "ERC-8004 IdentityRegistry on Base, 0x8004A169FB4a3325136EB29fA0ceB6D2e539a432, block 67112655",
+   "claims": [
+    "P1-registry"
+   ],
+   "summary": "The registry is an ERC-1967 UUPS proxy (implementation 0x7274e874...9c02, OpenZeppelin UPGRADE_INTERFACE_VERSION 5.0.0) whose owner() 0x547289319C3e6aedB179C0b8e8aF0B5ACd062603 has no code. One signature from that key can upgrade it to an implementation that reports any owner, after which an outsider binds a real agent and drives it to Forfeited.",
+   "reproduce": [
+    "BASE_RPC_URL=<base mainnet rpc> forge test --match-path test/invariant/ComposedRegistryFork.t.sol"
+   ]
+  },
+  {
+   "id": "F3",
+   "where": "Ravenport placeOrder",
+   "claims": [
+    "P5-endOfTx"
+   ],
+   "summary": "OrderPlaced records ownerOf at the signature check. A token's transferFrom callback later in the same placeOrder can move the agent NFT (the probe moves the client agent with the owner's approval), so ownerOf at the end of the transaction differs from the recorded owner. The recorded owner did sign.",
+   "reproduce": [
+    "forge test --match-path test/invariant/ComposedProbes.t.sol --match-test test_P5_RecordedOwnerIsOwnerAtCheckNotAtEndOfTx"
+   ]
+  },
+  {
+   "id": "F4",
+   "where": "Ravenport auth model",
+   "claims": [
+    "P3-transfer"
+   ],
+   "summary": "An unused auth is checked against the owner at use. After the signer sells the agent it fails with ErrBadAuth; if the agent returns to the signer it works again, unless its nonce was revoked.",
+   "reproduce": [
+    "forge test --match-path test/invariant/ComposedProbes.t.sol --match-test test_P3_UnusedAuthRevivesWhenAgentReturnsToSigner"
+   ]
+  },
+  {
+   "id": "F5",
+   "where": "SPEC 5.1 wording",
+   "claims": [
+    "P2-literal"
+   ],
+   "summary": "Tokens sent straight to Ravenport and ETH forced in by selfdestruct stay in it. No Ravenport call moves them or changes Ravenport's holdings, so the enforceable form is a per-call delta of zero.",
+   "reproduce": [
+    "forge test --match-path test/invariant/ComposedProbes.t.sol --match-test test_P2_DonationsStayAndCallsLeaveHoldingsUnchanged"
+   ]
+  }
+ ],
+ "invariant_campaign": {
+  "configured_runs": 512,
+  "configured_depth": 256,
+  "result": {
+   "ComposedInvariantsTest": {
+    "runs": 512,
+    "calls": 131072,
+    "reverts": 0,
+    "invariants": [
+     "invariant_P1_AntiSmear",
+     "invariant_P2_NoCustody",
+     "invariant_P3_NonceOnce",
+     "invariant_P4_Correspondence",
+     "invariant_P5_Binding",
+     "invariant_P6_EscrowConservation"
+    ],
+    "duration": "15m 20s 80ms 29\u00b5s 809ns",
+    "reason": null
+   }
+  },
+  "runs_recorded": 513,
+  "counters": {
+   "P1.disputeOnFilledContractorSlot": 880,
+   "P1.forfeitOnFilledContractorSlot": 263,
+   "P5.ownerMovedLaterInSameTx": 48,
+   "acceptOrder.ok": 7689,
+   "acceptOrder.revert.0x99cf727d": 4934,
+   "acceptOrder.revert.0xcc12cef6": 2080,
+   "approve.ok": 3870,
+   "approve.revert.0x4e487b71": 241,
+   "approve.revert.0x992d5df0": 199,
+   "approve.revert.0x99cf727d": 10908,
+   "approve.revert.0xcc12cef6": 822,
+   "cancelOrder.ok": 5880,
+   "cancelOrder.revert.0x4e487b71": 208,
+   "cancelOrder.revert.0x992d5df0": 70,
+   "cancelOrder.revert.0x99cf727d": 3333,
+   "cancelOrder.revert.0xcc12cef6": 2376,
+   "createDirect.ok": 9124,
+   "createDirect.revert.0xe84a0e34": 3869,
+   "depositEscrow.ok": 8675,
+   "depositEscrow.revert.0x08c379a0": 155,
+   "depositEscrow.revert.0x88283207": 3733,
+   "drain.cancel.ok": 2423,
+   "drain.forfeit.ok": 199,
+   "drain.forfeit.revert.0x4e487b71": 123,
+   "drain.settle.ok": 102,
+   "drain.settle.revert.0x4e487b71": 231,
+   "extendDue.ok": 1991,
+   "extendDue.revert.0x99cf727d": 9566,
+   "extendDue.revert.0xcc12cef6": 2255,
+   "extendReview.ok": 1957,
+   "extendReview.revert.0x99cf727d": 7375,
+   "extendReview.revert.0xcc12cef6": 2727,
+   "liveness.runsWithStuckFundedOrder": 102,
+   "liveness.stuckInState.2": 77,
+   "liveness.stuckInState.3": 41,
+   "markReady.ok": 1558,
+   "markReady.revert.0x4e487b71": 342,
+   "markReady.revert.0x992d5df0": 342,
+   "markReady.revert.0x99cf727d": 8136,
+   "markReady.revert.0xcc12cef6": 289,
+   "placeOrder.attempt.badKind": 482,
+   "placeOrder.attempt.listingOwnerMissing": 612,
+   "placeOrder.attempt.otherSigner": 1658,
+   "placeOrder.attempt.replay": 5402,
+   "placeOrder.attempt.sameAgent": 1652,
+   "placeOrder.attempt.tamperedField": 1800,
+   "placeOrder.attempt.valueMismatch": 693,
+   "placeOrder.ok": 27876,
+   "placeOrder.ok.clientFilled": 9829,
+   "placeOrder.ok.contractorFilled": 8731,
+   "placeOrder.ok.erc1271Owner": 4859,
+   "placeOrder.ok.erc20": 7622,
+   "placeOrder.ok.eth": 2331,
+   "placeOrder.ok.unfunded": 3985,
+   "placeOrder.revert.0x2674f902": 1633,
+   "placeOrder.revert.0x83c625e9": 482,
+   "placeOrder.revert.0xac67238c": 4406,
+   "placeOrder.revert.0xb4a78f7d": 2696,
+   "placeOrder.revert.0xc16c0c54": 602,
+   "placeOrder.revert.0xc5d67101": 422,
+   "placeOrder.revert.0xd479e528": 1482,
+   "placeOrder.revert.0xe84a0e34": 1841,
+   "raiseDispute.ok": 1746,
+   "raiseDispute.revert.0x4e487b71": 479,
+   "raiseDispute.revert.0x992d5df0": 455,
+   "raiseDispute.revert.0x99cf727d": 9932,
+   "raiseDispute.revert.0xcc12cef6": 315,
+   "revokeAuth.attempt.replay": 4234,
+   "revokeAuth.ok": 6861,
+   "revokeAuth.revert.0xa34a246b": 2132,
+   "revokeAuth.revert.0xac67238c": 3483,
+   "setHook.0": 6012,
+   "setHook.1": 2389,
+   "setHook.2": 2066,
+   "setHook.3": 2075,
+   "settleWithSigs.ok": 947,
+   "settleWithSigs.ok.erc1271": 579,
+   "settleWithSigs.revert.0x4e487b71": 134,
+   "settleWithSigs.revert.0x90b5079e": 75,
+   "settleWithSigs.revert.0x992d5df0": 439,
+   "settleWithSigs.revert.0x99cf727d": 10917,
+   "settleWithSigs.revert.0xb8c044e0": 57,
+   "settleWithSigs.revert.0xcc12cef6": 92,
+   "settleWithSigs.revert.0xdccf333b": 336,
+   "smear.attempt.acceptByNonContractor": 2015,
+   "smear.attempt.disputeUnaccepted": 2955,
+   "timeoutForfeit.ok": 554,
+   "timeoutForfeit.revert.0x4e487b71": 110,
+   "timeoutForfeit.revert.0x99cf727d": 11544,
+   "timeoutSettle.ok": 117,
+   "timeoutSettle.revert.0x4e487b71": 256,
+   "timeoutSettle.revert.0x99cf727d": 13487,
+   "transferAgent.ok": 11603,
+   "warp": 12623,
+   "withdraw.ok": 2139,
+   "withdraw.revert.0x08c379a0": 346,
+   "withdraw.revert.0x608294ac": 11471
+  },
+  "reproduce": "FOUNDRY_INVARIANT_RUNS=512 FOUNDRY_INVARIANT_DEPTH=256 forge test --match-path test/invariant/ComposedInvariants.t.sol"
+ },
+ "halmos": {
+  "halmos:NespStateMachineSymbolicTest.check_cancelledTerminal_admin": {
+   "status": "pass",
+   "paths": 3540,
+   "time_s": 447.65,
+   "counterexamples": 0,
+   "reproduce": "FOUNDRY_DYNAMIC_TEST_LINKING=false halmos --match-contract NespStateMachineSymbolicTest --match-test '^check_cancelledTerminal_admin\\('"
+  },
+  "halmos:NespStateMachineSymbolicTest.check_cancelledTerminal_create": {
+   "status": "pass",
+   "paths": 8555,
+   "time_s": 1166.57,
+   "counterexamples": 0,
+   "reproduce": "FOUNDRY_DYNAMIC_TEST_LINKING=false halmos --match-contract NespStateMachineSymbolicTest --match-test '^check_cancelledTerminal_create\\('"
+  },
+  "halmos:NespStateMachineSymbolicTest.check_cancelledTerminal_lifecycle": {
+   "status": "pass",
+   "paths": 2581,
+   "time_s": 283.33,
+   "counterexamples": 0,
+   "reproduce": "FOUNDRY_DYNAMIC_TEST_LINKING=false halmos --match-contract NespStateMachineSymbolicTest --match-test '^check_cancelledTerminal_lifecycle\\('"
+  },
+  "halmos:NespStateMachineSymbolicTest.check_cancelledTerminal_windows": {
+   "status": "pass",
+   "paths": 784,
+   "time_s": 138.15,
+   "counterexamples": 0,
+   "reproduce": "FOUNDRY_DYNAMIC_TEST_LINKING=false halmos --match-contract NespStateMachineSymbolicTest --match-test '^check_cancelledTerminal_windows\\('"
+  },
+  "halmos:NespStateMachineSymbolicTest.check_createdOrderStartsInitialized": {
+   "status": "pass",
+   "paths": 39,
+   "time_s": 44.58,
+   "counterexamples": 0,
+   "reproduce": "FOUNDRY_DYNAMIC_TEST_LINKING=false halmos --match-contract NespStateMachineSymbolicTest --match-test '^check_createdOrderStartsInitialized\\('"
+  },
+  "halmos:NespStateMachineSymbolicTest.check_initializedExit_admin": {
+   "status": "pass",
+   "paths": 1798,
+   "time_s": 233.64,
+   "counterexamples": 0,
+   "reproduce": "FOUNDRY_DYNAMIC_TEST_LINKING=false halmos --match-contract NespStateMachineSymbolicTest --match-test '^check_initializedExit_admin\\('"
+  },
+  "halmos:NespStateMachineSymbolicTest.check_initializedExit_create": {
+   "status": "pass",
+   "paths": 4320,
+   "time_s": 890.22,
+   "counterexamples": 0,
+   "reproduce": "FOUNDRY_DYNAMIC_TEST_LINKING=false halmos --match-contract NespStateMachineSymbolicTest --match-test '^check_initializedExit_create\\('"
+  },
+  "halmos:NespStateMachineSymbolicTest.check_initializedExit_lifecycle": {
+   "status": "pass",
+   "paths": 1480,
+   "time_s": 202.97,
+   "counterexamples": 0,
+   "reproduce": "FOUNDRY_DYNAMIC_TEST_LINKING=false halmos --match-contract NespStateMachineSymbolicTest --match-test '^check_initializedExit_lifecycle\\('"
+  },
+  "halmos:NespStateMachineSymbolicTest.check_initializedExit_windows": {
+   "status": "pass",
+   "paths": 399,
+   "time_s": 118.04,
+   "counterexamples": 0,
+   "reproduce": "FOUNDRY_DYNAMIC_TEST_LINKING=false halmos --match-contract NespStateMachineSymbolicTest --match-test '^check_initializedExit_windows\\('"
+  },
+  "halmos:RavenportSymbolicTest.check_digestBindsEveryField": {
+   "status": "pass",
+   "paths": 55,
+   "time_s": 6.38,
+   "counterexamples": 0,
+   "reproduce": "FOUNDRY_DYNAMIC_TEST_LINKING=false halmos --match-contract RavenportSymbolicTest --match-test '^check_digestBindsEveryField\\('"
+  },
+  "halmos:RavenportSymbolicTest.check_digestBindsProxy": {
+   "status": "pass",
+   "paths": 16,
+   "time_s": 2.27,
+   "counterexamples": 0,
+   "reproduce": "FOUNDRY_DYNAMIC_TEST_LINKING=false halmos --match-contract RavenportSymbolicTest --match-test '^check_digestBindsProxy\\('"
+  },
+  "halmos:RavenportSymbolicTest.check_placeOrderErc20LeavesHoldingsUnchanged": {
+   "status": "pass",
+   "paths": 65,
+   "time_s": 15.61,
+   "counterexamples": 0,
+   "reproduce": "FOUNDRY_DYNAMIC_TEST_LINKING=false halmos --match-contract RavenportSymbolicTest --match-test '^check_placeOrderErc20LeavesHoldingsUnchanged\\('"
+  },
+  "halmos:RavenportSymbolicTest.check_placeOrderEthLeavesHoldingsUnchanged": {
+   "status": "pass",
+   "paths": 51,
+   "time_s": 12.4,
+   "counterexamples": 0,
+   "reproduce": "FOUNDRY_DYNAMIC_TEST_LINKING=false halmos --match-contract RavenportSymbolicTest --match-test '^check_placeOrderEthLeavesHoldingsUnchanged\\('"
+  },
+  "halmos:RavenportSymbolicTest.check_placeOrderNeedsOwnerSignatureOverCallParams": {
+   "status": "pass",
+   "paths": 27,
+   "time_s": 3.38,
+   "counterexamples": 0,
+   "reproduce": "FOUNDRY_DYNAMIC_TEST_LINKING=false halmos --match-contract RavenportSymbolicTest --match-test '^check_placeOrderNeedsOwnerSignatureOverCallParams\\('"
+  },
+  "halmos:RavenportSymbolicTest.check_revokedNonceIsNeverUsable": {
+   "status": "pass",
+   "paths": 8,
+   "time_s": 1.13,
+   "counterexamples": 0,
+   "reproduce": "FOUNDRY_DYNAMIC_TEST_LINKING=false halmos --match-contract RavenportSymbolicTest --match-test '^check_revokedNonceIsNeverUsable\\('"
+  },
+  "halmos:RavenportSymbolicTest.check_unrevokedNonceIsUsable": {
+   "status": "pass",
+   "paths": 15,
+   "time_s": 1.67,
+   "counterexamples": 0,
+   "reproduce": "FOUNDRY_DYNAMIC_TEST_LINKING=false halmos --match-contract RavenportSymbolicTest --match-test '^check_unrevokedNonceIsUsable\\('"
+  }
+ },
+ "mutants": [
+  {
+   "mutant": "sig-ignored",
+   "property": "P1/P5",
+   "killed": true,
+   "checks": {
+    "invariant": {
+     "status": "failed",
+     "failed_tests": [
+      "invariant_P5_Binding"
+     ],
+     "exit": 1,
+     "failed": true
+    },
+    "halmos:check_placeOrderNeedsOwnerSignatureOverCallParams": {
+     "status": "failed",
+     "failed_tests": [
+      "[FAIL] check_placeOrderNeedsOwnerSignatureOverCallParams((address,address,uint48,uint48,uint48),bytes32,bytes32,bytes32,bytes32,uint8) (paths: 25, time: 4.22s, bounds: [])"
+     ],
+     "exit": 1,
+     "failed": true
+    }
+   }
+  },
+  {
+   "mutant": "client-not-bound",
+   "property": "P1/P5",
+   "killed": true,
+   "checks": {
+    "halmos:check_placeOrderNeedsOwnerSignatureOverCallParams": {
+     "status": "failed",
+     "failed_tests": [
+      "[FAIL] check_placeOrderNeedsOwnerSignatureOverCallParams((address,address,uint48,uint48,uint48),bytes32,bytes32,bytes32,bytes32,uint8) (paths: 27, time: 4.51s, bounds: [])"
+     ],
+     "exit": 1,
+     "failed": true
+    }
+   }
+  },
+  {
+   "mutant": "nonce-not-marked",
+   "property": "P3",
+   "killed": true,
+   "checks": {
+    "invariant": {
+     "status": "failed",
+     "failed_tests": [
+      "invariant_P3_NonceOnce"
+     ],
+     "exit": 1,
+     "failed": true
+    },
+    "halmos:check_revokedNonceIsNeverUsable": {
+     "status": "failed",
+     "failed_tests": [
+      "[FAIL] check_revokedNonceIsNeverUsable((address,address,uint48,uint48,uint48),bytes32,uint256) (paths: 68, time: 14.05s, bounds: [])"
+     ],
+     "exit": 1,
+     "failed": true
+    }
+   }
+  },
+  {
+   "mutant": "allowance-left",
+   "property": "P2",
+   "killed": true,
+   "checks": {
+    "invariant": {
+     "status": "failed",
+     "failed_tests": [
+      "invariant_P2_NoCustody"
+     ],
+     "exit": 1,
+     "failed": true
+    },
+    "halmos:check_placeOrderErc20LeavesHoldingsUnchanged": {
+     "status": "failed",
+     "failed_tests": [
+      "[FAIL] check_placeOrderErc20LeavesHoldingsUnchanged(address,uint48,uint48,uint48,uint256,uint256,uint256,uint256) (paths: 69, time: 16.78s, bounds: [])"
+     ],
+     "exit": 1,
+     "failed": true
+    }
+   }
+  },
+  {
+   "mutant": "hash-unsigned",
+   "property": "P1/P5",
+   "killed": true,
+   "checks": {
+    "halmos:check_digestBindsEveryField": {
+     "status": "failed",
+     "failed_tests": [
+      "[FAIL] check_digestBindsEveryField((uint8,address,uint256,address,address,address,address,uint48,uint48,uint48,uint8,string,bytes32,bytes32),(uint8,address,uint256,address,address,address,address,uint"
+     ],
+     "exit": 1,
+     "failed": true
+    }
+   }
+  },
+  {
+   "mutant": "unfilled-id-leaks",
+   "property": "P5",
+   "killed": true,
+   "checks": {
+    "invariant": {
+     "status": "failed",
+     "failed_tests": [
+      "invariant_P5_Binding"
+     ],
+     "exit": 1,
+     "failed": true
+    }
+   }
+  },
+  {
+   "mutant": "owner-swapped",
+   "property": "P5",
+   "killed": true,
+   "checks": {
+    "invariant": {
+     "status": "failed",
+     "failed_tests": [
+      "invariant_P5_Binding"
+     ],
+     "exit": 1,
+     "failed": true
+    }
+   }
+  },
+  {
+   "mutant": "fee-recipient-set",
+   "property": "P4",
+   "killed": true,
+   "checks": {
+    "invariant": {
+     "status": "failed",
+     "failed_tests": [
+      "invariant_P4_Correspondence"
+     ],
+     "exit": 1,
+     "failed": true
+    }
+   }
+  }
+ ],
+ "slither": {
+  "raw": [
+   {
+    "check": "reentrancy-balance",
+    "impact": "High",
+    "confidence": "Medium"
+   },
+   {
+    "check": "uninitialized-local",
+    "impact": "Medium",
+    "confidence": "Medium"
+   },
+   {
+    "check": "assembly",
+    "impact": "Informational",
+    "confidence": "High"
+   },
+   {
+    "check": "naming-convention",
+    "impact": "Informational",
+    "confidence": "High"
+   },
+   {
+    "check": "naming-convention",
+    "impact": "Informational",
+    "confidence": "High"
+   }
+  ],
+  "triage": {
+   "tool": "slither 0.11.6 on src/ (lib, test and script filtered); forge build lint for the last entry",
+   "command": "slither . --filter-paths 'lib/|test/|script/' --json <out>",
+   "findings": [
+    {
+     "check": "reentrancy-balance",
+     "impact": "High",
+     "confidence": "Medium",
+     "location": "src/Ravenport.sol _createOrder",
+     "verdict": "false positive",
+     "reason": "balanceBefore is read on purpose before NESP pulls the escrow; the post-call comparison is the SPEC 5.4 step 4.4 guard that Ravenport ends where it started. A token that re-enters cannot reach placeOrder or revokeAuth (transient lock), and any balance it adds or withholds makes the comparison fail and the whole call revert.",
+     "evidence": [
+      "invariant_P2_NoCustody with ReentrantERC20 hooks (setHook kinds 1-3)",
+      "halmos check_placeOrderErc20LeavesHoldingsUnchanged",
+      "mutant allowance-left is caught",
+      "test/Funding.t.sol test_RevertWhen_TokenReentersPlaceOrder, test_RevertWhen_TokenReentersRevokeAuth"
+     ]
+    },
+    {
+     "check": "uninitialized-local",
+     "impact": "Medium",
+     "confidence": "Medium",
+     "location": "src/Ravenport.sol _consumeAuth auth",
+     "verdict": "false positive",
+     "reason": "auth is a memory struct, zero-initialised by the compiler, and all 14 fields are assigned before _digest reads it.",
+     "evidence": [
+      "halmos check_placeOrderNeedsOwnerSignatureOverCallParams",
+      "halmos check_digestBindsEveryField"
+     ]
+    },
+    {
+     "check": "assembly",
+     "impact": "Informational",
+     "confidence": "High",
+     "location": "src/Ravenport.sol _getStorage",
+     "verdict": "accepted",
+     "reason": "ERC-7201 namespaced storage, required by SPEC 5.1; the slot constant is checked by test/Upgrade.t.sol.",
+     "evidence": [
+      "test/Upgrade.t.sol"
+     ]
+    },
+    {
+     "check": "naming-convention",
+     "impact": "Informational",
+     "confidence": "High",
+     "location": "src/Ravenport.sol _EIP712Name, _EIP712Version",
+     "verdict": "accepted",
+     "reason": "Names are fixed by the OpenZeppelin EIP712Upgradeable functions they override.",
+     "evidence": []
+    },
+    {
+     "check": "forge-lint reentrancy-events",
+     "impact": "lint",
+     "confidence": "n/a",
+     "location": "src/Ravenport.sol placeOrder emits OrderPlaced after the NESP call",
+     "verdict": "accepted",
+     "reason": "OrderPlaced must carry the orderId NESP returns, so it can only be emitted after the call. Re-entry into Ravenport is locked, and the same-transaction pairing of OrderPlaced with NESP's OrderCreatedFor is checked after every call.",
+     "evidence": [
+      "invariant_P4_Correspondence with ReentrantERC20 hooks interleaving NESP orders (setHook kind 2)"
+     ]
+    }
+   ]
+  }
+ },
+ "forge_status": {
+  "forge:ComposedInvariantsTest.invariant_P1_AntiSmear": "pass",
+  "forge:ComposedInvariantsTest.invariant_P2_NoCustody": "pass",
+  "forge:ComposedInvariantsTest.invariant_P3_NonceOnce": "pass",
+  "forge:ComposedInvariantsTest.invariant_P4_Correspondence": "pass",
+  "forge:ComposedInvariantsTest.invariant_P5_Binding": "pass",
+  "forge:ComposedInvariantsTest.invariant_P6_EscrowConservation": "pass",
+  "forge:ComposedProbesTest.test_P1_FakeRegistryBindsItselfNotTheRealAgent": "pass",
+  "forge:ComposedProbesTest.test_P1_UnacceptedOrderCanOnlyBeCancelledWithFullRefund": "pass",
+  "forge:ComposedProbesTest.test_P2_DonationsStayAndCallsLeaveHoldingsUnchanged": "pass",
+  "forge:ComposedProbesTest.test_P3_UnusedAuthRevivesWhenAgentReturnsToSigner": "pass",
+  "forge:ComposedProbesTest.test_P5_RecordedOwnerIsOwnerAtCheckNotAtEndOfTx": "pass",
+  "forge:ComposedProbesTest.test_P6Liveness_ContractorLocksEscrowWithOverflowingReviewWindow": "pass",
+  "forge:ComposedProbesTest.test_P6Liveness_OverflowingDisputeWindowLocksEscrow": "pass",
+  "forge:ComposedRegistryForkTest.test_RegistryTrust_OwnerUpgradeDefeatsAntiSmear": "pass",
+  "forge:ComposedRegistryForkTest.test_RegistryTrust_UpgradeableByOneEoa": "pass"
+ }
+}

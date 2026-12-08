@@ -60,5 +60,7 @@ if has mutants; then
     python3 -I "$EXP/mutants.py" "$OUT/mutants.json"
 fi
 
+{ forge --version | head -1; echo "halmos $(halmos --version 2>&1 | tail -1)"; echo "slither $(slither --version)"; } \
+    >"$OUT/versions.txt" 2>/dev/null || true
 python3 -I "$EXP/results.py" "$OUT" "$RUNS" "$DEPTH" >"$EXP/results.json"
 echo "wrote $EXP/results.json"
