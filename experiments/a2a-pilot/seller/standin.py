@@ -19,7 +19,7 @@ from . import a2a, discovery
 from .chain import ORDER_CREATED, ORDER_REGISTERED, Chain, selector, word
 from .codec import (KIND_DEMAND, KIND_SERVICE, Accept, AgentRef, Decline, FormatError, NespRef, Offer, Registered,
                     Terms, hx, parse_message)
-from .eip712 import address_of, deal_digest, decline_digest, sign
+from .eip712 import REPLY_TO_ACCEPT, REPLY_TO_OFFER, address_of, deal_digest, decline_digest, sign
 from .publish import A2A_PATH, make_listing, site
 
 ETH = "0x" + "00" * 20
@@ -99,12 +99,13 @@ class Buyer:
                 rec["status"] = "deal"
                 self.accepts[m.id] = {"replyTo": m.reply_to, "verdict": "deal", "decline": None}
                 return None
-            d = Decline(hx(os.urandom(32)), m.id, self.agent, self.my_sig(decline_digest(m.id)), "accept not received").json()
+            d = Decline(hx(os.urandom(32)), m.id, self.agent, self.my_sig(decline_digest(m.id, REPLY_TO_ACCEPT)),
+                        "accept not received").json()
             self.accepts[m.id] = {"replyTo": m.reply_to, "verdict": "rejected", "decline": d}
             return d
         if isinstance(m, Decline):
             rec = self.offers.get(m.reply_to)
-            if rec and rec["sentByMe"] and self._contractor_ok(rec["offer"], decline_digest(m.reply_to), m.sig):
+            if rec and rec["sentByMe"] and self._contractor_ok(rec["offer"], decline_digest(m.reply_to, REPLY_TO_OFFER), m.sig):
                 self.seen.add(m.id)
                 if rec["status"] == "valid":
                     rec["status"] = "declined"
@@ -120,7 +121,8 @@ class Buyer:
                                    Terms(**{**o.terms.__dict__, "price": self.counter_price}), None, int(time.time()) + 60, b""))
             self.offers[c.id] = {"offer": c, "sentByMe": True, "status": "valid", "endpoint": None}
             return c.json()
-        return Decline(hx(os.urandom(32)), o.id, o.terms.client_agent, self.my_sig(decline_digest(o.id)), "too expensive").json()
+        return Decline(hx(os.urandom(32)), o.id, o.terms.client_agent, self.my_sig(decline_digest(o.id, REPLY_TO_OFFER)),
+                       "too expensive").json()
 
     def _signed(self, o: Offer) -> Offer:
         self.seen.add(o.id)
@@ -136,7 +138,7 @@ class Buyer:
         return body, a2a.data_parts(res) if res else []
 
     def offer(self, seller: AgentRef, listing_uri: str, price: int, expires_in: int = 60, with_agent: bool = True,
-              send: bool = True, **term_overrides) -> dict:
+              send: bool = True, task_hash: str | None = None, **term_overrides) -> dict:
         found, bad = discovery.listings(self.chain, seller, KIND_SERVICE, "buyer")
         lst = next(x for x in found if x.ref.uri == listing_uri)
         url = discovery.endpoint(self.chain, seller, "buyer")
@@ -144,7 +146,7 @@ class Buyer:
                       self.chain.agent_wallet(seller), self.agent if with_agent else None, seller)
         if term_overrides:
             terms = Terms(**{**terms.__dict__, **term_overrides})
-        o = self._signed(Offer(hx(os.urandom(32)), None, self.agent if with_agent else None, lst.ref, terms, None,
+        o = self._signed(Offer(hx(os.urandom(32)), None, self.agent if with_agent else None, lst.ref, terms, task_hash,
                                int(time.time()) + expires_in, b""))
         self.offers[o.id] = {"offer": o, "sentByMe": True, "status": "valid", "endpoint": url}
         if not send:
@@ -168,9 +170,10 @@ class Buyer:
             self.offers[offer_id]["status"] = "deal"
         return {"accept": acc.json(), "body": body, "reply": replies[0] if replies else None, "deal": not declined}
 
-    def decline(self, offer_id: str, endpoint: str, bad_sig: bool = False) -> dict:
+    def decline(self, offer_id: str, endpoint: str, bad_sig: bool = False, reply_type: int = REPLY_TO_OFFER) -> dict:
+        """Decline an offer; `reply_type` REPLY_TO_ACCEPT signs as if declining an accept with that id."""
         o = self.offers[offer_id]["offer"]
-        sig = self.my_sig(decline_digest(offer_id))
+        sig = self.my_sig(decline_digest(offer_id, reply_type))
         if bad_sig:
             sig = sig[:10] + bytes([sig[10] ^ 1]) + sig[11:]
         d = Decline(hx(os.urandom(32)), offer_id, o.terms.client_agent, sig, "no thanks")

@@ -3,7 +3,7 @@
     "id": "supersede-identity",
     "spec": "negotiation §2: \"同一发出方针对同一份挂单、发给同一个对方的新报价，取代它此前尚未被接受的报价。\"",
     "question": "What identifies 'the same sender', 'the same counterparty' and 'the same listing'?",
-    "choice": "A party is its agent (agentRegistry, agentId) when terms name one, else its wallet; a listing is (kind, uri), so a new contentHash of the same URI is the same listing (SPEC §4.2 makes the URI the listing's identity). Superseding happens when the newer offer is stored, and only offers in state valid are superseded.",
+    "choice": "Sender and counterparty are the terms wallets (client, contractor), whether or not an agent is named, so an offer with the buyer's agent and one without it supersede each other. The listing part is in supersede-listing-identity.",
     "alternatives": [
       "identify parties by wallet only",
       "identify parties by the `from` field",
@@ -11,19 +11,21 @@
       "supersede by expiresAt order rather than arrival order"
     ],
     "couldDiffer": "likely",
-    "where": "seller/negotiation.py Negotiation._keep_offer, party_id"
+    "where": "seller/negotiation.py Negotiation._keep_offer",
+    "resolvedBy": "f7a2acf"
   },
   {
     "id": "which-ids-are-used",
     "spec": "negotiation §5 check 2: \"消息的 id 此前没有收到或发出过。\" and \"对当作没有收到的报价……拒绝只签 replyTo，回给一份沿用真实报价 id 的伪造副本，就拒掉了真实报价。\"",
     "question": "Does a message treated as not received still use up its id?",
-    "choice": "Only messages sent, or received and not treated as not received, use up an id. The exception is an accept treated as not received: it is kept with its verdict because §5 answers a repeated accept id from the first conclusion. A forged offer carrying a real offer's id therefore does not block the real one.",
+    "choice": "Only messages this party sent and messages that passed every receive check take an id (negotiation §5 item 2). An accept treated as not received is kept apart (party.json `rejected`) only so a repeated accept id is answered from the first conclusion; it does not take the id from an offer, decline or notice. A forged copy that fails a check first therefore does not block the real message.",
     "alternatives": [
       "every id ever seen is used up, forged or not",
       "only valid messages are recorded, including accepts"
     ],
     "couldDiffer": "likely",
-    "where": "seller/negotiation.py Negotiation.offer_problem, receive_accept, receive_decline"
+    "where": "seller/negotiation.py offer_problem, accept_problem, receive_accept, receive_decline, receive_registered; seller/store.py (rejected)",
+    "resolvedBy": "f7a2acf"
   },
   {
     "id": "repeat-decline-bytes",
@@ -63,26 +65,28 @@
     "id": "from-must-match-terms",
     "spec": "negotiation §3.1: \"from MUST 发出方的 agent……未挂 agent 时为 null\"; §4: \"挂了 agent 的一方，由该 agent 当前的 8004 NFT owner 签\"",
     "question": "Must `from` equal the sender's agent in terms, and which one decides the signer?",
-    "choice": "The signer follows terms (the client side for every message this contractor receives). `from` must equal that side's agent in terms; if it does not, the message is treated as not received.",
+    "choice": "`from` must equal terms.clientAgent of the offer concerned (its own terms for an offer, the offer replied to for an accept, decline or notice); a mismatch is a format error, checked before the id. The offer or notice is then not received; an accept of our offer gets the not-received decline.",
     "alternatives": [
       "ignore `from` and use terms only",
       "use `from` to pick the signer"
     ],
     "couldDiffer": "possible",
-    "where": "seller/negotiation.py Negotiation.offer_problem, accept_problem, receive_decline"
+    "where": "seller/negotiation.py offer_problem, accept_problem, receive_decline, receive_registered",
+    "resolvedBy": "f7a2acf"
   },
   {
     "id": "number-and-case-strictness",
     "spec": "negotiation §3.1: \"uint256 类型的值……写成十进制整数字符串，不带前导零和正负号\"; \"地址……写成 0x 开头的小写十六进制串。接收方 MUST 按值比较，不区分大小写\"; SPEC §2.1: \"RavenportDeal 中被签名的字段 MUST 使用规范形式\"",
     "question": "What does a receiver do with a mixed-case address or agentRegistry, or a uint256 written as a JSON number or with a leading zero?",
-    "choice": "Integers in the wrong form are format errors (not received). Addresses of any case are read by value, and an agentRegistry with a mixed-case address is read and hashed in canonical lowercase form, so the digest is the canonical one whatever the sender wrote.",
+    "choice": "Integers in the wrong form are format errors. A message agentRegistry (from, terms.clientAgent, terms.contractorAgent) must be canonical: lowercase address, chainId without leading zeros, else format error. Other addresses, hashes and ids are read by value whatever their case. Registration files and listing documents keep the 8004 spelling and are converted before comparing (SPEC §2.1).",
     "alternatives": [
       "hash agentRegistry strings exactly as written",
       "reject any non-lowercase hex as a format error",
       "accept JSON numbers for uint256"
     ],
     "couldDiffer": "likely",
-    "where": "seller/codec.py p_uint_str, p_caip, p_hex; seller/eip712.py deal_digest"
+    "where": "seller/codec.py p_caip(canonical), p_agent, p_agent_loose, p_uint_str, p_hex",
+    "resolvedBy": "f7a2acf"
   },
   {
     "id": "official-nesp",
@@ -113,23 +117,23 @@
     "id": "order-to-deal-without-notice",
     "spec": "negotiation §5: \"卖方调用 bindContractor 和 acceptOrder 之前，MUST 确认订单对应一笔成交\"; §3.5: \"没收到这条消息时，卖方也可以从 OrderRegistered 事件中自行发现订单。\"",
     "question": "Nothing on chain names the deal. Which deal does an order found by check or scan answer when several deals of that client have identical terms?",
-    "choice": "With a registered notice, the deal its replyTo names (even if another deal would pass). Without one (negotiation §3.5, c162e25: \"有多笔尚未对应订单、且都与该订单相符的成交时……卖方把订单对应到其中最早成交的一笔\"), the earliest concluded deal of that client on the registered listing that this order already claims or no order claims, among those whose checks pass; if none passes, the first candidate, to report its reasons. A deal has an order once one is claimed for it (one-order-claim); an order refused against a deal does not use the deal up.",
+    "choice": "With a registered notice, the deal its replyTo names. Without one: the deal this order already claims; else, among this client's deals on the registered listing that no order has claimed and that match the order (no final check fails), the earliest by recorded deal time whose checks all pass (c162e25). If those matching deals do not all have the same taskHash, the order is left waiting with a `task:` reason until a notice names the deal (f7a2acf). A deal has an order once one is claimed for it; an order refused against a deal does not use it up.",
     "alternatives": [
       "the newest matching deal (this party's choice before c162e25)",
       "refuse when more than one deal matches",
       "require a registered notice"
     ],
     "couldDiffer": "likely",
-    "where": "seller/orders.py Orders.resolve, Orders.deals",
-    "resolvedBy": "c162e25"
+    "where": "seller/orders.py Orders.resolve, Orders._advance, Orders.deals",
+    "resolvedBy": "f7a2acf"
   },
   {
     "id": "notice-names-no-deal",
     "spec": "negotiation §3.5: \"replyTo MUST 已成交的报价\"; \"订单键为 (chainId, nesp, orderId)，其中 chainId 和 nesp 由所成交报价的 terms.nesp 拆出。\"",
     "question": "What if a registered notice's replyTo is not a deal of ours, and is txHash or `from` checked?",
-    "choice": "The notice is still recorded and its order checked, keyed on our configured chain and supported NESP, with the deal found as for an order without a notice. txHash and `from` are not used: registration(nesp, orderId) is read directly.",
+    "choice": "A notice naming a deal of ours must carry `from` = that deal's terms.clientAgent, else it is a format error and ignored (its order is not checked from it). A notice naming no deal of ours takes no id, nothing can be checked against it, but its order is still checked, keyed on our configured chain and supported NESP, with the deal found as for an order without a notice. txHash is not used: registration(nesp, orderId) is read directly.",
     "alternatives": [
-      "ignore the notice",
+      "ignore a notice that names no deal of ours",
       "verify that txHash emitted OrderRegistered for that order"
     ],
     "couldDiffer": "possible",
@@ -235,13 +239,14 @@
     "id": "decline-signer-without-offer",
     "spec": "negotiation §4: \"拒绝的是接受时，取该接受所回应的报价\"",
     "question": "Who signs the decline of an accept whose replyTo names no offer of ours?",
-    "choice": "Our agent's owner, with from = our agent, when this party has an agent; else our wallet with from null.",
+    "choice": "No decline is sent: an accept whose replyTo is not an offer this party sent gets no answer, and is not remembered, so a repeat gets no answer either. Every decline this party signs has its offer.",
     "alternatives": [
       "always the wallet",
       "do not answer such an accept"
     ],
     "couldDiffer": "possible",
-    "where": "seller/negotiation.py Negotiation.make_decline"
+    "where": "seller/negotiation.py receive_accept, my_offer, make_decline",
+    "resolvedBy": "f7a2acf"
   },
   {
     "id": "accept-without-response",
@@ -280,15 +285,16 @@
   },
   {
     "id": "overflow-recorded-zero-window",
-    "spec": "SPEC §6.3: \"时间窗取 NESP 订单中记录的值（传入 0 时为默认值）\"; negotiation §5: \"三个时间窗通过 SPEC §6.3 的溢出自检\"",
+    "spec": "SPEC §6.3 (f7a2acf): \"时间窗取 getOrder 读出的、NESP 订单中记录的值\"",
     "question": "After c162e25 the overflow self-check still speaks of a 0 passed at creation. Must the seller learn the NESP defaults to run it?",
-    "choice": "No. The self-check sums the windows getOrder records, as read. NESP records the default when 0 is passed, so a real order's record is never 0; and a recorded window that differs from the deal's (which are > 0) already fails the windows check, so no default is needed to reach a verdict.",
+    "choice": "The self-check sums the three windows getOrder returns, as read (SPEC §6.3: \"时间窗取 getOrder 读出的、NESP 订单中记录的值\"). No NESP default is looked up.",
     "alternatives": [
       "read the NESP defaults by ABI name and put them in place of a recorded 0",
       "refuse an order with a recorded 0 window as a check of its own"
     ],
     "couldDiffer": "unlikely",
-    "where": "seller/orders.py _windows, CHECKS overflow"
+    "where": "seller/orders.py _windows, CHECKS overflow",
+    "resolvedBy": "f7a2acf"
   },
   {
     "id": "zero-window-demand-bid",
@@ -318,14 +324,15 @@
     "id": "earliest-deal-clock",
     "spec": "negotiation §3.5 (c162e25): \"卖方把订单对应到其中最早成交的一笔\"",
     "question": "Earliest by which clock: when the offer was made, or when the deal was concluded? The messages carry no deal time.",
-    "choice": "When the deal was concluded on this party's clock: the time it sent the accept, or the time it received a valid accept for its own offer (dealAt in party.json; a record without dealAt falls back to the time the offer was stored). Ties keep storage order.",
+    "choice": "This party's own recorded deal time (negotiation §3.5: \"先后按卖方自己记录的成交时间\"): when it sent the accept, or received a valid accept for its own offer (dealAt; a record without dealAt falls back to the time the offer was stored). Ties keep storage order.",
     "alternatives": [
       "the offer's creation or receipt time",
       "the offer's expiresAt",
       "the buyer's view of the order of deals"
     ],
     "couldDiffer": "possible",
-    "where": "seller/negotiation.py (dealAt); seller/orders.py Orders.deals"
+    "where": "seller/negotiation.py (dealAt); seller/orders.py Orders.deals",
+    "resolvedBy": "f7a2acf"
   },
   {
     "id": "digest-of-zero-window-offer",
@@ -337,5 +344,41 @@
     ],
     "couldDiffer": "possible",
     "where": "seller/party.py Party.op_digest; seller/codec.py parse_message(zero_windows_ok)"
+  },
+  {
+    "id": "supersede-listing-identity",
+    "spec": "negotiation §2: \"同一发出方针对同一份挂单、发给同一个对方的新报价，取代它此前尚未被接受的报价。\"",
+    "question": "f7a2acf fixes who the sender and counterparty are, but not what 'the same listing' is. Does a new contentHash of the same URI count as the same listing?",
+    "choice": "Yes: a listing is (kind, uri). SPEC §4.2 makes the URI the listing's identity, and contentHash only pins one version of it.",
+    "alternatives": [
+      "(kind, uri, contentHash): a new version is a new listing",
+      "the listingDigest"
+    ],
+    "couldDiffer": "possible",
+    "where": "seller/negotiation.py Negotiation._keep_offer"
+  },
+  {
+    "id": "task-hash-differs",
+    "spec": "negotiation §3.5 (f7a2acf): \"这些成交的 taskHash 不全相同时，卖方 MUST NOT 自行对应，MUST 等到登记通知或用自然语言向买方确认。\"",
+    "question": "Which deals are compared, how is a missing taskHash compared, and does the seller wait or ask the buyer?",
+    "choice": "The deals compared are this client's deals on the registered listing that no order has claimed and on which no final check fails (an escrow shortfall still counts as matching). A missing taskHash counts as 32 zero bytes, as it is signed. The seller only waits: the order is recorded as waiting with a `task:` reason and is mapped when a registered notice names a deal. It does not ask in natural language.",
+    "alternatives": [
+      "ask the buyer in a TextPart which deal the order is for",
+      "compare only deals whose checks all pass",
+      "treat a missing taskHash as different from every present one"
+    ],
+    "couldDiffer": "possible",
+    "where": "seller/orders.py Orders.resolve"
+  },
+  {
+    "id": "terms-nesp-case",
+    "spec": "negotiation §3.1 (f7a2acf): \"agentRegistry 写成规范形式……不是规范形式时消息格式错误……terms.nesp 采用同样的形式\"; same section: \"接收方 MUST 按值比较，不区分大小写，包括……terms.nesp 与挂单 settlement.nesp 中的地址\"",
+    "question": "Is a terms.nesp with a mixed-case address a format error like a non-canonical agentRegistry?",
+    "choice": "No. terms.nesp is signed as (chainId, address), not as a string, and §3.1 names it among the values compared by value regardless of case, so its address may be any case. Its chainId must still have no leading zeros.",
+    "alternatives": [
+      "reject a non-lowercase terms.nesp as a format error"
+    ],
+    "couldDiffer": "possible",
+    "where": "seller/codec.py p_terms, p_caip"
   }
 ]

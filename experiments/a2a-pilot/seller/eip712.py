@@ -12,16 +12,17 @@ DEAL_TYPE = ("RavenportDeal(bytes32 offerId,uint8 listingKind,string listingUri,
              "address nesp,address tokenAddr,uint256 price,uint48 dueSec,uint48 revSec,uint48 disSec,address client,"
              "address contractor,string clientAgentRegistry,uint256 clientAgentId,string contractorAgentRegistry,"
              "uint256 contractorAgentId,bytes32 taskHash,uint64 expiresAt)")
-DECLINE_TYPE = "RavenportDecline(bytes32 replyTo)"
+DECLINE_TYPE = "RavenportDecline(bytes32 replyTo,uint8 replyType)"
+REPLY_TO_OFFER, REPLY_TO_ACCEPT = 0, 1
 
-DOMAIN_SEPARATOR = keccak(encode(["bytes32", "bytes32", "bytes32"],
+RAVENPORT_DOMAIN_HASH = keccak(encode(["bytes32", "bytes32", "bytes32"],
                                  [keccak(DOMAIN_TYPE.encode()), keccak(b"Ravenport"), keccak(b"1")]))
 SECP256K1_N = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
 HALF_N = 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0
 
 
 def _digest(struct_hash: bytes) -> bytes:
-    return keccak(b"\x19\x01" + DOMAIN_SEPARATOR + struct_hash)
+    return keccak(b"\x19\x01" + RAVENPORT_DOMAIN_HASH + struct_hash)
 
 
 def listing_digest(kind: int, agent: AgentRef, uri: str, content_hash: str) -> bytes:
@@ -49,8 +50,10 @@ def deal_digest(offer: Offer) -> bytes:
          unhex(offer.task_hash or ZERO32), offer.expires_at])))
 
 
-def decline_digest(reply_to: str) -> bytes:
-    return _digest(keccak(encode(["bytes32", "bytes32"], [keccak(DECLINE_TYPE.encode()), unhex(reply_to)])))
+def decline_digest(reply_to: str, reply_type: int) -> bytes:
+    """negotiation §4: replyType is not in the message; each side takes it from its own record of replyTo."""
+    return _digest(keccak(encode(["bytes32", "bytes32", "uint8"],
+                                 [keccak(DECLINE_TYPE.encode()), unhex(reply_to), reply_type])))
 
 
 def sign(digest: bytes, key: str) -> bytes:

@@ -57,7 +57,11 @@ def test_deal_digest_matches_eth_account():
 
 def test_decline_and_listing_digests_match_eth_account():
     rid = hx(os.urandom(32))
-    assert eip712.decline_digest(rid) == _eth_digest("RavenportDecline", eip712.DECLINE_TYPE, {"replyTo": unhex(rid)})
+    for reply_type in (eip712.REPLY_TO_OFFER, eip712.REPLY_TO_ACCEPT):
+        assert eip712.decline_digest(rid, reply_type) == _eth_digest(
+            "RavenportDecline", eip712.DECLINE_TYPE, {"replyTo": unhex(rid), "replyType": reply_type})
+    # f7a2acf: a decline signed for an accept does not verify as a decline of an offer with the same id
+    assert eip712.decline_digest(rid, eip712.REPLY_TO_OFFER) != eip712.decline_digest(rid, eip712.REPLY_TO_ACCEPT)
     agent, h = AgentRef(31337, "0x5fbdb2315678afecb367f032d93f642f64180aa3", 1), hx(os.urandom(32))
     want = _eth_digest("RavenportListing", eip712.LISTING_TYPE, {
         "kind": 0, "agentRegistry": agent.registry_str, "agentId": 1, "uri": "http://x/l.json", "contentHash": unhex(h)})

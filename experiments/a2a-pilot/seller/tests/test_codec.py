@@ -51,15 +51,18 @@ def with_(path: str, value):
     ("from", KeyError),                          # from is required (null when no agent)
     ("id", "0x" + "ab" * 31),                    # 32 bytes
     ("listing.kind", 2),
+    ("from", {"agentRegistry": REG.replace("0x5fbdb", "0x5FbDB"), "agentId": "0"}),  # agentRegistry only in canonical form (f7a2acf)
+    ("terms.contractorAgent", {"agentRegistry": REG.replace("0x5fbdb", "0x5FbDB"), "agentId": "1"}),
+    ("terms.clientAgent", {"agentRegistry": REG.replace(":31337:", ":031337:"), "agentId": "0"}),
 ])
 def test_malformed_offers_are_format_errors(path, value):
     with pytest.raises(FormatError):
         parse_message(with_(path, value))
 
 
-def test_addresses_compare_by_value_and_hash_canonically():
-    mixed = with_("terms.contractorAgent", {"agentRegistry": REG.replace("0x5fbdb", "0x5FbDB"), "agentId": "1"})
-    mixed["terms"]["client"] = "0x90F79bf6EB2c4f870365E785982E1f101E93b906"
+def test_addresses_compare_by_value():
+    mixed = with_("terms.client", "0x90F79bf6EB2c4f870365E785982E1f101E93b906")
+    mixed["terms"]["nesp"] = mixed["terms"]["nesp"].replace("0xe7f17", "0xE7F17")
     assert deal_digest(parse_message(mixed)) == deal_digest(parse_message(OFFER))
 
 

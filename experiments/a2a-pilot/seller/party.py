@@ -7,8 +7,8 @@ import traceback
 
 from . import a2a
 from .chain import Chain
-from .codec import AgentRef, FormatError, p_agent, p_hex, p_uint_str, parse_message
-from .eip712 import address_of, deal_digest, decline_digest
+from .codec import AgentRef, FormatError, p_agent_loose, p_hex, p_uint_str, parse_message
+from .eip712 import REPLY_TO_ACCEPT, REPLY_TO_OFFER, address_of, deal_digest, decline_digest
 from .negotiation import Me, Negotiation, Policy
 from .orders import Orders
 from .publish import A2A_PATH, seller_listings, site
@@ -107,7 +107,11 @@ class Party:
             o = {"type": "ravenport.offer", "from": None, "dealSig": "0x", **a["offer"]}
             return {"digest": "0x" + deal_digest(parse_message(o, zero_windows_ok=True)).hex()}
         if "decline" in a:
-            return {"digest": "0x" + decline_digest(p_hex(a["decline"].get("replyTo"), 32, "replyTo")).hex()}
+            reply_type = a.get("replyType")
+            if reply_type not in (REPLY_TO_OFFER, REPLY_TO_ACCEPT) or type(reply_type) is not int:
+                raise ValueError("replyType is 0 (the decline is of an offer) or 1 (of an accept)")
+            reply_to = p_hex(a["decline"].get("replyTo"), 32, "replyTo")
+            return {"digest": "0x" + decline_digest(reply_to, reply_type).hex()}
         raise ValueError("give offer or decline")
 
     def op_resume(self, _a: dict) -> dict:
@@ -131,9 +135,7 @@ class Party:
         return {"policy": vars(self.policy)}
 
     def op_bid(self, a: dict) -> dict:
-        agent = p_agent(a.get("agent"), "agent")
-        if agent is None:
-            raise ValueError("agent is required")
+        agent = p_agent_loose(a.get("agent"), "agent")  # a control body, not a signed message: any spelling
         with_agent = bool(a.get("withAgent", True)) and self.me.agent is not None
         return self.neg.bid(agent, p_uint_str(str(a.get("price")), "price"), int(a.get("expiresIn", 60)), with_agent)
 

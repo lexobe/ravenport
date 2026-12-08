@@ -103,9 +103,13 @@ class AgentRef:
         return f"{self.registry}:{self.agent_id}"
 
 
-def p_caip(v, what: str) -> tuple[int, str]:
+def p_caip(v, what: str, canonical: bool = False) -> tuple[int, str]:
+    """eip155:{chainId}:{address}. `canonical` (SPEC §2.1) also requires the address in lowercase: a message's
+    agentRegistry is signed as a string, so any other spelling is a format error (negotiation §3.1)."""
     if not isinstance(v, str) or not (m := _CAIP.fullmatch(v)):
         raise FormatError(f"{what}: expected eip155:{{chainId}}:{{address}}, got {v!r}")
+    if canonical and m.group(2) != m.group(2).lower():
+        raise FormatError(f"{what}: not in canonical form (SPEC §2.1: lowercase address), got {v!r}")
     return int(m.group(1)), m.group(2).lower()
 
 
@@ -115,7 +119,7 @@ def p_agent(v, what: str) -> AgentRef | None:
         return None
     if not isinstance(v, dict):
         raise FormatError(f"{what}: expected an object or null")
-    chain_id, registry = p_caip(v.get("agentRegistry"), f"{what}.agentRegistry")
+    chain_id, registry = p_caip(v.get("agentRegistry"), f"{what}.agentRegistry", canonical=True)
     return AgentRef(chain_id, registry, p_uint_str(v.get("agentId"), f"{what}.agentId"))
 
 

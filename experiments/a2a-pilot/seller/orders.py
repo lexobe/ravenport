@@ -14,7 +14,7 @@ from dataclasses import dataclass
 import transport
 
 from .chain import STATES, Bound, NespOrder, Registration
-from .codec import UINT48_MAX, ZERO_ADDR, Offer
+from .codec import UINT48_MAX, ZERO32, ZERO_ADDR, Offer
 from .negotiation import Negotiation
 from .store import order_key
 
@@ -143,21 +143,30 @@ class Orders:
                     out.append(Deal(rid, o, rec.get("orderKey")))
         return sorted(out, key=lambda d: self.store.msgs[d.offer_id].get("dealAt") or self.store.msgs[d.offer_id]["t"])
 
-    def resolve(self, rec: dict, f: Facts) -> Deal | None:
-        """The deal an order answers: the one its registered notice named; else (negotiation §3.5) the earliest
-        concluded of this client's deals on the registered listing that has no order yet and whose checks pass,
-        or, if none passes, the first candidate, to report why."""
+    def resolve(self, rec: dict, f: Facts) -> tuple[Deal | None, str | None]:
+        """(the deal an order answers, None), or (None, why to wait for the registered notice).
+
+        The deal its registered notice named; else the deal this order already claimed; else (negotiation §3.5)
+        among this client's deals on the registered listing that have no order yet and match the order (no final
+        check fails), the earliest concluded whose checks all pass. If those deals differ in taskHash the seller
+        must not choose. With no match, the first candidate is returned, to report why it fails."""
         deals = self.deals()
         named = [d for d in deals if d.offer_id == rec.get("noticeOfferId")]
         if named:
-            return named[0]
+            return named[0], None
         cands = [d for d in deals if d.offer.terms.client == f.order.client
                  and (not f.reg.registered or d.offer.listing.digest() == f.reg.listing_digest)]
-        cands.sort(key=lambda d: (d.claimed_by not in (None, f.key), d.claimed_by != f.key))
-        for d in cands:
+        if mine := [d for d in cands if d.claimed_by == f.key]:
+            return mine[0], None
+        free = [d for d in cands if d.claimed_by is None]
+        matching = [d for d in free if evaluate(f, d)[0] != "refused"]
+        if len({d.offer.task_hash or ZERO32 for d in matching}) > 1:
+            return None, (f"task: {len(matching)} deals of mine match order {f.order_id} but their taskHash differ; "
+                          "waiting for the registered notice (negotiation §3.5)")
+        for d in matching:
             if evaluate(f, d)[0] == "go":
-                return d
-        return cands[0] if cands else None
+                return d, None
+        return next(iter(matching + free + cands), None), None
 
     # ---------- the CLI ----------
 
@@ -210,8 +219,10 @@ class Orders:
                 self._set(key, status="accepted", reasons=[])
                 self.store.log("order-accepted", None, f"{key}: found accepted on NESP")
             return self._result(rec)
-        deal = self.resolve(rec, f)
-        if deal is None:
+        deal, wait = self.resolve(rec, f)
+        if wait is not None:
+            verdict, reasons = "waiting", [wait]
+        elif deal is None:
             reasons = [f"deal: no deal of mine matches order {f.order_id} (client {f.order.client}, "
                        f"registered listingDigest {f.reg.listing_digest})"]
             verdict = "refused"

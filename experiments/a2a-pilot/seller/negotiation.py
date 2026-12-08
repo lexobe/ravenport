@@ -7,6 +7,7 @@ sends speaks for the contractor side. That fixes who must have signed what:
   received decline    sig by the client's signer of the offer it declines, or of the offer this party's
                       accept answered;
   anything we sign    by the contractor's signer: the agent owner when terms.contractorAgent is set, else the wallet.
+So `from` of every message received MUST be terms.clientAgent of the offer concerned (negotiation §3.1).
 """
 
 import os
@@ -20,7 +21,7 @@ from . import a2a, discovery
 from .chain import Chain
 from .codec import (KIND_DEMAND, Accept, AgentRef, Decline, FormatError, Offer, Registered, Terms, hx, message_id,
                     parse_message)
-from .eip712 import deal_digest, decline_digest, sign
+from .eip712 import REPLY_TO_ACCEPT, REPLY_TO_OFFER, deal_digest, decline_digest, sign
 from .publish import MyListing
 from .store import Store, order_key
 
@@ -55,10 +56,6 @@ def new_id() -> str:
     return hx(os.urandom(32))
 
 
-def party_id(agent: AgentRef | None, wallet: str) -> str:
-    return f"{agent.registry_str}/{agent.agent_id}" if agent else wallet
-
-
 class Negotiation:
     def __init__(self, store: Store, chain: Chain, me: Me, listings: dict[str, MyListing], policy: Policy,
                  supported_nesp: str):
@@ -88,17 +85,15 @@ class Negotiation:
 
     def _keep_offer(self, o: Offer, sent_by_me: bool, endpoint: str | None, context_id: str | None) -> dict:
         """Store an offer and supersede the same sender's earlier unaccepted offers on the same listing to the
-        same counterparty (negotiation §2)."""
-        t = o.terms
-        client, contractor = party_id(t.client_agent, t.client), party_id(t.contractor_agent, t.contractor)
+        same counterparty (negotiation §2). Both sides are the terms wallets, whether or not an agent is named."""
+        wallets = (o.terms.client, o.terms.contractor)
         with self.store.lock:
             for rid, rec in self.store.msgs.items():
                 if rec["type"] != "ravenport.offer" or rec["sentByMe"] != sent_by_me or rec["status"] != "valid":
                     continue
                 old = self.offer(rec)
                 if (old.listing.kind, old.listing.uri) == (o.listing.kind, o.listing.uri) and \
-                        party_id(old.terms.client_agent, old.terms.client) == client and \
-                        party_id(old.terms.contractor_agent, old.terms.contractor) == contractor:
+                        (old.terms.client, old.terms.contractor) == wallets:
                     rec["status"] = "superseded"
                     self.store.log("offer-superseded", rid, f"by {o.id}")
             return self._keep(o.json(), sent_by_me, status="valid", endpoint=endpoint, contextId=context_id,
@@ -113,11 +108,12 @@ class Negotiation:
         return Accept(new_id(), o.id, o.terms.contractor_agent,
                       sign(deal_digest(o), self.me.key_for(o.terms.contractor_agent)))
 
-    def make_decline(self, reply_to: str, o: Offer | None, reason: str | None) -> Decline:
-        """negotiation §4: the decliner signs as it would sign the deal of the offer concerned. With no offer
-        known (an accept naming nothing of ours), sign for the agent if this party has one, else the wallet."""
-        agent = o.terms.contractor_agent if o else self.me.agent
-        return Decline(new_id(), reply_to, agent, sign(decline_digest(reply_to), self.me.key_for(agent)), reason)
+    def make_decline(self, reply_to: str, reply_type: int, o: Offer, reason: str | None) -> Decline:
+        """negotiation §4: the decliner signs as it would sign the deal of the offer concerned, over replyTo and
+        the type of the message declined (REPLY_TO_OFFER or REPLY_TO_ACCEPT)."""
+        agent = o.terms.contractor_agent
+        return Decline(new_id(), reply_to, agent, sign(decline_digest(reply_to, reply_type), self.me.key_for(agent)),
+                       reason)
 
     def _client_signature_ok(self, o: Offer, digest: bytes, sig: bytes) -> str | None:
         if o.terms.nesp.chain_id != self.chain.chain_id:
@@ -130,11 +126,11 @@ class Negotiation:
     # ---------- receiving (negotiation §5) ----------
 
     def offer_problem(self, o: Offer) -> str | None:
-        """Why a received offer is treated as not received, or None."""
-        if o.id in self.store.msgs:
-            return "id already received or sent"
+        """Why a received offer is treated as not received, or None. Checks run in the order of negotiation §5."""
         if o.sender != o.terms.client_agent:
-            return "from is not the client agent named in terms"
+            return "format: from is not terms.clientAgent (negotiation §3.1)"
+        if o.id in self.store.msgs:
+            return "id already sent, or taken by a message that passed the checks"
         if (why := self._client_signature_ok(o, deal_digest(o), o.deal_sig)) is not None:
             return f"dealSig: {why}"
         if now() > o.expires_at:
@@ -197,49 +193,60 @@ class Negotiation:
             self.store.log("counter-sent", c.id, f"replyTo {o.id} price {c.terms.price} expiresAt {c.expires_at}")
             return c.json()
         if decision == "decline":
-            d = self.make_decline(o.id, o, why)
+            d = self.make_decline(o.id, REPLY_TO_OFFER, o, why)
             with self.store.lock:
                 rec["status"] = "declined"
                 self._keep(d.json(), True)
             return d.json()
         return None
 
-    def accept_problem(self, a: Accept) -> tuple[str | None, Offer | None]:
-        rec = self.store.msgs.get(a.reply_to)
-        if rec is None or rec["type"] != "ravenport.offer" or not rec["sentByMe"]:
-            return "replyTo is not an offer this party sent", None
-        o = self.offer(rec)
+    def my_offer(self, reply_to) -> Offer | None:
+        """The offer this party sent with that id (compared by value), or None."""
+        rec = self.store.msgs.get(reply_to.lower()) if isinstance(reply_to, str) else None
+        return self.offer(rec) if rec and rec["type"] == "ravenport.offer" and rec["sentByMe"] else None
+
+    def accept_problem(self, a: Accept, o: Offer) -> str | None:
+        """Why an accept of our offer `o` is treated as not received, or None."""
         if a.sender != o.terms.client_agent:
-            return "from is not the client agent of the offer", o
+            return "format: from is not terms.clientAgent of the offer accepted (negotiation §3.1)"
+        if a.id in self.store.msgs:
+            return "id already sent, or taken by a message that passed the checks"
         if (why := self._client_signature_ok(o, deal_digest(o), a.deal_sig)) is not None:
-            return f"dealSig: {why}", o
-        if (state := self.offer_state(rec)) != "valid":
-            return f"the offer is {state}", o
-        return None, o
+            return f"dealSig: {why}"
+        if (state := self.offer_state(self.store.msgs[o.id])) != "valid":
+            return f"the offer is {state}"
+        return None
 
     def receive_accept(self, raw: dict) -> tuple[bool | None, dict | None, str]:
         """The offerer's side of an accept: (deal?, decline to send back or None, note). deal is None when the
-        accept is not answered at all (no id, or an id used by another message)."""
+        accept is not answered at all (negotiation §5: no usable id, an id taken by another message, or a replyTo
+        that is not an offer we sent)."""
         mid = message_id(raw)
         if mid is None:
             self.store.log("accept-not-received", None, "no usable id; cannot be answered")
             return None, None, "accept without a usable id"
         prior = self.store.msgs.get(mid)
+        if prior is not None and prior["type"] == "ravenport.accept" and not prior["sentByMe"]:
+            self.store.log("accept-repeated", mid, "answered from the first conclusion: deal")
+            return True, None, "repeated accept: deal stands"
+        if (first := self.store.rejected.get(mid)) is not None:
+            self.store.log("accept-repeated", mid, "answered from the first conclusion: declined")
+            return False, self.store.msgs[first["declineId"]]["msg"], "repeated accept: declined again"
         if prior is not None:
-            if prior["type"] == "ravenport.accept" and not prior["sentByMe"]:
-                self.store.log("accept-repeated", mid, f"answered from the first conclusion: {prior['verdict']}")
-                if prior["verdict"] == "deal":
-                    return True, None, "repeated accept: deal stands"
-                return False, self.store.msgs[prior["declineId"]]["msg"], "repeated accept: declined again"
-            self.store.log("accept-not-received", mid, f"id already used by a {prior['type']}; no decline (negotiation §5)")
-            return None, None, "accept id used by another message"
+            self.store.log("accept-not-received", mid, f"id taken by a {prior['type']}; no decline (negotiation §5)")
+            return None, None, "accept id taken by another message"
+        o = self.my_offer(raw.get("replyTo"))
+        if o is None:
+            self.store.log("accept-not-received", mid,
+                           "replyTo is not an offer this party sent; no decline (negotiation §5)")
+            return None, None, "accept of no offer of ours"
         try:
             a = parse_message(raw)
             if not isinstance(a, Accept):
                 raise FormatError("not an accept")
-            why, o = self.accept_problem(a)
+            why = self.accept_problem(a, o)
         except FormatError as e:
-            why, o = f"format: {e}", None
+            why = f"format: {e}"
         if why is None:
             with self.store.lock:
                 rec = self.store.msgs[a.reply_to]
@@ -247,13 +254,11 @@ class Negotiation:
                 self._keep(raw, False, verdict="deal")
             self.store.log("deal", a.reply_to, f"accept {a.id}")
             return True, None, ""
-        if o is None:
-            rec = self.store.msgs.get(raw.get("replyTo") if isinstance(raw.get("replyTo"), str) else "")
-            o = self.offer(rec) if rec and rec["type"] == "ravenport.offer" else None
-        d = self.make_decline(mid, o, f"accept not received: {why}")
+        d = self.make_decline(mid, REPLY_TO_ACCEPT, o, f"accept not received: {why}")
         with self.store.lock:
             self._keep(d.json(), True)
-            self._keep(raw, False, verdict="rejected", declineId=d.id)
+            self.store.rejected[mid] = {"msg": raw, "t": time.time(), "declineId": d.id}
+            self.store.save()
         self.store.log("accept-not-received", mid, why)
         return False, d.json(), why
 
@@ -267,23 +272,27 @@ class Negotiation:
         except FormatError as e:
             self.store.log("decline-ignored", message_id(raw), f"format: {e}")
             return f"decline ignored: {e}"
-        if d.id in self.store.msgs:
-            self.store.log("decline-ignored", d.id, "id already received or sent")
-            return "decline ignored: repeated id"
         target = self.store.msgs.get(d.reply_to)
         if target is None or not target["sentByMe"] or target["type"] not in ("ravenport.offer", "ravenport.accept"):
             self.store.log("decline-ignored", d.id, "replyTo is not an offer or accept this party sent")
             return "decline ignored: unknown replyTo"
-        offer_rec = target if target["type"] == "ravenport.offer" else self.store.msgs.get(target["msg"]["replyTo"])
+        is_offer = target["type"] == "ravenport.offer"
+        offer_rec = target if is_offer else self.store.msgs.get(target["msg"]["replyTo"])
         o = self.offer(offer_rec)
-        why = "from is not the client agent" if d.sender != o.terms.client_agent else \
-            self._client_signature_ok(o, decline_digest(d.reply_to), d.sig)
+        if d.sender != o.terms.client_agent:
+            why = "format: from is not terms.clientAgent of the offer concerned (negotiation §3.1)"
+        elif d.id in self.store.msgs:
+            why = "id already sent, or taken by a message that passed the checks"
+        else:
+            sig_problem = self._client_signature_ok(
+                o, decline_digest(d.reply_to, REPLY_TO_OFFER if is_offer else REPLY_TO_ACCEPT), d.sig)
+            why = sig_problem and f"sig: {sig_problem}"
         if why is not None:
-            self.store.log("decline-ignored", d.id, f"sig: {why}")
+            self.store.log("decline-ignored", d.id, why)
             return f"decline ignored: {why}"
         with self.store.lock:
             self._keep(raw, False)
-            if target["type"] == "ravenport.offer":
+            if is_offer:
                 if self.offer_state(target) == "valid":
                     target["status"] = "declined"
                     note = f"offer {d.reply_to} declined"
@@ -307,16 +316,21 @@ class Negotiation:
         except FormatError as e:
             self.store.log("registered-ignored", message_id(raw), f"format: {e}")
             return None
-        if r.id in self.store.msgs:
-            self.store.log("registered-ignored", r.id, "id already received or sent")
-            return None
         deal = self.store.msgs.get(r.reply_to)
         is_deal = bool(deal and deal["type"] == "ravenport.offer" and deal["status"] == "deal")
-        nesp = self.offer(deal).terms.nesp if is_deal else None
+        deal_offer = self.offer(deal) if is_deal else None
+        if deal_offer is not None and r.sender != deal_offer.terms.client_agent:
+            self.store.log("registered-ignored", r.id, "format: from is not terms.clientAgent of the deal (negotiation §3.1)")
+            return None
+        if r.id in self.store.msgs:
+            self.store.log("registered-ignored", r.id, "id already sent, or taken by a message that passed the checks")
+            return None
+        nesp = deal_offer.terms.nesp if deal_offer else None
         key = order_key(nesp.chain_id if nesp else self.chain.chain_id, nesp.address if nesp else self.supported_nesp,
                         r.order_id)
         with self.store.lock:
-            self._keep(raw, False)
+            if is_deal:  # a notice naming no deal of ours passed no check that could tie it to anyone: no id taken
+                self._keep(raw, False)
             rec = self.store.orders.setdefault(key, {"chainId": int(key.split(":")[0]), "nesp": key.split(":")[1],
                                                      "orderId": str(r.order_id), "offerId": None, "status": "new",
                                                      "reasons": [], "binding": None})
@@ -477,7 +491,7 @@ class Negotiation:
         url = self.endpoint_of(rec)
         if url is None:
             raise ValueError("the offerer has no endpoint to send the decline to")
-        d = self.make_decline(offer_id, self.offer(rec), reason)
+        d = self.make_decline(offer_id, REPLY_TO_OFFER, self.offer(rec), reason)
         with self.store.lock:
             self._keep(d.json(), True)
             if rec["status"] == "valid":

@@ -4,12 +4,13 @@ Tests run in file order and share one chain; each builds its own deal, so they d
 orders. The seller and bidder run as real processes; the buyer is seller/standin.py.
 """
 
+import os
 import time
 
 import pytest
 
 from seller.codec import AgentRef, hx, parse_message
-from seller.eip712 import deal_digest, decline_digest
+from seller.eip712 import REPLY_TO_ACCEPT, REPLY_TO_OFFER, deal_digest, decline_digest
 
 ETH_PRICE = 10**15
 
@@ -44,7 +45,9 @@ def test_01_service_eth_with_agent(env, seller, buyer, ctx):
     assert offer["state"] == "deal" and offer["sentByMe"] is False
     want = hx(deal_digest(parse_message(buyer.offers[oid_offer]["offer"].json())))
     assert seller.ctl("digest", {"offer": buyer.offers[oid_offer]["offer"].json()})["digest"] == want
-    assert seller.ctl("digest", {"decline": {"replyTo": oid_offer}})["digest"] == hx(decline_digest(oid_offer))
+    for t in (REPLY_TO_OFFER, REPLY_TO_ACCEPT):
+        got = seller.ctl("digest", {"decline": {"replyTo": oid_offer}, "replyType": t})["digest"]
+        assert got == hx(decline_digest(oid_offer, t))
 
 
 def test_02_service_erc20_without_agent(env, seller, buyer, ctx):
@@ -109,7 +112,7 @@ def test_06_declines(seller, buyer, ctx):
     r = buyer.offer(ctx["agent"], ctx["svc"]("svc-eth"), ETH_PRICE // 2)
     d = r["reply"]
     assert d["type"] == "ravenport.decline" and d["replyTo"] == r["offer"]["id"]
-    assert buyer.chain.signature_valid(owner, decline_digest(d["replyTo"]), bytes.fromhex(d["sig"][2:]))
+    assert buyer.chain.signature_valid(owner, decline_digest(d["replyTo"], REPLY_TO_OFFER), bytes.fromhex(d["sig"][2:]))
 
     seller.ctl("policy", {"counterExpiresIn": 2})
     r = buyer.offer(ctx["agent"], ctx["svc"]("svc-eth"), ETH_PRICE // 2)
@@ -127,6 +130,7 @@ def test_06_declines(seller, buyer, ctx):
 
     r = buyer.offer(ctx["agent"], ctx["svc"]("svc-eth"), ETH_PRICE // 2)
     buyer.decline(r["reply"]["id"], ctx["endpoint"], bad_sig=True)
+    buyer.decline(r["reply"]["id"], ctx["endpoint"], reply_type=REPLY_TO_ACCEPT)  # signed as declining an accept
     assert {x["id"]: x["state"] for x in seller.ctl("state")["offers"]}[r["reply"]["id"]] == "valid"
     a = buyer.accept(r["reply"]["id"], ctx["endpoint"])
     assert a["deal"] and a["reply"] is None
@@ -144,6 +148,28 @@ def test_07_replays(seller, buyer, ctx):
     offer_id = ctx["deal_accept"]["accept"]["replyTo"]
     fake = {**ctx["deal_accept"]["accept"], "id": offer_id}                   # accept carrying an offer's id
     assert buyer.post(url, [fake])[1] == []
+    stray = {**ctx["deal_accept"]["accept"], "id": hx(os.urandom(32)), "replyTo": hx(os.urandom(32))}
+    assert buyer.post(url, [stray])[1] == []                                  # accept of no offer of ours: no decline
+
+
+def test_07b_failed_message_takes_no_id(seller, buyer, ctx):
+    """f7a2acf: a copy that fails the checks first does not block the real offer; a wrong `from` is a format error."""
+    r = buyer.offer(ctx["agent"], ctx["svc"]("svc-eth"), ETH_PRICE, send=False)
+    forged = {**r["offer"], "from": None}
+    assert buyer.post(r["endpoint"], [forged])[1] == []
+    log = [e for e in seller.ctl("state")["log"] if e["id"] == r["offer"]["id"]]
+    assert log[-1]["event"] == "offer-not-received" and log[-1]["detail"].startswith("format: from"), log
+    replies = buyer.post(r["endpoint"], body=r["envelope"])[1]
+    assert [m["type"] for m in replies] == ["ravenport.accept"], replies
+
+
+def test_07c_supersede_by_wallets(seller, buyer, ctx):
+    """f7a2acf: the buyer with and without its agent is one counterparty, so the second counter replaces the first."""
+    first = buyer.offer(ctx["agent"], ctx["svc"]("svc-eth"), ETH_PRICE // 2)
+    second = buyer.offer(ctx["agent"], ctx["svc"]("svc-eth"), ETH_PRICE // 2, with_agent=False)
+    states = {x["id"]: x["state"] for x in seller.ctl("state")["offers"]}
+    assert states[first["reply"]["id"]] == "expired" and states[second["reply"]["id"]] == "valid"
+    assert states[first["offer"]["id"]] == "expired"                          # the buyer's own earlier offer too
 
 
 def test_08_escrow_top_ups(env, seller, buyer, ctx):
@@ -174,6 +200,23 @@ def test_08b_order_without_notice_maps_to_earliest_deal(seller, buyer, ctx):
     oid = buyer.place(first, ctx["endpoint"], notify=False)
     c = seller.ctl("check", {"orderId": str(oid)})
     assert c["accepted"] and c["offerId"] == second, c
+
+
+def test_08c_different_task_hashes_wait_for_the_notice(seller, buyer, ctx):
+    """negotiation §3.5 (f7a2acf): matching deals whose taskHash differ are not mapped by the seller."""
+    price = ETH_PRICE + 4
+    first, second = (deal_at_price(buyer, ctx, price=price, with_agent=False, task_hash=hx(os.urandom(32)))
+                     for _ in range(2))
+    oid = buyer.place(second, ctx["endpoint"], notify=False)
+    c = seller.ctl("check", {"orderId": str(oid)})
+    assert not c["accepted"] and c["reasons"][0].startswith("task:"), c
+    assert seller.order(oid)["status"] == "waiting"
+    buyer.notify(second, oid, ctx["endpoint"])
+    o = seller.wait_order(oid, statuses=("accepted", "refused"))
+    assert o["status"] == "accepted" and o["offerId"] == second, o
+    oid = buyer.place(first, ctx["endpoint"], notify=False)                   # now the only free deal
+    c = seller.ctl("check", {"orderId": str(oid)})
+    assert c["accepted"] and c["offerId"] == first, c
 
 
 def test_09_two_orders_for_one_deal(seller, buyer, ctx):
