@@ -23,5 +23,12 @@ jobs:
       - name: forge build
         run: forge build --sizes
 
+      - name: storage layout matches the snapshot
+        shell: bash
+        run: |
+          forge inspect Ravenport storageLayout --json | jq -S 'del(.storage[].astId)' \
+            | diff -u test/snapshots/Ravenport.storageLayout.json - \
+            || { echo "::error::Ravenport storage layout changed (spec-contract §1). If the change keeps every existing slot, regenerate test/snapshots/Ravenport.storageLayout.json with the command above."; exit 1; }
+
       - name: forge test
         run: forge test -vvv

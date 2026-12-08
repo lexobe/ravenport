@@ -50,8 +50,17 @@ contract MockNESP {
     uint256 public pullShortfall;
     mapping(uint256 => Order) internal _orders;
 
+    address public hookTarget;
+    bytes public hookData;
+
     function setPullShortfall(uint256 shortfall) external {
         pullShortfall = shortfall;
+    }
+
+    /// Calls `target` with `data` on entry to `createAndDepositFor`, after any ETH sent with it has arrived.
+    function setHook(address target, bytes calldata data) external {
+        hookTarget = target;
+        hookData = data;
     }
 
     function getOrder(uint256 orderId) external view returns (Order memory) {
@@ -83,6 +92,10 @@ contract MockNESP {
         uint16 feeBps,
         uint256 amount
     ) external payable returns (uint256 orderId) {
+        if (hookTarget != address(0)) {
+            (bool ok,) = hookTarget.call(hookData);
+            require(ok, "hook failed");
+        }
         orderId = _createOrder(client, tokenAddr, contractor, dueSec, revSec, disSec, feeRecipient, feeBps);
         emit OrderCreatedFor(orderId, msg.sender);
         _depositEscrow(orderId, amount);

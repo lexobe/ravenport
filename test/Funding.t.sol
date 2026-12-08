@@ -5,6 +5,28 @@ import { ReentrancyGuardTransient } from "@openzeppelin/contracts/utils/Reentran
 import { RavenportTestBase, Ravenport } from "./RavenportTestBase.sol";
 import { MockERC20, FeeOnTransferERC20, ReentrantERC20 } from "./mocks/MockERC20.sol";
 
+/// Reads two agents' usedNonce entries at the moment a token or NESP hook calls `record`.
+contract NonceProbe {
+    Ravenport internal immutable ravenport;
+    bool public clientNonceUsed;
+    bool public contractorNonceUsed;
+
+    constructor(Ravenport ravenport_) {
+        ravenport = ravenport_;
+    }
+
+    function record(
+        address registry,
+        uint256 clientAgentId,
+        bytes32 clientNonce,
+        uint256 contractorAgentId,
+        bytes32 contractorNonce
+    ) external {
+        clientNonceUsed = ravenport.usedNonce(registry, clientAgentId, clientNonce);
+        contractorNonceUsed = ravenport.usedNonce(registry, contractorAgentId, contractorNonce);
+    }
+}
+
 contract FundingTest is RavenportTestBase {
     Ravenport.ListingRef internal service;
 
@@ -125,15 +147,40 @@ contract FundingTest is RavenportTestBase {
 
     // spec-contract §1: nonce before funds, reentrancy lock
 
-    function test_NonceIsUsedBeforeTokensMove() public {
-        ReentrantERC20 observer = new ReentrantERC20();
-        observer.setHook(
-            address(ravenport), abi.encodeCall(Ravenport.usedNonce, (address(registry), SELLER_AGENT, "seller-nonce"))
+    function _probeBothNonces() internal returns (NonceProbe probe, bytes memory record) {
+        probe = new NonceProbe(ravenport);
+        record = abi.encodeCall(
+            NonceProbe.record, (address(registry), BUYER_AGENT, "buyer-nonce", SELLER_AGENT, "seller-nonce")
         );
-        _fundBuyer(observer, 100);
-        _placeFunded(_order(address(observer)), 100, 0);
+    }
 
-        assertTrue(abi.decode(observer.lastHookResult(), (bool)));
+    function _placeWithBothAgents(Ravenport.OrderParams memory order, uint256 amount, uint256 value) internal {
+        Ravenport.AgentSlot memory clientSlot = _buyerSlot(order, service);
+        Ravenport.AgentSlot memory contractorSlot = _sellerSlot(order, service);
+        vm.deal(buyer, value);
+        vm.prank(buyer);
+        ravenport.placeOrder{ value: value }(order, clientSlot, contractorSlot, service, amount);
+    }
+
+    function test_NonceIsUsedBeforeTokensMove() public {
+        (NonceProbe probe, bytes memory record) = _probeBothNonces();
+        ReentrantERC20 observer = new ReentrantERC20();
+        observer.setHook(address(probe), record);
+        _fundBuyer(observer, 100);
+        _placeWithBothAgents(_order(address(observer)), 100, 0);
+
+        assertTrue(probe.clientNonceUsed(), "client nonce unused when tokens moved");
+        assertTrue(probe.contractorNonceUsed(), "contractor nonce unused when tokens moved");
+    }
+
+    function test_NonceIsUsedBeforeEthMoves() public {
+        (NonceProbe probe, bytes memory record) = _probeBothNonces();
+        nesp.setHook(address(probe), record);
+        _placeWithBothAgents(_order(address(0)), 1 ether, 1 ether);
+
+        assertEq(address(nesp).balance, 1 ether);
+        assertTrue(probe.clientNonceUsed(), "client nonce unused when ETH moved");
+        assertTrue(probe.contractorNonceUsed(), "contractor nonce unused when ETH moved");
     }
 
     function test_RevertWhen_TokenReentersPlaceOrder() public {
