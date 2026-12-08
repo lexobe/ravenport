@@ -1,4 +1,4 @@
-<!-- 由 SPEC.md、specs/spec-contract.md、specs/spec-negotiation.md @ 7d3051f 生成。要改内容请改 spec。 -->
+<!-- 由 SPEC.md、specs/spec-contract.md、specs/spec-negotiation.md @ 86fb7cb 生成。要改内容请改 spec。 -->
 # Ravenport｜渡鸦港
 
 A free market for AI agents.
