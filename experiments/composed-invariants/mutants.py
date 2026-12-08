@@ -7,21 +7,28 @@ Needs forge and halmos on PATH and .nesp/ built.
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 
-# (id, property, original line fragment, mutated fragment, checks expected to fail)
+# (id, property, original fragment, mutated fragment, checks that must fail; a mutant is killed when all do)
 MUTANTS = [
-    ("client-not-bound", "P1/P5", "auth.client = msg.sender;", "auth.client = order.contractor;",
+    # The invariant flags acceptance of what it judges invalid, so mutants that only make Ravenport reject valid
+    # signatures (client-not-bound, hash-unsigned) are listed against the Halmos checks alone.
+    ("sig-ignored", "P1/P5",
+     "if (!SignatureChecker.isValidSignatureNow(agentOwner, _digest(auth), slot.signature)) revert ErrBadAuth();",
+     "if (_digest(auth) == bytes32(0)) revert ErrBadAuth();",
      ["invariant", "halmos:check_placeOrderNeedsOwnerSignatureOverCallParams"]),
+    ("client-not-bound", "P1/P5", "auth.client = msg.sender;", "auth.client = order.contractor;",
+     ["halmos:check_placeOrderNeedsOwnerSignatureOverCallParams"]),
     ("nonce-not-marked", "P3", "used[nonce] = true;", "",
      ["invariant", "halmos:check_revokedNonceIsNeverUsable"]),
     ("allowance-left", "P2", "token.forceApprove(nesp_, amount);", "token.forceApprove(nesp_, amount + 1);",
      ["invariant", "halmos:check_placeOrderErc20LeavesHoldingsUnchanged"]),
     ("hash-unsigned", "P1/P5", "                        auth.listingHash,\n", "                        bytes32(0),\n",
-     ["invariant", "halmos:check_digestBindsEveryField"]),
+     ["halmos:check_digestBindsEveryField"]),
     ("unfilled-id-leaks", "P5", "clientAgent.identityRegistry == address(0) ? 0 : clientAgent.agentId",
      "clientAgent.agentId", ["invariant"]),
     ("owner-swapped", "P5", "            clientOwner,\n            contractorOwner,\n",
@@ -33,21 +40,37 @@ MUTANTS = [
 IGNORE = shutil.ignore_patterns("out", "cache", "lib", ".venv", ".git", ".nesp", "broadcast")
 
 
-def run(cmd, cwd, env):
-    p = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True)
-    return p.returncode, p.stdout + p.stderr
+ANSI = re.compile(r"\x1b\[[0-9;]*m")
+
+
+def run(cmd, cwd, env, timeout):
+    try:
+        p = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return None, "", ""
+    return p.returncode, p.stdout, ANSI.sub("", p.stdout + p.stderr)
 
 
 def check_fails(check, work, env):
+    """A check kills a mutant only when a test reports a failure; a build error or a timeout does not count."""
     if check == "invariant":
-        code, out = run(["forge", "test", "--match-path", "test/invariant/ComposedInvariants.t.sol"], work,
-                        dict(env, FOUNDRY_INVARIANT_RUNS="64", FOUNDRY_INVARIANT_DEPTH="100"))
-        failed = [l.split("]")[1].strip() for l in out.splitlines() if l.startswith("[FAIL")]
-        return code != 0, failed
-    name = check.split(":", 1)[1]
-    code, out = run(["halmos", "--match-contract", "RavenportSymbolicTest", "--match-test", "^" + name + r"\(",
-                     "--solver-timeout-assertion", "0"], work, dict(env, FOUNDRY_DYNAMIC_TEST_LINKING="false"))
-    return code != 0, [l.strip() for l in out.splitlines() if "FAIL" in l or "Counterexample" in l][:3]
+        code, stdout, _ = run(["forge", "test", "--match-path", "test/invariant/ComposedInvariants.t.sol", "--json"],
+                              work, dict(env, FOUNDRY_INVARIANT_RUNS="64", FOUNDRY_INVARIANT_DEPTH="100"), 1800)
+        try:
+            tests = {n: r for suite in json.loads(stdout).values() for n, r in suite["test_results"].items()}
+        except (ValueError, KeyError, AttributeError):
+            tests = {}
+        failed = sorted(n.split("(")[0] for n, r in tests.items() if r["status"] == "Failure")
+        passed = sum(r["status"] == "Success" for r in tests.values())
+    else:
+        name = check.split(":", 1)[1]
+        cmd = ["halmos", "--match-contract", "RavenportSymbolicTest", "--match-test", "^" + name + r"\(",
+               "--solver-timeout-assertion", "60000"]
+        code, _, out = run(cmd, work, dict(env, FOUNDRY_DYNAMIC_TEST_LINKING="false"), 900)
+        failed = [l.strip()[:200] for l in out.splitlines() if l.lstrip().startswith("[FAIL]")]
+        passed = len([l for l in out.splitlines() if l.lstrip().startswith("[PASS]")])
+    status = "timeout" if code is None else "failed" if failed else "passed" if passed else "error"
+    return status == "failed", {"status": status, "failed_tests": failed, "exit": code}
 
 
 def main(out_path):
@@ -67,7 +90,7 @@ def main(out_path):
             outcome = {}
             for check in checks:
                 failed, detail = check_fails(check, work, env)
-                outcome[check] = {"failed": failed, "detail": detail}
+                outcome[check] = dict(detail, failed=failed)
             results.append({"mutant": mid, "property": prop, "killed": all(o["failed"] for o in outcome.values()),
                             "checks": outcome})
             print(mid, {k: v["failed"] for k, v in outcome.items()}, flush=True)

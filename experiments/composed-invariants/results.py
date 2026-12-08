@@ -15,6 +15,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.dont_write_bytecode = True
 import counters  # noqa: E402
 
 INV = "forge:ComposedInvariantsTest."
@@ -45,7 +46,7 @@ CLAIMS = [
                      "halmos:NespStateMachineSymbolicTest.check_cancelledIsTerminal",
                      "halmos:RavenportSymbolicTest.check_placeOrderNeedsOwnerSignatureOverCallParams",
                      "halmos:RavenportSymbolicTest.check_digestBindsEveryField",
-                     "mutant:client-not-bound", "mutant:hash-unsigned"],
+                     "mutant:sig-ignored", "mutant:client-not-bound", "mutant:hash-unsigned"],
         "counterexamples": [],
         "coverage": ["P1.disputeOnFilledContractorSlot", "P1.forfeitOnFilledContractorSlot",
                      "smear.attempt.disputeUnaccepted", "smear.attempt.acceptByNonContractor"],
@@ -128,7 +129,7 @@ CLAIMS = [
         "spec": ["5.4", "5.7", "7.1"],
         "trust": ["the identity registry's ownerOf is honest"],
         "evidence": [INV + "invariant_P5_Binding", "mutant:unfilled-id-leaks", "mutant:owner-swapped",
-                     "mutant:client-not-bound"],
+                     "mutant:sig-ignored"],
         "counterexamples": [],
         "coverage": ["placeOrder.ok.clientFilled", "placeOrder.ok.contractorFilled", "placeOrder.ok.erc1271Owner",
                      "transferAgent.ok"],
