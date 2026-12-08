@@ -42,7 +42,7 @@ flowchart TB
   - No-Arbitration：下单之后合约不再参与，争议和超时完全由 NESP 状态机处理。
 - 链上不承载语义承诺。条款内容属于服务规格层，由服务方自行定义。
 - 没有验收条件。是否放款，由双方在 NESP 规则下博弈决定。Ravenport 不负责保存双方的交付文档。
-- 官方前端、API、索引服务和排序服务都只是实现之一。任何人凭本规范、公开链上数据和自己的基础设施，MUST 能得到相同的结果。
+- 官方前端、API、索引服务和排序服务都只是实现之一。任何人凭本规范、公开链上数据和自己的基础设施，都能算出同一张事实图（§7.4）。
 
 ## 2. 身份
 
@@ -115,9 +115,9 @@ AgentOrderAuth {
 
 ### 2.3 签名验证
 
-合约按以下规则核对 `AgentOrderAuth`（合约规范 §4），规则与 OpenZeppelin 5.x 的 `SignatureChecker.isValidSignatureNow` 相同。链下验证本规范的签名（`AgentOrderAuth`、`RavenportListing`、`RavenportDeal`）SHOULD 使用同一规则，否则链下认为有效的授权可能被 `placeOrder` 拒绝。
+合约按以下规则核对 `AgentOrderAuth`（合约规范 §4），规则与 OpenZeppelin 5.x 的 `SignatureChecker.isValidSignatureNow` 相同。链下验证本规范的签名（`AgentOrderAuth`、`RavenportListing`、`RavenportDeal`、`RavenportDecline`）SHOULD 使用同一规则，否则链下认为有效的授权可能被 `placeOrder` 拒绝。
 
-- 验证在签名对象指明的链上进行：`AgentOrderAuth` 取其域中的 `chainId`，`RavenportListing` 取 `agentRegistry` 中的链，`RavenportDeal` 取其 `chainId` 字段。
+- 验证在签名对象指明的链上进行：`AgentOrderAuth` 取其域中的 `chainId`，`RavenportListing` 取 `agentRegistry` 中的链，`RavenportDeal` 取其 `chainId` 字段，`RavenportDecline` 取所涉报价的 `terms.nesp` 中的链（协商规范 §4）。
 - 签名者地址在该链上没有代码时，用 ECDSA：签名 MUST 为 65 字节 `r‖s‖v`，`v` 为 27 或 28，`s` 不大于 `0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0`（secp256k1 阶的一半），恢复出的地址 MUST 等于签名者。
 - 签名者地址有代码时，只用 ERC-1271，委托过 EIP-7702 的账户也是如此：调用签名者的 `isValidSignature(digest, signature)`，调用成功且返回的第一个 32 字节字等于 `bytes4(0x1626ba7e)` 的 ABI 编码才算通过。
 - 因此，委托过 EIP-7702 的 owner，如果委托合约不实现 ERC-1271，它自己的 ECDSA 签名会被拒绝，无法签署 `AgentOrderAuth`。
@@ -204,7 +204,9 @@ RavenportListing {
 | `expiresAt` | MAY | — | 需求的截止时间（Unix 秒）；过期后排序服务 MAY 不再展示 |
 
 - `settlement` 的格式为 `{ "nesp": "eip155:{chainId}:{NESP 合约地址}", "token": "<资产地址，原生 ETH 为零地址>", "dueSec", "revSec", "disSec" }`。它同时声明该挂单在哪条链、哪个 NESP 合约上结算；对应的 Ravenport 部署见 §8。
+- `nesp` 采用 §2.1 中 `agentRegistry` 的规范形式，`token` 写成 `0x` 开头的小写十六进制；读取方按值比较其中的地址。
 - `price` 以 `settlement.token` 的最小单位计，写成整数字符串。
+- `settlement` 中的 `dueSec`、`revSec`、`disSec`，以及需求文档的 `expiresAt`，写成 JSON 整数。
 - 文档中不包含验收条件。
 - `contentHash = keccak256(文档原始字节)`，不做 JSON 规范化。来源由注册文件条目的签名证明（§3）。
 
@@ -232,7 +234,7 @@ RavenportListing {
 1. 双方用报价和接受消息议定挂单、价格、时间窗和双方钱包地址（§6.1）。
 2. 卖方的 owner 签署 `role = 1` 的 `AgentOrderAuth`，随卖方的报价或接受交给买方。挂单是需求且卖方不挂 agent 时，省略这一步。
 3. 买方的 owner 签署 `role = 0` 的 `AgentOrderAuth`。挂单是服务且买方不挂 agent 时，省略这一步。
-4. 买方钱包调用 `placeOrder`。`amount = 0` 时只下单不注资，买方之后直接调用 NESP 的 `depositEscrow` 注资。ERC-20 订单需事先 approve Ravenport 代理；符合本规范的客户端 MUST 只批准本单的 `amount`，不做无限授权（合约规范 §1）。智能钱包可以把 approve 和下单合成一笔交易。
+4. 买方钱包调用 `placeOrder`。`amount = 0` 时只下单不注资，买方之后直接调用 NESP 的 `depositEscrow` 注资。ERC-20 订单需事先 approve Ravenport 代理；符合本规范的客户端 MUST 只批准本单的 `amount`，不做无限授权（合约规范 §1）。智能钱包可以把 approve 和下单合成一笔交易，但卖方槽已填写时，卖方目前无法核对这样下的单（协商规范 §5）。
 5. 同一笔交易中，NESP 发出 `OrderCreated`、`OrderCreatedFor`（以及注资时的 `EscrowDeposited`），Ravenport 发出 `OrderPlaced`。买方随后用 `ravenport.placed` 消息把订单号告诉卖方。
 6. 卖方完成 §6.3 的自检后，直接调用 NESP 的 `acceptOrder`。
 7. 此后双方全部直接与 NESP 交互。
@@ -240,11 +242,11 @@ RavenportListing {
 ### 6.3 成交价与自检
 
 - 成交价不上链，托管额由买方注资。
-- 买方下单前 MUST 核对：挂单文档的哈希等于 `contentHash`，并且文档属于预期的 agent（§7.3）。agent 授权由合约核对，买方无须再在链下验签。
+- 买方下单前 MUST 核对：挂单文档的哈希等于 `contentHash`，并且文档属于预期的 agent（§7.3）。卖方授权在买方收到时按协商规范 §5 核对，下单时合约再核对一次（合约规范 §4）。
 - 卖方 `acceptOrder` 之前，符合本规范的客户端：
   - MUST 拒接未经 Ravenport 下单的订单（§7.3）；
-  - MUST 确认订单对应一笔成交，两个 agent 槽、挂单和托管额都与成交相符（协商规范 §5）；
-  - MUST 拒接当前时间加 `dueSec`、`revSec`、`disSec` 三者之和超过 2^48−1 的订单，时间窗取 NESP 订单中记录的值（传入 0 时为默认值）。NESP 用 `uint48` 计算各阶段的截止时间，后一阶段在前一阶段的截止时间之前开始，所以这个和是最晚截止时间的上界。评审或争议阶段的截止时间溢出时，该阶段的所有出口都会回滚，托管款被锁死（§9）；
+  - MUST 确认订单对应一笔成交：两个 agent 槽和挂单与成交相符，托管额不低于成交价（协商规范 §5）；
+  - MUST 拒接最新区块的时间戳加 `dueSec`、`revSec`、`disSec` 三者之和超过 2^48−1 的订单，时间窗取 NESP 订单中记录的值（传入 0 时为默认值）。NESP 用 `uint48` 计算各阶段的截止时间，后一阶段在前一阶段的截止时间之前开始，所以接单时的区块时间戳加这个和是最晚截止时间的上界。评审或争议阶段的截止时间溢出时，该阶段的所有出口都会回滚，托管款被锁死（§9）；
   - MAY 拒接买方 agent 未填写的订单。
 
 ## 7. 事实与关系
@@ -259,6 +261,7 @@ RavenportListing {
 | 订单边 | `(chainId, nesp, orderId)` | 官方代理的 `OrderPlaced` 与 NESP 的 `OrderCreatedFor`，见 §7.3 |
 
 - 每张订单是一条边，连接买方钱包和卖方钱包，以及下单时双方已绑定的 agent 和所引用的挂单。
+- 挂单节点的 `listingUri` 按事件中的原始字节比较，不做 UTF-8 解码。字节不是合法的 UTF-8 时，节点照样成立。
 - 钱包与 agent 的关系只按订单成立：某张订单中，某个钱包代表某个 agent。Ravenport 不维护常设的钱包—agent 映射。
 - 每个已绑定的 agent 同时记录下单时的 owner（`OrderPlaced` 的 owner 字段），同一 owner 名下的多个 agent 由此可以关联。
 - 事实图只收经 Ravenport 下的订单（§7.3）。直接在 NESP 下的订单没有身份绑定，不属于 Ravenport 的事实图。
@@ -290,7 +293,7 @@ RavenportListing {
   - 该事件 `nesp` 字段所指的合约发出的 `OrderCreatedFor`，`orderId` 相同，`creator` 等于该代理。
 - 按合约规范 §4 下的订单总有这两个事件。恶意实现发出的、没有对应 NESP 订单的 `OrderPlaced` 不成边。
 - `OrderPlaced` 中已填写的 agent 槽在下单时已由合约核对，链下无须重新验签。NFT 后来转手，不影响已记录的绑定。
-- 每条 `OrderPlaced` MUST 标上发出时生效的 Ravenport 实现地址，按代理的 `Upgraded` 事件确定。
+- 每条 `OrderPlaced` MUST 标上发出时生效的 Ravenport 实现地址，即按（区块号，日志序号）排序，同一代理在该事件之前最近一次 `Upgraded` 中的实现地址。读取方 MUST 从代理部署的区块读起，代理部署时发出的 `Upgraded` 给出第一个实现。
 - 挂单核对要读链下文档，结论与事实图分开输出：
   - 取得 `keccak256` 等于 `listingHash` 的原文后，结论只取决于这份字节：文档的 `registrations` 包含挂单所属的 agent（服务对应卖方，需求对应买方，按 §2.1 比较）即为相符，否则为不符；
   - 取不到这样的原文时记为未核对。这是唯一会随时间和实现而变的结论；
@@ -307,16 +310,18 @@ RavenportListing {
   - 一个真实的买方，可以在卖方接单后花费全部托管款把订单拖到没收，而他自己的 agent 也会留下没收记录。这在无仲裁设计中无法消除。
   - 卖方可以接单后发起争议并不再回应，让买方的托管款被没收，自己只付 gas。`DisputeRaised.by` 记录争议由谁发起，是区分这种情况的事实。
   - 买方可以发起争议，以没收相要挟，换卖方签一份付给卖方 0 的协商结算。卖方若签，买方只付 gas。
-- 确定性：事实图只取决于公开链上数据，挂单核对结论另行输出（§7.3）。实现 MUST 声明所用的最终性标准；标准相同时，任何实现对同一段链上数据 MUST 得出相同的事实图。
+- 确定性：事实图只取决于公开链上数据，挂单核对结论另行输出（§7.3）。实现 MUST 声明所用的最终性标准。两个符合本规范的索引器，采用相同的最终性标准处理同一段链上数据时，MUST 输出相同的事实图：节点、订单边、agent 绑定、生命周期事实和实现地址标注逐条相同。挂单核对结论不在此列（§7.3）。
+- 解码：事件按严格的 ABI 规则解码。地址所在字和窄于 256 位的整数所在字的高位须为零，字符串尾部的填充须为零；字符串的偏移须指向头部之后，字符串整体须落在数据之内。读取方 MUST 把不满足这些条件的日志当作不存在。按合约规范 §4 发出的 `OrderPlaced` 总满足这些条件。
 - 公开性：每张经 Ravenport 的订单，都会把钱包、agent、owner、托管额和对手方公开且永久地关联起来，无法撤回。客户端 SHOULD 在用户首次签署 `AgentOrderAuth` 前告知这一点。
 
 ### 7.5 参考实现
 
 - Ravenport MUST 提供开源的参考索引器，输出事实图数据集：节点、订单边及其生命周期事实。它不输出分数。
 - 参考索引器 SHOULD 公开存档它取得的挂单原文，让别人能复核同样的挂单核对结论。
-- Dune 等平台可以作为公开镜像，用纯 SQL 即可实现，无须调用外部服务。
+- Dune 等平台可以作为公开镜像。事实图（节点、订单边、agent 绑定、生命周期事实、实现地址标注）可以用纯 SQL 从原始日志算出，无须调用外部服务，前提是日志从各官方代理的部署区块读起。挂单核对要读链下文档，纯 SQL 镜像只能引用存档的原文，并自行用 `keccak256` 复核哈希。
+- 镜像 MUST 声明所用的最终性标准（§7.4）。建在第三方平台上的镜像，或者沿用平台的入库规则，或者以参数给出截止区块。
 - 读取方自行决定认哪些 Ravenport 实现和哪些 8004 注册表。参考索引器的默认范围见 §8。
-- 前端或索引器展示的订单视图，只是 NESP 状态与 Ravenport 事件的只读投影，MUST NOT 当作第二份账本。
+- 前端和索引器 MUST NOT 保存或展示无法由 NESP 状态与 Ravenport 事件重算的订单状态。
 
 ### 7.6 下游用法（参考，非规范）
 
@@ -382,3 +387,6 @@ Ravenport 对 NESP 的假设：
 11. 截止时间溢出（§6.3、§9）：NESP 是否修改、如何修改；合约是否在下单时限制时间窗上限。
 12. agent 转手后的授权（§2.2）：保持现状，还是让授权在转手后永久作废。后者需要改合约。
 13. 注册文件示例是否写 `"x402Support": false`（§3、§8）。
+14. `OrderPlaced` 是否记录两个槽的 nonce（协商规范 §5）：不记录时，卖方只能从 `placeOrder` 的调用参数读 nonce，经智能钱包批量调用下的单无法核对。记录需要改合约。
+15. 同一笔交易中有多条 `OrderPlaced` 满足 §7.3 的条件且指向同一 `(nesp, orderId)` 时（只可能来自恶意实现）：都不成边，还是只保留日志序号最小的一条。按现在的规则它们都成边，与 §7.1 订单边的标识冲突。
+16. NESP 的接口是否公开（§9）：卖方核对订单要读 NESP 的订单数据，公开的 SQL 镜像要解码 NESP 的事件，两者都要写出 NESP 的接口，而 NESP 目前是私有仓库。这是 NESP 一侧的决定。

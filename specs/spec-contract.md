@@ -11,14 +11,11 @@
   - owner MUST 是时间锁合约，由多签提议和执行，延迟 MUST 不少于 7 天（与 L2BEAT Stages 对 Stage 1 退出窗口的要求一致）；
   - 时间锁的作用：用户给代理的代币授权在升级后仍然有效，恶意实现还能发出伪造的 `OrderPlaced`。延迟让用户来得及撤销授权，让读取方来得及决定是否认新实现（SPEC §7.3）；
   - 没有暂停、收费、资金清扫函数，没有注册表白名单，也没有供 owner 改写 `nesp` 或 `usedNonce` 的函数。
-- 首期保留升级。以下条件全部满足后，owner MUST 调用 `renounceOwnership()` 永久关闭升级（owner 变为零地址，此后任何升级都通不过授权检查）：
-  - 审计完成；
-  - 自上一次执行升级起，连续 6 个月没有再执行升级；
-  - 官方运营方已宣布当前绑定的 NESP 版本为长期版本。
+- 首期保留升级。审计完成、官方运营方宣布当前绑定的 NESP 版本为长期版本，且自上一次执行升级起连续 6 个月没有再执行升级之后，owner MUST 调用 `renounceOwnership()` 永久关闭升级（owner 变为零地址，此后任何升级都通不过授权检查）。
 - 每次升级 MUST 保持：
   - 已有存储的含义，特别是 `usedNonce`，否则用过的授权可以重放。存储使用 ERC-7201 命名空间布局：命名空间 id 为 `ravenport.storage.Ravenport`，根槽位为 `0x7dca00cf40f19622f905bacde35bde907ca43ef04c6c3a573e8e6c2d0828d300`，成员依次为 `nesp`、`usedNonce`。`owner` 存在 OpenZeppelin `OwnableUpgradeable` 自己的命名空间 `openzeppelin.storage.Ownable` 中；
-  - 本节的其余约束；
   - `AgentOrderAuth` 结构改变时，EIP-712 域的 `version` 递增，旧签名随之失效。
+- 每个新实现 MUST 在时间锁排期之前通过本仓库的全部测试，并满足本节其余约束。
 - 代理在任一时刻只绑定一个 NESP 部署，只在同一条链上工作。切换 NESP 只能通过一次升级完成（SPEC §8）。
 - 没有 `receive()`。对本合约的任何调用 MUST NOT 改变它持有的 ETH 和代币余额；每次调用结束后，它对 NESP 的代币授权 MUST 为 0。
 - 直接转入的代币，以及经 `selfdestruct` 强行转入的 ETH，会留在合约里。它们无法取回，也不会被任何调用动用。
@@ -84,7 +81,7 @@ function placeOrder(
    - 挂单所属一方的槽 MUST 已填写：服务对应卖方槽，需求对应买方槽，否则回滚 `ErrListingOwnerMissing`；
    - 另一方的槽可以不填。
 2. 两个槽都已填写时，二者 MUST NOT 是同一个 agent，否则回滚 `ErrSameAgent`。
-3. 先买方槽（`clientAgent`）、后卖方槽（`contractorAgent`），对每个已填写的槽依次执行：
+3. 先买方槽（`clientAgent`）、后卖方槽（`contractorAgent`），对每个已填写的槽，合约 MUST 依次执行：
    - 调用 `IERC721(identityRegistry).ownerOf(agentId)` 取当前 owner；调用失败时回滚（§8）；
    - 用 `client = msg.sender`、当前绑定的 `nesp`、本次的 `order` 和 `listing`、该槽的 `nonce` 与对应的 `role`，重建 `AgentOrderAuth` 并计算 EIP-712 摘要；
    - 用 `SignatureChecker.isValidSignatureNow(owner, digest, signature)` 验证（规则见 SPEC §2.3），失败回滚 `ErrBadAuth`；
@@ -102,7 +99,7 @@ function placeOrder(
 
 - `ownerOf` 和 `isValidSignature` 都是只读调用。代币转账可能回调本合约，由重入锁挡住。
 - 买方固定为调用者，Ravenport 不支持替他人下单。NESP 的代下单入口允许指定任意买方，Ravenport 不开放这一能力。
-- 下单之后的接单、交付、确认、争议、协商结算和提现，双方 MUST 直接调用 NESP。经 Ravenport 转发时，NESP 看到的调用者会是 Ravenport，身份不对。
+- Ravenport MUST NOT 提供下单之后的 NESP 操作入口，包括接单、交付、确认、争议、协商结算和提现。经其他合约转发时，NESP 看到的调用者不是当事人，所以双方直接调用 NESP。
 
 ## 5. revokeAuth
 
