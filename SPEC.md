@@ -294,7 +294,7 @@ RavenportListing {
 | 取消 | `Cancelled` | `cancelledBy` |
 | 入账 | `BalanceCredited` | 收款方 `to` |
 
-- Ravenport 不经手资金，`EscrowDeposited.from` 就是付款方：买方经 `createAndDeposit` 注资时为买方。任何人都可以调用 NESP 的 `depositEscrow` 为订单追加托管款，这时 `from` 是调用者。在 NESP `9a3fd04`，`via` 恒为零地址。
+- Ravenport 不经手资金，`EscrowDeposited.from` 就是付款方：买方经 `createAndDeposit` 注资时为买方。任何人都可以调用 NESP 的 `depositEscrow` 为订单追加托管款，这时 `from` 是调用者。在 NESP `367c225`，`via` 恒为零地址。
 
 ### 7.3 连接与核对
 

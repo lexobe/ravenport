@@ -6,7 +6,7 @@
 set -e
 cd "$(dirname "$0")"
 ROOT=$(cd ../.. && pwd)
-NESP_COMMIT=9a3fd0406b0d03ea94f9bfb0954b64b31dec80c0
+NESP_COMMIT=367c22513189037c0e95a9dce602be3d896dce4b
 PATH="$HOME/.foundry/bin:$PATH"
 export PATH
 if [ "$(cat "$ROOT/.nesp/commit" 2>/dev/null)" != "$NESP_COMMIT" ]; then

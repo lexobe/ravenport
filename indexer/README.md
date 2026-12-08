@@ -10,7 +10,7 @@ The rules are in SPEC §7.3 and §7.4. Both implementations read the reader's SP
 You need Foundry (`forge`, `anvil`), Python 3.14, and a NESP checkout. Run the commands from the repository root.
 
 1. Build NESPCore into the git-ignored `.nesp/`.
-   `script/build-nesp.sh <nesp-checkout> 9a3fd0406b0d03ea94f9bfb0954b64b31dec80c0`
+   `script/build-nesp.sh <nesp-checkout> 367c22513189037c0e95a9dce602be3d896dce4b`
 2. Install the pinned packages.
    `pip install -r indexer/requirements.txt`
 3. Generate both datasets. Each run starts its own anvil and writes `indexer/out/<dataset>/`.
@@ -44,7 +44,7 @@ SPEC §9 makes four NESP functions and four events public. No other part of NESP
 
 ## Results
 
-`python indexer/run.py` on NESPCore 9a3fd04 and DuckDB 2.0.1 gave these results.
+`python indexer/run.py` on NESPCore 367c225 and DuckDB 2.0.1 gave these results.
 
 - The two implementations wrote byte-identical files for all 9 tables, on both datasets, under both rules.
 - On the honest dataset, every table matches the generator's ground truth: 14 edges, 19 bindings, 11 listing nodes, and 65 lifecycle facts.
