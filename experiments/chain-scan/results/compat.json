@@ -29,24 +29,24 @@
    "rejected_unknown_service_name": 300
   },
   "https:gateway.pinata.cloud": {
-   "ValueError": 67,
-   "files": 274,
-   "parsed": 207,
-   "rejected_unknown_service_name": 67
+   "ValueError": 70,
+   "files": 288,
+   "parsed": 218,
+   "rejected_unknown_service_name": 70
   },
   "https:ipfs.io": {
-   "ValueError": 57,
-   "files": 182,
-   "parsed": 125,
-   "rejected_unknown_service_name": 57
+   "ValueError": 86,
+   "files": 261,
+   "parsed": 175,
+   "rejected_unknown_service_name": 86
   },
   "https:other": {
    "KeyError": 7,
    "TypeError": 2,
-   "ValueError": 729,
-   "files": 1094,
-   "parsed": 356,
-   "rejected_unknown_service_name": 729
+   "ValueError": 730,
+   "files": 1096,
+   "parsed": 357,
+   "rejected_unknown_service_name": 730
   },
   "https:taskmarket.dev": {
    "ValueError": 300,
@@ -63,12 +63,12 @@
    "files": 296
   },
   "ipfs": {
-   "KeyError": 7,
+   "KeyError": 11,
    "TypeError": 2,
-   "ValueError": 647,
-   "files": 983,
-   "parsed": 327,
-   "rejected_unknown_service_name": 647
+   "ValueError": 955,
+   "files": 1449,
+   "parsed": 481,
+   "rejected_unknown_service_name": 955
   }
  },
  "agent0_ts_version": "1.7.1",

@@ -1235,161 +1235,161 @@
   },
   "https:gateway.pinata.cloud": {
    "content": {
-    "agents": 275,
+    "agents": 289,
     "count_floor_note": "keys/names below 2 files omitted",
     "custom_entry_keys": {},
     "custom_top_level_keys": {
-     "capabilities": 65,
-     "created": 65,
-     "didDocumentCid": 65,
-     "didDocumentUrl": 65,
-     "nookplotDid": 65,
-     "platform": 65,
+     "capabilities": 68,
+     "created": 68,
+     "didDocumentCid": 68,
+     "didDocumentUrl": 68,
+     "nookplotDid": 68,
+     "platform": 68,
      "supportedTrusts": 2,
-     "updated": 65,
-     "version": 65,
-     "walletAddress": 65,
-     "x402Enabled": 20,
+     "updated": 68,
+     "version": 68,
+     "walletAddress": 68,
+     "x402Enabled": 21,
      "x402support": 2
     },
-    "distinct_contents": 273,
+    "distinct_contents": 287,
     "json_object": {
      "hi": 0.9994,
-     "k": 274,
-     "lo": 0.9797,
-     "n": 275,
-     "p": 0.9964
+     "k": 288,
+     "lo": 0.9807,
+     "n": 289,
+     "p": 0.9965
     },
     "presence": {
      "active_key": {
-      "hi": 0.9523,
-      "k": 254,
-      "lo": 0.89,
-      "n": 274,
-      "p": 0.927
+      "hi": 0.9518,
+      "k": 267,
+      "lo": 0.8911,
+      "n": 288,
+      "p": 0.9271
      },
      "active_true": {
-      "hi": 0.9523,
-      "k": 254,
-      "lo": 0.89,
-      "n": 274,
-      "p": 0.927
+      "hi": 0.9518,
+      "k": 267,
+      "lo": 0.8911,
+      "n": 288,
+      "p": 0.9271
      },
      "any_ravenport_like": {
-      "hi": 0.0138,
+      "hi": 0.0132,
       "k": 0,
       "lo": 0,
-      "n": 274,
+      "n": 288,
       "p": 0.0
      },
      "demands": {
-      "hi": 0.0138,
+      "hi": 0.0132,
       "k": 0,
       "lo": 0,
-      "n": 274,
+      "n": 288,
       "p": 0.0
      },
      "entry_with_signature_field": {
-      "hi": 0.0138,
+      "hi": 0.0132,
       "k": 0,
       "lo": 0,
-      "n": 274,
+      "n": 288,
       "p": 0.0
      },
      "legacy_endpoints_key": {
-      "hi": 0.0138,
+      "hi": 0.0132,
       "k": 0,
       "lo": 0,
-      "n": 274,
+      "n": 288,
       "p": 0.0
      },
      "registrations": {
-      "hi": 0.8026,
-      "k": 207,
-      "lo": 0.7013,
-      "n": 274,
-      "p": 0.7555
+      "hi": 0.8029,
+      "k": 218,
+      "lo": 0.7042,
+      "n": 288,
+      "p": 0.7569
      },
      "services": {
-      "hi": 0.9523,
-      "k": 254,
-      "lo": 0.89,
-      "n": 274,
-      "p": 0.927
+      "hi": 0.9518,
+      "k": 267,
+      "lo": 0.8911,
+      "n": 288,
+      "p": 0.9271
      },
      "supportedTrust": {
-      "hi": 0.9464,
-      "k": 252,
-      "lo": 0.8814,
-      "n": 274,
-      "p": 0.9197
+      "hi": 0.9462,
+      "k": 265,
+      "lo": 0.883,
+      "n": 288,
+      "p": 0.9201
      },
      "x402Support": {
-      "hi": 0.9464,
-      "k": 252,
-      "lo": 0.8814,
-      "n": 274,
-      "p": 0.9197
+      "hi": 0.9462,
+      "k": 265,
+      "lo": 0.883,
+      "n": 288,
+      "p": 0.9201
      }
     },
     "service_names_share_of_files": {
      "a2a": {
-      "hi": 0.0369,
+      "hi": 0.0352,
       "k": 4,
-      "lo": 0.0057,
-      "n": 274,
-      "p": 0.0146
+      "lo": 0.0054,
+      "n": 288,
+      "p": 0.0139
      },
      "custom": {
-      "hi": 0.0262,
+      "hi": 0.025,
       "k": 2,
-      "lo": 0.002,
-      "n": 274,
-      "p": 0.0073
+      "lo": 0.0019,
+      "n": 288,
+      "p": 0.0069
      },
      "oasf": {
-      "hi": 0.0262,
+      "hi": 0.025,
       "k": 2,
-      "lo": 0.002,
-      "n": 274,
-      "p": 0.0073
+      "lo": 0.0019,
+      "n": 288,
+      "p": 0.0069
      },
      "web": {
-      "hi": 0.291,
-      "k": 65,
+      "hi": 0.2884,
+      "k": 68,
       "lo": 0.1907,
-      "n": 274,
-      "p": 0.2372
+      "n": 288,
+      "p": 0.2361
      }
     },
     "size_bytes": {
      "max": 1069,
      "min": 320,
-     "n": 275,
+     "n": 289,
      "p10": 342,
-     "p50": 407,
-     "p90": 783,
+     "p50": 405,
+     "p90": 782,
      "p99": 970
     },
     "type": {
-     "'NoneType'": 65,
-     "https://eips.ethereum.org/EIPS/eip-8004#registration-v1": 209
+     "'NoneType'": 68,
+     "https://eips.ethereum.org/EIPS/eip-8004#registration-v1": 220
     },
     "type_is_v1": {
      "hi": 0.8093,
-     "k": 209,
-     "lo": 0.709,
-     "n": 274,
-     "p": 0.7628
+     "k": 220,
+     "lo": 0.7116,
+     "n": 288,
+     "p": 0.7639
     }
    },
    "distinct_uris_in_sample": 299,
    "fetch_ok": {
-    "hi": 0.9429,
-    "k": 275,
-    "lo": 0.8799,
+    "hi": 0.9794,
+    "k": 289,
+    "lo": 0.9355,
     "n": 300,
-    "p": 0.9167
+    "p": 0.9633
    },
    "fetch_ok_as_written": {
     "hi": 0.8771,
@@ -1399,152 +1399,151 @@
     "p": 0.84
    },
    "fetch_outcomes": {
-    "TimeoutError": 1,
     "first_attempt_ok": 252,
-    "http_429": 24,
-    "ok": 275
+    "http_429": 11,
+    "ok": 289
    },
    "ipfs_gateway_attempts": {
     "failed:gateway.pinata.cloud:http_429": 48,
     "failed:ipfs.io:http_403": 48,
-    "ipfs.filebase.io": 23
+    "ipfs.filebase.io": 37
    },
    "population_agents": 2584,
    "sampled_agents": 300
   },
   "https:ipfs.io": {
    "content": {
-    "agents": 182,
+    "agents": 261,
     "count_floor_note": "keys/names below 2 files omitted",
     "custom_entry_keys": {},
     "custom_top_level_keys": {
-     "capabilities": 182,
-     "created": 182,
-     "didDocumentCid": 182,
-     "didDocumentUrl": 182,
-     "nookplotDid": 182,
-     "platform": 182,
-     "updated": 182,
-     "version": 182,
-     "walletAddress": 182,
-     "x402Enabled": 125
+     "capabilities": 261,
+     "created": 261,
+     "didDocumentCid": 261,
+     "didDocumentUrl": 261,
+     "nookplotDid": 261,
+     "platform": 261,
+     "updated": 261,
+     "version": 261,
+     "walletAddress": 261,
+     "x402Enabled": 175
     },
-    "distinct_contents": 182,
+    "distinct_contents": 261,
     "json_object": {
      "hi": 1,
-     "k": 182,
-     "lo": 0.9793,
-     "n": 182,
+     "k": 261,
+     "lo": 0.9855,
+     "n": 261,
      "p": 1.0
     },
     "presence": {
      "active_key": {
-      "hi": 0.3838,
-      "k": 57,
-      "lo": 0.2503,
-      "n": 182,
-      "p": 0.3132
+      "hi": 0.3886,
+      "k": 86,
+      "lo": 0.2753,
+      "n": 261,
+      "p": 0.3295
      },
      "active_true": {
-      "hi": 0.3838,
-      "k": 57,
-      "lo": 0.2503,
-      "n": 182,
-      "p": 0.3132
+      "hi": 0.3886,
+      "k": 86,
+      "lo": 0.2753,
+      "n": 261,
+      "p": 0.3295
      },
      "any_ravenport_like": {
-      "hi": 0.0207,
+      "hi": 0.0145,
       "k": 0,
       "lo": 0,
-      "n": 182,
+      "n": 261,
       "p": 0.0
      },
      "demands": {
-      "hi": 0.0207,
+      "hi": 0.0145,
       "k": 0,
       "lo": 0,
-      "n": 182,
+      "n": 261,
       "p": 0.0
      },
      "entry_with_signature_field": {
-      "hi": 0.0207,
+      "hi": 0.0145,
       "k": 0,
       "lo": 0,
-      "n": 182,
+      "n": 261,
       "p": 0.0
      },
      "legacy_endpoints_key": {
-      "hi": 0.0207,
+      "hi": 0.0145,
       "k": 0,
       "lo": 0,
-      "n": 182,
+      "n": 261,
       "p": 0.0
      },
      "registrations": {
-      "hi": 0.0207,
+      "hi": 0.0145,
       "k": 0,
       "lo": 0,
-      "n": 182,
+      "n": 261,
       "p": 0.0
      },
      "services": {
-      "hi": 0.3838,
-      "k": 57,
-      "lo": 0.2503,
-      "n": 182,
-      "p": 0.3132
+      "hi": 0.3886,
+      "k": 86,
+      "lo": 0.2753,
+      "n": 261,
+      "p": 0.3295
      },
      "supportedTrust": {
-      "hi": 0.3838,
-      "k": 57,
-      "lo": 0.2503,
-      "n": 182,
-      "p": 0.3132
+      "hi": 0.3886,
+      "k": 86,
+      "lo": 0.2753,
+      "n": 261,
+      "p": 0.3295
      },
      "x402Support": {
-      "hi": 0.3838,
-      "k": 57,
-      "lo": 0.2503,
-      "n": 182,
-      "p": 0.3132
+      "hi": 0.3886,
+      "k": 86,
+      "lo": 0.2753,
+      "n": 261,
+      "p": 0.3295
      }
     },
     "service_names_share_of_files": {
      "web": {
-      "hi": 0.3838,
-      "k": 57,
-      "lo": 0.2503,
-      "n": 182,
-      "p": 0.3132
+      "hi": 0.3886,
+      "k": 86,
+      "lo": 0.2753,
+      "n": 261,
+      "p": 0.3295
      }
     },
     "size_bytes": {
      "max": 1036,
      "min": 452,
-     "n": 182,
+     "n": 261,
      "p10": 480,
-     "p50": 550,
-     "p90": 914,
-     "p99": 1022
+     "p50": 559,
+     "p90": 904,
+     "p99": 1020
     },
     "type": {
-     "'NoneType'": 182
+     "'NoneType'": 261
     },
     "type_is_v1": {
-     "hi": 0.0207,
+     "hi": 0.0145,
      "k": 0,
      "lo": 0,
-     "n": 182,
+     "n": 261,
      "p": 0.0
     }
    },
    "distinct_uris_in_sample": 300,
    "fetch_ok": {
-    "hi": 0.6603,
-    "k": 182,
-    "lo": 0.5504,
+    "hi": 0.9034,
+    "k": 261,
+    "lo": 0.8272,
     "n": 300,
-    "p": 0.6067
+    "p": 0.87
    },
    "fetch_ok_as_written": {
     "hi": 0.0126,
@@ -1555,36 +1554,36 @@
    },
    "fetch_outcomes": {
     "first_attempt_ok": 0,
-    "http_429": 118,
-    "ok": 182
+    "http_429": 39,
+    "ok": 261
    },
    "ipfs_gateway_attempts": {
-    "failed:ipfs.filebase.io:http_429": 118,
+    "failed:ipfs.filebase.io:http_429": 39,
     "failed:ipfs.io:http_403": 300,
-    "ipfs.filebase.io": 182
+    "ipfs.filebase.io": 261
    },
    "population_agents": 9721,
    "sampled_agents": 300
   },
   "https:other": {
    "content": {
-    "agents": 1262,
+    "agents": 1264,
     "count_floor_note": "keys/names below 2 files omitted",
     "custom_entry_keys": {
-     "a2aSkills": 24,
+     "a2aSkills": 25,
      "capabilities": 35,
      "capability": 2,
      "contract": 2,
-     "description": 141,
+     "description": 143,
      "docs": 3,
      "exampleBody": 2,
      "flow": 2,
      "host": 14,
      "id": 2,
      "keyId": 9,
-     "mcpPrompts": 11,
-     "mcpResources": 11,
-     "mcpTools": 39,
+     "mcpPrompts": 12,
+     "mcpResources": 12,
+     "mcpTools": 40,
      "meta": 2,
      "method": 65,
      "network": 61,
@@ -1630,10 +1629,10 @@
      "body": 2,
      "bootr": 3,
      "builderCode": 123,
-     "capabilities": 205,
+     "capabilities": 206,
      "card_url": 3,
      "categories": 34,
-     "category": 3,
+     "category": 4,
      "chain": 125,
      "classes": 3,
      "conduit": 7,
@@ -1642,7 +1641,7 @@
      "contract": 2,
      "contracts": 2,
      "created": 2,
-     "createdAt": 3,
+     "createdAt": 4,
      "data": 2,
      "defaultInputModes": 28,
      "defaultOutputModes": 28,
@@ -1672,7 +1671,7 @@
      "linkedBy": 10,
      "links": 4,
      "mcp": 2,
-     "metadata": 18,
+     "metadata": 19,
      "metadata_contract": 7,
      "model": 2,
      "mpp": 23,
@@ -1698,7 +1697,7 @@
      "response": 10,
      "retiredRegistrations": 23,
      "role": 76,
-     "schema_version": 3,
+     "schema_version": 4,
      "security": 134,
      "securitySchemes": 10,
      "skills": 50,
@@ -1712,7 +1711,7 @@
      "supportedInterfaces": 2,
      "supportedProtocols": 2,
      "supportedTrusts": 4,
-     "tags": 45,
+     "tags": 46,
      "tools": 3,
      "trackRecord": 2,
      "trustModels": 15,
@@ -1721,90 +1720,90 @@
      "userInterface": 12,
      "verification": 2,
      "verify": 6,
-     "version": 168,
+     "version": 169,
      "wallet": 8,
      "website": 2,
      "x402": 26,
      "x402support": 29
     },
-    "distinct_contents": 996,
+    "distinct_contents": 998,
     "json_object": {
-     "hi": 0.8845,
-     "k": 1094,
-     "lo": 0.847,
-     "n": 1262,
-     "p": 0.8669
+     "hi": 0.8847,
+     "k": 1096,
+     "lo": 0.8473,
+     "n": 1264,
+     "p": 0.8671
     },
     "presence": {
      "active_key": {
-      "hi": 0.769,
-      "k": 814,
-      "lo": 0.7174,
-      "n": 1094,
-      "p": 0.7441
+      "hi": 0.7686,
+      "k": 815,
+      "lo": 0.7169,
+      "n": 1096,
+      "p": 0.7436
      },
      "active_true": {
-      "hi": 0.6865,
-      "k": 721,
-      "lo": 0.6304,
-      "n": 1094,
-      "p": 0.659
+      "hi": 0.6862,
+      "k": 722,
+      "lo": 0.6302,
+      "n": 1096,
+      "p": 0.6588
      },
      "any_ravenport_like": {
       "hi": 0.0035,
       "k": 0,
       "lo": 0,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0
      },
      "demands": {
       "hi": 0.0035,
       "k": 0,
       "lo": 0,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0
      },
      "entry_with_signature_field": {
       "hi": 0.0035,
       "k": 0,
       "lo": 0,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0
      },
      "legacy_endpoints_key": {
       "hi": 0.0367,
       "k": 28,
-      "lo": 0.0178,
-      "n": 1094,
-      "p": 0.0256
+      "lo": 0.0177,
+      "n": 1096,
+      "p": 0.0255
      },
      "registrations": {
-      "hi": 0.6256,
-      "k": 653,
-      "lo": 0.5675,
-      "n": 1094,
-      "p": 0.5969
+      "hi": 0.6254,
+      "k": 654,
+      "lo": 0.5674,
+      "n": 1096,
+      "p": 0.5967
      },
      "services": {
-      "hi": 0.8146,
-      "k": 866,
-      "lo": 0.7665,
-      "n": 1094,
-      "p": 0.7916
+      "hi": 0.8141,
+      "k": 867,
+      "lo": 0.766,
+      "n": 1096,
+      "p": 0.7911
      },
      "supportedTrust": {
-      "hi": 0.5723,
-      "k": 594,
+      "hi": 0.5722,
+      "k": 595,
       "lo": 0.5133,
-      "n": 1094,
-      "p": 0.543
+      "n": 1096,
+      "p": 0.5429
      },
      "x402Support": {
-      "hi": 0.7275,
-      "k": 767,
-      "lo": 0.6733,
-      "n": 1094,
-      "p": 0.7011
+      "hi": 0.7271,
+      "k": 768,
+      "lo": 0.673,
+      "n": 1096,
+      "p": 0.7007
      }
     },
     "service_names_share_of_files": {
@@ -1812,439 +1811,439 @@
       "hi": 0.0131,
       "k": 7,
       "lo": 0.0031,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0064
      },
      "a2a": {
-      "hi": 0.1539,
-      "k": 145,
-      "lo": 0.1137,
-      "n": 1094,
-      "p": 0.1325
+      "hi": 0.1546,
+      "k": 146,
+      "lo": 0.1144,
+      "n": 1096,
+      "p": 0.1332
      },
      "account": {
       "hi": 0.0131,
       "k": 7,
       "lo": 0.0031,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0064
      },
      "acp": {
       "hi": 0.0066,
       "k": 2,
       "lo": 0.0005,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0018
      },
      "agent-info": {
       "hi": 0.0131,
       "k": 7,
       "lo": 0.0031,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0064
      },
      "agent-page": {
       "hi": 0.0066,
       "k": 2,
       "lo": 0.0005,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0018
      },
      "agent-registration": {
       "hi": 0.0131,
       "k": 7,
       "lo": 0.0031,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0064
      },
      "agentmd": {
       "hi": 0.0131,
       "k": 7,
       "lo": 0.0031,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0064
      },
      "agentwallet": {
-      "hi": 0.1819,
+      "hi": 0.1816,
       "k": 174,
-      "lo": 0.1386,
-      "n": 1094,
-      "p": 0.159
+      "lo": 0.1383,
+      "n": 1096,
+      "p": 0.1588
      },
      "api": {
-      "hi": 0.0144,
+      "hi": 0.0143,
       "k": 8,
       "lo": 0.0037,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0073
      },
      "awakened chat": {
-      "hi": 0.0094,
+      "hi": 0.0093,
       "k": 4,
       "lo": 0.0014,
-      "n": 1094,
-      "p": 0.0037
+      "n": 1096,
+      "p": 0.0036
      },
      "blue-agent-jobs": {
       "hi": 0.0167,
       "k": 10,
       "lo": 0.005,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0091
      },
      "chat": {
       "hi": 0.0131,
       "k": 7,
       "lo": 0.0031,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0064
      },
      "did": {
       "hi": 0.0236,
       "k": 16,
       "lo": 0.009,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0146
      },
      "docs": {
       "hi": 0.0066,
       "k": 2,
       "lo": 0.0005,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0018
      },
      "email": {
-      "hi": 0.0346,
+      "hi": 0.0345,
       "k": 26,
-      "lo": 0.0163,
-      "n": 1094,
-      "p": 0.0238
+      "lo": 0.0162,
+      "n": 1096,
+      "p": 0.0237
      },
      "ens": {
       "hi": 0.0167,
       "k": 10,
       "lo": 0.005,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0091
      },
      "erc-8257-registry": {
       "hi": 0.0131,
       "k": 7,
       "lo": 0.0031,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0064
      },
      "erc-8257:signalbound-allowlist-scan": {
       "hi": 0.0131,
       "k": 7,
       "lo": 0.0031,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0064
      },
      "erc-8257:signalbound-b20-radar": {
       "hi": 0.0131,
       "k": 7,
       "lo": 0.0031,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0064
      },
      "erc-8257:signalbound-dispatch": {
       "hi": 0.0131,
       "k": 7,
       "lo": 0.0031,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0064
      },
      "erc-8257:signalbound-drop-radar": {
       "hi": 0.0131,
       "k": 7,
       "lo": 0.0031,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0064
      },
      "erc-8257:signalbound-intel": {
       "hi": 0.0131,
       "k": 7,
       "lo": 0.0031,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0064
      },
      "erc-8257:signalbound-offer-radar": {
       "hi": 0.0131,
       "k": 7,
       "lo": 0.0031,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0064
      },
      "erc-8257:signalbound-portfolio": {
       "hi": 0.0131,
       "k": 7,
       "lo": 0.0031,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0064
      },
      "erc-8257:signalbound-robinhood-radar": {
       "hi": 0.0131,
       "k": 7,
       "lo": 0.0031,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0064
      },
      "farcaster": {
       "hi": 0.0066,
       "k": 2,
       "lo": 0.0005,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0018
      },
      "feedback": {
       "hi": 0.0119,
       "k": 6,
       "lo": 0.0025,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0055
      },
      "fleetregistry title": {
       "hi": 0.0066,
       "k": 2,
       "lo": 0.0005,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0018
      },
      "github": {
       "hi": 0.0119,
       "k": 6,
       "lo": 0.0025,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0055
      },
      "llms": {
-      "hi": 0.0107,
+      "hi": 0.0106,
       "k": 5,
       "lo": 0.002,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0046
      },
      "llms.txt": {
       "hi": 0.0131,
       "k": 7,
       "lo": 0.0031,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0064
      },
      "manifest": {
-      "hi": 0.0107,
+      "hi": 0.0106,
       "k": 5,
       "lo": 0.002,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0046
      },
      "mcp": {
-      "hi": 0.224,
-      "k": 218,
-      "lo": 0.1767,
-      "n": 1094,
-      "p": 0.1993
+      "hi": 0.2245,
+      "k": 219,
+      "lo": 0.1772,
+      "n": 1096,
+      "p": 0.1998
      },
      "metadata": {
       "hi": 0.0131,
       "k": 7,
       "lo": 0.0031,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0064
      },
      "oasf": {
-      "hi": 0.0247,
-      "k": 17,
-      "lo": 0.0097,
-      "n": 1094,
-      "p": 0.0155
+      "hi": 0.0258,
+      "k": 18,
+      "lo": 0.0104,
+      "n": 1096,
+      "p": 0.0164
      },
      "openapi": {
       "hi": 0.0335,
       "k": 25,
       "lo": 0.0155,
-      "n": 1094,
-      "p": 0.0229
+      "n": 1096,
+      "p": 0.0228
      },
      "quote": {
-      "hi": 0.0314,
+      "hi": 0.0313,
       "k": 23,
       "lo": 0.014,
-      "n": 1094,
+      "n": 1096,
       "p": 0.021
      },
      "rasphia": {
-      "hi": 0.0156,
+      "hi": 0.0155,
       "k": 9,
       "lo": 0.0043,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0082
      },
      "registration-score": {
-      "hi": 0.0314,
+      "hi": 0.0313,
       "k": 23,
       "lo": 0.014,
-      "n": 1094,
+      "n": 1096,
       "p": 0.021
      },
      "reputation": {
       "hi": 0.0119,
       "k": 6,
       "lo": 0.0025,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0055
      },
      "runtime": {
       "hi": 0.0131,
       "k": 7,
       "lo": 0.0031,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0064
      },
      "sdex": {
-      "hi": 0.0314,
+      "hi": 0.0313,
       "k": 23,
       "lo": 0.014,
-      "n": 1094,
+      "n": 1096,
       "p": 0.021
      },
      "sep38": {
-      "hi": 0.0314,
+      "hi": 0.0313,
       "k": 23,
       "lo": 0.014,
-      "n": 1094,
+      "n": 1096,
       "p": 0.021
      },
      "sep42": {
-      "hi": 0.0314,
+      "hi": 0.0313,
       "k": 23,
       "lo": 0.014,
-      "n": 1094,
+      "n": 1096,
       "p": 0.021
      },
      "skill": {
       "hi": 0.0066,
       "k": 2,
       "lo": 0.0005,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0018
      },
      "soulmd": {
       "hi": 0.0131,
       "k": 7,
       "lo": 0.0031,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0064
      },
      "store": {
       "hi": 0.0066,
       "k": 2,
       "lo": 0.0005,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0018
      },
      "storefront": {
-      "hi": 0.0144,
+      "hi": 0.0143,
       "k": 8,
       "lo": 0.0037,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0073
      },
      "telemetry": {
-      "hi": 0.0314,
+      "hi": 0.0313,
       "k": 23,
       "lo": 0.014,
-      "n": 1094,
+      "n": 1096,
       "p": 0.021
      },
      "twitter": {
       "hi": 0.0066,
       "k": 2,
       "lo": 0.0005,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0018
      },
      "wallet": {
       "hi": 0.0236,
       "k": 16,
       "lo": 0.009,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0146
      },
      "web": {
-      "hi": 0.6543,
+      "hi": 0.6532,
       "k": 685,
-      "lo": 0.5971,
-      "n": 1094,
-      "p": 0.6261
+      "lo": 0.5959,
+      "n": 1096,
+      "p": 0.625
      },
      "web bot auth": {
-      "hi": 0.0156,
+      "hi": 0.0155,
       "k": 9,
       "lo": 0.0043,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0082
      },
      "x": {
-      "hi": 0.008,
-      "k": 3,
-      "lo": 0.0009,
-      "n": 1094,
-      "p": 0.0027
+      "hi": 0.0093,
+      "k": 4,
+      "lo": 0.0014,
+      "n": 1096,
+      "p": 0.0036
      },
      "x402": {
-      "hi": 0.074,
-      "k": 64,
-      "lo": 0.0461,
-      "n": 1094,
-      "p": 0.0585
+      "hi": 0.0749,
+      "k": 65,
+      "lo": 0.0468,
+      "n": 1096,
+      "p": 0.0593
      },
      "x402-discovery": {
-      "hi": 0.0144,
+      "hi": 0.0143,
       "k": 8,
       "lo": 0.0037,
-      "n": 1094,
+      "n": 1096,
       "p": 0.0073
      },
      "x402-pricing": {
-      "hi": 0.0314,
+      "hi": 0.0313,
       "k": 23,
       "lo": 0.014,
-      "n": 1094,
+      "n": 1096,
       "p": 0.021
      }
     },
     "size_bytes": {
      "max": 960194,
      "min": 148,
-     "n": 1262,
+     "n": 1264,
      "p10": 398,
      "p50": 941,
      "p90": 18177,
      "p99": 64410
     },
     "type": {
-     "'NoneType'": 183,
+     "'NoneType'": 184,
      "agent": 5,
      "https://eips.ethereum.org/EIPS/eip-8004": 2,
-     "https://eips.ethereum.org/EIPS/eip-8004#registration-v1": 900
+     "https://eips.ethereum.org/EIPS/eip-8004#registration-v1": 901
     },
     "type_is_v1": {
-     "hi": 0.8442,
-     "k": 900,
-     "lo": 0.7989,
-     "n": 1094,
-     "p": 0.8227
+     "hi": 0.8436,
+     "k": 901,
+     "lo": 0.7983,
+     "n": 1096,
+     "p": 0.8221
     }
    },
    "distinct_uris_in_sample": 1672,
    "fetch_ok": {
-    "hi": 0.6519,
-    "k": 1262,
-    "lo": 0.6096,
+    "hi": 0.6529,
+    "k": 1264,
+    "lo": 0.6106,
     "n": 2000,
-    "p": 0.631
+    "p": 0.632
    },
    "fetch_ok_as_written": {
     "hi": 0.6519,
@@ -2263,21 +2262,21 @@
     "http_403": 3,
     "http_404": 246,
     "http_410": 1,
-    "http_429": 3,
+    "http_429": 1,
     "http_500": 33,
     "http_502": 8,
     "http_503": 5,
     "http_523": 4,
     "http_525": 2,
     "http_530": 22,
-    "ok": 1262,
+    "ok": 1264,
     "too_large": 1
    },
    "ipfs_gateway_attempts": {
     "failed:amaranth-immediate-gazelle-956.mypinata.cloud:http_403": 1,
     "failed:indigo-peaceful-mackerel-164.mypinata.cloud:http_401": 1,
-    "failed:ipfs.filebase.io:http_429": 2,
-    "failed:ipfs.io:http_403": 2
+    "failed:ipfs.io:http_403": 2,
+    "ipfs.filebase.io": 2
    },
    "population_agents": 8273,
    "sampled_agents": 2000
@@ -2729,371 +2728,444 @@
   },
   "ipfs": {
    "content": {
-    "agents": 988,
+    "agents": 1458,
     "count_floor_note": "keys/names below 2 files omitted",
     "custom_entry_keys": {
-     "a2aSkills": 21,
-     "capabilities": 10,
-     "category": 28,
+     "a2aSkills": 34,
+     "auth": 11,
+     "capabilities": 18,
+     "category": 37,
      "chains": 9,
-     "description": 56,
-     "fleetEndpoint": 3,
-     "id": 9,
-     "inputSchema": 3,
-     "mcpPrompts": 20,
-     "mcpResources": 3,
-     "mcpTools": 25,
-     "method": 11,
+     "contentType": 10,
+     "description": 103,
+     "fleetEndpoint": 4,
+     "handle": 3,
+     "id": 23,
+     "inputSchema": 10,
+     "mcpPrompts": 31,
+     "mcpResources": 6,
+     "mcpTools": 40,
+     "method": 23,
+     "methods": 2,
      "path": 2,
-     "platform": 2,
+     "payment": 8,
+     "platform": 4,
      "price": 2,
      "price_usdc": 9,
-     "pricing": 8,
-     "protocol": 43,
-     "rnwyHosted": 5,
-     "schema": 2,
-     "tags": 37,
-     "tools": 8,
+     "pricing": 23,
+     "protocol": 63,
+     "repository": 2,
+     "response_format": 2,
+     "rnwyHosted": 7,
+     "schema": 13,
+     "tags": 46,
+     "tools": 10,
      "transport": 2,
-     "triggerName": 8,
-     "type": 10,
-     "url": 23
+     "triggerName": 24,
+     "type": 60,
+     "url": 48
     },
     "custom_top_level_keys": {
-     "_chain": 150,
-     "acta": 2,
+     "_chain": 216,
+     "a2a": 2,
+     "acta": 3,
+     "agentId": 2,
      "agentType": 4,
      "agentWallet": 6,
-     "agents": 2,
-     "attributes": 7,
-     "availability": 30,
-     "capabilities": 152,
+     "agent_type": 2,
+     "agents": 3,
+     "attributes": 14,
+     "availability": 43,
+     "capabilities": 219,
      "category": 2,
-     "chain": 2,
-     "channels": 3,
-     "created": 6,
-     "createdAt": 8,
-     "created_at": 6,
-     "creator": 8,
-     "documentation": 15,
+     "chain": 3,
+     "channels": 4,
+     "contact": 3,
+     "created": 9,
+     "createdAt": 9,
+     "created_at": 10,
+     "creator": 9,
+     "documentation": 22,
+     "domain": 2,
      "ecosystem": 3,
-     "endpoints": 39,
-     "external_url": 10,
+     "endpoints": 60,
+     "external_url": 14,
      "identifiers": 4,
-     "identity": 2,
-     "issuer": 8,
+     "identity": 3,
+     "issuedAt": 2,
+     "issuer": 10,
      "labzy": 2,
-     "links": 418,
-     "meerkatId": 14,
-     "metadata": 15,
-     "mibboverse": 8,
-     "model": 3,
-     "oasf": 36,
-     "operators": 5,
-     "owner": 7,
-     "owners": 5,
-     "payment": 4,
-     "platform": 2,
-     "pricePerMessage": 16,
+     "links": 615,
+     "mcp": 2,
+     "meerkatId": 22,
+     "metadata": 24,
+     "mibboverse": 9,
+     "model": 4,
+     "oasf": 47,
+     "operators": 8,
+     "owner": 9,
+     "owners": 8,
+     "payment": 5,
+     "platform": 3,
+     "pricePerMessage": 24,
      "priceRangeUsdc": 2,
-     "pricing": 26,
+     "pricing": 38,
      "privacy": 4,
-     "properties": 5,
-     "protocols": 126,
-     "registry": 2,
-     "role": 114,
-     "serviceEndpoint": 8,
-     "skills": 58,
+     "properties": 7,
+     "protocols": 186,
+     "provider": 2,
+     "registry": 3,
+     "role": 165,
+     "schema": 2,
+     "serviceEndpoint": 12,
+     "skills": 80,
      "sla": 3,
-     "squad": 3,
+     "squad": 4,
      "styles": 2,
-     "subjectType": 8,
-     "supportedTrusts": 67,
-     "tags": 163,
-     "technology": 415,
+     "subjectType": 10,
+     "supportedTrusts": 107,
+     "tags": 232,
+     "technology": 612,
      "trust": 4,
-     "trustLevel": 3,
-     "trustedAgentProtocol": 45,
-     "updatedAt": 50,
+     "trustLevel": 4,
+     "trustedAgentProtocol": 68,
+     "updated": 2,
+     "updatedAt": 74,
      "updated_at": 2,
-     "version": 22,
-     "wallet": 10,
-     "wallets": 2,
-     "x402support": 91
+     "version": 32,
+     "wallet": 14,
+     "wallets": 3,
+     "x402support": 151
     },
-    "distinct_contents": 932,
+    "distinct_contents": 1377,
     "json_object": {
-     "hi": 0.9978,
-     "k": 983,
-     "lo": 0.9882,
-     "n": 988,
-     "p": 0.9949
+     "hi": 0.9967,
+     "k": 1449,
+     "lo": 0.9883,
+     "n": 1458,
+     "p": 0.9938
     },
     "presence": {
      "active_key": {
-      "hi": 0.9063,
-      "k": 873,
-      "lo": 0.8669,
-      "n": 983,
-      "p": 0.8881
+      "hi": 0.8995,
+      "k": 1281,
+      "lo": 0.8665,
+      "n": 1449,
+      "p": 0.8841
      },
      "active_true": {
-      "hi": 0.8599,
-      "k": 824,
-      "lo": 0.8139,
-      "n": 983,
-      "p": 0.8383
+      "hi": 0.8507,
+      "k": 1206,
+      "lo": 0.8122,
+      "n": 1449,
+      "p": 0.8323
      },
      "any_ravenport_like": {
-      "hi": 0.0039,
+      "hi": 0.0026,
       "k": 0,
       "lo": 0,
-      "n": 983,
+      "n": 1449,
       "p": 0.0
      },
      "demands": {
-      "hi": 0.0039,
+      "hi": 0.0026,
       "k": 0,
       "lo": 0,
-      "n": 983,
+      "n": 1449,
       "p": 0.0
      },
      "entry_with_signature_field": {
-      "hi": 0.0039,
+      "hi": 0.0026,
       "k": 0,
       "lo": 0,
-      "n": 983,
+      "n": 1449,
       "p": 0.0
      },
      "legacy_endpoints_key": {
-      "hi": 0.0503,
-      "k": 36,
-      "lo": 0.0266,
-      "n": 983,
-      "p": 0.0366
+      "hi": 0.0499,
+      "k": 56,
+      "lo": 0.0299,
+      "n": 1449,
+      "p": 0.0386
      },
      "registrations": {
-      "hi": 0.2266,
-      "k": 197,
-      "lo": 0.1766,
-      "n": 983,
-      "p": 0.2004
+      "hi": 0.2251,
+      "k": 295,
+      "lo": 0.1837,
+      "n": 1449,
+      "p": 0.2036
      },
      "services": {
-      "hi": 0.9231,
-      "k": 891,
-      "lo": 0.8866,
-      "n": 983,
-      "p": 0.9064
+      "hi": 0.9175,
+      "k": 1309,
+      "lo": 0.8871,
+      "n": 1449,
+      "p": 0.9034
      },
      "supportedTrust": {
-      "hi": 0.6822,
-      "k": 642,
-      "lo": 0.6228,
-      "n": 983,
-      "p": 0.6531
+      "hi": 0.6675,
+      "k": 932,
+      "lo": 0.6182,
+      "n": 1449,
+      "p": 0.6432
      },
      "x402Support": {
-      "hi": 0.6504,
-      "k": 610,
-      "lo": 0.5898,
-      "n": 983,
-      "p": 0.6205
+      "hi": 0.6335,
+      "k": 882,
+      "lo": 0.5833,
+      "n": 1449,
+      "p": 0.6087
      }
     },
     "service_names_share_of_files": {
      "<non-string>": {
-      "hi": 0.0146,
-      "k": 7,
-      "lo": 0.0035,
-      "n": 983,
-      "p": 0.0071
+      "hi": 0.0135,
+      "k": 11,
+      "lo": 0.0042,
+      "n": 1449,
+      "p": 0.0076
      },
      "a2a": {
-      "hi": 0.2888,
-      "k": 256,
-      "lo": 0.234,
-      "n": 983,
-      "p": 0.2604
+      "hi": 0.2791,
+      "k": 371,
+      "lo": 0.2342,
+      "n": 1449,
+      "p": 0.256
      },
      "acta": {
-      "hi": 0.0074,
-      "k": 2,
-      "lo": 0.0006,
-      "n": 983,
-      "p": 0.002
+      "hi": 0.0061,
+      "k": 3,
+      "lo": 0.0007,
+      "n": 1449,
+      "p": 0.0021
      },
      "agent_log": {
-      "hi": 0.0074,
+      "hi": 0.0071,
+      "k": 4,
+      "lo": 0.0011,
+      "n": 1449,
+      "p": 0.0028
+     },
+     "agentcard": {
+      "hi": 0.005,
       "k": 2,
-      "lo": 0.0006,
-      "n": 983,
-      "p": 0.002
+      "lo": 0.0004,
+      "n": 1449,
+      "p": 0.0014
      },
      "agentwallet": {
-      "hi": 0.0225,
-      "k": 13,
-      "lo": 0.0077,
-      "n": 983,
-      "p": 0.0132
+      "hi": 0.027,
+      "k": 27,
+      "lo": 0.0128,
+      "n": 1449,
+      "p": 0.0186
      },
      "api": {
-      "hi": 0.0074,
-      "k": 2,
-      "lo": 0.0006,
-      "n": 983,
-      "p": 0.002
+      "hi": 0.0061,
+      "k": 3,
+      "lo": 0.0007,
+      "n": 1449,
+      "p": 0.0021
+     },
+     "capabilities": {
+      "hi": 0.0061,
+      "k": 3,
+      "lo": 0.0007,
+      "n": 1449,
+      "p": 0.0021
      },
      "catalogue": {
-      "hi": 0.0074,
-      "k": 2,
-      "lo": 0.0006,
-      "n": 983,
-      "p": 0.002
+      "hi": 0.0061,
+      "k": 3,
+      "lo": 0.0007,
+      "n": 1449,
+      "p": 0.0021
      },
      "custom": {
-      "hi": 0.0074,
-      "k": 2,
-      "lo": 0.0006,
-      "n": 983,
-      "p": 0.002
+      "hi": 0.0071,
+      "k": 4,
+      "lo": 0.0011,
+      "n": 1449,
+      "p": 0.0028
      },
      "discord": {
-      "hi": 0.0186,
-      "k": 10,
-      "lo": 0.0055,
-      "n": 983,
-      "p": 0.0102
+      "hi": 0.0135,
+      "k": 11,
+      "lo": 0.0042,
+      "n": 1449,
+      "p": 0.0076
+     },
+     "email": {
+      "hi": 0.005,
+      "k": 2,
+      "lo": 0.0004,
+      "n": 1449,
+      "p": 0.0014
      },
      "ens": {
-      "hi": 0.0089,
+      "hi": 0.0061,
       "k": 3,
-      "lo": 0.001,
-      "n": 983,
-      "p": 0.0031
+      "lo": 0.0007,
+      "n": 1449,
+      "p": 0.0021
      },
      "github": {
-      "hi": 0.0089,
+      "hi": 0.0061,
       "k": 3,
-      "lo": 0.001,
-      "n": 983,
-      "p": 0.0031
+      "lo": 0.0007,
+      "n": 1449,
+      "p": 0.0021
      },
      "health": {
-      "hi": 0.0074,
+      "hi": 0.005,
       "k": 2,
-      "lo": 0.0006,
-      "n": 983,
-      "p": 0.002
+      "lo": 0.0004,
+      "n": 1449,
+      "p": 0.0014
      },
      "http": {
-      "hi": 0.0119,
-      "k": 5,
-      "lo": 0.0022,
-      "n": 983,
-      "p": 0.0051
+      "hi": 0.0144,
+      "k": 12,
+      "lo": 0.0047,
+      "n": 1449,
+      "p": 0.0083
      },
      "machinafi agent": {
-      "hi": 0.0104,
-      "k": 4,
-      "lo": 0.0016,
-      "n": 983,
+      "hi": 0.009,
+      "k": 6,
+      "lo": 0.0019,
+      "n": 1449,
       "p": 0.0041
      },
      "mcp": {
-      "hi": 0.5449,
-      "k": 505,
-      "lo": 0.4825,
-      "n": 983,
-      "p": 0.5137
+      "hi": 0.5474,
+      "k": 756,
+      "lo": 0.496,
+      "n": 1449,
+      "p": 0.5217
      },
      "oasf": {
-      "hi": 0.0584,
-      "k": 43,
-      "lo": 0.0326,
-      "n": 983,
-      "p": 0.0437
+      "hi": 0.0591,
+      "k": 68,
+      "lo": 0.0372,
+      "n": 1449,
+      "p": 0.0469
+     },
+     "openapi": {
+      "hi": 0.005,
+      "k": 2,
+      "lo": 0.0004,
+      "n": 1449,
+      "p": 0.0014
+     },
+     "proofendpoint": {
+      "hi": 0.005,
+      "k": 2,
+      "lo": 0.0004,
+      "n": 1449,
+      "p": 0.0014
+     },
+     "registration": {
+      "hi": 0.005,
+      "k": 2,
+      "lo": 0.0004,
+      "n": 1449,
+      "p": 0.0014
+     },
+     "teeattestation": {
+      "hi": 0.005,
+      "k": 2,
+      "lo": 0.0004,
+      "n": 1449,
+      "p": 0.0014
      },
      "telegram": {
-      "hi": 0.0199,
-      "k": 11,
-      "lo": 0.0063,
-      "n": 983,
-      "p": 0.0112
+      "hi": 0.0144,
+      "k": 12,
+      "lo": 0.0047,
+      "n": 1449,
+      "p": 0.0083
      },
      "twitter": {
-      "hi": 0.0199,
-      "k": 11,
-      "lo": 0.0063,
-      "n": 983,
-      "p": 0.0112
+      "hi": 0.0144,
+      "k": 12,
+      "lo": 0.0047,
+      "n": 1449,
+      "p": 0.0083
      },
      "verification": {
-      "hi": 0.0074,
-      "k": 2,
-      "lo": 0.0006,
-      "n": 983,
-      "p": 0.002
+      "hi": 0.0081,
+      "k": 5,
+      "lo": 0.0015,
+      "n": 1449,
+      "p": 0.0035
      },
      "wallet": {
-      "hi": 0.0074,
+      "hi": 0.005,
       "k": 2,
-      "lo": 0.0006,
-      "n": 983,
-      "p": 0.002
+      "lo": 0.0004,
+      "n": 1449,
+      "p": 0.0014
      },
      "web": {
-      "hi": 0.5852,
-      "k": 545,
-      "lo": 0.5232,
-      "n": 983,
-      "p": 0.5544
+      "hi": 0.5748,
+      "k": 796,
+      "lo": 0.5236,
+      "n": 1449,
+      "p": 0.5493
+     },
+     "website": {
+      "hi": 0.0061,
+      "k": 3,
+      "lo": 0.0007,
+      "n": 1449,
+      "p": 0.0021
      },
      "x402": {
-      "hi": 0.0619,
-      "k": 46,
-      "lo": 0.0353,
-      "n": 983,
-      "p": 0.0468
+      "hi": 0.0621,
+      "k": 72,
+      "lo": 0.0396,
+      "n": 1449,
+      "p": 0.0497
      },
      "xmtp": {
-      "hi": 0.0607,
-      "k": 45,
-      "lo": 0.0344,
-      "n": 983,
-      "p": 0.0458
+      "hi": 0.0591,
+      "k": 68,
+      "lo": 0.0372,
+      "n": 1449,
+      "p": 0.0469
      }
     },
     "size_bytes": {
-     "max": 8291,
-     "min": 102,
-     "n": 988,
-     "p10": 430,
+     "max": 14709,
+     "min": 33,
+     "n": 1458,
+     "p10": 429,
      "p50": 889,
-     "p90": 1102,
-     "p99": 2720
+     "p90": 1107,
+     "p99": 2933
     },
     "type": {
-     "'NoneType'": 51,
-     "eip-8004-registration-v1": 45,
+     "'NoneType'": 85,
+     "eip-8004-registration-v1": 68,
      "https://eips.ethereum.org/EIPS/eip-8004#registration+v1": 2,
-     "https://eips.ethereum.org/EIPS/eip-8004#registration-v1": 883
+     "https://eips.ethereum.org/EIPS/eip-8004#registration-v1": 1292
     },
     "type_is_v1": {
-     "hi": 0.9156,
-     "k": 883,
-     "lo": 0.8778,
-     "n": 983,
-     "p": 0.8983
+     "hi": 0.9066,
+     "k": 1292,
+     "lo": 0.8746,
+     "n": 1449,
+     "p": 0.8916
     }
    },
    "distinct_uris_in_sample": 1767,
    "fetch_ok": {
-    "hi": 0.5159,
-    "k": 988,
-    "lo": 0.4721,
+    "hi": 0.748,
+    "k": 1458,
+    "lo": 0.7091,
     "n": 2000,
-    "p": 0.494
+    "p": 0.729
    },
    "fetch_ok_as_written": {
     "hi": 0.0019,
@@ -3104,17 +3176,17 @@
    },
    "fetch_outcomes": {
     "first_attempt_ok": 0,
-    "http_429": 1012,
-    "ok": 988
+    "http_400": 2,
+    "http_429": 540,
+    "ok": 1458
    },
    "ipfs_gateway_attempts": {
-    "failed:ipfs.filebase.io:TimeoutError": 22,
-    "failed:ipfs.filebase.io:http_400": 61,
-    "failed:ipfs.filebase.io:http_404": 2,
-    "failed:ipfs.filebase.io:http_429": 924,
-    "failed:ipfs.filebase.io:http_500": 3,
+    "failed:ipfs.filebase.io:TimeoutError": 23,
+    "failed:ipfs.filebase.io:http_400": 215,
+    "failed:ipfs.filebase.io:http_429": 299,
+    "failed:ipfs.filebase.io:http_500": 5,
     "failed:ipfs.io:http_403": 2000,
-    "ipfs.filebase.io": 988
+    "ipfs.filebase.io": 1458
    },
    "population_agents": 4252,
    "sampled_agents": 2000
