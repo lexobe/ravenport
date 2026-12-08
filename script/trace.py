@@ -5,8 +5,8 @@ Reads SPEC.md and specs/*.md, extracts each sentence or table row that holds
 MUST, MUST NOT, SHOULD, SHOULD NOT or MAY, and joins it to script/trace.toml.
 Prints a JSON report on stdout and exits 1 if the map and the specs disagree.
 
-  python3 script/trace.py            # resolve in-repo tests and evidence branches
-  python3 script/trace.py --in-repo  # CI: resolve in-repo tests only
+  python3 script/trace.py            # resolve in-repo checks and evidence branches
+  python3 script/trace.py --in-repo  # CI: resolve in-repo checks only
 """
 
 import argparse
@@ -197,10 +197,13 @@ class Resolver:
             if self.in_repo_only:
                 return None, None, False
         else:
-            m = re.fullmatch(r"(test/[^:]+\.sol):([A-Za-z0-9_]+)", ref)
+            m = re.fullmatch(r"([^:#]+\.(?:sol|py)):([A-Za-z0-9_]+)|([^:#]+\.json)#(.+)", ref)
             if not m:
-                return f"test ref {ref!r} is not test/<file>.sol:<testName>", None, False
-            branch, (path, claim) = None, m.groups()
+                return f"in-repo ref {ref!r} is not <path>.(sol|py):<name> or <path>.json#<claimId>", None, False
+            branch = None
+            path, claim = m.group(1, 2) if m.group(1) else m.group(3, 4)
+            if path.startswith("/") or ".." in path.split("/"):
+                return f"in-repo ref {ref!r} leaves the repository", None, False
         src = self.source(branch, path)
         where = f"origin/{branch}:{path}" if branch else path
         if src is None:
@@ -298,7 +301,7 @@ def run(root, in_repo_only):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--in-repo", action="store_true", help="resolve in-repo tests only; skip evidence branches")
+    ap.add_argument("--in-repo", action="store_true", help="resolve in-repo checks only; skip evidence branches")
     args = ap.parse_args()
     report = run(ROOT, args.in_repo)
     json.dump(report, sys.stdout, ensure_ascii=False, indent=2)

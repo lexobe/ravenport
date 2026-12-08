@@ -7,22 +7,24 @@ import { Initializable } from "@openzeppelin/contracts-upgradeable/proxy/utils/I
 import { ERC1967Utils } from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol";
 import { Deploy } from "../script/Deploy.s.sol";
 import { Ravenport } from "../src/Ravenport.sol";
+import { MockNESP } from "./mocks/MockNESP.sol";
+import { MockIdentityRegistry } from "./mocks/MockIdentityRegistry.sol";
 import { RavenportV2 } from "./mocks/RavenportV2.sol";
 
 contract DeployTest is Test {
-    address internal nesp = makeAddr("nesp");
+    MockNESP internal nesp = new MockNESP();
     address internal multisig = makeAddr("multisig");
     Ravenport internal ravenport;
     TimelockController internal timelock;
 
     function setUp() public {
-        vm.setEnv("NESP_ADDRESS", vm.toString(nesp));
+        vm.setEnv("NESP_ADDRESS", vm.toString(address(nesp)));
         vm.setEnv("MULTISIG_ADDRESS", vm.toString(multisig));
         (ravenport, timelock) = new Deploy().run();
     }
 
     function test_ProxyIsOwnedBySevenDayTimelock() public {
-        assertEq(ravenport.nesp(), nesp);
+        assertEq(ravenport.nesp(), address(nesp));
         assertEq(ravenport.owner(), address(timelock));
         assertGe(timelock.getMinDelay(), 7 days);
         assertTrue(timelock.hasRole(timelock.PROPOSER_ROLE(), multisig));
@@ -34,7 +36,29 @@ contract DeployTest is Test {
         address implementation =
             address(uint160(uint256(vm.load(address(ravenport), ERC1967Utils.IMPLEMENTATION_SLOT))));
         vm.expectRevert(Initializable.InvalidInitialization.selector);
-        Ravenport(implementation).initialize(nesp, multisig);
+        Ravenport(implementation).initialize(address(nesp), multisig);
+    }
+
+    function test_DeployedProxyRegistersAndBinds() public {
+        address client = makeAddr("client");
+        address contractor = makeAddr("contractor");
+        MockIdentityRegistry registry = new MockIdentityRegistry();
+        registry.mint(contractor, 1);
+        vm.prank(client);
+        uint256 orderId = nesp.createOrder(address(0), contractor, 0, 0, 0, address(0), 0, 0);
+        Ravenport.ListingRef memory listing = Ravenport.ListingRef(0, "ipfs://listing", keccak256("listing"));
+        Ravenport.AgentSlot memory none;
+        Ravenport.AgentSlot memory own = Ravenport.AgentSlot(address(registry), 1, 0, "");
+
+        vm.prank(client);
+        ravenport.registerOrder(address(nesp), orderId, none, listing);
+        vm.prank(contractor);
+        ravenport.bindContractor(address(nesp), orderId, own, listing);
+
+        assertTrue(ravenport.registration(address(nesp), orderId).contractorBound);
+        (, string memory name, string memory version,,,,) = ravenport.eip712Domain();
+        assertEq(name, "Ravenport");
+        assertEq(version, "2");
     }
 
     function test_UpgradeWaitsForTimelockDelay() public {

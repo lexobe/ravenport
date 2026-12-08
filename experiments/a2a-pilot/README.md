@@ -23,7 +23,7 @@ the flow goes through the Ravenport CLI (`cli/`) as a subprocess.
 ## Rerun
 
 ```sh
-experiments/a2a-pilot/run.sh /path/to/nesp-checkout   # NESP 9a3fd0406b0d03ea94f9bfb0954b64b31dec80c0
+experiments/a2a-pilot/run.sh /path/to/nesp-checkout   # NESP 367c22513189037c0e95a9dce602be3d896dce4b
 ```
 
 The NESP checkout is needed only when `.nesp/` does not already hold NESPCore from that commit. NESP

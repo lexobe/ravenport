@@ -1,6 +1,6 @@
 {
  "engine": "DuckDB 2.0.1",
- "nesp_commit": "9a3fd0406b0d03ea94f9bfb0954b64b31dec80c0",
+ "nesp_commit": "367c22513189037c0e95a9dce602be3d896dce4b",
  "finality": "local anvil with automine; every exported block is final; cutoff is the last block at export",
  "datasets": {
   "honest": {

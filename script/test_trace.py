@@ -31,6 +31,12 @@ status = "missing"
 evidence = [{ ref = "exp/blind-impl:x.json#y", strength = "partial", gap = "only in CI mode" }]
 """
 
+IN_REPO_MAP = MAP.replace(
+    '{ ref = "exp/blind-impl:x.json#y", strength = "partial", gap = "only in CI mode" }',
+    '{ ref = "cli/tests/test_c.py:test_VersionRises", strength = "partial", gap = "one case" },\n'
+    '  { ref = "indexer/results.json#/mutations/role_unchecked", strength = "full" },',
+)
+
 
 class TraceTest(unittest.TestCase):
     def run_trace(self, spec=SPEC, mapping=MAP):
@@ -42,6 +48,10 @@ class TraceTest(unittest.TestCase):
             (root / "SPEC.md").write_text(spec)
             (root / "test").mkdir()
             (root / "test/A.t.sol").write_text("function test_RevertWhen_NotOwner() public {}\n")
+            (root / "cli/tests").mkdir(parents=True)
+            (root / "cli/tests/test_c.py").write_text("def test_VersionRises():\n    pass\n")
+            (root / "indexer").mkdir()
+            (root / "indexer/results.json").write_text('{"mutations": {"role_unchecked": {"caught": true}}}')
             (root / "script").mkdir()
             (root / "script/trace.toml").write_text(mapping)
             return t.run(root, in_repo_only=True)
@@ -64,6 +74,24 @@ class TraceTest(unittest.TestCase):
         errors = self.run_trace(spec=SPEC + "- 调用者 SHOULD 先读文档。\n")["errors"]
         self.assertEqual(len(errors), 1)
         self.assertIn("no map entry", errors[0])
+
+    def test_in_repo_python_and_json_refs_resolve(self):
+        report = self.run_trace(mapping=IN_REPO_MAP)
+        self.assertEqual(report["errors"], [])
+        statement = next(s for s in report["statements"] if s["id"] == "spec/1/must-version")
+        self.assertEqual([e["resolved"] for e in statement["evidence"]], [True, True])
+        self.assertEqual(statement["status"], "backed")
+
+    def test_fails_when_an_in_repo_python_test_is_gone(self):
+        errors = self.run_trace(mapping=IN_REPO_MAP.replace("test_VersionRises", "test_Gone"))["errors"]
+        expected = "spec/1/must-version: cli/tests/test_c.py:test_Gone: cli/tests/test_c.py defines no test_Gone"
+        self.assertEqual(errors, [expected])
+
+    def test_fails_when_an_in_repo_json_claim_is_gone(self):
+        errors = self.run_trace(mapping=IN_REPO_MAP.replace("role_unchecked", "gone"))["errors"]
+        expected = ("spec/1/must-version: indexer/results.json#/mutations/gone: "
+                    "indexer/results.json has no claim '/mutations/gone'")
+        self.assertEqual(errors, [expected])
 
     def test_fails_when_an_entry_points_to_a_removed_statement(self):
         errors = self.run_trace(spec=SPEC.replace("  - `version` 递增。\n", ""))["errors"]

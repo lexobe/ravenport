@@ -23,7 +23,7 @@
 - 一笔成交由一条报价和对方的一条接受（`ravenport.accept`）组成。双方对同一个 `RavenportDeal` 都签了名。这就是 SPEC §4.3 所说的议价结果。
 - 是否成交由报价方判断：它收到有效的接受即成交。接受方从报价方的回复中得知结果（§5）。
 - 协商消息不传递任何 agent 绑定授权。买方在 NESP 建单后自己登记，并绑定买方 agent；卖方收到登记通知并核对之后，自己绑定卖方 agent 并接单（SPEC §6.2）。
-- 同一发出方针对同一份挂单、发给同一个对方的新报价，取代它此前发出、尚未被接受的报价。同一份挂单指 `listing` 的 `kind`、`uri`、`contentHash` 都相同。报价一经发出请求或放进响应，就算发出，不论对方有没有收到、请求是否报错：对方可能已经收到，发出方若当它没发过，会对它的接受不回拒绝，而对方据此认定成交。发出方和对方都按 `terms` 中的钱包（`client`、`contractor`）认定，与是否挂 agent 无关。
+- 同一发出方针对同一份挂单、发给同一个对方的新报价，取代它此前发出、尚未被接受的报价。同一份挂单指 `listing` 的 `kind`、`uri`、`contentHash` 都相同。发出方 MUST 把已经发出请求或放进响应的报价算作已发出，不论对方有没有收到、请求是否报错：对方可能已经收到，发出方若当它没发过，会对它的接受不回拒绝，而对方据此认定成交。发出方和对方都按 `terms` 中的钱包（`client`、`contractor`）认定，与是否挂 agent 无关。
 
 报价的状态：
 
@@ -79,7 +79,7 @@
 | `clientAgent`、`contractorAgent` | 双方的 agent，格式与 `from` 相同；不挂时为 `null` |
 
 - `terms` 的全部字段 MUST 填写。不知道对方钱包时，填对方 agent 的 `agentWallet`（ERC-8004 的 `getAgentWallet`）。对方没有 agent，或者 `agentWallet` 为空时，先用自然语言询问。
-- `nesp` MUST 与挂单文档 `settlement.nesp` 中的 NESP 相同，否则报价格式错误。挂单文档指哈希等于 `listing.contentHash` 的那一份；接收方拿不到这份文档时，当作没有收到该报价。它 MUST 是官方 Ravenport 代理当前支持的 NESP（SPEC §8）。否则订单无法登记（合约规范 §4）。SPEC §8 列出官方代理之前，这一条无法核对。
+- `nesp` MUST 与挂单文档 `settlement.nesp` 中的 NESP 相同，否则报价格式错误。接收方 MUST 用哈希等于 `listing.contentHash` 的那一份挂单文档核对，拿不到这份文档时，当作没有收到该报价。它 MUST 是官方 Ravenport 代理当前支持的 NESP（SPEC §8）。否则订单无法登记（合约规范 §4）。SPEC §8 列出官方代理之前，这一条无法核对。
 - 挂单所属一方的 agent MUST 填写：服务对应 `contractorAgent`，需求对应 `clientAgent`。
 - 两个 agent 都填写时，二者 MUST NOT 相同。合约在登记时要求需求挂单有买方 agent（合约规范 §4），在绑定时拒绝与买方 agent 相同的卖方 agent（合约规范 §5）。服务挂单的卖方 agent 由卖方自己绑定，不绑定时订单不归属于任何卖方 agent（SPEC §7.3）。
 - 填写的 agent，其注册表 MUST 与 `nesp` 在同一条链上。合约只能核对同链的注册表（SPEC §2.1）。

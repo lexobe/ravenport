@@ -144,6 +144,10 @@ def accept_verdict(f: Facts, me: str, no_agent: bool, agent: Agent | None = None
     if b is None and not no_agent:
         return Verdict("refused", "bind your agent first (contractor bind): a binding is possible only before "
                                   "acceptance. To accept without an agent, pass --no-agent")
+    if b is not None and not f.registration.contractor_bound:
+        return Verdict("waiting", f"an AgentBound log for order {f.key.order_id} was found, but the proxy's "
+                                  "registration does not show a contractor binding; SPEC §6.3 requires both "
+                                  "before acceptance. Run this again once the chain shows both")
     if b is not None and agent is not None and (b.agent != agent or b.wallet != me):
         return Verdict("refused", f"the contractor binding on order {f.key.order_id} is agent {b.agent} from "
                                   f"wallet {b.wallet}, not agent {agent} from this wallet; SPEC §6.3 requires "

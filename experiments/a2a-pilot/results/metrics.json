@@ -64,10 +64,16 @@
      "cmd": "contractor bind",
      "fault": null,
      "exit": 0
+    },
+    {
+     "by": "seller",
+     "cmd": "contractor accept",
+     "fault": null,
+     "exit": 0
     }
    ],
    "chainTxs": 4,
-   "gasUsed": 462799,
+   "gasUsed": 462811,
    "maxGasPriceWei": 1219399302
   },
   {
@@ -99,12 +105,6 @@
     }
    ],
    "cliRuns": [
-    {
-     "by": "seller",
-     "cmd": "contractor accept",
-     "fault": null,
-     "exit": 0
-    },
     {
      "by": "buyer",
      "cmd": "client create",
@@ -144,7 +144,7 @@
    ],
    "chainTxs": 5,
    "gasUsed": 526820,
-   "maxGasPriceWei": 1129175561
+   "maxGasPriceWei": 1129175576
   },
   {
    "scenario": "S03 demand demand-eth: seller bids above budget, buyer counters, seller accepts the counter",
@@ -226,8 +226,8 @@
     }
    ],
    "chainTxs": 4,
-   "gasUsed": 462903,
-   "maxGasPriceWei": 1066588317
+   "gasUsed": 462915,
+   "maxGasPriceWei": 1066588326
   },
   {
    "scenario": "S04 demand demand-eth: bidder without agent or endpoint, finds the order on chain",
@@ -290,7 +290,7 @@
    ],
    "chainTxs": 3,
    "gasUsed": 354064,
-   "maxGasPriceWei": 1039205193
+   "maxGasPriceWei": 1039205202
   },
   {
    "scenario": "S05 service svc-eth: buyer offers low, seller counters, buyer accepts the counter",
@@ -367,7 +367,7 @@
    ],
    "chainTxs": 4,
    "gasUsed": 462799,
-   "maxGasPriceWei": 1026353067
+   "maxGasPriceWei": 1026353073
   },
   {
    "scenario": "S06 signed declines: of an offer, of a late accept, of a counter; a forged decline is ignored",
@@ -648,8 +648,8 @@
     }
    ],
    "chainTxs": 10,
-   "gasUsed": 1003488,
-   "maxGasPriceWei": 1015515877
+   "gasUsed": 1003476,
+   "maxGasPriceWei": 1015515880
   },
   {
    "scenario": "S09 two matching orders for one deal: only the first is bound and accepted",
@@ -755,7 +755,7 @@
     }
    ],
    "chainTxs": 7,
-   "gasUsed": 835158,
+   "gasUsed": 835146,
    "maxGasPriceWei": 1004121023
   },
   {

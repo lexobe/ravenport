@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Builds NESPCore from a local NESP checkout at a pinned commit and writes the
 # artifact to .nesp/, which git ignores. NESP is a private repository, so its
-# source and bytecode never enter this repository.
+# source and bytecode never enter this repository. The default commit is script/nesp.commit, which
+# the real-NESP tests also check .nesp/commit against.
 set -euo pipefail
 
 NESP_REPO=${1:?usage: script/build-nesp.sh <path-to-nesp-checkout> [commit]}
-COMMIT=${2:-9fadae7}
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+COMMIT=${2:-$(cat "$ROOT/script/nesp.commit")}
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 

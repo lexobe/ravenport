@@ -5,10 +5,18 @@
 # An entry gives either evidence or a status.
 #
 # evidence: list of { ref, strength, gap }
-#   ref   test/<file>.sol:<testName>            a Foundry test in this repo (CI resolves it)
+#   ref   <path>.sol:<name>                      a check in this repo, by the function it defines:
+#         <path>.py:<name>                       a Foundry or Halmos function in test/, a pytest
+#                                                function under cli/ or experiments/, a scenario or
+#                                                probe function of the A2A pilot harness
+#         <path>.json#<claimId>                  a recorded result in this repo (indexer/results.json,
+#                                                the pilot's results/), by /JSON/pointer or by an
+#                                                object whose id or name equals claimId
 #         exp/<branch>:<path>#<claimId>          a claim on an evidence branch, read with git show;
 #                                                claimId is a function name (.sol/.py), an object
 #                                                whose id or name equals it, or a /JSON/pointer
+#   All three in-repo forms resolve under --in-repo, so CI checks them; only the exp/ form is skipped.
+#   Resolving a ref says the check exists, never that it ran: see "What CI runs" below.
 #   strength
 #         full     the full links together cover every part of the statement, including the
 #                  negative case of a MUST NOT; a full link to a claim with a verdict needs VERIFIED
@@ -24,10 +32,21 @@
 # rationale: refs that show why the rule exists. They are resolved like evidence but never back it.
 # suggest: the check that would back the statement.
 #
-# Evidence-branch caveats that apply to many links below:
+# What CI runs (.github/workflows/test.yml), since a resolved ref is not a run:
+# - forge fmt, forge build, script/storage-layout.sh (diffs the live layout against
+#   test/snapshots/Ravenport.storageLayout.json) and `forge test`: every test/ suite. The
+#   test/integration/ and test/invariant/ real-NESP suites call vm.skip without .nesp/, which forge
+#   prints as a skip; a skip is not a pass.
+# - test/symbolic/ holds Halmos check_* functions. forge does not run them and CI does not call
+#   halmos, so those links say the property is stated and checkable, not that CI checked it.
+# - CI runs no Python beyond script/trace.py: the cli/, indexer/ and experiments/a2a-pilot/ checks
+#   are in-repo and rerunnable by hand (each needs .nesp/, anvil or both), and indexer/results.json
+#   and experiments/a2a-pilot/results/ are the committed outputs of their last run.
+#
+# Evidence-branch caveats that apply to the remaining exp/ links below:
 # - Every evidence branch carries the placeOrder contract from before fcf3a18, not the two-step
-#   contract on HEAD. Its contract-facing claims back nothing here; links below keep them only for
-#   rules the redesign left unchanged (signature format, listing check, fact-graph tooling) and say so.
+#   contract on HEAD. Its contract-facing claims back nothing here, so no link below is a contract
+#   rule's evidence; the few that remain are rationale for rules the redesign left unchanged.
 # - exp/blind-impl vectors were generated from an earlier SPEC (vectors.json meta.specSha256). Its
 #   messages carry checksummed agentRegistry strings, which SPEC §2.1 now forbids.
 # - CI has no .nesp/ build and no RPC, so it runs none of the evidence-branch suites.
@@ -35,54 +54,79 @@
 # ---------------------------------------------------------------- SPEC.md
 
 ["spec/2.1/must-ravenportlisting-ravenportdeal-agent"]
-status = "offchain-unchecked"
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_codec.py:test_malformed_offers_are_format_errors", strength = "partial", gap = "three cases reject a non-canonical agentRegistry (checksummed registry in `from`, in terms.contractorAgent, a zero-padded chain id) in a received offer; the signed fields of RavenportListing and RavenportDeal and the fact graph's agent nodes have no such case" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_model.py:test_malformed_offers_are_not_received", strength = "partial", gap = "a second, independent receiver rejects a checksummed agentRegistry in terms; same scope as above" },
+  { ref = "experiments/a2a-pilot/harness/pilot.py:s16_probes", strength = "partial", gap = "probe P3 in the committed run: a checksummed agentRegistry gets no answer from either live party; offers only" },
+]
 rationale = ["exp/blind-impl:experiments/blind/ambiguities.json#AGENT-REGISTRY-STRING-CASE"]
-suggest = "conformance vectors where a checksummed agentRegistry in a RavenportListing, RavenportDeal or offer is rejected or canonicalised"
+suggest = "conformance vectors where a checksummed agentRegistry in a RavenportListing, RavenportDeal or a fact-graph node is rejected or canonicalised"
 
 ["spec/2.1/must-agent"]
-status = "missing"
-suggest = "bindContractor test where the client agent's agentId is reused in another registry: it binds (no ErrSameAgent) and AgentBound carries both identityRegistry and agentId; fact-graph vectors where the two stay two nodes"
+evidence = [
+  { ref = "test/BindContractor.t.sol:test_SameAgentIdOnAnotherRegistryIsAnotherAgent", strength = "partial", gap = "on chain the pair identifies the agent: the same agentId in another registry binds against a registered client agent instead of reverting ErrSameAgent; nothing outside the contract is checked here" },
+  { ref = "test/AgentBindingAuth.t.sol:test_NonceIsScopedToRegistryAndAgent", strength = "partial", gap = "the nonce key is the pair, so a revocation in another registry or for another agentId does not block the binding; nonces only" },
+  { ref = "test/RegisterOrder.t.sol:test_AgentIdZeroIsAnAgent", strength = "partial", gap = "agentId 0 is a real agent and an empty slot is told apart by identityRegistry alone; one direction of the pair" },
+  { ref = "indexer/results.json#/mutations/zero_identity_registry_kept", strength = "partial", gap = "the fact graph drops an AgentBound whose identityRegistry is zero; no case feeds a fact-graph node or a listing document that names an agentId without its registry" },
+]
+suggest = "a JSON Schema for listing documents and negotiation messages that rejects an agent reference without agentRegistry, checked in CI against the SPEC examples"
 
 ["spec/2.2/must-owner-eip-agentbinding"]
-status = "missing"
-suggest = "registerOrder and bindContractor from a wallet that is not the agent owner: no or a wrong signature reverts ErrBadAuth, the current owner's AgentBinding binds and spends the nonce; a wallet that is the owner binds with an empty signature and leaves usedNonce false"
+evidence = [
+  { ref = "test/invariant/TwoStepInvariants.t.sol:invariant_NonOwnerNeedsSignatureAndFreshNonce", strength = "full" },
+  { ref = "test/RegisterOrder.t.sol:test_SignedClientAgentBindsAndSpendsNonce", strength = "partial", gap = "one accepted registration with the owner's signature; the rejections live in the suite's other cases" },
+  { ref = "test/BindContractor.t.sol:test_SelfOwnedAgentBindsWithoutSignatureOrNonce", strength = "partial", gap = "the other arm of the rule: a wallet that is the agent owner binds with junk in the signature field and spends no nonce" },
+  { ref = "test/symbolic/RavenportSymbolic.t.sol:check_nonOwnerBindNeedsOwnerSignatureOverTheCall", strength = "partial", gap = "Halmos: any returning bindContractor by a non-owner wallet implies ecrecover over the brief's digest of that very call yields the owner; stated for bindContractor only and not run in CI" },
+]
 note = "Holds only while the registry reports ownerOf honestly (SPEC §7.4 premise); exp/8004-trust attack.forgedBinding shows the default registry's key can break it."
 
 ["spec/2.3/should-agentbinding-ravenportlisting-ravenportdeal"]
 evidence = [
-  { ref = "exp/blind-vs-contract:experiments/blind/compare.json#revert-high-s-signature", strength = "partial", gap = "one off-chain model agrees with the placeOrder contract's SignatureChecker on this vector; the two-step contract makes the same call, but no vector is replayed against bindContractor and no shipping verifier is checked" },
-  { ref = "exp/blind-vs-contract:experiments/blind/compare.json#revert-v-0-or-1", strength = "partial", gap = "as above" },
-  { ref = "exp/blind-vs-contract:experiments/blind/compare.json#revert-7702-owner-ecdsa", strength = "partial", gap = "as above; RavenportListing and RavenportDeal signatures are not replayed against SignatureChecker" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_eip712.py:test_sign_recovers_and_rejects_high_s_and_bad_v", strength = "partial", gap = "one off-chain verifier applies the §2.3 ECDSA rule (high-s and v outside {27,28} rejected) to RavenportDeal, Decline and Listing; AgentBinding is never verified off chain here and no vector is replayed against the contract's SignatureChecker" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_eip712.py:test_high_s_and_bad_v_are_rejected", strength = "partial", gap = "a second, independent verifier, same scope" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_digest_op_matches_counterparty", strength = "partial", gap = "the two pilot implementations agree on the digests they exchange; ERC-1271 and EIP-2098 cases are absent off chain" },
 ]
+rationale = ["exp/blind-vs-contract:experiments/blind/compare.json#revert-high-s-signature"]
 suggest = "publish AgentBinding signature vectors as conformance vectors for off-chain verifiers, including 64-byte EIP-2098 and ERC-1271 cases"
 
 ["spec/2.3/must-ecdsa-r-s-v-secp256k1"]
 evidence = [
-  { ref = "exp/blind-vs-contract:experiments/blind/compare.json#revert-high-s-signature", strength = "partial", gap = "high-s rejection is replayed on the placeOrder contract on the evidence branch only; nothing replays it against bindContractor or in CI" },
-  { ref = "exp/blind-vs-contract:experiments/blind/compare.json#revert-v-0-or-1", strength = "partial", gap = "same; no case feeds a 64-byte (EIP-2098) or 66-byte signature" },
+  { ref = "test/SignatureFormat.t.sol:test_RevertWhen_SignatureHasHighS", strength = "full" },
+  { ref = "test/SignatureFormat.t.sol:testFuzz_RevertWhen_VIsAnyOtherByte", strength = "full" },
+  { ref = "test/SignatureFormat.t.sol:test_RevertWhen_SignatureIsEip2098Compact", strength = "partial", gap = "the 65-byte requirement from the short side; test_RevertWhen_SignatureHasExtraByte covers the long side" },
+  { ref = "test/SignatureFormat.t.sol:test_CanonicalSignatureBinds", strength = "partial", gap = "the accepting case, so the rejections above are not vacuous" },
+  { ref = "test/RegisterOrder.t.sol:test_RevertWhen_SignatureIsFromAnotherKey", strength = "partial", gap = "the recovered address must equal the signer; one wrong key" },
 ]
-suggest = "in-repo test: high-s, v in {0,1}, 64-byte compact and 66-byte AgentBinding signatures from the real owner key all revert ErrBadAuth in bindContractor"
+note = "The code-less branch only. The ERC-1271 branch of §2.3 is covered by test/SignatureFormat.t.sol's Erc1271 and 7702 cases."
 
 ["spec/3/must-contenthash-keccak256"]
-status = "offchain-unchecked"
+evidence = [
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_svc_eth_deal_is_created_registered_notified_and_accepted", strength = "partial", gap = "the buyer's listing check recomputes keccak256 of the fetched document and compares it with the entry's contentHash on every offer, but only the passing path runs; no case serves a document whose bytes do not hash to the entry" },
+]
 rationale = ["exp/chain-scan:experiments/chain-scan/results/compat.json#/fixtures/spec3_example"]
-suggest = "a listing checker with vectors: an entry without contentHash is not listed"
+suggest = "a listing-checker vector: an entry without contentHash, and a document whose bytes changed under a kept contentHash, are both not listed"
 
 ["spec/3/must-signer-signature-owner"]
-status = "offchain-unchecked"
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_codec.py:test_listing_digest_is_the_contract_formula", strength = "partial", gap = "the ListingRef digest matches the contract's formula; the RavenportListing message the entry's signature covers is checked by the next link" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_eip712.py:test_decline_and_listing_digests_match_eth_account", strength = "partial", gap = "the RavenportListing digest matches eth_account's independent EIP-712 implementation; no vector drops signer or signature from an entry" },
+]
 rationale = ["exp/chain-scan:experiments/chain-scan/results/compat.json#/fixtures/spec3_example"]
-suggest = "a listing checker with vectors: an entry without signer or signature is not listed"
+suggest = "a listing-checker vector: an entry without signer or signature is not listed"
 
 ["spec/3/must-e84cfe"]
-status = "offchain-unchecked"
-rationale = ["exp/chain-scan:experiments/chain-scan/results/compat.json#/fixtures/spec3_example"]
-suggest = "reference indexer test: it fetches agentURI itself and ignores a subgraph's normalised copy"
+evidence = [
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_svc_eth_deal_is_created_registered_notified_and_accepted", strength = "partial", gap = "the buyer's listing check reads the registration file from the agent's own tokenURI and its listing document from the entry's endpoint, never a third party's copy; no case offers a normalised copy that differs, so nothing fails if an implementation uses one" },
+]
+note = "The reference indexer does not do the listing check at all: indexer/ ships it as a stub that marks every listing node unchecked (indexer/README.md)."
+suggest = "reference indexer test: it fetches the registration file itself and ignores a subgraph's normalised copy"
 
 ["spec/3/must-agent"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#mismatch-other-agent", strength = "partial", gap = "the §7.3 listing check in a model built from an earlier SPEC; no shipping listing checker exists" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_svc_eth_deal_is_created_registered_notified_and_accepted", strength = "partial", gap = "the check that the document's registrations point back at the expected agent runs on every offer, but only documents that do point back are served; no case serves one that names another agent" },
 ]
-suggest = "listing-check conformance vectors re-generated from this SPEC"
+rationale = ["exp/blind-impl:experiments/blind/vectors.json#mismatch-other-agent"]
+suggest = "listing-check vectors re-generated from this SPEC, including a document whose registrations name another agent"
 
 ["spec/3/should-agenturi-https"]
 status = "offchain-unchecked"
@@ -93,31 +137,44 @@ status = "offchain-unchecked"
 suggest = "reference indexer test: an ipfs:// fetch falls back to a second gateway when the first returns 403"
 
 ["spec/3/must-signer-agent-owner"]
-status = "offchain-unchecked"
-suggest = "listing-checker vectors: entry signed by a former owner or a non-owner is not listed; ERC-1271 owner is"
+evidence = [
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_svc_eth_deal_is_created_registered_notified_and_accepted", strength = "partial", gap = "the check reads ownerOf from the registry and refuses an entry whose signer is not that owner, and verifies the signature through ERC-1271 or ECDSA; only the owner-signed path is served, so no case has a former owner or a non-owner signer" },
+]
+suggest = "listing-checker vectors: an entry signed by a former owner or a non-owner is not listed; an ERC-1271 owner is"
 
 ["spec/3/must-contenthash"]
 status = "offchain-unchecked"
 note = "An author obligation; a reader can only see the consequence (hash mismatch makes the listing unverified)."
+rationale = ["experiments/a2a-pilot/seller/tests/test_e2e.py:test_07d_other_content_hash_is_another_listing"]
 
 ["spec/4.1/must-registrations-agentregistry-agentid-agent"]
-status = "offchain-unchecked"
-suggest = "a JSON Schema for listing documents, validated in CI against the SPEC example"
+evidence = [
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_svc_eth_deal_is_created_registered_notified_and_accepted", strength = "partial", gap = "both pilot parties publish the field and the receiver's check refuses a document without a back-pointer to the expected agent; the refusal path is not exercised and nothing validates the document against a schema" },
+]
+suggest = "a JSON Schema for listing documents, validated in CI against the SPEC example and against a document missing each MUST field"
 
 ["spec/4.1/must-name-description"]
-status = "offchain-unchecked"
+evidence = [
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_svc_eth_deal_is_created_registered_notified_and_accepted", strength = "partial", gap = "the buyer's check raises when name, description, inputs or outputs is missing, but every served document has them, so the refusal is not exercised" },
+]
 suggest = "a JSON Schema for listing documents, validated in CI against the SPEC example"
 
 ["spec/4.1/must-inputs-outputs-json"]
-status = "offchain-unchecked"
+evidence = [
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_svc_eth_deal_is_created_registered_notified_and_accepted", strength = "partial", gap = "presence only, and only on the passing path; nothing checks that inputs and outputs are JSON Schema" },
+]
 suggest = "a JSON Schema for listing documents, validated in CI against the SPEC example"
 
 ["spec/4.1/must-price"]
-status = "offchain-unchecked"
+evidence = [
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_svc_eth_deal_is_created_registered_notified_and_accepted", strength = "partial", gap = "the buyer parses price as a decimal integer string, but no served document carries a malformed price; the matching negative cases exist only for terms.price in test_codec" },
+]
 suggest = "a JSON Schema for listing documents (price as a decimal integer string)"
 
 ["spec/4.1/must-settlement"]
-status = "offchain-unchecked"
+evidence = [
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_an_offer_whose_nesp_is_not_the_listings_is_not_received", strength = "partial", gap = "settlement.nesp is read from the document and compared with terms.nesp, so a document without a usable settlement block makes the offer unanswerable; nothing checks the canonical eip155 form of settlement.nesp itself or that the windows are JSON integers" },
+]
 rationale = ["exp/a2a-pilot:experiments/a2a-pilot/buyer/ambiguities.json#AMB-5"]
 suggest = "a JSON Schema for listing documents (settlement.nesp in canonical eip155 form, windows as JSON integers)"
 
@@ -126,156 +183,230 @@ status = "offchain-unchecked"
 
 ["spec/4.2/must-not-uri"]
 status = "offchain-unchecked"
+rationale = ["experiments/a2a-pilot/seller/tests/test_e2e.py:test_07d_other_content_hash_is_another_listing"]
 suggest = "reference indexer flags a listingUri whose verified documents name different agents or kinds across orders"
 
 ["spec/4.2/should-agent-https-contenthash"]
 status = "offchain-unchecked"
 
+# SPEC §6.2-§6.4 are obligations on a client. The client in this repository is cli/ (ravenport_cli)
+# with its pytest suite; it drives the real NESPCore on an anvil, so it needs .nesp/ and CI does not
+# run it. cli/tests/conftest.py skips every chain test when .nesp/ is absent and says so in the
+# pytest header.
+
 ["spec/6.2/may-registerorder"]
-status = "offchain-unchecked"
-suggest = "smart-wallet test: one batch runs createOrder and registerOrder with the returned orderId; the same batch with a client agent whose owner is not the wallet cannot carry a valid AgentBinding"
+evidence = [
+  { ref = "test/integration/TwoStepOnRealNesp.t.sol:test_SmartWalletClientCreatesAndRegistersInOneTransaction", strength = "partial", gap = "a contract wallet does carry createAndDeposit and registerOrder in one transaction on the real NESPCore, with OrderCreated and OrderRegistered in the same receipt; no unit suite covers the batch, so CI skips this (visibly) without .nesp/" },
+]
+suggest = "the same batch in a unit suite against MockNESP, plus a case where the client agent's owner is not the wallet and the batch therefore needs an AgentBinding signature"
 
 ["spec/6.2/must-not-nesp-orderid"]
-status = "offchain-unchecked"
-suggest = "client test: the orderId passed to registerOrder comes from the createOrder return value or its OrderCreated log, never from a read of NESP's next id"
+evidence = [
+  { ref = "cli/tests/test_recovery.py:test_reorg_that_hands_the_order_id_to_another_client", strength = "full" },
+  { ref = "cli/tests/test_recovery.py:test_crash_after_signing_before_sending_rebroadcasts_the_same_bytes", strength = "partial", gap = "the order id reaches the journal only after the create transaction is mined; before that the client has no id to register with" },
+]
 
 ["spec/6.3/must-contenthash-agent"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#unverified-hash-differs", strength = "partial", gap = "listing-check model from an earlier SPEC; no buyer client exists" },
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#mismatch-other-agent", strength = "partial", gap = "as above" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_svc_eth_deal_is_created_registered_notified_and_accepted", strength = "partial", gap = "the buyer re-reads the document and checks hash and agent back-pointer before it creates the order on NESP, but only on the passing path; no case makes the document change between the offer and the create" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_bids_on_listings_that_differ_only_in_content_hash_do_not_supersede", strength = "partial", gap = "a bid naming another contentHash at the same uri is declined, so a changed document does not slip in through supersession; this is the negotiation side, not the pre-create check" },
 ]
-suggest = "buyer-client test that refuses to create the NESP order when the listing check is not 'match'"
+rationale = [
+  "exp/blind-impl:experiments/blind/vectors.json#unverified-hash-differs",
+  "exp/blind-impl:experiments/blind/vectors.json#mismatch-other-agent",
+]
+suggest = "a buyer-client vector where the document served at create time hashes to something else: the client refuses to create the NESP order"
 
 ["spec/6.3/must-ravenport-listingdigest"]
-status = "offchain-unchecked"
-suggest = "seller-client check with vectors: an unregistered NESP order, a registration by a proxy that is not official, and a registration whose listingDigest differs from the deal's listing are all refused"
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_13_other_listing_registered", strength = "partial", gap = "the seller refuses an order whose registration carries another listing's digest, and test_10_registered_late shows it waits while there is no registration at all; nothing feeds a registration from a proxy that is not the official one, because the pilot knows exactly one Ravenport address" },
+  { ref = "experiments/a2a-pilot/harness/pilot.py:s13_wrong_listing", strength = "partial", gap = "the same case between two live parties in the committed run; same official-proxy gap" },
+]
+suggest = "seller-client vectors: a registration at a proxy that is not the one SPEC §8 lists is refused even when its listingDigest matches"
 
 ["spec/6.3/must-nesp-agent"]
-status = "offchain-unchecked"
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_14_windows_differ_and_fee_order", strength = "partial", gap = "a window that differs from the deal and an order carrying a feeRecipient are both refused; the parties, the token, the forfeit destination and the registered client agent are only ever equal to the deal, so those comparisons have no failing case" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_08_escrow_top_ups", strength = "partial", gap = "escrow below the price waits and escrow above it is accepted; covers the last clause only" },
+  { ref = "experiments/a2a-pilot/harness/pilot.py:s14_terms_mismatch", strength = "partial", gap = "the same two cases between live parties, including a forged ravenport.registered for a fee order; same gaps" },
+]
 rationale = ["exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S7-escrow-not-equal-price"]
-suggest = "seller-client check with vectors built from real getOrder results, registrations and a RavenportDeal: each mismatched party, token, window, fee, forfeit policy or client agent is refused; escrow above price is accepted"
+suggest = "seller-client vectors built from real getOrder results where each of client, contractor, tokenAddr, forfeitPolicy and the registered client agent differs from the deal in turn"
 
 ["spec/6.3/must-duesec-revsec-dissec"]
-status = "offchain-unchecked"
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_15_long_windows_overflow", strength = "full" },
+  { ref = "experiments/a2a-pilot/harness/pilot.py:s15_window_overflow", strength = "partial", gap = "the committed run asserts the order's windows really do overflow uint48 from the latest block and that the seller refuses; it does not probe the 2^48-1 boundary from below" },
+]
 rationale = [
   "exp/composed-invariants:experiments/composed-invariants/results.json#F1",
-  "exp/composed-invariants:test/invariant/ComposedProbes.t.sol#test_P6Liveness_OverflowingDisputeWindowLocksEscrow",
   "exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S1-clock",
 ]
-suggest = "seller-client check plus vectors at latest block timestamp + sum = 2^48-1 and 2^48"
 
 ["spec/6.3/may-agent"]
 status = "offchain-unchecked"
-rationale = ["exp/fact-sufficiency:experiments/fact-sufficiency/results.json#empty_client_slot_evades_owner_check"]
+rationale = [
+  "experiments/a2a-pilot/seller/tests/test_e2e.py:test_02_service_erc20_without_agent",
+  "exp/fact-sufficiency:experiments/fact-sufficiency/results.json#empty_client_slot_evades_owner_check",
+]
+note = "A permission, not an obligation: the pilot seller takes the other option and accepts an order with no client agent."
 
 ["spec/6.3/must-agent-acceptorder-contractorbound"]
-status = "offchain-unchecked"
-suggest = "seller-client test: while bindContractor is reverted or unconfirmed, the client never sends acceptOrder"
+evidence = [
+  { ref = "cli/tests/test_verdicts.py:test_accept_needs_both_the_log_and_the_registration_flag", strength = "full" },
+  { ref = "cli/tests/test_recovery.py:test_contractor_accepts_only_after_registration_and_its_binding", strength = "partial", gap = "on a real chain: the client sends no acceptOrder before the registration or before its own AgentBound; the log and the flag land in one transaction there, so the case where only one shows is in test_verdicts" },
+  { ref = "cli/tests/test_flow.py:test_accept_refuses_a_binding_of_another_agent_and_status_json_carries_the_order", strength = "partial", gap = "the binding must be this wallet's and this agent's; the role = 1 requirement is read from the log but no case feeds a role 0 binding as if it were the contractor's" },
+  { ref = "experiments/a2a-pilot/harness/pilot.py:s01_service_eth", strength = "partial", gap = "a live seller binds and only then accepts, with AgentBound role 1 for its own agent in the committed run; the ordering is observed, not enforced by a check" },
+]
 
 ["spec/6.4/must-not-8b6797"]
-status = "offchain-unchecked"
-suggest = "CLI test: the status shown for an order created on NESP but not registered names it pending, with NESP cancel as the way out, and never says rolled back"
+evidence = [
+  { ref = "cli/tests/test_recovery.py:test_registration_after_acceptance_is_refused_for_good", strength = "full" },
+  { ref = "cli/tests/test_recovery.py:test_cancel_after_registration_stays_as_history", strength = "partial", gap = "the other half-done state: the status names it real history, with no acceptance" },
+]
 
 ["spec/6.4/must-chainid-nesp-orderid"]
-status = "offchain-unchecked"
-suggest = "CLI crash test: kill the client between signing and broadcasting; on restart it finds the persisted raw transaction and hash, and after the order lands, the order key"
+evidence = [
+  { ref = "cli/tests/test_recovery.py:test_crash_after_signing_before_sending_rebroadcasts_the_same_bytes", strength = "full" },
+  { ref = "cli/tests/test_recovery.py:test_crashed_registration_is_pending_and_resume_registers", strength = "partial", gap = "the order key survives a crash between the create and the registration, so resume registers the same order" },
+]
 
 ["spec/6.4/must-rpc"]
-status = "offchain-unchecked"
-suggest = "CLI test with an RPC that accepts the transaction and then times out: the client looks the hash up, rebroadcasts the same bytes, and NESP ends with one order"
+evidence = [
+  { ref = "cli/tests/test_recovery.py:test_lost_reply_to_the_broadcast_finds_the_mined_transaction", strength = "full" },
+  { ref = "cli/tests/test_recovery.py:test_lost_broadcast_and_dead_rpc_leave_a_pending_intent_that_resume_finishes", strength = "partial", gap = "the RPC never answers and never forwards: the intent stays pending instead of being reported done" },
+]
 
 ["spec/6.4/must-not-76697f"]
-status = "offchain-unchecked"
-suggest = "CLI test: while the first createOrder can still land, a retry rebroadcasts it and never signs a second createOrder"
+evidence = [
+  { ref = "cli/tests/test_recovery.py:test_crash_after_sending_waits_for_that_transaction", strength = "full" },
+  { ref = "cli/tests/test_recovery.py:test_create_is_signed_again_only_after_its_nonce_went_elsewhere", strength = "partial", gap = "the complement: once the nonce is spent by another transaction the first create can no longer land, and only then is a second one signed" },
+]
 
 ["spec/6.4/must-0e67d5"]
-status = "offchain-unchecked"
-suggest = "CLI retry test: a registration or binding that already landed with the same content is reported done and not resent"
+evidence = [
+  { ref = "cli/tests/test_flow.py:test_full_flow_and_reruns_send_nothing_new", strength = "full" },
+]
 
 ["spec/6.4/must-5f639a"]
-status = "offchain-unchecked"
-suggest = "CLI retry test: a different registration or binding already on chain stops the client with a conflict"
+evidence = [
+  { ref = "cli/tests/test_recovery.py:test_conflicting_registration_is_refused", strength = "full" },
+  { ref = "cli/tests/test_recovery.py:test_contractor_accepts_only_after_registration_and_its_binding", strength = "partial", gap = "the binding side of the same rule: another agent already bound is a conflict and nothing is sent" },
+]
 
 ["spec/6.4/must-initialized"]
-status = "offchain-unchecked"
-suggest = "CLI test: an order accepted or cancelled before registration is reported as no longer registrable, and the client sends no registerOrder or bindContractor"
+evidence = [
+  { ref = "cli/tests/test_recovery.py:test_registration_after_acceptance_is_refused_for_good", strength = "full" },
+  { ref = "cli/tests/test_recovery.py:test_cancel_after_registration_stays_as_history", strength = "partial", gap = "cancelled after registration: the accept is reported closed and the registration is reported as it happened" },
+]
 
 ["spec/7.3/must-orderregistered-agentbound-ravenport"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#two-orders-upgrade-rogue-proxy-other-nesp-duplicate-finality", strength = "partial", gap = "model from an earlier SPEC that tags OrderPlaced; the rule is unchanged but no vector carries OrderRegistered or AgentBound; no reference indexer exists" },
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#order-before-any-upgraded", strength = "partial", gap = "covers the no-earlier-Upgraded edge for OrderPlaced; the SPEC now closes it by reading from the deployment block" },
-  { ref = "exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/implementation_tagging", strength = "partial", gap = "a SQL mirror and an eth_abi reference agree on tagging OrderPlaced on a local chain with an upgrade, a forging implementation and a downgrade; OrderRegistered and AgentBound are not in its event set; no shipping reference indexer" },
+  { ref = "indexer/results.json#/mutations/tag_from_any_upgraded", strength = "full" },
+  { ref = "indexer/results.json#/mutations/tag_from_first_upgrade", strength = "full" },
+  { ref = "indexer/results.json#/datasets/adversarial/rules/reject_all", strength = "partial", gap = "the reference indexer and the pure-SQL mirror, sharing no logic, tag 114 Ravenport logs byte-identically on a chain with an upgrade, a forging implementation and a downgrade; one local anvil, no reorgs" },
+  { ref = "indexer/results.json#/datasets/adversarial/disclosed_residuals/0", strength = "partial", gap = "SPEC §7.4 discloses it: an implementation being upgraded away can emit Upgraded without writing the slot, and both implementations then tag the log as the spec requires rather than as the slot reads; recorded, not counted as a pass" },
 ]
-suggest = "reference-indexer test on a local chain: upgrade between a registration and a binding and check each OrderRegistered and AgentBound carries the implementation of its block and log index"
 
 ["spec/7.3/must-upgraded"]
 evidence = [
-  { ref = "exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/implementation_tagging", strength = "partial", gap = "shows tagging works from the deployment block for OrderPlaced; no vector starts a reader later and checks that it refuses to tag" },
+  { ref = "indexer/results.json#/datasets/honest/rules/reject_all", strength = "partial", gap = "both implementations read from the proxy's deployment transaction and their 33 tags match the generator's ground truth; no vector starts a reader after the deployment block and checks that it refuses to tag" },
+  { ref = "indexer/results.json#/mutations/tag_without_timelock", strength = "partial", gap = "an implementation that takes any Upgraded as a change diverges, so the deployment Upgraded is not simply the last one that counts" },
 ]
-
+suggest = "a dataset whose export starts after the deployment block: both implementations leave every tag empty"
 
 ["spec/7.3/must-callexecuted-target-data"]
-status = "missing"
-suggest = "reference indexer and SQL mirror on a local chain: a timelock-executed upgradeToAndCall changes the tag, and an Upgraded log forged by a malicious implementation without a CallExecuted does not"
+evidence = [
+  { ref = "indexer/results.json#/mutations/timelock_change_at_callexecuted", strength = "full" },
+  { ref = "indexer/results.json#/mutations/timelock_upgraded_last_not_first", strength = "full" },
+  { ref = "indexer/results.json#/mutations/timelock_window_ignores_previous_call", strength = "full" },
+  { ref = "indexer/results.json#/mutations/timelock_emitter_unchecked", strength = "full" },
+  { ref = "indexer/results.json#/mutations/timelock_not_scoped_to_proxy", strength = "full" },
+  { ref = "indexer/results.json#/mutations/timelock_selector_unchecked", strength = "full" },
+  { ref = "indexer/results.json#/mutations/timelock_upgraded_any_implementation", strength = "full" },
+  { ref = "indexer/results.json#/mutations/timelock_upgraded_any_transaction", strength = "full" },
+  { ref = "indexer/results.json#/mutations/timelock_upgraded_after_callexecuted", strength = "full" },
+  { ref = "indexer/results.json#/mutations/calldata_first_word_unchecked", strength = "partial", gap = "the new implementation is the first argument of the call data, not any word of it" },
+  { ref = "indexer/results.json#/mutations/upgraded_from_other_proxy_matched", strength = "partial", gap = "the Upgraded that marks the change must come from this proxy" },
+]
+note = "The generator installs a malicious implementation through the timelock and forges Upgraded logs, so each mutation above is exposed by data: a mirror that drops that one rule writes different rows (indexer/results.json mutations, 38 of 38 caught)."
+
 ["spec/7.4/must-33090b"]
-status = "offchain-unchecked"
+evidence = [
+  { ref = "indexer/results.json#/finality", strength = "partial", gap = "the run declares its standard (local anvil with automine, every exported block final, cutoff at the last exported block) in indexer/results.json and indexer/README.md, not in the indexer's own output tables; SPEC §10 item 9 leaves the reference indexer's standard open, so there is no second standard to declare" },
+]
 rationale = [
   "exp/blind-impl:experiments/blind/ambiguities.json#FINALITY-STANDARD",
   "exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/finality",
 ]
-suggest = "the reference indexer's output header names its finality standard"
+suggest = "the reference indexer writes its finality standard into a header row of its own output, and a test reads it back"
 
 ["spec/7.4/must-agent"]
 evidence = [
-  { ref = "exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/fact_graph", strength = "partial", gap = "two experimental implementations (DuckDB SQL and an eth_abi indexer) agree row by row on one local chain with no reorgs, over the placeOrder event set (OrderPlaced, OrderCreatedFor), not the two-step one; no shipping reference indexer and no finality cut" },
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#two-orders-upgrade-rogue-proxy-other-nesp-duplicate-finality", strength = "partial", gap = "one model applies one finality cut; model from an earlier SPEC" },
-  { ref = "exp/blind-impl:experiments/blind/tests/test_vectors.py#test_fold_ignores_log_order", strength = "partial", gap = "one model's fold is order-independent; the model predates this SPEC" },
+  { ref = "indexer/results.json#/datasets/adversarial/rules/reject_all", strength = "full" },
+  { ref = "indexer/results.json#/datasets/honest/rules/keep_first", strength = "full" },
+  { ref = "indexer/results.json#/datasets/adversarial/duplicate_rule_difference", strength = "partial", gap = "SPEC §10 item 15 leaves duplicate events open, so both implementations take the rule as a parameter; the two readings differ in 2 edges and 3 bindings, which the spec does not yet decide" },
 ]
 rationale = ["exp/fact-sufficiency:experiments/fact-sufficiency/test_facts.py#test_logs_are_deterministic_across_hash_seeds"]
-suggest = "run the reference indexer and a second implementation over the same pinned block range at one finality standard and diff their fact-graph tables"
+note = "Two implementations that share no logic (Python with eth_abi; DuckDB SQL over a Dune-shaped logs table) wrote byte-identical files for all 9 tables on both datasets under both duplicate rules, and both matched the generator's ground truth. One local anvil with automine, so one finality standard and no reorgs."
 
 ["spec/7.4/must-topic-indexed"]
 evidence = [
-  { ref = "exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/strict_abi_decoding", strength = "partial", gap = "the placeOrder-era SQL mirror and eth_abi reference drop dirty words, bad padding and offsets into the head for OrderPlaced; this rule's two-step events and the topic-count, topic-word and role/kind/registry checks are not on an evidence branch yet" },
+  { ref = "indexer/results.json#/mutations/agentbound_topic_count_unchecked", strength = "full" },
+  { ref = "indexer/results.json#/mutations/upgraded_topic_count_unchecked", strength = "full" },
+  { ref = "indexer/results.json#/mutations/callexecuted_topic_count_unchecked", strength = "full" },
 ]
-suggest = "reference indexer and SQL mirror on adversarial logs: each malformed OrderRegistered/AgentBound/Upgraded case is absent in both outputs"
 
 ["spec/7.4/must-topic"]
 evidence = [
-  { ref = "exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/strict_abi_decoding", strength = "partial", gap = "the placeOrder-era SQL mirror and eth_abi reference drop dirty words, bad padding and offsets into the head for OrderPlaced; this rule's two-step events and the topic-count, topic-word and role/kind/registry checks are not on an evidence branch yet" },
+  { ref = "indexer/results.json#/mutations/lenient_abi_decoding", strength = "full" },
+  { ref = "indexer/results.json#/mutations/uint256_high_half_dropped", strength = "partial", gap = "the other direction: an implementation that reads only the low half of a 256-bit word diverges too" },
 ]
-suggest = "reference indexer and SQL mirror on adversarial logs: each malformed OrderRegistered/AgentBound/Upgraded case is absent in both outputs"
 
 ["spec/7.4/must-40fc4f"]
 evidence = [
-  { ref = "exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/strict_abi_decoding", strength = "partial", gap = "the placeOrder-era SQL mirror and eth_abi reference drop dirty words, bad padding and offsets into the head for OrderPlaced; this rule's two-step events and the topic-count, topic-word and role/kind/registry checks are not on an evidence branch yet" },
+  { ref = "indexer/results.json#/mutations/string_offset_assumed_canonical", strength = "full" },
+  { ref = "indexer/results.json#/mutations/lenient_abi_decoding", strength = "partial", gap = "dirty words and bad padding in the same logs; the listingUri offset and padding rules are the mutation above" },
+  { ref = "indexer/results.json#/mutations/calldata_short_zero_padded", strength = "partial", gap = "the same reading applied to the timelock's call data rather than a log's data" },
 ]
-suggest = "reference indexer and SQL mirror on adversarial logs: each malformed OrderRegistered/AgentBound/Upgraded case is absent in both outputs"
 
 ["spec/7.4/must-agentbound-role"]
-status = "missing"
-suggest = "reference indexer and SQL mirror on adversarial logs: OrderRegistered with listingKind 2..255 and AgentBound with role 2..255 or a zero identityRegistry are absent in both outputs"
+evidence = [
+  { ref = "indexer/results.json#/mutations/listing_kind_unchecked", strength = "full" },
+  { ref = "indexer/results.json#/mutations/role_unchecked", strength = "full" },
+  { ref = "indexer/results.json#/mutations/zero_identity_registry_kept", strength = "full" },
+]
+
 ["spec/7.4/should-agent"]
 status = "offchain-unchecked"
+suggest = "CLI test: the first register or bind for an agent prints the public-graph notice before it signs"
 
 ["spec/7.5/must-ravenport"]
-status = "missing"
-suggest = "ship the reference indexer in this repo and run it in CI against a local-chain fixture and the blind fact-graph vectors"
+evidence = [
+  { ref = "indexer/results.json#/datasets/honest/rules/reject_all", strength = "full" },
+  { ref = "indexer/reference.py:index", strength = "partial", gap = "the reference indexer itself: it ships in this repository under CC0 and writes the 9 fact-graph tables; the ref says it exists, and the link above says what its output was" },
+]
+note = "On the honest dataset its output matches the generator's ground truth: 11 listing nodes, 14 order edges, 19 bindings, 65 lifecycle facts, 33 implementation tags. Two limits it discloses: the listing check of SPEC §7.3 is a stub that marks every listing node unchecked, and CI does not run it (it needs .nesp/ and anvil)."
 
 ["spec/7.5/must-67121b"]
 status = "offchain-unchecked"
-rationale = ["exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/finality"]
+rationale = ["indexer/results.json#/finality"]
 suggest = "a published mirror's description names its finality standard or its cutoff-block parameter"
 
 ["spec/7.5/should-249571"]
 status = "offchain-unchecked"
+note = "The reference indexer archives no listing documents because its listing check is a stub (indexer/README.md)."
 
 ["spec/7.5/must-not-nesp-ravenport"]
-status = "offchain-unchecked"
+evidence = [
+  { ref = "indexer/results.json#/datasets/adversarial/rules/keep_first", strength = "partial", gap = "the reference indexer and the mirror recompute every row from raw logs and the NESP state they imply, and two independent recomputations agree byte for byte, so neither keeps state of its own; no front-end ships here and nothing checks for a local write path" },
+  { ref = "cli/tests/test_recovery.py:test_reorg_that_hands_the_order_id_to_another_client", strength = "partial", gap = "the client's view follows the chain across a reorg that moves the order id to another client, rather than its own record; one client, not a front-end" },
+]
 suggest = "front-end and indexer test: every order field shown is recomputed from NESP state and Ravenport events, with no local write path"
 
 ["spec/8/must-2b397c"]
 status = "offchain-unchecked"
+rationale = ["indexer/results.json#/mutations/timelock_change_at_callexecuted"]
 suggest = "a monitor that flags any Upgraded from an official proxy with no CallExecuted(target = proxy, upgradeToAndCall) from the official timelock in the same transaction"
 
 ["spec/8/must-6ba19c"]
@@ -284,10 +415,12 @@ rationale = ["exp/wallets-cost:experiments/attack-cost/threats.json#T11-maliciou
 suggest = "a monitor script that watches the timelock's CallScheduled for upgradeToAndCall and fails if no publication follows within a set time"
 
 # ---------------------------------------------------------------- specs/spec-contract.md
-# The two-step contract (registerOrder, bindContractor) landed in fcf3a18 with its tests still to be
-# written. Each new rule is "missing" with the check that would back it; refs are wired once the test
-# branch lands. test/Upgrade.t.sol and test/RavenportTestBase.sol at fcf3a18 still target placeOrder and
-# do not compile; the refs kept below name tests whose bodies do not touch the order API.
+# The two-step contract's suites landed with the test branch: test/RegisterOrder.t.sol,
+# test/BindContractor.t.sol, test/AgentBindingAuth.t.sol, test/SignatureFormat.t.sol,
+# test/Upgrade.t.sol, test/Deploy.t.sol, test/invariant/ (randomized sequences against a ghost
+# oracle), test/symbolic/ (Halmos) and test/integration/ (the real NESPCore from .nesp/). Every
+# §4-§7 rule below names the case that exercises it; the integration and invariant real-NESP
+# contracts skip visibly without .nesp/, and Halmos is not run in CI (see "What CI runs" above).
 
 ["contract/1/must-uups-erc"]
 evidence = [
@@ -310,390 +443,588 @@ note = "An operator duty triggered by an audit and an announcement, which no cod
 suggest = "a monitor that flags owner() != 0 six months after the last Upgraded once the audit and the NESP announcement are published"
 
 ["contract/1/must-usednonce-registrations-erc"]
-status = "missing"
-suggest = "upgrade test: register, bind, revoke a nonce, then upgrade to a layout-preserving V2; nesp(), usedNonce and registration(nesp, orderId) are unchanged, re-register reverts ErrAlreadyRegistered, re-bind ErrAlreadyBound, the used nonce ErrNonceUsed; read nesp at the ERC-7201 root, usedNonce at root+1, registrations at root+2, owner in the Ownable namespace; plus a CI diff of `forge inspect Ravenport storageLayout` against a snapshot"
+evidence = [
+  { ref = "test/Upgrade.t.sol:test_StorageFollowsErc7201Namespace", strength = "full" },
+  { ref = "test/Upgrade.t.sol:test_UpgradeFromV1KeepsNespAndNoncesAndStartsEmpty", strength = "full" },
+  { ref = "test/Upgrade.t.sol:test_NoncesSpentUnderV1StaySpentForAgentBinding", strength = "partial", gap = "the consequence the rule exists for: a nonce spent or revoked before the upgrade still reverts ErrNonceUsed after it" },
+  { ref = "test/Upgrade.t.sol:test_CallsWriteOnlyTheirRegistrationAndNonce", strength = "partial", gap = "the slots a call writes are exactly its registration and its nonce, derived from the ERC-7201 root; owner is not read at the Ownable namespace slot by any test, only through owner()" },
+]
+note = "CI also diffs the live layout against test/snapshots/Ravenport.storageLayout.json (script/storage-layout.sh), so a moved slot fails the build even when no test reads that slot."
 
 ["contract/1/must-agentbinding-eip-version"]
-status = "missing"
-suggest = "one test asserting the pair (AGENT_BINDING_TYPEHASH, eip712Domain().version) = (0x5403de36...5c0d, \"2\") against a table of released pairs, with the retired AgentOrderAuth typehash under version \"1\""
+evidence = [
+  { ref = "test/AgentBindingAuth.t.sol:test_DomainIsRavenportVersion2OnThisChainAndProxy", strength = "partial", gap = "pins the current pair: version \"2\" and AGENT_BINDING_TYPEHASH equal to the keccak of the brief's type string; no table of released pairs, so a future struct change that forgets to bump the version fails nothing" },
+  { ref = "test/Upgrade.t.sol:test_DomainVersion2AloneBreaksAV1Signature", strength = "partial", gap = "the version bump alone invalidates a signature over the retired AgentOrderAuth struct; one transition" },
+  { ref = "test/Upgrade.t.sol:test_OldAuthNeverVerifiesAfterUpgrade", strength = "partial", gap = "a real V1 signature that was never spent still reverts ErrBadAuth on the upgraded proxy and leaves its nonce unused; one transition" },
+]
+suggest = "one test asserting the pair (AGENT_BINDING_TYPEHASH, eip712Domain().version) against a table of released pairs, with the retired AgentOrderAuth typehash under version \"1\""
 
 ["contract/1/must-cdf7a5"]
-status = "missing"
-suggest = "an upgrade checklist script that runs the full suite against the candidate implementation before the timelock schedules it, including a surface test that pins exactly the selectors of contract spec §8"
+status = "offchain-unchecked"
+note = "An operator duty at schedule time. CI runs the whole suite on every push and pull request, so a candidate implementation on a branch is tested, but nothing ties the implementation the timelock schedules to a passing run of this repository."
+suggest = "an upgrade checklist script that runs the full suite against the candidate implementation and prints its code hash, to be recorded with the timelock proposal"
 
 ["contract/1/must-not-eth"]
 evidence = [
-  { ref = "test/Upgrade.t.sol:test_RevertWhen_EthSentDirectly", strength = "partial", gap = "plain ETH transfer only; registerOrder, bindContractor and revokeAuth are not checked against held ETH and token balances, with or without a prior donation" },
+  { ref = "test/invariant/TwoStepInvariants.t.sol:invariant_NoCustody", strength = "full" },
+  { ref = "test/Upgrade.t.sol:test_RevertWhen_EthSentDirectly", strength = "partial", gap = "plain ETH and an unknown selector with ETH both revert" },
+  { ref = "test/Upgrade.t.sol:test_RevertWhen_UpgradeCarriesEth", strength = "partial", gap = "the one payable function, upgradeToAndCall, keeps no ETH either, with and without an init call" },
+  { ref = "test/RegisterOrder.t.sol:test_RevertWhen_EthAttached", strength = "partial", gap = "registerOrder with value attached reverts and leaves no registration" },
+  { ref = "test/BindContractor.t.sol:test_RevertWhen_EthAttached", strength = "partial", gap = "bindContractor with value attached reverts and leaves nothing bound" },
 ]
-suggest = "fuzz call sequences of registerOrder, bindContractor and revokeAuth with prior ETH and token donations; Ravenport's balances never change"
+note = "invariant_NoCustody holds over randomized sequences of createOrder, registerOrder, bindContractor, revokeAuth, acceptOrder, cancel and agent transfers: Ravenport's ETH balance, its token balance and every allowance in both directions stay zero."
 
 ["contract/1/must-staticcall-ownerof-nesp"]
-status = "missing"
-suggest = "a NESP mock, registry and ERC-1271 wallet whose view functions try an SSTORE or re-enter registerOrder/bindContractor make the outer call revert; a call trace of a successful registerOrder and bindContractor shows only STATICCALL to other addresses"
+evidence = [
+  { ref = "test/AgentBindingAuth.t.sol:test_RegisterAndBindMakeOnlyStaticCalls", strength = "partial", gap = "a state diff of a successful registerOrder and bindContractor shows no Call, CallCode, Create or SelfDestruct from Ravenport, no value moved, no write outside Ravenport and at least one StaticCall; revokeAuth also calls the registry's ownerOf and no state diff records it" },
+  { ref = "test/Upgrade.t.sol:test_CallsWriteOnlyTheirRegistrationAndNonce", strength = "partial", gap = "the writes a call makes, not the calls it makes" },
+]
+suggest = "state-diff the revokeAuth path too, and add a registry, NESP and ERC-1271 wallet whose view functions try an SSTORE or re-enter: the outer call must revert"
 
 ["contract/1/must-not-ravenport-nesp"]
-status = "missing"
-suggest = "surface test: the ABI holds only registerOrder, bindContractor, revokeAuth, the views of contract spec §8, the constants and the UUPS/Ownable/initialize functions; no function forwards to NESP"
+evidence = [
+  { ref = "test/Upgrade.t.sol:test_PublicFunctionsAreExactlyTheTwoStepSurface", strength = "full" },
+  { ref = "test/Upgrade.t.sol:test_EventsAreRegisteredBoundRevokedAndOzAdmin", strength = "partial", gap = "the event surface is exactly OrderRegistered, AgentBound, AuthRevoked and OpenZeppelin's own, so no NESP action is reported either" },
+  { ref = "test/integration/TwoStepOnRealNesp.t.sol:test_EthEoaPartiesRegisterBindAndAccept", strength = "partial", gap = "on the real NESPCore the parties create, fund, cancel and accept through NESP itself, and a state diff shows acceptance never touches Ravenport; skipped visibly without .nesp/" },
+]
+note = "test_PublicFunctionsAreExactlyTheTwoStepSurface reads the 21 method identifiers out of the built artifact and compares the whole set, so a new entry point of any kind fails it."
 
 ["contract/4/must-listing-kind-errbadlistingkind"]
-status = "missing"
-suggest = "fuzz listing.kind in 2..255: registerOrder reverts ErrBadListingKind, before any getOrder call"
+evidence = [
+  { ref = "test/RegisterOrder.t.sol:testFuzz_RevertWhen_ListingKindUnknown", strength = "full" },
+  { ref = "test/symbolic/RavenportSymbolic.t.sol:check_registerNeedsClientInitializedNoFee", strength = "partial", gap = "Halmos: any returning registerOrder implies the listing kind is a known one, whatever NESP answers; not run in CI" },
+]
+
+["contract/5/must-nesp-errunsupportednesp"]
+evidence = [
+  { ref = "test/BindContractor.t.sol:test_RevertWhen_NespIsNotTheSupportedOne", strength = "full" },
+]
 
 ["contract/4/must-nesp-errunsupportednesp"]
-status = "missing"
-suggest = "registerOrder and bindContractor naming a nesp other than nesp(), including a second NESP that holds the same orderId, revert ErrUnsupportedNesp"
+evidence = [
+  { ref = "test/RegisterOrder.t.sol:test_RevertWhen_NespIsNotTheSupportedOne", strength = "full" },
+  { ref = "test/Upgrade.t.sol:test_InPlaceUpgradeCannotRegisterOnTheOldNesp", strength = "partial", gap = "the same guard from the other side: after an in-place upgrade the proxy still answers only for the NESP in its storage" },
+  { ref = "test/symbolic/RavenportSymbolic.t.sol:check_registerNeedsClientInitializedNoFee", strength = "partial", gap = "Halmos: a returning registerOrder implies nesp equals the stored one, for a symbolic nesp argument; not run in CI" },
+]
+note = "The second NESP in test_RevertWhen_NespIsNotTheSupportedOne holds an order with the very same orderId, so the revert is about the NESP address and not about the id."
 
 ["contract/4/must-client-msg-sender-errnotclient"]
-status = "missing"
-suggest = "registerOrder from the order's contractor, from a stranger, and for an orderId NESP never created (all-zero order) reverts ErrNotClient"
+evidence = [
+  { ref = "test/RegisterOrder.t.sol:testFuzz_RevertWhen_CallerIsNotClient", strength = "full" },
+  { ref = "test/RegisterOrder.t.sol:test_RevertWhen_ContractorRegisters", strength = "partial", gap = "the contractor by name, the case the rule exists for" },
+  { ref = "test/RegisterOrder.t.sol:testFuzz_RevertWhen_OrderIdUnknown", strength = "partial", gap = "an order NESP never created reads as all-zero, so the client check is what rejects it" },
+  { ref = "test/invariant/TwoStepInvariants.t.sol:invariant_OnlyThePartiesAct", strength = "partial", gap = "over randomized sequences, every successful registration came from the order's client" },
+]
 
 ["contract/4/must-state-initialized-errnotinitialized"]
-status = "missing"
-suggest = "real-NESP test: registerOrder after acceptOrder and after cancel reverts ErrNotInitialized (an order accepted before registration can never be registered)"
+evidence = [
+  { ref = "test/RegisterOrder.t.sol:test_RevertWhen_OrderAccepted", strength = "full" },
+  { ref = "test/RegisterOrder.t.sol:test_RevertWhen_OrderCancelled", strength = "full" },
+  { ref = "test/integration/TwoStepOnRealNesp.t.sol:test_AcceptedBeforeRegistrationCanNeverBeRegistered", strength = "partial", gap = "the same two states on the real NESPCore, with and without a client agent; skipped visibly without .nesp/" },
+  { ref = "test/symbolic/RavenportSymbolic.t.sol:check_registerNeedsClientInitializedNoFee", strength = "partial", gap = "Halmos: a returning registerOrder implies state 0 for a symbolic state byte, so no other value slips through; not run in CI" },
+]
 
 ["contract/4/must-feerecipient-feebps-errfeenotzero"]
-status = "missing"
-suggest = "an order created with feeRecipient != 0, and one with feeBps != 0, both revert ErrFeeNotZero at registerOrder"
+evidence = [
+  { ref = "test/RegisterOrder.t.sol:test_RevertWhen_FeeIsSet", strength = "full" },
+  { ref = "test/symbolic/RavenportSymbolic.t.sol:check_registerNeedsClientInitializedNoFee", strength = "partial", gap = "Halmos: a returning registerOrder implies both fee fields are zero; not run in CI" },
+]
+note = "The three orders are (recipient, 100 bps), (recipient, 0 bps) and (zero, 1 bps), so neither field alone decides. Fee-bearing orders run on MockNESP only: NESPCore needs a governance call outside its public ABI to allow a fee, and the real-NESP contract says so instead of silently passing (test/helpers/RealNesp.sol FEE_CASES_SKIPPED)."
 
 ["contract/4/must-nesp-orderid-erralreadyregistered"]
-status = "missing"
-suggest = "a second registerOrder for the same (nesp, orderId), with the same or another listing or client agent, reverts ErrAlreadyRegistered"
+evidence = [
+  { ref = "test/RegisterOrder.t.sol:test_RevertWhen_ConflictingRegistrationFollows", strength = "full" },
+  { ref = "test/RegisterOrder.t.sol:test_RevertWhen_SameRegistrationRepeats", strength = "partial", gap = "the identical repeat; the link above covers another listing and another client agent" },
+  { ref = "test/RegisterOrder.t.sol:test_RegistrationIsPerOrder", strength = "partial", gap = "the key is the pair: a second order on the same NESP is still registrable" },
+  { ref = "test/symbolic/RavenportSymbolic.t.sol:check_registerOnlyOnce", strength = "partial", gap = "Halmos: a second registerOrder on a registered order never returns, whoever calls and whatever listing or slot it carries; not run in CI" },
+  { ref = "test/invariant/TwoStepInvariants.t.sol:invariant_OneRegistrationOneBinding", strength = "partial", gap = "at most one registration per (nesp, orderId) over randomized sequences" },
+]
 
 ["contract/4/must-kind-1-errlistingownermissing"]
-status = "missing"
-suggest = "demand listing with an empty client slot reverts ErrListingOwnerMissing; a service listing with an empty client slot registers and emits no AgentBound"
+evidence = [
+  { ref = "test/RegisterOrder.t.sol:test_RevertWhen_DemandHasNoClientAgent", strength = "full" },
+  { ref = "test/RegisterOrder.t.sol:test_ServiceWithoutAgentRecordsListingOnly", strength = "partial", gap = "the complement: a service listing with an empty client slot registers and emits no AgentBound" },
+  { ref = "test/RegisterOrder.t.sol:test_EmptySlotIgnoresAgentIdNonceAndSignature", strength = "partial", gap = "what an empty slot is: identityRegistry zero, with agentId, nonce and signature ignored" },
+]
 
 ["contract/5/must-contractoragent-errnoagent"]
-status = "missing"
-suggest = "bindContractor with contractorAgent.identityRegistry = 0 reverts ErrNoAgent"
+evidence = [
+  { ref = "test/BindContractor.t.sol:test_RevertWhen_SlotHasNoAgent", strength = "full" },
+]
 
 ["contract/5/must-contractor-msg-sender-errnotcontractor"]
-status = "missing"
-suggest = "bindContractor from the order's client, from a stranger, and for an orderId NESP never created reverts ErrNotContractor"
+evidence = [
+  { ref = "test/BindContractor.t.sol:testFuzz_RevertWhen_CallerIsNotContractor", strength = "full" },
+  { ref = "test/BindContractor.t.sol:test_RevertWhen_ClientBinds", strength = "partial", gap = "the client by name, the case the rule exists for" },
+  { ref = "test/BindContractor.t.sol:testFuzz_RevertWhen_OrderIdUnknown", strength = "partial", gap = "an order NESP never created" },
+  { ref = "test/invariant/TwoStepInvariants.t.sol:invariant_OnlyThePartiesAct", strength = "partial", gap = "over randomized sequences, every successful binding came from the order's contractor" },
+]
 
 ["contract/5/must-state-initialized-errnotinitialized"]
-status = "missing"
-suggest = "real-NESP test: bindContractor after acceptOrder and after cancel reverts ErrNotInitialized (no late binding)"
+evidence = [
+  { ref = "test/BindContractor.t.sol:test_RevertWhen_OrderAccepted", strength = "full" },
+  { ref = "test/BindContractor.t.sol:test_RevertWhen_OrderCancelled", strength = "full" },
+  { ref = "test/integration/TwoStepOnRealNesp.t.sol:test_AcceptedWithoutBindingCanNeverBind", strength = "partial", gap = "no late binding on the real NESPCore, before and after a retried acceptance; skipped visibly without .nesp/" },
+  { ref = "test/symbolic/RavenportSymbolic.t.sol:check_bindNeedsContractorInitialized", strength = "partial", gap = "Halmos: a returning bindContractor implies NESP reported state 0 at the call, for a symbolic state byte; not run in CI" },
+  { ref = "test/invariant/TwoStepInvariants.t.sol:invariant_BindOnlyWhileInitialized", strength = "partial", gap = "the same property over randomized sequences that mix NESP acceptance and cancellation with registration and binding" },
+]
 
 ["contract/5/must-nesp-orderid-errnotregistered"]
-status = "missing"
-suggest = "bindContractor on a created but unregistered order reverts ErrNotRegistered"
+evidence = [
+  { ref = "test/BindContractor.t.sol:test_RevertWhen_OrderNotRegistered", strength = "full" },
+  { ref = "test/symbolic/RavenportSymbolic.t.sol:check_bindNeedsRegistration", strength = "partial", gap = "Halmos: bindContractor on an unregistered order never returns; not run in CI" },
+]
 
 ["contract/5/must-listing-listingdigest-errlistingmismatch"]
-status = "missing"
-suggest = "bindContractor with a listing that differs from the registration in kind, uri or contentHash reverts ErrListingMismatch"
+evidence = [
+  { ref = "test/BindContractor.t.sol:test_RevertWhen_ListingDiffersInAnyField", strength = "full" },
+  { ref = "test/symbolic/RavenportSymbolic.t.sol:check_bindNeedsContractorInitialized", strength = "partial", gap = "Halmos: a returning bindContractor implies the listing kind and hash it carries are the registered ones; the uri is fixed in that check; not run in CI" },
+]
 
 ["contract/5/must-erralreadybound"]
-status = "missing"
-suggest = "a second bindContractor, with the same agent or another one, reverts ErrAlreadyBound"
+evidence = [
+  { ref = "test/BindContractor.t.sol:test_RevertWhen_BoundTwice", strength = "full" },
+  { ref = "test/symbolic/RavenportSymbolic.t.sol:check_bindOnlyOnce", strength = "partial", gap = "Halmos: a second bindContractor never returns, whatever agent it names; not run in CI" },
+  { ref = "test/invariant/TwoStepInvariants.t.sol:invariant_OneRegistrationOneBinding", strength = "partial", gap = "at most one contractor binding per (nesp, orderId), with its one event, over randomized sequences" },
+]
 
 ["contract/5/must-not-contractoragent-identityregistry-agentid-agent"]
-status = "missing"
-suggest = "bindContractor with the registered client's (identityRegistry, agentId) reverts ErrSameAgent; the same agentId in another registry binds"
+evidence = [
+  { ref = "test/BindContractor.t.sol:test_RevertWhen_SameAgentAsClient", strength = "full" },
+  { ref = "test/BindContractor.t.sol:test_SameAgentIdOnAnotherRegistryIsAnotherAgent", strength = "partial", gap = "the pair, not the agentId alone: the same agentId in another registry binds" },
+  { ref = "test/BindContractor.t.sol:test_BindsWhenClientHasNoAgent", strength = "partial", gap = "an unfilled client slot is not an agent, so agentId 0 on the contractor side still binds" },
+]
 
 ["contract/6/must-identityregistry-agentid-nonce"]
-status = "missing"
-suggest = "fuzz every AgentBinding field and the domain's chainId and verifyingContract: a signature over any other value reverts ErrBadAuth, and bindingDigest equals the digest the bind verifies"
+evidence = [
+  { ref = "test/AgentBindingAuth.t.sol:test_ClientSignatureCoversEveryFieldAndTheDomain", strength = "full" },
+  { ref = "test/AgentBindingAuth.t.sol:test_ContractorSignatureCoversEveryFieldAndTheDomain", strength = "full" },
+  { ref = "test/AgentBindingAuth.t.sol:testFuzz_BindingDigestMatchesTheBriefTypedData", strength = "partial", gap = "bindingDigest() equals the brief's typed data for fuzzed role, agent, order, wallet and listing, so the published digest is the one the call verifies" },
+  { ref = "test/AgentBindingAuth.t.sol:test_RevertWhen_ReplayedOnAnotherProxy", strength = "partial", gap = "replays of a real signature: another proxy, another chain, another NESP, another order, the other role, another wallet" },
+  { ref = "test/symbolic/RavenportSymbolic.t.sol:check_digestBindsEveryField", strength = "partial", gap = "Halmos: equal digests imply equal AgentBinding values field by field, and check_digestBindsProxy that two proxies never share a digest; not run in CI" },
+]
+note = "Each of the ten struct fields and each of the four domain fields is tampered with in turn, the signature over the tampered digest reverts ErrBadAuth with nothing bound and no nonce spent, and the honest signature then binds."
 
 ["contract/6/must-errbadauth"]
-status = "missing"
-suggest = "signatures from a non-owner and from a former owner after transfer revert ErrBadAuth; an ERC-1271 owner that accepts binds and one that rejects reverts ErrBadAuth; a wallet that is the owner binds with an empty signature and spends no nonce"
+evidence = [
+  { ref = "test/SignatureFormat.t.sol:test_CanonicalSignatureBinds", strength = "full" },
+  { ref = "test/SignatureFormat.t.sol:testFuzz_Erc1271AcceptsMagicAsFirstWord", strength = "full" },
+  { ref = "test/SignatureFormat.t.sol:testFuzz_RevertWhen_Erc1271ReturnsAnotherWord", strength = "partial", gap = "an ERC-1271 owner that answers anything but the magic word, including dirty low bytes, short data or a revert carrying the magic" },
+  { ref = "test/SignatureFormat.t.sol:test_7702OwnerSignsThroughDelegateErc1271", strength = "partial", gap = "an EIP-7702 delegated owner: with an ERC-1271 delegate it binds, without one its own ECDSA signature reverts ErrBadAuth" },
+  { ref = "test/AgentBindingAuth.t.sol:test_SignatureFromPreviousOwnerFailsAfterTransfer", strength = "partial", gap = "the owner is the one at the call: a former owner's signature reverts" },
+  { ref = "test/RegisterOrder.t.sol:test_RecordedOwnerIsOwnerAtRegistrationNotLater", strength = "partial", gap = "the same on the client side, and the new owner's signature binds" },
+  { ref = "test/SignatureFormat.t.sol:test_7702WalletOwningTheAgentBindsByCalling", strength = "partial", gap = "the wallet that owns the agent binds with an empty signature and spends no nonce, even when it has code" },
+]
 
 ["contract/6/must-nonce-errnonceused"]
-status = "missing"
-suggest = "a revoked nonce, and a nonce already spent by an earlier binding of the same agent, revert ErrNonceUsed"
+evidence = [
+  { ref = "test/BindContractor.t.sol:test_RevertWhen_NonceRevokedBeforeUse", strength = "full" },
+  { ref = "test/BindContractor.t.sol:test_RevertWhen_NonceReusedOnAnotherOrder", strength = "full" },
+  { ref = "test/AgentBindingAuth.t.sol:test_RevokeAuthSpendsNonceAndEmits", strength = "partial", gap = "revokeAuth marks the nonce used, emits AuthRevoked, and a second revocation of the same nonce reverts ErrNonceUsed" },
+  { ref = "test/RegisterOrder.t.sol:test_SelfCallIgnoresAnAlreadySpentNonce", strength = "partial", gap = "the complement: a wallet that owns the agent binds even with a revoked nonce in the slot, because it spends none" },
+  { ref = "test/symbolic/RavenportSymbolic.t.sol:check_revokedNonceIsNeverUsable", strength = "partial", gap = "Halmos: after a revocation no binding with that nonce returns even though the owner accepts every signature, and check_witness_unrevokedNonceIsUsable shows another nonce still works; not run in CI" },
+  { ref = "test/invariant/TwoStepInvariants.t.sol:invariant_StorageMatchesTheGhost", strength = "partial", gap = "usedNonce equals the handler's ghost for every touched key after every call in a randomized sequence" },
+]
 
 ["contract/7/must-agent-owner-errnotagentowner"]
-status = "missing"
-suggest = "revokeAuth by a non-owner, and by the previous owner after a transfer, reverts ErrNotAgentOwner"
+evidence = [
+  { ref = "test/AgentBindingAuth.t.sol:test_RevertWhen_RevokerIsNotCurrentOwner", strength = "full" },
+]
+note = "A stranger reverts, the previous owner reverts after a transfer and leaves the nonce unspent, and the new owner then revokes it."
 
 # ---------------------------------------------------------------- specs/spec-negotiation.md
-# No negotiation implementation ships. The only checks are the blind model's vectors,
-# generated from an earlier SPEC; every link here is partial for that reason at least.
+# Two independent implementations of this spec ship under experiments/a2a-pilot/ (buyer/ and
+# seller/, written blind from the spec), each with its own pytest suite, plus harness/pilot.py,
+# which runs them against each other and the real NESPCore on anvil. Its last committed run is
+# experiments/a2a-pilot/results/scenarios.json: 126 checks, all passing, at spec bc57626. Three
+# clauses added in aed8eca are only partly probed; see negotiation/2/must-0540ef,
+# negotiation/3.2/must-listing-contenthash and the note on negotiation/6/must-a2a-message.
+# None of these suites runs in CI.
 
 ["negotiation/3.5/must-not-taskhash"]
-status = "offchain-unchecked"
-suggest = "two-party run: two open deals with identical terms and different taskHash, one order without a notice; the seller neither binds nor accepts until notified"
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_08c_different_task_hashes_wait_for_the_notice", strength = "full" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_unnotified_order_waits_when_identical_deals_differ_in_task_hash", strength = "partial", gap = "the second implementation, same case" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_08b_order_without_notice_maps_to_earliest_deal", strength = "partial", gap = "the complement: when the taskHash of the matching deals agrees, the seller may map the order itself" },
+]
 
 ["negotiation/5/must-not-replyto-dealsig"]
-status = "offchain-unchecked"
-suggest = "two-party run (S16): an accept naming an offer the receiver never sent, a garbage copy of a real accept sent first, and a valid accept re-sent under a new id after the deal: no decline for the first two, the real accept concludes, and the re-sent one is answered as the same deal"
+evidence = [
+  { ref = "experiments/a2a-pilot/harness/pilot.py:s16_probes", strength = "full" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_07b_failed_message_takes_no_id", strength = "partial", gap = "a copy with a wrong `from` is a format error and takes no id, so the real message is still answered" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_copies_that_fail_their_checks_take_no_id", strength = "partial", gap = "the second implementation: a bad dealSig and a missing `from` are both not received" },
+]
+note = "In the committed run probe P4 sends an accept naming an offer the receiver never sent and both parties answer nothing; P5a and P5b add a forged accept that reuses a real offer's id, and the seller sends no decline for it while the real offer stays answerable."
 
 ["negotiation/3.2/must-nesp-settlement-nesp"]
-status = "offchain-unchecked"
-suggest = "two-party run (S16): an offer whose terms.nesp differs from the listing's settlement.nesp gets no answer from either party"
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_07e_terms_nesp_must_be_the_listings", strength = "full" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_an_offer_whose_nesp_is_not_the_listings_is_not_received", strength = "full" },
+  { ref = "experiments/a2a-pilot/harness/pilot.py:s16_probes", strength = "partial", gap = "probe P10 between live parties: no answer and no record on either side" },
+]
+note = "Both receivers compare terms.nesp with the settlement.nesp of the document they fetched and hash-checked, and both record the rejected offer as not received, so its id stays free. Which document counts is negotiation/3.2/must-listing-contenthash."
+
+["negotiation/3.2/must-listing-contenthash"]
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_07e_terms_nesp_must_be_the_listings", strength = "partial", gap = "the receiver checks terms.nesp against the document it fetched and hash-checked, but every case serves the one document whose hash equals contentHash; no case serves another document at the same uri, or none, to show the offer is then not received" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_an_offer_whose_nesp_is_not_the_listings_is_not_received", strength = "partial", gap = "the second implementation, same scope" },
+]
+suggest = "a case where the listing uri serves a document whose hash differs from contentHash, and one where it serves nothing: the offer is not received and its id stays free"
 
 ["negotiation/6/must-a2a-message"]
-status = "offchain-unchecked"
-suggest = "two-party run (S16): one A2A Message carrying two Ravenport messages gets no answer to either from both parties"
+evidence = [
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_a_message_with_two_offers_is_not_received", strength = "full" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_07f_one_ravenport_message_per_a2a_message", strength = "full" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_negotiation.py:test_several_messages_in_one_a2a_message_are_none", strength = "partial", gap = "the same rule at the unit level, without a live counterparty" },
+  { ref = "experiments/a2a-pilot/harness/pilot.py:s16_probes", strength = "partial", gap = "probe P11 between live parties: neither of the two offers is delivered and each alone is answered" },
+]
+note = "Each case carries two Ravenport messages in one A2A Message, in both DataPart forms, and then sends each alone to show neither took its id. aed8eca's addition, that only a DataPart whose type is one of the four counts, is not probed: no case puts an unrelated DataPart beside one Ravenport message."
 
 ["negotiation/3.2/must-duesec-revsec-dissec"]
-status = "offchain-unchecked"
-suggest = "two-party run: an offer or accept with a 0 window is not received; a NESP order whose recorded windows differ from terms is refused before bind"
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_codec.py:test_malformed_offers_are_format_errors", strength = "full" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_bid_with_a_zero_window_is_not_received", strength = "full" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_02b_no_deal_on_zero_window_listing", strength = "partial", gap = "a listing whose settlement windows are 0 yields no deal, so the rule also keeps such listings out of a deal" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_codec.py:test_zero_windows_still_have_a_digest_for_the_digest_op", strength = "partial", gap = "a 0-window offer is a format error yet still has a well-defined RavenportDeal digest, so the two rules do not collide" },
+]
 
 ["negotiation/3.1/must-type-ravenport-offer-ravenport-accept"]
 status = "offchain-unchecked"
-suggest = "vector: a message with an unknown type is treated as not received"
+note = "Both implementations switch on `type` and have no branch for anything else, but neither suite feeds a message with an unknown type, so nothing fails if an implementation guesses."
+suggest = "vector: a message with an unknown type is treated as not received by both implementations"
 
 ["negotiation/3.1/must-id"]
-status = "offchain-unchecked"
-suggest = "vectors: id that is not 32 bytes of hex is malformed"
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_codec.py:test_malformed_offers_are_format_errors", strength = "full" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_model.py:test_malformed_offers_are_not_received", strength = "partial", gap = "the second implementation rejects an id that is not 32 bytes of hex" },
+]
 
 ["negotiation/3.1/must-from-agent-agentregistry-agentid"]
-status = "offchain-unchecked"
-rationale = ["exp/blind-impl:experiments/blind/ambiguities.json#SENDER-SIDE-FROM-TERMS"]
-suggest = "vectors: missing from, and from naming neither terms agent, are malformed"
-
-["negotiation/3.1/must-9d54eb"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "one unknown top-level field on one offer; nested unknown fields and accept, decline, registered are not exercised" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_codec.py:test_malformed_offers_are_format_errors", strength = "full" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_model.py:test_malformed_offers_are_not_received", strength = "partial", gap = "the second implementation: a missing `from`, and a `from` whose agentRegistry is not canonical" },
+  { ref = "experiments/a2a-pilot/harness/pilot.py:s16_probes", strength = "partial", gap = "probe P2 between live parties: `from` null while the sender's side of terms names an agent gets no answer from either" },
 ]
+note = "The codec cases cover a missing `from` and a non-canonical agentRegistry; the equality with the terms agent on the sender's side is what P2 probes."
 
 ["negotiation/3.1/must-replyto-id-terms-nesp"]
 evidence = [
-  { ref = "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/0", strength = "partial", gap = "the pilot seller writes EIP-55 and the buyer lowercase, and they work together only because both compare by value; no vector checks a receiver that compares strings" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_codec.py:test_addresses_compare_by_value", strength = "full" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_model.py:test_unknown_fields_are_ignored_and_upper_case_hex_is_read_by_value", strength = "partial", gap = "the second implementation reads an upper-case id by value; replyTo and terms.nesp are the codec case above" },
 ]
 rationale = [
   "exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S17-hex-and-address-case",
   "exp/a2a-pilot:experiments/a2a-pilot/buyer/ambiguities.json#AMB-2",
 ]
+note = "test_addresses_compare_by_value mixes the case of terms.client and of the address inside terms.nesp and asserts the RavenportDeal digest is unchanged, so the comparison is by value and not by string."
+
+["negotiation/3.1/must-9d54eb"]
+evidence = [
+  { ref = "experiments/a2a-pilot/buyer/tests/test_model.py:test_unknown_fields_are_ignored_and_upper_case_hex_is_read_by_value", strength = "partial", gap = "one unknown top-level field on an offer; nested unknown fields and the accept, decline and registered types have no case" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_codec.py:test_malformed_offers_are_format_errors", strength = "partial", gap = "the second implementation's model offer carries an unknown top-level field throughout, so every passing case there also shows it is ignored; same scope" },
+]
+suggest = "vectors with an unknown field nested inside listing and terms, on each of the four message types"
 
 ["negotiation/3.2/may-replyto"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#counter-offer-then-accept", strength = "partial", gap = "earlier-SPEC model; the effect of a counter-offer on the original is unspecified (COUNTER-OFFER-EFFECT)" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_seller_counter_accepted_by_buyer_then_placed", strength = "partial", gap = "a counter-offer carries replyTo and is accepted and placed; what a counter does to the offer it answers is left open (COUNTER-OFFER-EFFECT)" },
 ]
+rationale = ["exp/blind-impl:experiments/blind/vectors.json#counter-offer-then-accept"]
 
 ["negotiation/3.2/must-listing-kind-uri-contenthash-listingref"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "only listing.kind as a string is rejected; missing listing, uri or contentHash are not vectored" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_codec.py:test_malformed_offers_are_format_errors", strength = "partial", gap = "listing.kind outside {0,1} is a format error; a missing listing, uri or contentHash has no case" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_codec.py:test_listing_digest_is_the_contract_formula", strength = "partial", gap = "the three fields hash to the contract's ListingRef digest, so the message's listing and the chain's agree" },
 ]
+suggest = "vectors dropping listing, listing.uri and listing.contentHash in turn"
 
 ["negotiation/3.2/must-terms-e733"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "only a missing disSec is vectored" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_codec.py:test_malformed_offers_are_format_errors", strength = "full" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_model.py:test_malformed_offers_are_not_received", strength = "partial", gap = "the second implementation: a missing terms.client, and prices and windows in the wrong JSON form" },
 ]
 
 ["negotiation/3.2/may-taskhash-keccak256"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#service-both-agents-taskHash", strength = "partial", gap = "digest with taskHash in an earlier-SPEC model" },
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#service-no-client-agent-no-taskHash", strength = "partial", gap = "digest without taskHash; explicit null is open (TASKHASH-NULL)" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_eip712.py:test_deal_digest_matches_eth_account", strength = "partial", gap = "the digest with and without taskHash matches eth_account's independent EIP-712 implementation; nothing checks that taskHash is the keccak256 of the task input, and an explicit null is open (TASKHASH-NULL)" },
+]
+rationale = [
+  "exp/blind-impl:experiments/blind/vectors.json#service-both-agents-taskHash",
+  "exp/blind-impl:experiments/blind/vectors.json#service-no-client-agent-no-taskHash",
 ]
 
 ["negotiation/3.2/must-expiresat-unix"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#expiry-boundary", strength = "partial", gap = "boundary uses the receiver's clock; whose clock decides is open (EXPIRY-BOUNDARY-AND-CLOCK); missing expiresAt is not vectored" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_06_declines", strength = "partial", gap = "a counter with a 2 s expiry is accepted late and declined, so expiresAt is read as Unix seconds and acted on; whose clock decides is open (EXPIRY-BOUNDARY-AND-CLOCK) and a missing expiresAt has no case" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_declines", strength = "partial", gap = "the second implementation: an accept that arrives after the counter's expiresAt is declined and no deal is recorded; same open question about whose clock decides" },
 ]
+rationale = ["exp/blind-impl:experiments/blind/vectors.json#expiry-boundary"]
 
 ["negotiation/3.2/must-dealsig-ravenportdeal"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#buyer-without-agent-signs-with-wallet", strength = "partial", gap = "earlier-SPEC model; missing dealSig is not vectored" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_eip712.py:test_deal_digest_matches_eth_account", strength = "partial", gap = "the digest the signature covers matches an independent EIP-712 implementation, for a service offer with and without a client agent and with and without taskHash; a missing dealSig has no case" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_copies_that_fail_their_checks_take_no_id", strength = "partial", gap = "an offer with a wrong dealSig is not received; still no case drops the field" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_digest_op_matches_counterparty", strength = "partial", gap = "the two implementations compute the same digest for the same offer, so a signature by one verifies for the other" },
 ]
+suggest = "vectors dropping dealSig from an offer and from an accept"
 
 ["negotiation/3.2/must-terms-51f4"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "only a missing disSec is vectored" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_codec.py:test_malformed_offers_are_format_errors", strength = "full" },
 ]
+note = "The parametrized cases drop terms.client, and reject a price that is a JSON number, a price with a leading zero or a sign, a window given as a string and a window of 0."
 
 ["negotiation/3.2/must-ravenport-nesp"]
 status = "not-testable"
 reason = "SPEC §8 lists no official proxy yet, so there is no expected NESP to check against; testable once §8 names one"
-rationale = ["exp/blind-impl:experiments/blind/vectors.json#format-rules"]
+rationale = ["experiments/a2a-pilot/seller/tests/test_e2e.py:test_07e_terms_nesp_must_be_the_listings"]
 
 ["negotiation/3.2/must-agent-contractoragent-clientagent"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "service listing with null contractorAgent only; the demand side is not vectored" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_codec.py:test_malformed_offers_are_format_errors", strength = "partial", gap = "a service offer with contractorAgent null is a format error; the demand side, where clientAgent must be filled, has no case" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_model.py:test_malformed_offers_are_not_received", strength = "partial", gap = "the second implementation, same service-only scope" },
 ]
+suggest = "the same vector on a demand listing with clientAgent null"
 
 ["negotiation/3.2/must-not-agent"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "the same-agent case relies on case-folding a checksummed agentRegistry, which §2.1 now forbids outright" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_codec.py:test_malformed_offers_are_format_errors", strength = "full" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_model.py:test_malformed_offers_are_not_received", strength = "partial", gap = "the second implementation rejects an offer whose clientAgent equals its contractorAgent" },
 ]
 
 ["negotiation/3.2/must-agent-nesp"]
-status = "offchain-unchecked"
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_codec.py:test_malformed_offers_are_format_errors", strength = "full" },
+]
 rationale = ["exp/blind-impl:experiments/blind/ambiguities.json#CROSS-CHAIN-AGENT-1271-CHAIN"]
-suggest = "vector: an agent whose agentRegistry chain differs from terms.nesp's chain is malformed"
+note = "One case gives clientAgent a registry on eip155:1 while terms.nesp is on 31337, and the receiver treats the offer as malformed."
 
 ["negotiation/3.3/must-replyto"]
-status = "offchain-unchecked"
-suggest = "vector: an accept without replyTo, or replying to an unknown id, is not received"
+evidence = [
+  { ref = "experiments/a2a-pilot/buyer/tests/test_model.py:test_accept_and_decline_need_reply_to", strength = "full" },
+  { ref = "experiments/a2a-pilot/harness/pilot.py:s16_probes", strength = "partial", gap = "probe P4: an accept whose replyTo names an offer the receiver never sent gets no answer at all" },
+]
 
 ["negotiation/3.3/must-dealsig-ravenportdeal"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#seller-auth-presence-rules", strength = "partial", gap = "a bad dealSig on accept is rejected in an earlier-SPEC model; a missing one is not vectored" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_07a_accept_answered_by_offer_state", strength = "partial", gap = "an accept is answered from the offer's state, which the offerer reaches only after checking dealSig; a missing dealSig on an accept has no case" },
+  { ref = "experiments/a2a-pilot/harness/pilot.py:s16_probes", strength = "partial", gap = "probes P5b and P6 in the committed run: an accept with an invalid dealSig is not received, takes no id, and the real accept afterwards still makes the deal" },
 ]
+suggest = "vectors dropping dealSig from an accept and flipping one byte of it"
 
 ["negotiation/3.4/must-replyto"]
-status = "offchain-unchecked"
+evidence = [
+  { ref = "experiments/a2a-pilot/buyer/tests/test_model.py:test_accept_and_decline_need_reply_to", strength = "full" },
+]
 rationale = ["exp/blind-impl:experiments/blind/ambiguities.json#DECLINE-AND-PLACED-CHECKS"]
 
 ["negotiation/3.4/may-reason"]
 status = "offchain-unchecked"
+rationale = ["experiments/a2a-pilot/seller/tests/test_e2e.py:test_06_declines"]
 
 ["negotiation/3.4/must-sig-ravenportdecline"]
-status = "offchain-unchecked"
-rationale = ["exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/50"]
-suggest = "RavenportDecline digest vectors, including a decline signed by an agentless party's wallet"
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_eip712.py:test_decline_and_listing_digests_match_eth_account", strength = "partial", gap = "the RavenportDecline digest matches an independent EIP-712 implementation; a decline without sig has no case" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_06_declines", strength = "partial", gap = "every decline the two parties exchange carries sig and both honour it; the receiving side's check is the §5 entry" },
+]
+suggest = "RavenportDecline digest vectors, including a decline signed by an agentless party's wallet and one with no sig"
 
 ["negotiation/3.5/must-replyto"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#service-offer-accept-placed", strength = "partial", gap = "a ravenport.placed notice sent before the accept is ignored in an earlier-SPEC model; the rule is unchanged for ravenport.registered, but no vector carries it; missing replyTo is not vectored" },
+  { ref = "experiments/a2a-pilot/harness/pilot.py:s14_terms_mismatch", strength = "partial", gap = "the committed run injects a ravenport.registered whose replyTo is the closed offer and the seller reads it; no case drops replyTo or points it at an unknown offer" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_08b_order_without_notice_maps_to_earliest_deal", strength = "partial", gap = "what happens when no notice arrives at all, which is the rule's reason for existing" },
 ]
+rationale = ["exp/blind-impl:experiments/blind/vectors.json#service-offer-accept-placed"]
 
 ["negotiation/3.5/must-orderid-nesp"]
-status = "offchain-unchecked"
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_01_service_eth_with_agent", strength = "partial", gap = "the notice carries the NESP order id and the seller finds that order on chain, binds and accepts it; no case carries an order id that does not exist or belongs elsewhere" },
+]
 
 ["negotiation/3.5/must-txhash-orderregistered"]
-status = "offchain-unchecked"
-suggest = "seller-client vector: a ravenport.registered whose txHash has no OrderRegistered for the stated order from the official proxy is not trusted, and the seller falls back to registration(nesp, orderId)"
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_14_windows_differ_and_fee_order", strength = "partial", gap = "the notice carries a txHash of 0x11..11, which no transaction has, and the seller still refuses the order for the right reasons (fee, not registered), because it decides from registration(nesp, orderId) rather than from txHash; nothing checks txHash itself" },
+  { ref = "experiments/a2a-pilot/harness/pilot.py:s14_terms_mismatch", strength = "partial", gap = "the live run: a forged notice whose txHash is a real transaction with no OrderRegistered for that order is delivered and changes nothing; same gap" },
+]
+suggest = "seller-client vector: a ravenport.registered whose txHash has no OrderRegistered from the official proxy is not trusted, and the seller says so"
 
 ["negotiation/5/must-sig"]
-status = "offchain-unchecked"
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_06_declines", strength = "full" },
+  { ref = "experiments/a2a-pilot/harness/pilot.py:s06_declines", strength = "partial", gap = "the same two cases between live parties in the committed run: a decline signed by the wrong key, and one by the right signer with the replyType of an accept, both leave the counter valid" },
+]
 rationale = [
-  "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/50",
   "exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S10-unsigned-decline",
   "exp/a2a-pilot:experiments/a2a-pilot/buyer/ambiguities.json#AMB-16",
 ]
-suggest = "rerun pilot S8 with signed declines: the runner's unsigned decline and one signed by a key that is not the buyer's both leave the counter valid"
 
 ["negotiation/5/must-replyto-a3d5"]
-status = "offchain-unchecked"
-rationale = ["exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/50"]
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_06_declines", strength = "full" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_declines", strength = "partial", gap = "the second implementation: a signed decline of its own valid offer moves that offer to declined on both sides" },
+]
 
 ["negotiation/5/must-replyto-68b4"]
-status = "offchain-unchecked"
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_06_declines", strength = "full" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_07a_accept_answered_by_offer_state", strength = "partial", gap = "the offerer's side of the same exchange: a valid accept is answered from the offer's state, so what comes back is the decline this rule reads" },
+  { ref = "experiments/a2a-pilot/harness/pilot.py:s06_declines", strength = "partial", gap = "the live run: a decline whose replyTo is the accept the buyer sent leaves the buyer with no deal" },
+]
+note = "In test_06_declines the accepter reads the answer to its own accept: a decline naming the accept means no deal (the late accept and the accept of a declined counter), and no decline means a deal."
 
 ["negotiation/5/must-not-4ecc35"]
-status = "offchain-unchecked"
-rationale = [
-  "exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S3-answer-to-not-received",
-  "exp/a2a-pilot:experiments/a2a-pilot/buyer/ambiguities.json#AMB-12",
+evidence = [
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_copies_that_fail_their_checks_take_no_id", strength = "full" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_07b_failed_message_takes_no_id", strength = "partial", gap = "the second implementation: a tampered copy gets no answer and the real offer stays acceptable" },
+  { ref = "experiments/a2a-pilot/harness/pilot.py:s16_probes", strength = "partial", gap = "probes P1 to P5 between live parties: forged copies, a `from` that does not match terms, a non-canonical registry and an accept of an unknown offer all get no answer" },
 ]
-suggest = "receiver vector: a tampered copy that keeps a real offer's id gets no decline, and the real offer stays acceptable"
+note = "The MAY of the same sentence (explaining in natural language) is exercised nowhere and nothing turns on it."
 
 ["negotiation/5/must-replyto-id"]
-status = "offchain-unchecked"
-rationale = [
-  "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/51",
-  "exp/a2a-pilot:experiments/a2a-pilot/buyer/ambiguities.json#AMB-19",
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_06_declines", strength = "full" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_07a_accept_answered_by_offer_state", strength = "partial", gap = "the complement, so the rule is not vacuous: an accept of an offer that is still valid gets no decline at all" },
+  { ref = "experiments/a2a-pilot/harness/pilot.py:s07_replays", strength = "partial", gap = "the live run: a replayed accept of an expired offer is declined again, answered from the offer's state" },
 ]
-suggest = "two-party run: an accept that reaches the offerer after expiresAt gets a signed decline, and neither side records a deal"
-
-["negotiation/5/must-replyto-3eff"]
-status = "offchain-unchecked"
-rationale = [
-  "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/51",
-  "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/52",
-]
-suggest = "rerun pilot S8: buyer and seller agree on the deal, and the seller accepts the buyer's order"
+rationale = ["exp/a2a-pilot:experiments/a2a-pilot/buyer/ambiguities.json#AMB-19"]
 
 ["negotiation/5/may-80d37e"]
 status = "offchain-unchecked"
+rationale = ["experiments/a2a-pilot/harness/pilot.py:s07_replays"]
+note = "A permission for the accepter. The live run shows the consequence it relies on: a replayed accept that already made a deal gets no decline."
+
+["negotiation/5/must-replyto-3eff"]
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_05_low_offer_countered_then_accepted", strength = "full" },
+  { ref = "experiments/a2a-pilot/harness/pilot.py:s03_demand_counter", strength = "partial", gap = "the live run: the accept goes out in a request, the response carries no decline, and both sides record the deal" },
+]
 
 ["negotiation/5/must-d6067a"]
 status = "offchain-unchecked"
-note = "The decline arrives asynchronously, so a buyer that accepted a bid in a response can place an order before it arrives; the seller then refuses the order and the buyer cancels it."
-suggest = "two-party run of a demand bid whose accept reaches the bidder after expiresAt"
+note = "The decline arrives asynchronously, so a buyer that accepted a bid in a response can place an order before it arrives; the seller then refuses the order and the buyer cancels it. Every accept in the pilot goes out in a request, so the response-side path is never taken."
+suggest = "two-party run of a demand bid whose accept reaches the bidder after expiresAt, with the decline sent as a new request"
 
 ["negotiation/5/must-828d1a"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "covers number formats, one missing term, wrong NESP, same agent; most §3 fields have no negative vector" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_codec.py:test_malformed_offers_are_format_errors", strength = "full" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_model.py:test_malformed_offers_are_not_received", strength = "partial", gap = "the second implementation, twelve cases over the same §3 rules" },
 ]
 
 ["negotiation/5/must-id"]
 evidence = [
-  { ref = "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/32", strength = "partial", gap = "one pilot seller, offers only; written before this rule, so it shows the behaviour, not a check of the rule" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_replays_and_reused_ids", strength = "full" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_07_replays", strength = "partial", gap = "the second implementation: a replayed offer and an accept reusing an earlier offer's id are both not received" },
+  { ref = "experiments/a2a-pilot/harness/pilot.py:s16_probes", strength = "partial", gap = "probes P1, P6, P7 and P8 in the committed run: a message that fails its checks takes no id, an accept that is not \"not received\" does take its id, and an offer reusing that accept's id is not received while the same offer under a fresh id is answered" },
 ]
 rationale = ["exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S4-replayed-offer-id"]
-suggest = "receiver vectors: a replayed offer, a tampered copy that keeps the id, and a message reusing an id the receiver itself sent are all not received"
 
 ["negotiation/5/must-dealsig"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#seller-auth-presence-rules", strength = "partial", gap = "bad dealSig on accept, earlier-SPEC model" },
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#buyer-without-agent-signs-with-wallet", strength = "partial", gap = "bad dealSig on offer, earlier-SPEC model" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_copies_that_fail_their_checks_take_no_id", strength = "full" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_eip712.py:test_deal_digest_matches_eth_account", strength = "partial", gap = "the digest the check verifies against is the §4 one, cross-checked with eth_account" },
 ]
 
 ["negotiation/5/must-4949be"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#expiry-boundary", strength = "partial", gap = "expired; earlier-SPEC model" },
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#supersede-same-sender-same-listing", strength = "partial", gap = "superseded; what counts as the same listing is open (SUPERSEDE-IDENTITY)" },
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#demand-bids-accept-one-decline-other", strength = "partial", gap = "declined; earlier-SPEC model" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_06_declines", strength = "full" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_07c_supersede_by_wallets", strength = "partial", gap = "the superseded case: a newer offer on the same listing to the same counterparty, identified by the terms wallets" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_counters_to_my_agent_then_to_my_bare_wallet_supersede", strength = "partial", gap = "the second implementation, same supersession case" },
+  { ref = "experiments/a2a-pilot/harness/pilot.py:s17_supersession", strength = "partial", gap = "the live run: the superseded counter yields no deal on either side" },
 ]
+note = "test_06_declines covers expired (a late accept) and declined (an accept of a declined counter); the supersession links cover the third state. When an offer counts as sent is negotiation/2/must-0540ef."
+
+["negotiation/2/must-0540ef"]
+evidence = [
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_an_offer_built_but_not_sent_supersedes_nothing", strength = "partial", gap = "the converse only: an offer never placed in a request or response supersedes nothing; no case loses or fails the request that carries an offer and shows the offer still supersedes and is still answered" },
+]
+suggest = "a case where the request carrying a counter fails after the counterparty received it: the sender still treats the counter as sent, supersedes its earlier offer, and answers an accept of the counter with the deal"
 
 ["negotiation/5/must-nesp"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#unverified-hash-differs", strength = "partial", gap = "listing-check model from an earlier SPEC; no buyer client exists" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_svc_eth_deal_is_created_registered_notified_and_accepted", strength = "partial", gap = "the buyer runs the SPEC §6.3 document check before every create, but only on documents that pass it; see spec/6.3/must-contenthash-agent for the same gap" },
 ]
 
 ["negotiation/5/must-bindcontractor-acceptorder"]
-status = "offchain-unchecked"
-suggest = "seller-client check with vectors built from real getOrder results, registrations and a closed deal"
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_13_other_listing_registered", strength = "full" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_14_windows_differ_and_fee_order", strength = "partial", gap = "windows and fee; the per-field gaps are listed under spec/6.3/must-nesp-agent" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_12_cancelled_after_registration", strength = "partial", gap = "an order no longer Initialized is refused before any bind" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_09_two_orders_for_one_deal", strength = "partial", gap = "a second order matching a deal that already has one is refused" },
+]
+note = "The seller binds and accepts only after its own check passes: in every refusal above the order stays Initialized and contractorBound stays false."
 
 ["negotiation/5/must-ravenport-listingdigest-listing"]
-status = "offchain-unchecked"
-suggest = "seller-client vectors: no registration, a registration at a proxy that is not official, a nesp other than terms.nesp, and a listingDigest that differs from the deal's listing are all refused"
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_13_other_listing_registered", strength = "partial", gap = "a registration whose listingDigest is another listing's is refused, and test_10_registered_late covers no registration at all; nothing feeds a registration from a proxy that is not the official one, nor one on a nesp other than terms.nesp" },
+  { ref = "experiments/a2a-pilot/harness/pilot.py:s13_wrong_listing", strength = "partial", gap = "the same case between live parties; same gaps" },
+]
+suggest = "seller-client vectors: a registration at a proxy that is not official, and one on a nesp other than terms.nesp, are both refused"
 
 ["negotiation/5/must-nesp-getorder-orderid-terms"]
-status = "offchain-unchecked"
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_14_windows_differ_and_fee_order", strength = "partial", gap = "a window that differs and a non-zero feeRecipient are refused; client, contractor, tokenAddr and state have no failing case, because the pilot's buyer never creates an order that differs in them" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_12_cancelled_after_registration", strength = "partial", gap = "state other than Initialized, from the cancel side" },
+]
 rationale = ["exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S14-zero-window-in-order-check"]
-suggest = "seller-client vectors: each getOrder field that differs from terms is refused, as are state != 0 and a non-zero fee; a 0 window in terms matches the NESP default"
+suggest = "seller-client vectors where each of client, contractor and tokenAddr differs from terms in turn"
 
 ["negotiation/5/must-da93b5"]
-status = "offchain-unchecked"
-rationale = [
-  "exp/composed-invariants:experiments/composed-invariants/results.json#F1",
-  "exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S1-clock",
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_15_long_windows_overflow", strength = "full" },
+  { ref = "experiments/a2a-pilot/harness/pilot.py:s15_window_overflow", strength = "partial", gap = "the live run asserts the sum really exceeds 2^48-1 from the latest block before the seller refuses; the boundary from below is not probed" },
 ]
-suggest = "seller-client vectors at latest block timestamp + sum = 2^48-1 (accepted) and 2^48 (refused)"
 
 ["negotiation/5/must-nesp-forfeitpolicy"]
 status = "offchain-unchecked"
+note = "No pilot deal agrees a forfeit destination, so no order's forfeitPolicy is ever compared with one; the field is read and shown by cli status but not matched against a deal."
 suggest = "seller-client vector: a deal whose parties agreed on Lock refuses an order whose getOrder forfeitPolicy is Donate"
 
 ["negotiation/5/must-agent-terms-clientagent-null"]
-status = "offchain-unchecked"
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_02_service_erc20_without_agent", strength = "partial", gap = "terms.clientAgent null matches a registration whose clientRegistry is the zero address, and test_01_service_eth_with_agent matches a filled one; no case makes the registered client agent differ from terms.clientAgent, in either direction" },
+]
 rationale = ["exp/blind-impl:experiments/blind/ambiguities.json#SELLER-CHECK-UNFILLED-SLOT"]
 suggest = "seller-client vectors: a registered client agent that differs from terms.clientAgent, and a null-versus-bound mismatch either way, are refused"
 
 ["negotiation/5/must-agent-terms-contractoragent-null"]
-status = "offchain-unchecked"
-suggest = "seller-client test: it binds exactly terms.contractorAgent, and sends no bindContractor when terms.contractorAgent is null"
-
-["negotiation/5/must-nesp-price"]
-status = "offchain-unchecked"
-rationale = [
-  "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/48",
-  "exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S7-escrow-not-equal-price",
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_04_bidder_without_agent_finds_order_by_scan", strength = "full" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_01_service_eth_with_agent", strength = "partial", gap = "the other arm: the agent it binds is exactly terms.contractorAgent, with role 1 and the deal's agentId" },
 ]
-suggest = "seller-client vectors: escrow below price is not accepted until topped up; escrow above price, including a stranger's extra 1 wei, is accepted"
+note = "The agentless bidder accepts its order with no AgentBound at all, which is the null arm of the rule."
 
 ["negotiation/5/may-9ba1d9"]
 status = "offchain-unchecked"
-rationale = ["exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/45"]
+rationale = ["experiments/a2a-pilot/seller/tests/test_e2e.py:test_08_escrow_top_ups"]
+note = "A permission the pilot seller takes: it waits while the escrow is half the price and accepts once a stranger tops it up."
+
+["negotiation/5/must-nesp-price"]
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_08_escrow_top_ups", strength = "full" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_escrow_topped_up_by_a_stranger_and_half_escrow", strength = "partial", gap = "the second implementation, same two cases" },
+  { ref = "experiments/a2a-pilot/harness/pilot.py:s08_escrow_topups", strength = "partial", gap = "the live run: a stranger's extra 1 wei is accepted, half the price waits until topped up" },
+]
 
 ["negotiation/5/must-not-c376d9"]
 evidence = [
-  { ref = "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/19", strength = "partial", gap = "one pilot seller under the placeOrder flow, demand order with an agentless seller; written before this rule, and no pilot run binds" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_09_two_orders_for_one_deal", strength = "full" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_two_orders_for_one_deal_then_cancel_the_second", strength = "partial", gap = "the second implementation: the buyer refuses to place a second order for one deal unless forced, then cancels it" },
+  { ref = "experiments/a2a-pilot/harness/pilot.py:s09_two_orders_one_deal", strength = "partial", gap = "the live run: both orders are registered with the same listing, the seller binds and accepts the first and refuses the second" },
 ]
 rationale = [
-  "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/18",
   "exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S6-one-order-per-deal",
   "exp/a2a-pilot:experiments/a2a-pilot/buyer/ambiguities.json#AMB-25",
 ]
-suggest = "two-party run: the buyer registers two orders matching one deal; the seller binds and accepts the first and refuses the second"
 
 ["negotiation/6/should-agent-card-capabilities-extensions"]
 status = "offchain-unchecked"
+note = "Both pilot parties publish the extension URI in their Agent Card, but neither suite reads it back and nothing depends on it."
 
 ["negotiation/6/must-datapart"]
 status = "offchain-unchecked"
 rationale = ["exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S16-a2a-datapart-marking"]
+note = "The two-offer cases put one part in each form, so both forms are read in passing, but no case sends a single message marked only by kind and checks it is received."
 suggest = "receiver vectors: a DataPart marked only by mediaType and one marked only by kind are both read"
-
-["negotiation/6/must-message-send"]
-status = "offchain-unchecked"
-rationale = ["exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/13"]
-note = "Every pilot exchange answers in the JSON-RPC result, but the pilot fixed that binding in its harness, so it shows the rule works rather than checking it."
 
 ["negotiation/6/should-a2a-message-extensions"]
 status = "offchain-unchecked"
@@ -704,35 +1035,40 @@ status = "offchain-unchecked"
 ["negotiation/6/may-a2a-message-textpart"]
 status = "offchain-unchecked"
 
+["negotiation/6/must-message-send"]
+status = "offchain-unchecked"
+rationale = ["experiments/a2a-pilot/buyer/tests/test_e2e.py:test_svc_eth_deal_is_created_registered_notified_and_accepted"]
+note = "Every pilot exchange answers in the JSON-RPC result, but both implementations and the harness fix that binding in their transports, so it shows the rule works rather than checking it."
+
 ["negotiation/6/may-json"]
 status = "offchain-unchecked"
 
 ["negotiation/7/may-506f46"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#demand-bids-accept-one-decline-other", strength = "partial", gap = "earlier-SPEC model" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_06_declines", strength = "partial", gap = "a party does decline an offer it will not take; the demand case of several bids where one is accepted and the rest declined is exercised nowhere in-repo" },
 ]
+rationale = ["exp/blind-impl:experiments/blind/vectors.json#demand-bids-accept-one-decline-other"]
 
 ["negotiation/8/must-ravenportdeal-14f2"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#service-both-agents-taskHash", strength = "partial", gap = "vectors come from the blind model, not a reference implementation, and predate canonical agentRegistry" },
-  { ref = "exp/blind-impl:experiments/blind/tests/test_crosscheck.py#test_typed_data_digests_against_eth_account", strength = "partial", gap = "cross-checks the model's digests against eth_account; same earlier-SPEC caveat" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_eip712.py:test_deal_digest_matches_eth_account", strength = "partial", gap = "two independent implementations and eth_account agree on the RavenportDeal digest, and test_digest_op_matches_counterparty shows the two agree on the wire; this is a conformance criterion for any implementation, and two implementations meeting it show it can be met, not that every implementation does" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_eip712.py:test_sign_recovers_and_matches_eth_account_signature", strength = "partial", gap = "the second implementation, same scope" },
 ]
+rationale = ["exp/blind-impl:experiments/blind/tests/test_crosscheck.py#test_typed_data_digests_against_eth_account"]
 suggest = "ship RavenportDeal vectors from this SPEC with the reference implementation and check them in CI"
 
 ["negotiation/8/must-ravenportdeal-0d4e"]
 status = "not-testable"
 reason = "no reference implementation exists yet, so there are no vectors to deliver or compare; testable once it ships"
-rationale = ["exp/blind-impl:experiments/blind/vectors.json#service-both-agents-taskHash"]
+rationale = ["experiments/a2a-pilot/seller/tests/test_eip712.py:test_deal_digest_matches_eth_account"]
 
 ["negotiation/8/must-id"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "malformed cases; earlier-SPEC model" },
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#seller-auth-presence-rules", strength = "partial", gap = "bad signatures; earlier-SPEC model" },
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#expiry-boundary", strength = "partial", gap = "expired offers; earlier-SPEC model" },
-  { ref = "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/32", strength = "partial", gap = "a replayed offer at one pilot seller; no vector replays an accept or carries a badly signed decline" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_07_replays", strength = "partial", gap = "a conformance criterion for any implementation; two implementations meet the §5 receive rules, which shows they can be met, not that every implementation does; the per-rule links are the negotiation/5 entries above" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_replays_and_reused_ids", strength = "partial", gap = "the second implementation, same scope" },
 ]
 
 ["negotiation/8/must-d2b298"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "one unknown top-level field on one offer" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_model.py:test_unknown_fields_are_ignored_and_upper_case_hex_is_read_by_value", strength = "partial", gap = "one unknown top-level field, in one of two implementations; same scope as negotiation/3.1/must-9d54eb" },
 ]
