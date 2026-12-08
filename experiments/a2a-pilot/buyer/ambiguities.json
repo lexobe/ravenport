@@ -1,0 +1,429 @@
+[
+  {
+    "id": "offer-not-addressed-to-me",
+    "spec": "negotiation §5: \"接收方收到报价时，MUST 核对以下各项。任一项不通过，就当作没有收到这条报价。1. 消息格式符合 §3 … 3. dealSig 有效（§4）\"",
+    "question": "Is an offer whose terms do not name the receiver (my side's wallet is not mine, or my side's agent is an agent that is not mine) 'not received', or a valid offer to decline?",
+    "choice": "Not received (logged, no decline, no id). Without my wallet in terms I cannot tell which side signed, so check 3 cannot run. The terms.nesp checks moved to terms-nesp-vs-listing.",
+    "alternatives": ["store it as valid and decline it", "check only the four §5 items and accept the offer into the record"],
+    "couldDiffer": "possible",
+    "where": "buyer/negotiation.py Party._on_offer"
+  },
+  {
+    "id": "terms-nesp-vs-listing",
+    "spec": "negotiation §3.2: \"nesp MUST 与挂单文档 settlement.nesp 中的 NESP 相同，否则报价格式错误。它 MUST 是官方 Ravenport 代理当前支持的 NESP（SPEC §8）。\"",
+    "question": "What does a receiver do with an offer whose terms.nesp is not the listing document's settlement.nesp, or not the official proxy's NESP?",
+    "choice": "Both are format errors: the offer is not received (no decline, no record, no id). terms.nesp and settlement.nesp are compared by value as (chainId, address), the address in any case. See listing-document-for-nesp-check for which document.",
+    "alternatives": [
+      "decline the offer"
+    ],
+    "couldDiffer": "unlikely",
+    "where": "buyer/negotiation.py Party.listing_nesp, Party._on_offer",
+    "resolvedBy": "bc57626"
+  },
+  {
+    "id": "listing-document-for-nesp-check",
+    "spec": "negotiation §3.2: \"nesp MUST 与挂单文档 settlement.nesp 中的 NESP 相同\"",
+    "question": "Which document does the receiver read settlement.nesp from, and does it first check the document against the offer's contentHash?",
+    "choice": "The document at listing.uri: my own published file when the uri is mine (a bid on my demand), else the document fetched from the uri when the offer arrives (a counter on a service listing). contentHash is not compared at that point (it is checked before creating, SPEC §6.3, and a bid on another version of my demand is declined as not my current listing). An unreadable document, or one without settlement.nesp, makes the offer not received.",
+    "alternatives": [
+      "only the exact version named by contentHash (an offer on any other version is not received)",
+      "the document fetched when I made the offer that the counter answers"
+    ],
+    "couldDiffer": "possible",
+    "where": "buyer/negotiation.py Party.listing_nesp"
+  },
+  {
+    "id": "which-side-sent",
+    "spec": "negotiation §3.1: \"from | MUST | 发出方的 agent … MUST 等于 terms 中发出方一侧的 agent：报价取本报价的 terms，其他消息取所回应报价的 terms；不相等时消息格式错误\"",
+    "question": "Which side of the terms is the sender, whose signer checks dealSig? Must `from` equal the sender side's agent in terms?",
+    "choice": "Every message I receive comes from the side of the terms that is not me (contractor, since the buyer is always client); that side's signer checks dealSig and sig. `from` MUST equal that side's agent in the terms (an offer's own terms; for an accept, decline or registered, the terms of the offer it replies to). A mismatch is a format error: the message is not received and gets no reply (for an accept too, since 9331f7c).",
+    "alternatives": ["derive the side from `from`", "reject messages whose `from` differs from the sender side's terms agent"],
+    "couldDiffer": "possible",
+    "where": "buyer/negotiation.py Party._from_error, _on_offer, _on_accept, _on_decline; buyer/standin.py Standin._on_registered",
+    "resolvedBy": "f7a2acf"
+  },
+  {
+    "id": "hex-case-on-receipt",
+    "spec": "negotiation §3.1: \"地址、哈希、签名和 id 写成 0x 开头的小写十六进制串。接收方 MUST 按值比较，不区分大小写，包括 replyTo 与 id、terms.nesp 与挂单 settlement.nesp 中的地址。\"",
+    "question": "Is a received message with upper-case hex malformed (the writer broke 'MUST be lowercase'), or accepted and compared by value?",
+    "choice": "Accepted: every hex field is read in any case and normalised to lowercase. I always write lowercase.",
+    "alternatives": ["treat non-lowercase hex as a §3 format failure (not received)"],
+    "couldDiffer": "likely",
+    "where": "buyer/model.py hexstr"
+  },
+  {
+    "id": "agent-registry-canonical",
+    "spec": "negotiation §3.1: \"agentRegistry 写成规范形式（SPEC §2.1），不是规范形式时消息格式错误：它按字符串签名，接收方各自换算会得出不同的摘要。\"",
+    "question": "What does a receiver do with a message agent whose agentRegistry is not canonical (checksummed address, leading zeros in chainId)?",
+    "choice": "Format failure, the message is not received. The canonical string is what goes into the RavenportDeal digest, so I never hash a non-canonical string.",
+    "alternatives": ["canonicalise and hash the canonical form", "hash the string exactly as received"],
+    "couldDiffer": "possible",
+    "where": "buyer/model.py Agent.parse",
+    "resolvedBy": "f7a2acf"
+  },
+  {
+    "id": "terms-nesp-case",
+    "spec": "negotiation §3.1: \"terms.nesp 采用同样的形式（规范形式）\" together with \"接收方 MUST 按值比较，不区分大小写，包括 … terms.nesp 与挂单 settlement.nesp 中的地址\"",
+    "question": "Is terms.nesp with a mixed-case address malformed?",
+    "choice": "No: its address is read in any case (it is signed as an address, so case cannot change the digest); its chainId must be decimal without leading zeros.",
+    "alternatives": ["require the canonical lowercase string"],
+    "couldDiffer": "possible",
+    "where": "buyer/model.py Terms.parse (split_caip strict=False)"
+  },
+  {
+    "id": "seen-id-scope",
+    "spec": "negotiation §5 item 2 (offers, and declines by reference): \"消息的 id 不同于本方发出过的消息，也不同于此前通过全部核对的消息。没通过核对的消息不占用 id\" and, for accepts, \"不看接受的 id 是否与此前的消息相同\"",
+    "question": "Which ids count as received or sent: also messages treated as not received? Across message types and counterparties? Across restarts?",
+    "choice": "Offers and declines (and, at the stand-in seller, registered) are checked against the taken ids; accepts never are. Ids are taken by every message I sent, every received offer or decline that passed all checks, and the accepts named in accept-id-taken; of any type, from anyone, persisted under stateDir (store seen). A message that fails a check takes no id, so a forged copy that arrives first does not block the real one.",
+    "alternatives": ["only ids of messages that passed the checks", "scope ids per counterparty or per type", "keep them in memory only"],
+    "couldDiffer": "possible",
+    "where": "buyer/negotiation.py Party._receive, Party._on_accept (store seen)",
+    "resolvedBy": "9331f7c"
+  },
+  {
+    "id": "repeat-accept-decline",
+    "spec": "negotiation §5: \"报价方收到接受时，按以下规则处理，不看接受的 id 是否与此前的消息相同\" … \"报价进入“已成交”“已拒绝”或“已失效”后不再变化，所以同一报价的有效接受，无论到达先后和 id，得到的回复都相同。\"",
+    "question": "How does the offerer answer an accept whose id it has seen before, and is each decline the same message?",
+    "choice": "Like any accept: from the offer's state alone, with no per-id record. A valid accept of a declined or expired offer gets a freshly built decline each time (new id, replyTo the accept's id, replyType 1); a valid accept of an offer already in deal gets no decline.",
+    "alternatives": ["resend the first decline built for that accept id"],
+    "couldDiffer": "unlikely",
+    "where": "buyer/negotiation.py Party._on_accept",
+    "resolvedBy": "9331f7c"
+  },
+  {
+    "id": "decline-unknown-accept",
+    "spec": "negotiation §5: \"格式不符合 §3、replyTo 不是本方发出过的报价，或者 dealSig 无效的接受，不是报价的对方发出的，当作没有收到，MUST NOT 回拒绝。\"",
+    "question": "Which accepts get no decline?",
+    "choice": "Every accept that is malformed (including a `from` that is not the acceptor's terms agent), whose replyTo is no offer I sent, or whose dealSig is invalid: it is not received, and nothing is recorded but a log line.",
+    "alternatives": ["decline every accept treated as not received, signing with my wallet"],
+    "couldDiffer": "possible",
+    "where": "buyer/negotiation.py Party._receive, Party._on_accept",
+    "resolvedBy": "9331f7c"
+  },
+  {
+    "id": "accept-without-response",
+    "spec": "negotiation §5: \"接受方收到响应，其中没有 replyTo 为该接受、签名有效的拒绝时，视为已成交。没收到响应时，接受方 MAY 原样重发同一条接受。\"",
+    "question": "What does the acceptor conclude when no response ever arrives?",
+    "choice": "Resend the identical request bytes once. If there is still no response, the outcome is 'unanswered', deal is false and the offer stays in its state; place refuses it unless forced.",
+    "alternatives": ["count it as a deal", "keep resending", "count it as declined"],
+    "couldDiffer": "likely",
+    "where": "buyer/negotiation.py Party.op_accept, Party.exchange(retry=True)"
+  },
+  {
+    "id": "late-decline-of-accept-in-response",
+    "spec": "negotiation §5: \"接受放在响应里发出时 … 接受方在收到这条拒绝之前视为已成交，收到之后视为没有成交。\"",
+    "question": "What happens to an order already placed for a deal that a later valid decline undoes?",
+    "choice": "The deal record is dropped and the offer returns to its own state; an order already placed is left as it is on chain and logged (cancel is the runner's or user's call).",
+    "alternatives": ["cancel the order automatically", "ignore declines after placing"],
+    "couldDiffer": "possible",
+    "where": "buyer/negotiation.py Party._on_decline"
+  },
+  {
+    "id": "supersession-identity",
+    "spec": "negotiation §2: \"同一发出方针对同一份挂单、发给同一个对方的新报价，取代它此前尚未被接受的报价。发出方和对方都按 terms 中的钱包（client、contractor）认定，与是否挂 agent 无关。\"",
+    "question": "Are 'the same sender' and 'the same counterparty' identified by agent or by wallet?",
+    "choice": "By the terms wallets: same sender = same wallet on the sender's side, same counterparty = same wallet on the other side; agents are ignored. A seller's counter to my agent and its later counter to my bare wallet on one listing supersede (self-test test_counters_to_my_agent_then_to_my_bare_wallet_supersede). The rest of the old entry moved to supersession-scope.",
+    "alternatives": ["identify parties by `from` or by agent"],
+    "couldDiffer": "unlikely",
+    "where": "buyer/negotiation.py Party._supersede",
+    "resolvedBy": "f7a2acf"
+  },
+  {
+    "id": "declined-state-of-received-offer",
+    "spec": "negotiation §2 state table: \"已拒绝 | 对方发出有效的拒绝（ravenport.decline，§5）\"",
+    "question": "The table is written from the offerer's side. What state does the receiver show for an offer it declined?",
+    "choice": "'declined'; it is not accepted afterwards unless forced.",
+    "alternatives": ["keep it 'valid' on the receiver's side"],
+    "couldDiffer": "unlikely",
+    "where": "buyer/negotiation.py Party.op_decline; buyer/party.py Buyer.answer_offer"
+  },
+  {
+    "id": "task-hash",
+    "spec": "negotiation §3.2: \"taskHash | MAY | 具体任务输入原始字节的 keccak256。任务输入本身由双方另行传递\"",
+    "question": "Does the buyer commit a taskHash?",
+    "choice": "My offers carry none unless the offer op is given the optional field taskHash (a self-test extension beyond control-api.md; the runner never sends it). A counter copies the bid's taskHash.",
+    "alternatives": ["always commit a hash of some task input"],
+    "couldDiffer": "unlikely",
+    "where": "buyer/party.py Buyer.op_offer, Buyer.answer_offer"
+  },
+  {
+    "id": "counter-expiry",
+    "spec": "negotiation §1: \"本文不规定传输层、报价策略和自然语言交流。\"",
+    "question": "How long is the buyer's counter to a bid valid? (control-api gives the seller a counterExpiresIn but the buyer none.)",
+    "choice": "600 seconds.",
+    "alternatives": ["the bid's own expiresAt", "60 seconds like the seller's default"],
+    "couldDiffer": "possible",
+    "where": "buyer/party.py COUNTER_TTL"
+  },
+  {
+    "id": "bid-terms-vs-demand",
+    "spec": "SPEC §4.1: \"settlement | MUST | 结算条件 | 期望的结算条件\" and \"expiresAt | MAY | — | 需求的截止时间（Unix 秒）；过期后排序服务 MAY 不再展示\"",
+    "question": "Which bids on my demand does the buyer's policy consider at all: must token and windows equal the demand's settlement, must the bid reference the current document version, and does the demand's expiresAt stop bids?",
+    "choice": "A bid must reference my current demand-eth ListingRef exactly, arrive before the demand's expiresAt, use the demand's token and windows and name my agent as clientAgent; otherwise it is declined with the reason. Price then decides accept, counter or decline.",
+    "alternatives": ["treat the settlement as a preference and accept other windows", "ignore expiresAt (it only concerns ranking services)", "accept bids on older document versions"],
+    "couldDiffer": "possible",
+    "where": "buyer/party.py Buyer.bid_mismatch"
+  },
+  {
+    "id": "listing-check-scope",
+    "spec": "SPEC §3: \"上架判定：服务或需求按上述方式出现在发布者的 8004 注册文件中，且条目签名有效，即为上架。文档 MUST 反向指向该 agent\"; SPEC §6.3: \"买方建单前 MUST 核对：挂单文档的哈希等于 contentHash，并且文档属于预期的 agent（§7.3）。\"",
+    "question": "What does the buyer verify, and when?",
+    "choice": "Before offering: the full listed-ness check (entry named Ravenport with endpoint = listingUri in the raw registration file's services, signer = current ownerOf, RavenportListing signature by §2.3, document keccak = contentHash, registrations back-reference after canonicalising, settlement.nesp = the official proxy's NESP). Before creating: re-fetch the document and check hash and back-reference only (the §6.3 MUST), not the entry signature again.",
+    "alternatives": ["re-run the full listed-ness check before creating", "check only at creation time"],
+    "couldDiffer": "possible",
+    "where": "buyer/listings.py verify_listing, check_document; buyer/party.py Buyer.refusals"
+  },
+  {
+    "id": "registration-file-shape",
+    "spec": "SPEC §3: \"Ravenport 按 type 为 …#registration-v1 的结构解析注册文件\" and \"agent0-sdk 和 agent0-py 都把缺少 active 的文件当作 false\"",
+    "question": "Must the registration file's type match exactly, and does active=false or a missing active unlist the agent's listings? What if several entries match the URI?",
+    "choice": "type must end with '#registration-v1'; active is ignored; among several entries for the URI the first whose signature verifies is used.",
+    "alternatives": ["require the full 8004 type URL", "treat missing or false active as not listed"],
+    "couldDiffer": "possible",
+    "where": "buyer/listings.py registration_file, verify_listing"
+  },
+  {
+    "id": "a2a-endpoint-discovery",
+    "spec": "SPEC §3: \"原有的 A2A、MCP 等端点条目照常保留在 services 中，并用作协商通道（§6.1）。\" (example endpoint \"https://…/.well-known/agent-card.json\")",
+    "question": "How is the message/send URL found?",
+    "choice": "The first services entry named 'A2A' gives the Agent Card URL; the card's `url` is the message/send endpoint. A counterparty without an agent in terms has no endpoint.",
+    "alternatives": ["use the A2A entry's endpoint itself as the JSON-RPC URL", "use `from` to find the endpoint"],
+    "couldDiffer": "possible",
+    "where": "buyer/listings.py a2a_endpoint; buyer/negotiation.py Party.peer_endpoint"
+  },
+  {
+    "id": "datapart-form",
+    "spec": "negotiation §6: \"一条 A2A Message MUST 至多带一条本规范的消息；带了多条时，接收方把其中每一条都当作没有收到。新版 A2A 用 mediaType 为 application/json 标识 DataPart，旧版用 \\\"kind\\\": \\\"data\\\"。接收方 MUST 接受带其中任一种标识的 DataPart。\"",
+    "question": "Which identifier does a sender write, and what if a Message holds several Ravenport DataParts?",
+    "choice": "I write kind \"data\" (A2A 0.3.0) and read either form. A Message with two or more Ravenport messages: none of them is received (no answer, no record, no id), in a request and in a response alike; with exactly one, it is handled as usual. See one-message-count for what counts.",
+    "alternatives": ["take the first Ravenport DataPart and ignore the rest"],
+    "couldDiffer": "unlikely",
+    "where": "buyer/a2a.py ravenport_parts, _message; buyer/negotiation.py Party.one_message, Party.handle_a2a, Party.post",
+    "resolvedBy": "bc57626"
+  },
+  {
+    "id": "one-message-count",
+    "spec": "negotiation §6: \"一条 A2A Message MUST 至多带一条本规范的消息\"",
+    "question": "What counts as 'a message of this spec' when counting the DataParts of one A2A Message?",
+    "choice": "A DataPart in either form whose data is a JSON object with type ravenport.offer, ravenport.accept, ravenport.decline or ravenport.registered, well-formed or not. Other DataParts and TextParts do not count.",
+    "alternatives": [
+      "count only well-formed Ravenport messages",
+      "count every DataPart"
+    ],
+    "couldDiffer": "possible",
+    "where": "buyer/a2a.py ravenport_parts"
+  },
+  {
+    "id": "context-id",
+    "spec": "negotiation §6: \"同一次协商的消息 SHOULD 使用同一个 contextId。\"",
+    "question": "What is one negotiation, and is contextId checked on receipt?",
+    "choice": "A new contextId for each offer I start; a reply reuses the request's; accept, decline and registered for an offer reuse the contextId stored with that offer. Not checked on receipt.",
+    "alternatives": ["one contextId per listing and counterparty", "reject messages whose contextId differs"],
+    "couldDiffer": "unlikely",
+    "where": "buyer/negotiation.py Party.handle_a2a, op_accept, op_decline; buyer/party.py Buyer.op_offer, notify"
+  },
+  {
+    "id": "from-of-my-messages",
+    "spec": "negotiation §3.1: \"from | MUST | 发出方的 agent，格式为 { agentRegistry, agentId }；未挂 agent 时为 null\"",
+    "question": "In a negotiation where I take part without my agent (terms.clientAgent null), is `from` null even though I own an agent?",
+    "choice": "`from` always equals my side's agent in the terms of the offer concerned, so null in a no-agent negotiation (offer, accept, decline and registered alike).",
+    "alternatives": ["always put my agent in `from`"],
+    "couldDiffer": "possible",
+    "where": "buyer/negotiation.py Party.new_offer, new_accept, new_decline; buyer/party.py Buyer.notify"
+  },
+  {
+    "id": "forfeit-policy",
+    "spec": "negotiation §5: \"双方另行约定了没收去向时，NESP 订单的 forfeitPolicy 与约定相符\" (terms carry no forfeitPolicy)",
+    "question": "Which forfeitPolicy does the buyer create with when nothing was agreed?",
+    "choice": "0 (NESP's default, recorded as 1).",
+    "alternatives": ["1 explicitly", "2 Lock"],
+    "couldDiffer": "unlikely",
+    "where": "buyer/party.py Buyer.op_place (plan.forfeitPolicy)"
+  },
+  {
+    "id": "escrow-at-creation",
+    "spec": "SPEC §6.2 step 2: \"createOrder 只建单，createAndDeposit 同时注资 … 只建单时，买方之后直接在 NESP 注资。\"",
+    "question": "Does the buyer deposit at creation, and how much?",
+    "choice": "The full deal price with createAndDeposit (an amount argument overrides; 0 means createOrder). ERC-20 approval is left to the CLI.",
+    "alternatives": ["create without escrow and deposit after the seller binds"],
+    "couldDiffer": "unlikely",
+    "where": "buyer/party.py Buyer.op_place, Buyer.create"
+  },
+  {
+    "id": "one-deal-one-order-buyer",
+    "spec": "negotiation §5: \"一笔成交只对应一张订单：卖方为一笔成交绑定或接受一张订单后，MUST NOT 再为该成交绑定或接受其他相符的订单。\" and SPEC §6.4: \"第一笔建单交易仍可能上链时，客户端 MUST NOT 签署第二笔建单交易。\"",
+    "question": "The rule binds the seller. Does the buyer also refuse a second order for one deal?",
+    "choice": "Yes: place refuses while the deal has any order (force overrides); each placement has its own CLI intent named after the deal, so a retry or a resume never creates a second order.",
+    "alternatives": ["let the buyer create orders freely and rely on the seller"],
+    "couldDiffer": "unlikely",
+    "where": "buyer/party.py Buyer.refusals, Buyer.op_place"
+  },
+  {
+    "id": "overflow-check-by-buyer",
+    "spec": "SPEC §6.3: \"卖方调用 bindContractor 和 acceptOrder 之前，符合本规范的客户端 … MUST 拒接最新区块的时间戳加 dueSec、revSec、disSec 三者之和超过 2^48−1 的订单\"",
+    "question": "The check is the seller's. Should the buyer still create an order the seller is bound to refuse (svc-long)?",
+    "choice": "No: place refuses when latest block time plus the deal's three windows exceeds 2^48-1 (see overflow-zero-window for the sum); force creates it anyway. Negotiation itself is not blocked. f7a2acf still binds only the seller here.",
+    "alternatives": ["create it and let the seller refuse", "refuse already at offer time"],
+    "couldDiffer": "likely",
+    "where": "buyer/party.py Buyer.refusals"
+  },
+  {
+    "id": "notify-delivery",
+    "spec": "negotiation §3.5: \"买方调用 registerOrder 成功后，把这条消息发给卖方。\" and \"没收到这条消息时，卖方也可以从 OrderRegistered 事件中自行发现订单。\"",
+    "question": "When is the notification done, and is it retried?",
+    "choice": "notified = a JSON-RPC result came back, with or without a Ravenport part. No answer leaves notified false; resume sends a new registered message (fresh id). A seller without an agent has no endpoint: no notification, it finds the order on chain.",
+    "alternatives": ["retry immediately", "count only a reply carrying a Ravenport message"],
+    "couldDiffer": "possible",
+    "where": "buyer/party.py Buyer.notify, Buyer.op_resume"
+  },
+  {
+    "id": "registered-tx-hash",
+    "spec": "negotiation §3.5: \"txHash | MUST | 发出 OrderRegistered 的交易的哈希\"",
+    "question": "Where does the buyer take txHash from after a crash, when the CLI already landed the registration?",
+    "choice": "From the CLI: `status --intent <intent> --json` gives facts.registeredTx, read after every register run, so a crash between register and notify still yields the hash.",
+    "alternatives": ["read the proxy's OrderRegistered log for (nesp, orderId) with my own RPC (the previous choice)", "parse the CLI's prose output"],
+    "couldDiffer": "unlikely",
+    "where": "buyer/party.py Buyer.register, Buyer.intent_status",
+    "resolvedBy": "3efe0d1"
+  },
+  {
+    "id": "offerer-without-endpoint",
+    "spec": "negotiation §6: \"没挂 agent 的一方没有端点，只能在自己请求的响应里收到回复。\"",
+    "question": "What do the buyer's accept and decline operations do for a bid from a party with no agent?",
+    "choice": "accept is refused (it can only travel in a response); decline is recorded locally and returns reply null, undelivered.",
+    "alternatives": ["queue it until the bidder sends another request"],
+    "couldDiffer": "possible",
+    "where": "buyer/negotiation.py Party.op_accept, Party.op_decline"
+  },
+  {
+    "id": "order-status-not-stored",
+    "spec": "SPEC §7.5: \"前端和索引器 MUST NOT 保存或展示无法由 NESP 状态与 Ravenport 事件重算的订单状态。\"",
+    "question": "Is the buyer's state record bound by this, and what status does it show?",
+    "choice": "status is computed when the record is read, from getOrder and registration: created, registered, bound, or the NESP state name (executing, cancelled, ...). The stored phase and notified flag are the buyer's own progress, shown separately.",
+    "alternatives": ["store a status as the buyer last saw it"],
+    "couldDiffer": "unlikely",
+    "where": "buyer/party.py Buyer.chain_status, Buyer.orders_view"
+  },
+  {
+    "id": "accept-checks-on-counter",
+    "spec": "negotiation §3.3: \"接受不能修改条件。要改条件，就发新的报价。\" (and §5 only requires the four receive checks)",
+    "question": "Before accepting a counter, does the buyer re-check its terms against the offer it answers (listing, windows, token)?",
+    "choice": "No: a received offer already passed the receive checks and names my wallet; the accept operation checks only that it is still valid (force skips even that). The listing document is checked again before creating.",
+    "alternatives": ["refuse a counter that changes anything but price"],
+    "couldDiffer": "possible",
+    "where": "buyer/negotiation.py Party.op_accept"
+  },
+  {
+    "id": "order-to-deal-link",
+    "spec": "negotiation §3.5: \"有多笔尚未对应订单、且都与该订单相符的成交时，它们的条件相同，卖方把订单对应到其中最早成交的一笔，先后按卖方自己记录的成交时间。这些成交的 taskHash 不全相同时，卖方 MUST NOT 自行对应，MUST 等到登记通知或用自然语言向买方确认。\"",
+    "question": "Found while testing my stand-in seller: an order found on chain carries no deal id, so with several deals of identical terms (same listing, price, wallets, agents) a seller cannot tell which deal it serves, and a second order for one deal can be matched to another identical deal. Only registered.replyTo links an order to one deal.",
+    "choice": "Stand-in seller: with a registered message, it judges the order against the named deal only. Without one (check or scan), it takes the deals that have no accepted order and match the order; if their taskHash values differ (an absent taskHash counts as zero, as in the digest) it maps nothing and waits for the notice, else it maps the earliest by its own deal time. The buyer always names the deal in registered.replyTo when the seller has an endpoint. First settled by c162e25; f7a2acf added the deal-time order and the taskHash rule (self-test test_unnotified_order_waits_when_identical_deals_differ_in_task_hash).",
+    "alternatives": ["refuse orders found by scan when several deals match", "put a deal reference on chain (excluded: the ListingRef is final, no taskHash on chain)"],
+    "couldDiffer": "possible",
+    "where": "buyer/standin.py Standin.check, Standin.served",
+    "resolvedBy": "f7a2acf"
+  },
+  {
+    "id": "zero-window-listing-offer",
+    "spec": "negotiation §3.2: \"dueSec、revSec、disSec | 三个时间窗，秒，MUST 大于 0。NESP 的默认值不在 SPEC §9 列出的公开接口中，传入 0 时卖方无法核对 NESP 记下的值\" (SPEC §4.1 still allows 0 in a listing's settlement)",
+    "question": "What does the buyer's offer operation do when the listing's settlement has a 0 window (svc-erc20)?",
+    "choice": "Refuse with an error before signing; nothing is recorded or sent. Every offer and accept this party signs passes the §3.2 rules first (Party.signable), so no offer or accept with a 0 window can leave. A received offer with a 0 window fails the §3 format check and is not received (no decline).",
+    "alternatives": ["substitute non-zero windows such as NESP's defaults (the seller then declines: the terms no longer match its listing)", "send it with 0 windows and let the receiver drop it"],
+    "couldDiffer": "possible",
+    "where": "buyer/negotiation.py Party.signable, Party.new_offer, Party.new_accept; buyer/model.py check_offer_rules"
+  },
+  {
+    "id": "overflow-zero-window",
+    "spec": "SPEC §6.3: \"时间窗取 getOrder 读出的、NESP 订单中记录的值\" and negotiation §3.2: \"dueSec、revSec、disSec … MUST 大于 0\"",
+    "question": "How does the buyer's pre-create overflow check count the windows, now that NESP's own defaults are outside the public interface?",
+    "choice": "It sums the deal's three windows, all above 0 by the terms rules; it reads nothing from NESP beyond SPEC §9. A place-time window override is not counted: the order then differs from the deal and the seller refuses it anyway. The stand-in seller sums the windows getOrder returns.",
+    "alternatives": ["sum the place-time windows (overrides included)", "read NESP's non-public defaults by name"],
+    "couldDiffer": "unlikely",
+    "where": "buyer/party.py Buyer.refusals; buyer/standin.py Standin.deal_reasons",
+    "resolvedBy": "f7a2acf"
+  },
+  {
+    "id": "unnotified-order-mapping",
+    "spec": "negotiation §3.5: \"链上没有字段指明订单属于哪笔成交：有多笔尚未对应订单、且都与该订单相符的成交时，它们的条件相同，卖方把订单对应到其中最早成交的一笔。\"",
+    "question": "The rule binds the seller. When an order reaches the seller without a registered notice (notify false, or a seller without an endpoint such as the bidder), the seller may map it to an earlier identical deal than the one the buyer placed it for, so the two sides tie different off-chain deal fields (offerId, expiresAt, taskHash) to the order. Does the buyer change anything?",
+    "choice": "No change in placing: the buyer records the deal it placed for, always notifies when the seller has an endpoint (the notice names the deal), and keeps refusing a second order for one deal unless forced. It does not reorder placements to follow the earliest-deal rule. Since f7a2acf the seller waits for the notice when the candidate deals' taskHash differ, so an unnotified mismatch can only concern offerId and expiresAt. The self-test shows both cases.",
+    "alternatives": ["place unnotified orders only for the earliest unplaced identical deal", "rewrite the buyer's record to the deal the seller's rule picks"],
+    "couldDiffer": "possible",
+    "where": "buyer/party.py Buyer.op_place, Buyer.notify; buyer/tests/test_e2e.py test_unnotified_order_maps_to_the_earliest_identical_deal, test_unnotified_order_waits_when_identical_deals_differ_in_task_hash"
+  },
+  {
+    "id": "supersession-scope",
+    "spec": "negotiation §2: \"同一发出方针对同一份挂单、发给同一个对方的新报价，取代它此前发出、尚未被接受的报价。同一份挂单指 listing 的 kind、uri、contentHash 都相同\"",
+    "question": "What is 'the same listing', and does an offer built but not sent supersede?",
+    "choice": "Same listing = equal kind, uri and contentHash. Only an offer that was sent supersedes (see offer-sent-moment): one built with send=false, or whose delivery failed, supersedes nothing, even if someone else delivers it later. A received offer supersedes the sender's earlier ones when it is received.",
+    "alternatives": ["same listing = same uri regardless of contentHash", "an offer supersedes as soon as it is signed"],
+    "couldDiffer": "unlikely",
+    "where": "buyer/negotiation.py Party._supersede, Party.went_out, Party.exchange, Party.handle_a2a",
+    "resolvedBy": "bc57626"
+  },
+  {
+    "id": "offer-sent-moment",
+    "spec": "negotiation §2: \"取代它此前发出、尚未被接受的报价\"",
+    "question": "When does an offer of mine count as sent, for supersession?",
+    "choice": "When a request carrying it got an A2A response (a JSON-RPC result), or when I hand it back in my response to a request (a counter). A POST that failed or got no A2A result leaves it unsent.",
+    "alternatives": [
+      "when the POST is attempted, whatever the outcome",
+      "only when the peer answers with a Ravenport message"
+    ],
+    "couldDiffer": "possible",
+    "where": "buyer/negotiation.py Party.went_out"
+  },
+  {
+    "id": "accept-repeat-scope",
+    "spec": "negotiation §5: \"报价方收到接受时，按以下规则处理，不看接受的 id 是否与此前的消息相同\" … \"报价进入“已成交”“已拒绝”或“已失效”后不再变化，所以同一报价的有效接受，无论到达先后和 id，得到的回复都相同。\"",
+    "question": "Does any accept fix the answer to a later accept with the same id?",
+    "choice": "No: nothing is kept per accept id. A malformed accept, one whose replyTo is no offer I sent, or one with an invalid dealSig is not received, gets no decline and changes nothing; the real accept sent after it under the same id makes the deal (self-test test_replays_and_reused_ids).",
+    "alternatives": ["keep the first conclusion per accept id (the f7a2acf rule)"],
+    "couldDiffer": "unlikely",
+    "where": "buyer/negotiation.py Party._receive, Party._on_accept",
+    "resolvedBy": "9331f7c"
+  },
+  {
+    "id": "decline-type-of-unknown-target",
+    "spec": "negotiation §4: \"拒绝消息本身不带这个字段，接收方按 replyTo 是本方的报价还是接受取值。\"",
+    "question": "A decline whose replyTo is neither an offer nor an accept I sent: is it checked further?",
+    "choice": "No: without the target there is no replyType and no terms for the signer, so it is not received and takes no id.",
+    "alternatives": [
+      "try both replyType values"
+    ],
+    "couldDiffer": "unlikely",
+    "where": "buyer/negotiation.py Party._on_decline"
+  },
+  {
+    "id": "accept-id-taken",
+    "spec": "negotiation §5 item 2: \"接受只要不属于下文当作没有收到的情况，就占用它的 id。\"",
+    "question": "Does an accept that made a deal take its id, so that a later offer or decline with that id is not received?",
+    "choice": "Every accept that is well-formed, replies to an offer I sent and carries a valid dealSig takes its id when still free: one that makes the deal, a later one answered with the same deal, and one answered with a decline. A later offer or decline with that id is not received. An accept treated as not received takes nothing. Accepts themselves are answered from the offer's state whatever their id.",
+    "alternatives": ["only an accept that made a deal takes its id"],
+    "couldDiffer": "unlikely",
+    "where": "buyer/negotiation.py Party._on_accept",
+    "resolvedBy": "bc57626"
+  },
+  {
+    "id": "deal-record-first-accept",
+    "spec": "negotiation §5: \"报价已经“已成交”时，这条接受签的是同一份 RavenportDeal，同样视为成交，不回拒绝。\" and SPEC §4.3 (each side keeps both signatures)",
+    "question": "When an offer already in deal receives another valid accept (a resend, a copy under another id, or another valid signature from an ERC-1271 signer), which accept does the deal record keep?",
+    "choice": "The first one. Later valid accepts are logged (accept.same-deal) and change nothing.",
+    "alternatives": [
+      "keep the latest accept",
+      "keep every valid accept"
+    ],
+    "couldDiffer": "possible",
+    "where": "buyer/negotiation.py Party._on_accept, Party._conclude"
+  },
+  {
+    "id": "verification-list-vs-accept-rule",
+    "spec": "negotiation §8: \"按 §5 处理收到的消息：格式错误、签名无效、已失效或 id 重复的报价当作没有收到；接受按所涉报价的状态回复，无效的接受不回拒绝；不理会签名无效的拒绝。\"",
+    "question": "Does §8 add anything to §5 for accepts?",
+    "choice": "No: §8 restates §5. Accepts are answered from the offer's state whatever their id; an invalid accept gets no decline.",
+    "alternatives": ["refuse accepts with a repeated id"],
+    "couldDiffer": "unlikely",
+    "where": "buyer/negotiation.py Party._receive, Party._on_accept",
+    "resolvedBy": "bc57626"
+  }
+]
