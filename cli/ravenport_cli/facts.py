@@ -147,10 +147,10 @@ def accept_verdict(f: Facts, me: str, no_agent: bool) -> Verdict:
 
 
 def compensation(f: Facts) -> str:
-    """Only the Initialized cancel rule is part of NESP's public state semantics (nesp#9); other states defer to NESP."""
+    """States only what SPEC §7.4 already publishes about NESP cancels; everything else defers to NESP's rules."""
     if f.order.state == INITIALIZED:
-        return (f"Compensation, not rollback: while the order is Initialized NESP lets the client or the contractor "
-                f"call cancelOrder({f.key.order_id}), and escrow already deposited goes back to the client. "
+        return (f"Compensation, not rollback: an order NESP has not accepted can only be cancelled, and the escrow "
+                f"goes back to the client in full (SPEC §7.4); cancel order {f.key.order_id} on NESP under its rules. "
                 "The order stays on record as it happened.")
     return (f"Compensation, not rollback: in state {STATES[f.order.state]} any cancel, refund or settlement follows "
             "NESP's own rules; nothing here undoes what is on record.")
