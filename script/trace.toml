@@ -25,7 +25,9 @@
 # suggest: the check that would back the statement.
 #
 # Evidence-branch caveats that apply to many links below:
-# - src/ is identical on HEAD and every evidence branch, so contract-facing claims describe this code.
+# - Every evidence branch carries the placeOrder contract from before fcf3a18, not the two-step
+#   contract on HEAD. Its contract-facing claims back nothing here; links below keep them only for
+#   rules the redesign left unchanged (signature format, listing check, fact-graph tooling) and say so.
 # - exp/blind-impl vectors were generated from an earlier SPEC (vectors.json meta.specSha256). Its
 #   messages carry checksummed agentRegistry strings, which SPEC §2.1 now forbids.
 # - CI has no .nesp/ build and no RPC, so it runs none of the evidence-branch suites.
@@ -238,6 +240,10 @@ rationale = ["exp/wallets-cost:experiments/attack-cost/threats.json#T11-maliciou
 suggest = "a monitor script that watches the timelock's CallScheduled for upgradeToAndCall and fails if no publication follows within a set time"
 
 # ---------------------------------------------------------------- specs/spec-contract.md
+# The two-step contract (registerOrder, bindContractor) landed in fcf3a18 with its tests still to be
+# written. Each new rule is "missing" with the check that would back it; refs are wired once the test
+# branch lands. test/Upgrade.t.sol and test/RavenportTestBase.sol at fcf3a18 still target placeOrder and
+# do not compile; the refs kept below name tests whose bodies do not touch the order API.
 
 ["contract/1/must-uups-erc"]
 evidence = [
@@ -259,149 +265,103 @@ rationale = ["test/Upgrade.t.sol:test_RenounceOwnershipEndsUpgrades"]
 note = "An operator duty triggered by an audit and an announcement, which no code observes; the six-month quiet period is visible on chain from Upgraded timestamps."
 suggest = "a monitor that flags owner() != 0 six months after the last Upgraded once the audit and the NESP announcement are published"
 
-["contract/1/must-usednonce-erc-nesp"]
-evidence = [
-  { ref = "test/Upgrade.t.sol:test_UpgradeKeepsNespAndUsedNonce", strength = "partial", gap = "one upgrade to a test mock; a future implementation's layout is not checked" },
-  { ref = "test/Upgrade.t.sol:test_StorageFollowsErc7201Namespace", strength = "partial", gap = "checks the current layout (root slot, nesp, usedNonce); owner's OpenZeppelin namespace slot is not read" },
-]
-suggest = "CI step that diffs `forge inspect Ravenport storageLayout` against a committed snapshot, and reads owner from the Ownable namespace slot"
+["contract/1/must-usednonce-registrations-erc"]
+status = "missing"
+suggest = "upgrade test: register, bind, revoke a nonce, then upgrade to a layout-preserving V2; nesp(), usedNonce and registration(nesp, orderId) are unchanged, re-register reverts ErrAlreadyRegistered, re-bind ErrAlreadyBound, the used nonce ErrNonceUsed; read nesp at the ERC-7201 root, usedNonce at root+1, registrations at root+2, owner in the Ownable namespace; plus a CI diff of `forge inspect Ravenport storageLayout` against a snapshot"
+
+["contract/1/must-agentbinding-eip-version"]
+status = "missing"
+suggest = "one test asserting the pair (AGENT_BINDING_TYPEHASH, eip712Domain().version) = (0x5403de36...5c0d, \"2\") against a table of released pairs, with the retired AgentOrderAuth typehash under version \"1\""
 
 ["contract/1/must-cdf7a5"]
-evidence = [
-  { ref = "test/Upgrade.t.sol:test_PublicFunctionsAreExactlyTheSpecSurface", strength = "partial", gap = "pins the current implementation's surface; no gate runs the suite against a proposed implementation before it is scheduled" },
-]
-suggest = "an upgrade checklist script that runs the full suite against the candidate implementation before the timelock schedules it"
+status = "missing"
+suggest = "an upgrade checklist script that runs the full suite against the candidate implementation before the timelock schedules it, including a surface test that pins exactly the selectors of contract spec §8"
 
-["contract/1/must-agentorderauth-eip-version"]
+["contract/1/must-not-eth"]
 evidence = [
-  { ref = "test/PlaceOrder.t.sol:test_ConstantsMatchSpec", strength = "partial", gap = "pins the typehash, so a struct change breaks it, but nothing ties the fix to a version bump" },
-  { ref = "test/PlaceOrder.t.sol:test_Eip712DomainNamesThisProxy", strength = "partial", gap = "pins version '1' independently of the typehash" },
+  { ref = "test/Upgrade.t.sol:test_RevertWhen_EthSentDirectly", strength = "partial", gap = "plain ETH transfer only; registerOrder, bindContractor and revokeAuth are not checked against held ETH and token balances, with or without a prior donation" },
 ]
-suggest = "one test asserting the (typehash, domain version) pair against a table of released pairs"
+suggest = "fuzz call sequences of registerOrder, bindContractor and revokeAuth with prior ETH and token donations; Ravenport's balances never change"
 
-["contract/1/must-not-eth-nesp"]
-evidence = [
-  { ref = "exp/composed-invariants:experiments/composed-invariants/results.json#P2", strength = "full" },
-  { ref = "exp/composed-invariants:test/invariant/ComposedProbes.t.sol#test_P2_DonationsStayAndCallsLeaveHoldingsUnchanged", strength = "full" },
-  { ref = "test/Funding.t.sol:testFuzz_TokenOrderMovesExactAmountIntoEscrow", strength = "partial", gap = "in-repo tests assert absolute zero after happy paths; no fuzzed call sequence, no prior donation, revokeAuth not checked" },
-  { ref = "test/Upgrade.t.sol:test_RevertWhen_EthSentDirectly", strength = "partial", gap = "plain ETH transfer only" },
-]
-note = "The full links run only on the evidence branch (needs .nesp/); CI covers the partial ones."
+["contract/1/must-staticcall-ownerof-nesp"]
+status = "missing"
+suggest = "a NESP mock, registry and ERC-1271 wallet whose view functions try an SSTORE or re-enter registerOrder/bindContractor make the outer call revert; a call trace of a successful registerOrder and bindContractor shows only STATICCALL to other addresses"
 
-["contract/1/must-placeorder-revokeauth"]
-evidence = [
-  { ref = "test/Funding.t.sol:test_RevertWhen_TokenReentersPlaceOrder", strength = "full" },
-  { ref = "test/Funding.t.sol:test_RevertWhen_TokenReentersRevokeAuth", strength = "full" },
-]
-
-["contract/1/must-nonce"]
-evidence = [
-  { ref = "test/Funding.t.sol:test_NonceIsUsedBeforeTokensMove", strength = "partial", gap = "observes only the seller nonce at the ERC-20 transferFrom hook; the client nonce and the ETH path are not observed" },
-]
-suggest = "extend the test to read both nonces from the token hook and from a NESP mock's payable hook on the ETH path"
+["contract/1/must-not-ravenport-nesp"]
+status = "missing"
+suggest = "surface test: the ABI holds only registerOrder, bindContractor, revokeAuth, the views of contract spec §8, the constants and the UUPS/Ownable/initialize functions; no function forwards to NESP"
 
 ["contract/4/must-listing-kind-errbadlistingkind"]
-evidence = [
-  { ref = "test/PlaceOrder.t.sol:testFuzz_RevertWhen_ListingKindIsNotServiceOrDemand", strength = "full" },
-]
+status = "missing"
+suggest = "fuzz listing.kind in 2..255: registerOrder reverts ErrBadListingKind, before any getOrder call"
 
-["contract/4/must-errlistingownermissing"]
-evidence = [
-  { ref = "test/PlaceOrder.t.sol:test_RevertWhen_ServiceListingHasNoContractorAgent", strength = "full" },
-  { ref = "test/PlaceOrder.t.sol:test_RevertWhen_DemandListingHasNoClientAgent", strength = "full" },
-]
+["contract/4/must-nesp-errunsupportednesp"]
+status = "missing"
+suggest = "registerOrder and bindContractor naming a nesp other than nesp(), including a second NESP that holds the same orderId, revert ErrUnsupportedNesp"
 
-["contract/4/must-not-agent-errsameagent"]
-evidence = [
-  { ref = "test/PlaceOrder.t.sol:test_RevertWhen_BothSlotsHoldSameAgent", strength = "full" },
-  { ref = "test/PlaceOrder.t.sol:test_SameAgentIdInAnotherRegistryIsAnotherAgent", strength = "full" },
-]
+["contract/4/must-client-msg-sender-errnotclient"]
+status = "missing"
+suggest = "registerOrder from the order's contractor, from a stranger, and for an orderId NESP never created (all-zero order) reverts ErrNotClient"
 
-["contract/4/must-owner"]
-evidence = [
-  { ref = "test/PlaceOrder.t.sol:test_OnlyCurrentOwnerSignsAfterAgentTransfer", strength = "full" },
-  { ref = "test/PlaceOrder.t.sol:test_RevertWhen_RegistryIsNotAContract", strength = "partial", gap = "covers a registry address with no code; a registry whose ownerOf reverts with data is not exercised in CI" },
-]
+["contract/4/must-state-initialized-errnotinitialized"]
+status = "missing"
+suggest = "real-NESP test: registerOrder after acceptOrder and after cancel reverts ErrNotInitialized (an order accepted before registration can never be registered)"
 
-["contract/4/must-client-msg-sender-nesp-order"]
-evidence = [
-  { ref = "test/PlaceOrder.t.sol:testFuzz_RevertWhen_SignedAuthDiffersInAnyField", strength = "full" },
-  { ref = "test/PlaceOrder.t.sol:testFuzz_AuthDigestIsTheDigestPlaceOrderVerifies", strength = "full" },
-]
+["contract/4/must-feerecipient-feebps-errfeenotzero"]
+status = "missing"
+suggest = "an order created with feeRecipient != 0, and one with feeBps != 0, both revert ErrFeeNotZero at registerOrder"
 
-["contract/4/must-errbadauth"]
-evidence = [
-  { ref = "test/PlaceOrder.t.sol:test_RevertWhen_SignerIsNotAgentOwner", strength = "full" },
-  { ref = "test/PlaceOrder.t.sol:test_Erc1271OwnerAuthorizesOrder", strength = "full" },
-  { ref = "test/PlaceOrder.t.sol:test_RevertWhen_Erc1271OwnerRejectsSignature", strength = "full" },
-]
-note = "The SPEC §2.3 signature details (high s, v, length) are traced under spec/2.3."
+["contract/4/must-nesp-orderid-erralreadyregistered"]
+status = "missing"
+suggest = "a second registerOrder for the same (nesp, orderId), with the same or another listing or client agent, reverts ErrAlreadyRegistered"
 
-["contract/4/must-nonce-errnonceused"]
-evidence = [
-  { ref = "test/PlaceOrder.t.sol:test_RevertWhen_AuthIsReplayed", strength = "full" },
-  { ref = "test/PlaceOrder.t.sol:test_RevertWhen_ClientAuthIsReplayedWithFreshContractorAuth", strength = "full" },
-  { ref = "test/PlaceOrder.t.sol:test_RevokeAuthBlocksPlaceOrder", strength = "full" },
-]
+["contract/4/must-kind-1-errlistingownermissing"]
+status = "missing"
+suggest = "demand listing with an empty client slot reverts ErrListingOwnerMissing; a service listing with an empty client slot registers and emits no AgentBound"
 
-["contract/4/must-amount-0-msg-value-nesp-createorderfor"]
-evidence = [
-  { ref = "test/Funding.t.sol:test_ZeroAmountCreatesUnfundedOrder", strength = "full" },
-  { ref = "test/Funding.t.sol:testFuzz_RevertWhen_ZeroAmountCarriesValue", strength = "full" },
-  { ref = "exp/real-nesp-harness:test/integration/RealNespSmoke.t.sol#test_UnfundedOrderIsFundedDirectlyOnNesp", strength = "full" },
-]
+["contract/5/must-contractoragent-errnoagent"]
+status = "missing"
+suggest = "bindContractor with contractorAgent.identityRegistry = 0 reverts ErrNoAgent"
 
-["contract/4/must-eth-tokenaddr-msg-value"]
-evidence = [
-  { ref = "test/Funding.t.sol:testFuzz_EthOrderForwardsValueToEscrow", strength = "full" },
-  { ref = "test/Funding.t.sol:testFuzz_RevertWhen_EthValueDiffersFromAmount", strength = "full" },
-]
+["contract/5/must-contractor-msg-sender-errnotcontractor"]
+status = "missing"
+suggest = "bindContractor from the order's client, from a stranger, and for an orderId NESP never created reverts ErrNotContractor"
 
-["contract/4/must-erc-msg-value"]
-evidence = [
-  { ref = "test/Funding.t.sol:test_RevertWhen_TokenOrderCarriesValue", strength = "full" },
-]
+["contract/5/must-state-initialized-errnotinitialized"]
+status = "missing"
+suggest = "real-NESP test: bindContractor after acceptOrder and after cancel reverts ErrNotInitialized (no late binding)"
 
-["contract/4/must-amount"]
-evidence = [
-  { ref = "test/Funding.t.sol:test_RevertWhen_TokenChargesTransferFee", strength = "full" },
-]
+["contract/5/must-nesp-orderid-errnotregistered"]
+status = "missing"
+suggest = "bindContractor on a created but unregistered order reverts ErrNotRegistered"
 
-["contract/4/must-nesp-amount"]
-evidence = [
-  { ref = "test/Funding.t.sol:testFuzz_TokenOrderMovesExactAmountIntoEscrow", strength = "full" },
-  { ref = "exp/composed-invariants:experiments/composed-invariants/results.json#P2", strength = "full" },
-]
+["contract/5/must-listing-listingdigest-errlistingmismatch"]
+status = "missing"
+suggest = "bindContractor with a listing that differs from the registration in kind, uri or contentHash reverts ErrListingMismatch"
 
-["contract/4/must-nesp-createanddepositfor"]
-evidence = [
-  { ref = "test/Funding.t.sol:testFuzz_TokenOrderMovesExactAmountIntoEscrow", strength = "full" },
-  { ref = "exp/real-nesp-harness:test/integration/RealNespSmoke.t.sol#test_Erc20OrderWithBothAgentsLandsInRealNesp", strength = "full" },
-]
+["contract/5/must-erralreadybound"]
+status = "missing"
+suggest = "a second bindContractor, with the same agent or another one, reverts ErrAlreadyBound"
 
-["contract/4/must-995da3"]
-evidence = [
-  { ref = "test/Funding.t.sol:test_RevertWhen_NespLeavesTokensInRavenport", strength = "full" },
-]
+["contract/5/must-not-contractoragent-identityregistry-agentid-agent"]
+status = "missing"
+suggest = "bindContractor with the registered client's (identityRegistry, agentId) reverts ErrSameAgent; the same agentId in another registry binds"
 
-["contract/4/must-not-ravenport-nesp"]
-evidence = [
-  { ref = "test/Upgrade.t.sol:test_PublicFunctionsAreExactlyTheSpecSurface", strength = "full" },
-  { ref = "exp/real-nesp-harness:test/integration/RealNespSmoke.t.sol#test_PartiesSettleDirectlyOnNesp", strength = "partial", gap = "shows the direct path works on real NESP" },
-]
+["contract/6/must-identityregistry-agentid-nonce"]
+status = "missing"
+suggest = "fuzz every AgentBinding field and the domain's chainId and verifyingContract: a signature over any other value reverts ErrBadAuth, and bindingDigest equals the digest the bind verifies"
 
-["contract/5/must-agent-owner-errnotagentowner"]
-evidence = [
-  { ref = "test/PlaceOrder.t.sol:test_RevertWhen_RevokerIsNotAgentOwner", strength = "full" },
-  { ref = "test/PlaceOrder.t.sol:test_RevertWhen_PreviousOwnerRevokes", strength = "full" },
-]
+["contract/6/must-errbadauth"]
+status = "missing"
+suggest = "signatures from a non-owner and from a former owner after transfer revert ErrBadAuth; an ERC-1271 owner that accepts binds and one that rejects reverts ErrBadAuth; a wallet that is the owner binds with an empty signature and spends no nonce"
 
-["contract/7/must-agentid-owner"]
-evidence = [
-  { ref = "test/PlaceOrder.t.sol:test_UnfilledClientSlotRecordsNoAgent", strength = "full" },
-  { ref = "test/PlaceOrder.t.sol:test_UnfilledContractorSlotRecordsNoAgent", strength = "full" },
-  { ref = "exp/composed-invariants:experiments/composed-invariants/results.json#P5", strength = "full" },
-]
+["contract/6/must-nonce-errnonceused"]
+status = "missing"
+suggest = "a revoked nonce, and a nonce already spent by an earlier binding of the same agent, revert ErrNonceUsed"
+
+["contract/7/must-agent-owner-errnotagentowner"]
+status = "missing"
+suggest = "revokeAuth by a non-owner, and by the previous owner after a transfer, reverts ErrNotAgentOwner"
 
 # ---------------------------------------------------------------- specs/spec-negotiation.md
 # No negotiation implementation ships. The only checks are the blind model's vectors,
