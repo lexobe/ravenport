@@ -14,7 +14,7 @@ event in the locally built ABI (.nesp/NESPCore.json) this looks, in every file `
 
 Only two functions may be called by name, with their signature looked up in the artifact at run time: cancelOrder,
 which cli/ and the A2A pilot use to cancel the orders they leave open, and depositEscrow, which SPEC §7.2 prints. A
-name outside a quoted string, such as SPEC's own `markReady` in a Markdown code span, is not reported. Items OpenZeppelin also declares under lib/ count as
+name outside a quoted string, such as a lifecycle event name SPEC prints in a Markdown code span, is not reported. Items OpenZeppelin also declares under lib/ count as
 public. Needs .nesp/ (exit 2 without it,
 which is not a pass); CI has no .nesp/, so run it locally before pushing:
 
