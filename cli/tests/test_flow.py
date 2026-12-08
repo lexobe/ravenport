@@ -37,10 +37,14 @@ def test_full_flow_and_reruns_send_nothing_new(env):
     assert st["situation"].startswith("Accepted after registration")
 
 
-def test_erc20_order_approves_nesp_then_deposits(env):
-    out = env.cli("client", *create_args(env, "erc20", "--token", env.token))
+def test_erc20_order_approves_once_across_a_crash_before_the_create(env):
+    args = create_args(env, "erc20", "--token", env.token)
+    assert env.cli("client", *args, fault="after-sign:create").returncode == 86
+
+    out = env.cli("client", "resume")
 
     assert out.returncode == 0
+    assert env.nonce("client") == 2
     assert env.rpc.call(env.token, ALLOWANCE, env.addr["client"], env.nesp) == 0
     created = env.logs(env.nesp, ORDER_CREATED)
     assert [(c["client"], c["tokenAddr"]) for c in created] == [(env.addr["client"], env.token)]
