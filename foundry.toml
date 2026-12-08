@@ -14,7 +14,12 @@ remappings = [
     "@openzeppelin/contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/contracts/",
     "forge-std/=lib/forge-std/src/",
 ]
-fs_permissions = [{ access = "read", path = "./out" }]
+fs_permissions = [
+    { access = "read", path = "./out" },
+    { access = "read", path = "./experiments/blind/vectors.json" },
+    { access = "read", path = "./experiments/blind/ambiguities.json" },
+    { access = "write", path = "./experiments/blind/compare.json" },
+]
 
 [fuzz]
 runs = 1000
