@@ -253,18 +253,11 @@ evidence = [
 ]
 suggest = "a pinned-block fork check of the live proxy: owner() is a TimelockController with getMinDelay() >= 7 days whose proposer and executor are a Safe"
 
-["contract/1/must-af5623"]
-status = "not-testable"
-reason = "a precondition of the owner's renounce duty (audit done); no code can observe it"
-
-["contract/1/must-fb8dc7"]
-status = "not-testable"
-reason = "a precondition of the owner's renounce duty; observable on chain from Upgraded timestamps, but it obliges no code"
+["contract/1/must-nesp-owner-renounceownership"]
+status = "offchain-unchecked"
 rationale = ["test/Upgrade.t.sol:test_RenounceOwnershipEndsUpgrades"]
-
-["contract/1/must-nesp"]
-status = "not-testable"
-reason = "a precondition of the owner's renounce duty (an announcement); no code can observe it"
+note = "An operator duty triggered by an audit and an announcement, which no code observes; the six-month quiet period is visible on chain from Upgraded timestamps."
+suggest = "a monitor that flags owner() != 0 six months after the last Upgraded once the audit and the NESP announcement are published"
 
 ["contract/1/must-usednonce-erc-nesp"]
 evidence = [
@@ -273,9 +266,9 @@ evidence = [
 ]
 suggest = "CI step that diffs `forge inspect Ravenport storageLayout` against a committed snapshot, and reads owner from the Ownable namespace slot"
 
-["contract/1/must-4a2a02"]
+["contract/1/must-cdf7a5"]
 evidence = [
-  { ref = "test/Upgrade.t.sol:test_PublicFunctionsAreExactlyTheSpecSurface", strength = "partial", gap = "pins the current implementation's surface; no gate runs the suite against a proposed implementation" },
+  { ref = "test/Upgrade.t.sol:test_PublicFunctionsAreExactlyTheSpecSurface", strength = "partial", gap = "pins the current implementation's surface; no gate runs the suite against a proposed implementation before it is scheduled" },
 ]
 suggest = "an upgrade checklist script that runs the full suite against the candidate implementation before the timelock schedules it"
 
@@ -324,6 +317,33 @@ evidence = [
   { ref = "test/PlaceOrder.t.sol:test_SameAgentIdInAnotherRegistryIsAnotherAgent", strength = "full" },
 ]
 
+["contract/4/must-owner"]
+evidence = [
+  { ref = "test/PlaceOrder.t.sol:test_OnlyCurrentOwnerSignsAfterAgentTransfer", strength = "full" },
+  { ref = "test/PlaceOrder.t.sol:test_RevertWhen_RegistryIsNotAContract", strength = "partial", gap = "covers a registry address with no code; a registry whose ownerOf reverts with data is not exercised in CI" },
+]
+
+["contract/4/must-client-msg-sender-nesp-order"]
+evidence = [
+  { ref = "test/PlaceOrder.t.sol:testFuzz_RevertWhen_SignedAuthDiffersInAnyField", strength = "full" },
+  { ref = "test/PlaceOrder.t.sol:testFuzz_AuthDigestIsTheDigestPlaceOrderVerifies", strength = "full" },
+]
+
+["contract/4/must-errbadauth"]
+evidence = [
+  { ref = "test/PlaceOrder.t.sol:test_RevertWhen_SignerIsNotAgentOwner", strength = "full" },
+  { ref = "test/PlaceOrder.t.sol:test_Erc1271OwnerAuthorizesOrder", strength = "full" },
+  { ref = "test/PlaceOrder.t.sol:test_RevertWhen_Erc1271OwnerRejectsSignature", strength = "full" },
+]
+note = "The SPEC §2.3 signature details (high s, v, length) are traced under spec/2.3."
+
+["contract/4/must-nonce-errnonceused"]
+evidence = [
+  { ref = "test/PlaceOrder.t.sol:test_RevertWhen_AuthIsReplayed", strength = "full" },
+  { ref = "test/PlaceOrder.t.sol:test_RevertWhen_ClientAuthIsReplayedWithFreshContractorAuth", strength = "full" },
+  { ref = "test/PlaceOrder.t.sol:test_RevokeAuthBlocksPlaceOrder", strength = "full" },
+]
+
 ["contract/4/must-amount-0-msg-value-nesp-createorderfor"]
 evidence = [
   { ref = "test/Funding.t.sol:test_ZeroAmountCreatesUnfundedOrder", strength = "full" },
@@ -364,12 +384,11 @@ evidence = [
   { ref = "test/Funding.t.sol:test_RevertWhen_NespLeavesTokensInRavenport", strength = "full" },
 ]
 
-["contract/4/must-nesp"]
+["contract/4/must-not-ravenport-nesp"]
 evidence = [
-  { ref = "test/Upgrade.t.sol:test_PublicFunctionsAreExactlyTheSpecSurface", strength = "partial", gap = "shows Ravenport offers no forwarding entry; the MUST binds the parties, and nothing stops a third-party forwarder" },
+  { ref = "test/Upgrade.t.sol:test_PublicFunctionsAreExactlyTheSpecSurface", strength = "full" },
   { ref = "exp/real-nesp-harness:test/integration/RealNespSmoke.t.sol#test_PartiesSettleDirectlyOnNesp", strength = "partial", gap = "shows the direct path works on real NESP" },
 ]
-suggest = "reword as a description of the contract (see report); the surface test then backs it fully"
 
 ["contract/5/must-agent-owner-errnotagentowner"]
 evidence = [
