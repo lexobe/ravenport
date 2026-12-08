@@ -1,0 +1,585 @@
+# Map from each normative statement in SPEC.md and specs/*.md to what backs it.
+# script/trace.py extracts the statements and checks this file against them.
+#
+# Key: the statement id trace.py prints (file/section/slug).
+# An entry gives either evidence or a status.
+#
+# evidence: list of { ref, strength, gap }
+#   ref   test/<file>.sol:<testName>            a Foundry test in this repo (CI resolves it)
+#         exp/<branch>:<path>#<claimId>          a claim on an evidence branch, read with git show;
+#                                                claimId is a function name (.sol/.py), an object
+#                                                whose id or name equals it, or a /JSON/pointer
+#   strength
+#         full     the full links together cover every part of the statement, including the
+#                  negative case of a MUST NOT; a full link to a claim with a verdict needs VERIFIED
+#         partial  leaves something uncovered; gap says what
+#   The statement is backed if any link is full, otherwise partial.
+#
+# status, when there is no evidence:
+#   offchain-unchecked  an obligation on an off-chain party (client, signer, indexer, operator,
+#                       document author) that no check in this repo or on the evidence branches tests
+#   not-testable        no rerunnable check can decide it; reason says why
+#   missing             a check this repo could run today does not exist
+#
+# rationale: refs that show why the rule exists. They are resolved like evidence but never back it.
+# suggest: the check that would back the statement.
+#
+# Evidence-branch caveats that apply to many links below:
+# - src/ is identical on HEAD and every evidence branch, so contract-facing claims describe this code.
+# - exp/blind-impl vectors were generated from an earlier SPEC (vectors.json meta.specSha256). Its
+#   messages carry checksummed agentRegistry strings, which SPEC §2.1 now forbids.
+# - CI has no .nesp/ build and no RPC, so it runs none of the evidence-branch suites.
+
+# ---------------------------------------------------------------- SPEC.md
+
+["spec/1/must-7b00d7"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/tests/test_vectors.py#test_fold_ignores_log_order", strength = "partial", gap = "one model's fold is order-independent; no second implementation is compared, and the model predates this SPEC" },
+  { ref = "exp/fact-sufficiency:experiments/fact-sufficiency/test_facts.py#test_logs_are_deterministic_across_hash_seeds", strength = "partial", gap = "determinism of the experiment's own simulator across hash seeds, not of an indexer over real logs" },
+]
+suggest = "run two independent indexers over the same pinned block range and diff their canonical fact-graph output"
+
+["spec/2.1/must-ravenportlisting-ravenportdeal-agent"]
+status = "offchain-unchecked"
+rationale = ["exp/blind-impl:experiments/blind/ambiguities.json#AGENT-REGISTRY-STRING-CASE"]
+suggest = "conformance vectors where a checksummed agentRegistry in a RavenportListing, RavenportDeal or offer is rejected or canonicalised"
+
+["spec/2.1/must-agent"]
+evidence = [
+  { ref = "test/PlaceOrder.t.sol:test_OrderPlacedRecordsBothAgentsAndOwners", strength = "partial", gap = "covers the keys OrderPlaced emits; off-chain keys (messages, fact graph, listing documents) are unchecked" },
+  { ref = "test/PlaceOrder.t.sol:test_SameAgentIdInAnotherRegistryIsAnotherAgent", strength = "partial", gap = "on-chain only" },
+]
+suggest = "fact-graph vectors where two agents share an agentId in different registries and must stay two nodes"
+
+["spec/2.2/must-agent-nft-owner"]
+evidence = [
+  { ref = "test/PlaceOrder.t.sol:test_RevertWhen_SignerIsNotAgentOwner", strength = "partial", gap = "contractor slot only; no in-repo test forges the client slot's signer" },
+  { ref = "test/PlaceOrder.t.sol:test_OnlyCurrentOwnerSignsAfterAgentTransfer", strength = "full" },
+  { ref = "test/PlaceOrder.t.sol:testFuzz_RevertWhen_SignedAuthDiffersInAnyField", strength = "full" },
+  { ref = "exp/composed-invariants:experiments/composed-invariants/results.json#P5", strength = "full" },
+  { ref = "exp/composed-invariants:test/symbolic/RavenportSymbolic.t.sol#check_placeOrderNeedsOwnerSignatureOverCallParams", strength = "full" },
+]
+note = "Holds only while the registry reports ownerOf honestly (SPEC §7.4 premise); exp/8004-trust attack.forgedBinding shows the default registry's key can break it."
+
+["spec/2.3/should-agentorderauth-ravenportlisting-ravenportdeal"]
+evidence = [
+  { ref = "exp/blind-vs-contract:experiments/blind/compare.json#revert-high-s-signature", strength = "partial", gap = "one off-chain model agrees with the contract on this vector; no shipping verifier is checked" },
+  { ref = "exp/blind-vs-contract:experiments/blind/compare.json#revert-v-0-or-1", strength = "partial", gap = "as above" },
+  { ref = "exp/blind-vs-contract:experiments/blind/compare.json#revert-7702-owner-ecdsa", strength = "partial", gap = "as above; RavenportListing and RavenportDeal signatures are not replayed against SignatureChecker" },
+]
+suggest = "publish the placeOrder signature vectors as conformance vectors for off-chain verifiers, including 64-byte EIP-2098 and ERC-1271 cases"
+
+["spec/2.3/must-ecdsa-r-s-v-secp256k1"]
+evidence = [
+  { ref = "test/PlaceOrder.t.sol:test_RevertWhen_SignerIsNotAgentOwner", strength = "partial", gap = "covers recovered address = signer only" },
+  { ref = "exp/blind-vs-contract:experiments/blind/compare.json#revert-high-s-signature", strength = "partial", gap = "high-s rejection is replayed on the real contract but only on the evidence branch, not in CI" },
+  { ref = "exp/blind-vs-contract:experiments/blind/compare.json#revert-v-0-or-1", strength = "partial", gap = "same; no case feeds a 64-byte (EIP-2098) or 66-byte signature" },
+]
+suggest = "in-repo test: high-s, v in {0,1}, 64-byte compact and 66-byte signatures from the real owner key all revert ErrBadAuth"
+
+["spec/3/must-contenthash-keccak256"]
+status = "offchain-unchecked"
+rationale = ["exp/chain-scan:experiments/chain-scan/results/compat.json#/fixtures/spec3_example"]
+suggest = "a listing checker with vectors: an entry without contentHash is not listed"
+
+["spec/3/must-signer-signature-owner"]
+status = "offchain-unchecked"
+rationale = ["exp/chain-scan:experiments/chain-scan/results/compat.json#/fixtures/spec3_example"]
+suggest = "a listing checker with vectors: an entry without signer or signature is not listed"
+
+["spec/3/must-e84cfe"]
+status = "offchain-unchecked"
+rationale = ["exp/chain-scan:experiments/chain-scan/results/compat.json#/fixtures/spec3_example"]
+suggest = "reference indexer test: it fetches agentURI itself and ignores a subgraph's normalised copy"
+
+["spec/3/must-agent"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#mismatch-other-agent", strength = "partial", gap = "the §7.3 listing check in a model built from an earlier SPEC; no shipping listing checker exists" },
+]
+suggest = "listing-check conformance vectors re-generated from this SPEC"
+
+["spec/3/should-agenturi-https"]
+status = "offchain-unchecked"
+note = "Advice to agent operators; chain-scan custody.json measures the URI schemes in use but checks no one."
+
+["spec/3/should-not-ipfs"]
+status = "offchain-unchecked"
+suggest = "reference indexer test: an ipfs:// fetch falls back to a second gateway when the first returns 403"
+
+["spec/3/must-signer-agent-owner"]
+status = "offchain-unchecked"
+suggest = "listing-checker vectors: entry signed by a former owner or a non-owner is not listed; ERC-1271 owner is"
+
+["spec/3/must-contenthash"]
+status = "offchain-unchecked"
+note = "An author obligation; a reader can only see the consequence (hash mismatch makes the listing unverified)."
+
+["spec/4.1/must-registrations-agentregistry-agentid-agent"]
+status = "offchain-unchecked"
+suggest = "a JSON Schema for listing documents, validated in CI against the SPEC example"
+
+["spec/4.1/must-name-description"]
+status = "offchain-unchecked"
+suggest = "a JSON Schema for listing documents, validated in CI against the SPEC example"
+
+["spec/4.1/must-inputs-outputs-json"]
+status = "offchain-unchecked"
+suggest = "a JSON Schema for listing documents, validated in CI against the SPEC example"
+
+["spec/4.1/must-price"]
+status = "offchain-unchecked"
+suggest = "a JSON Schema for listing documents (price as a decimal integer string)"
+
+["spec/4.1/must-settlement"]
+status = "offchain-unchecked"
+suggest = "a JSON Schema for listing documents (settlement.nesp in eip155 form)"
+
+["spec/4.1/may-expiresat-unix"]
+status = "offchain-unchecked"
+
+["spec/4.2/must-not-uri"]
+status = "offchain-unchecked"
+suggest = "reference indexer flags a listingUri whose verified documents name different agents or kinds across orders"
+
+["spec/4.2/should-agent-https-contenthash"]
+status = "offchain-unchecked"
+
+["spec/6.2/must-erc-approve-ravenport"]
+status = "offchain-unchecked"
+rationale = [
+  "exp/wallets-cost:experiments/attack-cost/threats.json#T11-malicious-implementation",
+  "test/Funding.t.sol:testFuzz_TokenOrderMovesExactAmountIntoEscrow",
+]
+suggest = "a client test that the approve it builds is exactly amount, never max uint"
+
+["spec/6.3/must-contenthash-agent"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#unverified-hash-differs", strength = "partial", gap = "listing-check model from an earlier SPEC; no buyer client exists" },
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#mismatch-other-agent", strength = "partial", gap = "as above" },
+]
+suggest = "buyer-client test that refuses to call placeOrder when the listing check is not 'match'"
+
+["spec/6.3/must-ravenport"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#two-orders-upgrade-rogue-proxy-other-nesp-duplicate-finality", strength = "partial", gap = "the §7.3 join in a model built before §7.3 named OrderCreatedFor.creator; no seller client exists" },
+]
+rationale = ["exp/composed-invariants:experiments/composed-invariants/results.json#P4"]
+suggest = "seller-client check with vectors: a NESP order without a same-tx OrderPlaced from the official proxy and OrderCreatedFor.creator = proxy is refused"
+
+["spec/6.3/must-agent"]
+status = "offchain-unchecked"
+rationale = ["exp/wallets-cost:experiments/attack-cost/threats.json#T09-front-run-leaked-auth"]
+suggest = "seller-client check with vectors built from real OrderPlaced/OrderCreated logs and a RavenportDeal"
+
+["spec/6.3/must-duesec-revsec-dissec"]
+status = "offchain-unchecked"
+rationale = [
+  "exp/composed-invariants:experiments/composed-invariants/results.json#F1",
+  "exp/composed-invariants:test/invariant/ComposedProbes.t.sol#test_P6Liveness_OverflowingDisputeWindowLocksEscrow",
+]
+suggest = "seller-client check plus vectors at now + sum = 2^48-1 and 2^48; or a placeOrder cap (SPEC §10 item 11)"
+
+["spec/6.3/may-agent"]
+status = "offchain-unchecked"
+rationale = ["exp/fact-sufficiency:experiments/fact-sufficiency/results.json#empty_client_slot_evades_owner_check"]
+
+["spec/7.3/must-orderplaced-ravenport-upgraded"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#two-orders-upgrade-rogue-proxy-other-nesp-duplicate-finality", strength = "partial", gap = "model from an earlier SPEC; no reference indexer exists" },
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#order-before-any-upgraded", strength = "partial", gap = "covers the no-earlier-Upgraded edge the SPEC leaves open (IMPLEMENTATION-TAG-GAPS)" },
+]
+suggest = "reference-indexer test on a local chain: upgrade mid-range and check each OrderPlaced carries the implementation of its block and log index"
+
+["spec/7.4/must-6ce75f"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#two-orders-upgrade-rogue-proxy-other-nesp-duplicate-finality", strength = "partial", gap = "one model applies one finality cut; no second implementation and no canonical serialization to compare" },
+]
+rationale = ["exp/blind-impl:experiments/blind/ambiguities.json#FINALITY-STANDARD"]
+suggest = "define a canonical fact-graph serialization, then diff two indexers' output at one finality standard"
+
+["spec/7.4/should-agentorderauth"]
+status = "offchain-unchecked"
+
+["spec/7.5/must-ravenport"]
+status = "missing"
+suggest = "ship the reference indexer in this repo and run it in CI against a local-chain fixture and the blind fact-graph vectors"
+
+["spec/7.5/should-249571"]
+status = "offchain-unchecked"
+
+["spec/7.5/must-not-nesp-ravenport"]
+status = "not-testable"
+reason = "'not a second ledger' names no observable behaviour; see the proposed rewording"
+
+["spec/8/must-6ba19c"]
+status = "offchain-unchecked"
+rationale = ["exp/wallets-cost:experiments/attack-cost/threats.json#T11-malicious-implementation"]
+suggest = "a monitor script that watches the timelock's CallScheduled for upgradeToAndCall and fails if no publication follows within a set time"
+
+# ---------------------------------------------------------------- specs/spec-contract.md
+
+["contract/1/must-uups-erc"]
+evidence = [
+  { ref = "test/Upgrade.t.sol:test_RevertWhen_ImplementationIsInitialized", strength = "full" },
+  { ref = "test/Deploy.t.sol:test_ProxyIsOwnedBySevenDayTimelock", strength = "full" },
+]
+
+["contract/1/must-owner-l2beat-stages"]
+evidence = [
+  { ref = "test/Deploy.t.sol:test_ProxyIsOwnedBySevenDayTimelock", strength = "partial", gap = "checks what Deploy.s.sol sets up with a stand-in MULTISIG_ADDRESS; nothing checks that address is a multisig or reads the live owner" },
+  { ref = "test/Deploy.t.sol:test_UpgradeWaitsForTimelockDelay", strength = "partial", gap = "same deploy-script scope" },
+  { ref = "test/Deploy.t.sol:test_RevertWhen_ScheduleIsShorterThanSevenDays", strength = "partial", gap = "the timelock can still lower its own delay or transfer ownership through a 7-day proposal; no check watches for that" },
+]
+suggest = "a pinned-block fork check of the live proxy: owner() is a TimelockController with getMinDelay() >= 7 days whose proposer and executor are a Safe"
+
+["contract/1/must-af5623"]
+status = "not-testable"
+reason = "a precondition of the owner's renounce duty (audit done); no code can observe it"
+
+["contract/1/must-fb8dc7"]
+status = "not-testable"
+reason = "a precondition of the owner's renounce duty; observable on chain from Upgraded timestamps, but it obliges no code"
+rationale = ["test/Upgrade.t.sol:test_RenounceOwnershipEndsUpgrades"]
+
+["contract/1/must-nesp"]
+status = "not-testable"
+reason = "a precondition of the owner's renounce duty (an announcement); no code can observe it"
+
+["contract/1/must-usednonce-erc-nesp"]
+evidence = [
+  { ref = "test/Upgrade.t.sol:test_UpgradeKeepsNespAndUsedNonce", strength = "partial", gap = "one upgrade to a test mock; a future implementation's layout is not checked" },
+  { ref = "test/Upgrade.t.sol:test_StorageFollowsErc7201Namespace", strength = "partial", gap = "checks the current layout (root slot, nesp, usedNonce); owner's OpenZeppelin namespace slot is not read" },
+]
+suggest = "CI step that diffs `forge inspect Ravenport storageLayout` against a committed snapshot, and reads owner from the Ownable namespace slot"
+
+["contract/1/must-4a2a02"]
+evidence = [
+  { ref = "test/Upgrade.t.sol:test_PublicFunctionsAreExactlyTheSpecSurface", strength = "partial", gap = "pins the current implementation's surface; no gate runs the suite against a proposed implementation" },
+]
+suggest = "an upgrade checklist script that runs the full suite against the candidate implementation before the timelock schedules it"
+
+["contract/1/must-agentorderauth-eip-version"]
+evidence = [
+  { ref = "test/PlaceOrder.t.sol:test_ConstantsMatchSpec", strength = "partial", gap = "pins the typehash, so a struct change breaks it, but nothing ties the fix to a version bump" },
+  { ref = "test/PlaceOrder.t.sol:test_Eip712DomainNamesThisProxy", strength = "partial", gap = "pins version '1' independently of the typehash" },
+]
+suggest = "one test asserting the (typehash, domain version) pair against a table of released pairs"
+
+["contract/1/must-not-eth-nesp"]
+evidence = [
+  { ref = "exp/composed-invariants:experiments/composed-invariants/results.json#P2", strength = "full" },
+  { ref = "exp/composed-invariants:test/invariant/ComposedProbes.t.sol#test_P2_DonationsStayAndCallsLeaveHoldingsUnchanged", strength = "full" },
+  { ref = "test/Funding.t.sol:testFuzz_TokenOrderMovesExactAmountIntoEscrow", strength = "partial", gap = "in-repo tests assert absolute zero after happy paths; no fuzzed call sequence, no prior donation, revokeAuth not checked" },
+  { ref = "test/Upgrade.t.sol:test_RevertWhen_EthSentDirectly", strength = "partial", gap = "plain ETH transfer only" },
+]
+note = "The full links run only on the evidence branch (needs .nesp/); CI covers the partial ones."
+
+["contract/1/must-placeorder-revokeauth"]
+evidence = [
+  { ref = "test/Funding.t.sol:test_RevertWhen_TokenReentersPlaceOrder", strength = "full" },
+  { ref = "test/Funding.t.sol:test_RevertWhen_TokenReentersRevokeAuth", strength = "full" },
+]
+
+["contract/1/must-nonce"]
+evidence = [
+  { ref = "test/Funding.t.sol:test_NonceIsUsedBeforeTokensMove", strength = "partial", gap = "observes only the seller nonce at the ERC-20 transferFrom hook; the client nonce and the ETH path are not observed" },
+]
+suggest = "extend the test to read both nonces from the token hook and from a NESP mock's payable hook on the ETH path"
+
+["contract/4/must-listing-kind-errbadlistingkind"]
+evidence = [
+  { ref = "test/PlaceOrder.t.sol:testFuzz_RevertWhen_ListingKindIsNotServiceOrDemand", strength = "full" },
+]
+
+["contract/4/must-errlistingownermissing"]
+evidence = [
+  { ref = "test/PlaceOrder.t.sol:test_RevertWhen_ServiceListingHasNoContractorAgent", strength = "full" },
+  { ref = "test/PlaceOrder.t.sol:test_RevertWhen_DemandListingHasNoClientAgent", strength = "full" },
+]
+
+["contract/4/must-not-agent-errsameagent"]
+evidence = [
+  { ref = "test/PlaceOrder.t.sol:test_RevertWhen_BothSlotsHoldSameAgent", strength = "full" },
+  { ref = "test/PlaceOrder.t.sol:test_SameAgentIdInAnotherRegistryIsAnotherAgent", strength = "full" },
+]
+
+["contract/4/must-amount-0-msg-value-nesp-createorderfor"]
+evidence = [
+  { ref = "test/Funding.t.sol:test_ZeroAmountCreatesUnfundedOrder", strength = "full" },
+  { ref = "test/Funding.t.sol:testFuzz_RevertWhen_ZeroAmountCarriesValue", strength = "full" },
+  { ref = "exp/real-nesp-harness:test/integration/RealNespSmoke.t.sol#test_UnfundedOrderIsFundedDirectlyOnNesp", strength = "full" },
+]
+
+["contract/4/must-eth-tokenaddr-msg-value"]
+evidence = [
+  { ref = "test/Funding.t.sol:testFuzz_EthOrderForwardsValueToEscrow", strength = "full" },
+  { ref = "test/Funding.t.sol:testFuzz_RevertWhen_EthValueDiffersFromAmount", strength = "full" },
+]
+
+["contract/4/must-erc-msg-value"]
+evidence = [
+  { ref = "test/Funding.t.sol:test_RevertWhen_TokenOrderCarriesValue", strength = "full" },
+]
+
+["contract/4/must-amount"]
+evidence = [
+  { ref = "test/Funding.t.sol:test_RevertWhen_TokenChargesTransferFee", strength = "full" },
+]
+
+["contract/4/must-nesp-amount"]
+evidence = [
+  { ref = "test/Funding.t.sol:testFuzz_TokenOrderMovesExactAmountIntoEscrow", strength = "full" },
+  { ref = "exp/composed-invariants:experiments/composed-invariants/results.json#P2", strength = "full" },
+]
+
+["contract/4/must-nesp-createanddepositfor"]
+evidence = [
+  { ref = "test/Funding.t.sol:testFuzz_TokenOrderMovesExactAmountIntoEscrow", strength = "full" },
+  { ref = "exp/real-nesp-harness:test/integration/RealNespSmoke.t.sol#test_Erc20OrderWithBothAgentsLandsInRealNesp", strength = "full" },
+]
+
+["contract/4/must-995da3"]
+evidence = [
+  { ref = "test/Funding.t.sol:test_RevertWhen_NespLeavesTokensInRavenport", strength = "full" },
+]
+
+["contract/4/must-nesp"]
+evidence = [
+  { ref = "test/Upgrade.t.sol:test_PublicFunctionsAreExactlyTheSpecSurface", strength = "partial", gap = "shows Ravenport offers no forwarding entry; the MUST binds the parties, and nothing stops a third-party forwarder" },
+  { ref = "exp/real-nesp-harness:test/integration/RealNespSmoke.t.sol#test_PartiesSettleDirectlyOnNesp", strength = "partial", gap = "shows the direct path works on real NESP" },
+]
+suggest = "reword as a description of the contract (see report); the surface test then backs it fully"
+
+["contract/5/must-agent-owner-errnotagentowner"]
+evidence = [
+  { ref = "test/PlaceOrder.t.sol:test_RevertWhen_RevokerIsNotAgentOwner", strength = "full" },
+  { ref = "test/PlaceOrder.t.sol:test_RevertWhen_PreviousOwnerRevokes", strength = "full" },
+]
+
+["contract/7/must-agentid-owner"]
+evidence = [
+  { ref = "test/PlaceOrder.t.sol:test_UnfilledClientSlotRecordsNoAgent", strength = "full" },
+  { ref = "test/PlaceOrder.t.sol:test_UnfilledContractorSlotRecordsNoAgent", strength = "full" },
+  { ref = "exp/composed-invariants:experiments/composed-invariants/results.json#P5", strength = "full" },
+]
+
+# ---------------------------------------------------------------- specs/spec-negotiation.md
+# No negotiation implementation ships. The only checks are the blind model's vectors,
+# generated from an earlier SPEC; every link here is partial for that reason at least.
+
+["negotiation/3.1/must-type-ravenport-offer-ravenport-accept"]
+status = "offchain-unchecked"
+suggest = "vector: a message with an unknown type is treated as not received"
+
+["negotiation/3.1/must-id"]
+status = "offchain-unchecked"
+suggest = "vectors: id that is not 32 bytes of hex is malformed"
+
+["negotiation/3.1/must-from-agent-agentregistry-agentid"]
+status = "offchain-unchecked"
+rationale = ["exp/blind-impl:experiments/blind/ambiguities.json#SENDER-SIDE-FROM-TERMS"]
+suggest = "vectors: missing from, and from naming neither terms agent, are malformed"
+
+["negotiation/3.1/must-9d54eb"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "one unknown top-level field on one offer; nested unknown fields and accept, decline, placed are not exercised" },
+]
+
+["negotiation/3.2/may-replyto"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#counter-offer-then-accept", strength = "partial", gap = "earlier-SPEC model; the effect of a counter-offer on the original is unspecified (COUNTER-OFFER-EFFECT)" },
+]
+
+["negotiation/3.2/must-listing-kind-uri-contenthash-listingref"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "only listing.kind as a string is rejected; missing listing, uri or contentHash are not vectored" },
+]
+
+["negotiation/3.2/must-terms-e733"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "only a missing disSec is vectored" },
+]
+
+["negotiation/3.2/may-taskhash-keccak256"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#service-both-agents-taskHash", strength = "partial", gap = "digest with taskHash in an earlier-SPEC model" },
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#service-no-client-agent-no-taskHash", strength = "partial", gap = "digest without taskHash; explicit null is open (TASKHASH-NULL)" },
+]
+
+["negotiation/3.2/must-expiresat-unix"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#expiry-boundary", strength = "partial", gap = "boundary uses the receiver's clock; whose clock decides is open (EXPIRY-BOUNDARY-AND-CLOCK); missing expiresAt is not vectored" },
+]
+
+["negotiation/3.2/must-dealsig-ravenportdeal"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#buyer-without-agent-signs-with-wallet", strength = "partial", gap = "earlier-SPEC model; missing dealSig is not vectored" },
+]
+
+["negotiation/3.2/must-terms-51f4"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "only a missing disSec is vectored" },
+]
+
+["negotiation/3.2/must-nesp-ravenport"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "wrong NESP address and wrong chain are rejected in an earlier-SPEC model; §8 lists no official proxy yet, so the expected NESP is a test fixture" },
+]
+
+["negotiation/3.2/must-agent-contractoragent-clientagent"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "service listing with null contractorAgent only; the demand side is not vectored" },
+]
+
+["negotiation/3.2/must-not-agent"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "the same-agent case relies on case-folding a checksummed agentRegistry, which §2.1 now forbids outright" },
+]
+
+["negotiation/3.2/must-agent-nesp"]
+status = "offchain-unchecked"
+rationale = ["exp/blind-impl:experiments/blind/ambiguities.json#CROSS-CHAIN-AGENT-1271-CHAIN"]
+suggest = "vector: an agent whose agentRegistry chain differs from terms.nesp's chain is malformed"
+
+["negotiation/3.3/must-replyto"]
+status = "offchain-unchecked"
+suggest = "vector: an accept without replyTo, or replying to an unknown id, is not received"
+
+["negotiation/3.3/must-dealsig-ravenportdeal"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#seller-auth-presence-rules", strength = "partial", gap = "a bad dealSig on accept is rejected in an earlier-SPEC model; a missing one is not vectored" },
+]
+
+["negotiation/3.4/must-replyto"]
+status = "offchain-unchecked"
+rationale = ["exp/blind-impl:experiments/blind/ambiguities.json#DECLINE-AND-PLACED-CHECKS"]
+
+["negotiation/3.4/may-reason"]
+status = "offchain-unchecked"
+
+["negotiation/3.5/must-replyto"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#service-offer-accept-placed", strength = "partial", gap = "placed before the accept is ignored in an earlier-SPEC model; missing replyTo is not vectored" },
+]
+
+["negotiation/3.5/must-orderid-nesp"]
+status = "offchain-unchecked"
+
+["negotiation/3.5/must-txhash-placeorder"]
+status = "offchain-unchecked"
+
+["negotiation/3.6/must-agent-contractoragent-null"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#seller-auth-presence-rules", strength = "partial", gap = "authMissing on a seller accept in an earlier-SPEC model; a seller offer without auth is not vectored" },
+]
+
+["negotiation/3.6/must-not-auth"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#seller-auth-presence-rules", strength = "partial", gap = "authForbidden on a buyer offer in an earlier-SPEC model; a buyer accept carrying auth is not vectored" },
+]
+
+["negotiation/3.6/may-revokeauth"]
+evidence = [
+  { ref = "test/PlaceOrder.t.sol:test_RevokeAuthBlocksPlaceOrder", strength = "full" },
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#revoked-seller-auth", strength = "partial", gap = "the receiver side in an earlier-SPEC model" },
+]
+
+["negotiation/5/may-b13685"]
+status = "offchain-unchecked"
+
+["negotiation/5/must-828d1a"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "covers number formats, one missing term, wrong NESP, same agent; most §3 fields have no negative vector" },
+]
+
+["negotiation/5/must-dealsig"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#seller-auth-presence-rules", strength = "partial", gap = "bad dealSig on accept, earlier-SPEC model" },
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#buyer-without-agent-signs-with-wallet", strength = "partial", gap = "bad dealSig on offer, earlier-SPEC model" },
+]
+
+["negotiation/5/must-4511b6"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#expiry-boundary", strength = "partial", gap = "expired; earlier-SPEC model" },
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#supersede-same-sender-same-listing", strength = "partial", gap = "superseded; what counts as the same listing is open (SUPERSEDE-IDENTITY)" },
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#demand-bids-accept-one-decline-other", strength = "partial", gap = "declined; earlier-SPEC model" },
+]
+
+["negotiation/5/must-auth-ravenport-authdigest"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#seller-auth-presence-rules", strength = "partial", gap = "badAuth on accept in an earlier-SPEC model" },
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#revoked-seller-auth", strength = "partial", gap = "a revoked auth counts as invalid in the model; the SPEC does not say whether the receiver must read usedNonce" },
+]
+
+["negotiation/5/must-placeorder"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#unverified-hash-differs", strength = "partial", gap = "listing-check model from an earlier SPEC; no buyer client exists" },
+]
+
+["negotiation/5/must-acceptorder"]
+status = "offchain-unchecked"
+suggest = "seller-client check with vectors built from real OrderPlaced and OrderCreated logs and a closed deal"
+
+["negotiation/5/must-orderplaced-nesp-ordercreated"]
+status = "offchain-unchecked"
+rationale = ["exp/wallets-cost:experiments/attack-cost/threats.json#T09-front-run-leaked-auth"]
+suggest = "seller-client vectors: each OrderCreated field that differs from terms makes the order refused"
+
+["negotiation/5/must-orderplaced-agent-terms"]
+status = "offchain-unchecked"
+suggest = "seller-client vectors: slot/terms agent mismatch and null-vs-filled mismatch are refused"
+
+["negotiation/5/must-terms-agent"]
+status = "offchain-unchecked"
+rationale = ["exp/blind-impl:experiments/blind/ambiguities.json#SELLER-CHECK-UNFILLED-SLOT"]
+suggest = "seller-client vector: demand order with an empty contractor slot while terms name the seller agent is refused"
+
+["negotiation/5/must-nesp-price"]
+status = "offchain-unchecked"
+suggest = "seller-client vector: escrow below price (including a later top-up) is refused before acceptOrder"
+
+["negotiation/6/should-agent-card-capabilities-extensions"]
+status = "offchain-unchecked"
+
+["negotiation/6/should-a2a-message-extensions"]
+status = "offchain-unchecked"
+
+["negotiation/6/should-contextid"]
+status = "offchain-unchecked"
+
+["negotiation/6/may-a2a-message-textpart"]
+status = "offchain-unchecked"
+
+["negotiation/6/may-json"]
+status = "offchain-unchecked"
+
+["negotiation/7/may-506f46"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#demand-bids-accept-one-decline-other", strength = "partial", gap = "earlier-SPEC model" },
+]
+
+["negotiation/8/must-ravenportdeal"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#service-both-agents-taskHash", strength = "partial", gap = "vectors exist but come from the blind model, not a reference implementation, and predate canonical agentRegistry" },
+  { ref = "exp/blind-impl:experiments/blind/tests/test_crosscheck.py#test_typed_data_digests_against_eth_account", strength = "partial", gap = "cross-checks the model's digests against eth_account; same earlier-SPEC caveat" },
+]
+suggest = "ship RavenportDeal vectors from this SPEC with the reference implementation and check them in CI"
+
+["negotiation/8/must-ravenport-authdigest"]
+evidence = [
+  { ref = "exp/blind-vs-contract:experiments/blind/compare.json#service-contractor-erc20", strength = "partial", gap = "one independent model matches the contract's authDigest on 8 vectors; no negotiation implementation ships" },
+  { ref = "test/PlaceOrder.t.sol:test_AuthDigestMatchesWalletTypedData", strength = "partial", gap = "Foundry's EIP-712 encoder agrees with authDigest on one input" },
+  { ref = "test/PlaceOrder.t.sol:testFuzz_AuthDigestIsTheDigestPlaceOrderVerifies", strength = "partial", gap = "authDigest equals what placeOrder verifies; says nothing about off-chain encoders" },
+]
+
+["negotiation/8/must-ab7b45"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "malformed cases; earlier-SPEC model" },
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#seller-auth-presence-rules", strength = "partial", gap = "bad signatures; earlier-SPEC model" },
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#expiry-boundary", strength = "partial", gap = "expired offers; earlier-SPEC model" },
+]
+
+["negotiation/8/must-d2b298"]
+evidence = [
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "one unknown top-level field on one offer" },
+]
