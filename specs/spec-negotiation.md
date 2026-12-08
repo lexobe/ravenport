@@ -184,10 +184,12 @@ RavenportDeal {
 ## 6. 在 A2A 上承载
 
 - 支持本规范的 agent SHOULD 在 Agent Card 的 `capabilities.extensions` 中声明一个扩展，其 `uri` 为 `https://github.com/lexobe/ravenport/blob/main/specs/spec-negotiation.md`。
-- 每条消息放在 A2A Message 的一个 DataPart 中。DataPart 的 `data` 是消息对象，`mediaType` 为 `application/json`。旧版 A2A 用 `"kind": "data"` 标识 DataPart，`data` 的内容相同。
+- 每条消息放在 A2A Message 的一个 DataPart 中，DataPart 的 `data` 是消息对象。新版 A2A 用 `mediaType` 为 `application/json` 标识 DataPart，旧版用 `"kind": "data"`。接收方 MUST 接受带其中任一种标识的 DataPart。
 - 携带本规范消息的 A2A Message SHOULD 在 `extensions` 中列出上面的 URI。
 - 同一次协商的消息 SHOULD 使用同一个 `contextId`。
 - 一条 A2A Message MAY 另带 TextPart，用作自然语言说明。
+- 对请求中收到的消息，回复 MUST 放在承载它的 `message/send` 请求的响应里，不另发请求。
+- 没挂 agent 的一方没有端点，只能在自己请求的响应里收到回复。这样的卖方收不到 `ravenport.placed`，从 `OrderPlaced` 发现订单（§3.5）。
 
 其他传输方式 MAY 直接传递同样的 JSON 对象。
 

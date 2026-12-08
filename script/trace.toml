@@ -556,6 +556,16 @@ rationale = ["exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/45"]
 ["negotiation/6/should-agent-card-capabilities-extensions"]
 status = "offchain-unchecked"
 
+["negotiation/6/must-datapart"]
+status = "offchain-unchecked"
+rationale = ["exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S16-a2a-datapart-marking"]
+suggest = "receiver vectors: a DataPart marked only by mediaType and one marked only by kind are both read"
+
+["negotiation/6/must-message-send"]
+status = "offchain-unchecked"
+rationale = ["exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/13"]
+note = "Every pilot exchange answers in the JSON-RPC result, but the pilot fixed that binding in its harness, so it shows the rule works rather than checking it."
+
 ["negotiation/6/should-a2a-message-extensions"]
 status = "offchain-unchecked"
 
