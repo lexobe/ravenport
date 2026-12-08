@@ -5,7 +5,8 @@ Sources (addresses confirmed in primary sources, see sources.json):
             `exact` default path, but any EIP-3009 user emits the same logs: a superset of x402.
   x402_p2p  x402ExactPermit2Proxy / x402UptoPermit2Proxy Settled(): token Transfer before it in the tx.
   x402_batch x402BatchSettlement Claimed(channelId, ...): payer/receiver from ChannelCreated.
-  acp_*     Virtuals ACP contracts: log counts; JobCreated/JobFunded/PaymentReleased for the newest.
+  acp_*     Virtuals ACP contracts: log counts; for the newest, PaymentReleased joined to JobCreated over
+            the whole lookback, since ACP has too few jobs for the window.
 Writes results/payments.json (aggregates only).
 Usage: python3 payments.py [window_hours] [lookback_blocks]
 The window is converted to blocks from the measured block time just before PIN_BLOCK. lookback_blocks
@@ -141,10 +142,12 @@ def acp(lo, hi, lookback):
         t0 = topics[0][:10]
         if t0 == T["JobCreated"]:
             jobs[topics[1]] = (topic_addr(topics[2]), topic_addr(topics[3]))
-        elif t0 == T["PaymentReleased"] and topics[1] in jobs and b >= lo:
+        elif t0 == T["PaymentReleased"] and topics[1] in jobs:
             client, provider = jobs[topics[1]]
             out.append({"tx": tx, "block": b, "payer": client, "payee": provider, "amount": word(data, 0), "token": USDC})
     meta["lookback_blocks"] = lookback
+    meta["span"] = "whole lookback (ACP is too sparse for the window); funder heuristics still use the window"
+    meta["jobs_created"] = len(jobs)
     return out, meta
 
 
@@ -233,7 +236,7 @@ def main():
     sources["eip3009"] = eip3009(lo, hi)
     sources["x402_p2p"] = x402_p2p(lo, hi)
     sources["x402_batch"] = x402_batch(lo, hi, lookback)
-    sources["acp_node_v2_sdk"] = acp(lo, hi, lookback)
+    sources["acp_node_v2_sdk_lookback"] = acp(lo, hi, lookback)
     payers = {r["payer"] for rows, _ in sources.values() for r in rows}
     funders = collections.defaultdict(set)
     for _, _, _, topics, _ in transfers_from(payers, lo, hi, 2):
