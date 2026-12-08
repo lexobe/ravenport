@@ -16,7 +16,7 @@
   - 自上一次执行升级起，连续 6 个月没有再执行升级；
   - 官方运营方已宣布当前绑定的 NESP 版本为长期版本。
 - 每次升级 MUST 保持：
-  - 已有存储的含义，特别是 `usedNonce`，否则用过的授权可以重放；存储使用 ERC-7201 命名空间布局，命名空间 id 为 `ravenport.storage.Ravenport`；
+  - 已有存储的含义，特别是 `usedNonce`，否则用过的授权可以重放。存储使用 ERC-7201 命名空间布局：命名空间 id 为 `ravenport.storage.Ravenport`，根槽位为 `0x7dca00cf40f19622f905bacde35bde907ca43ef04c6c3a573e8e6c2d0828d300`，成员依次为 `nesp`、`usedNonce`。`owner` 存在 OpenZeppelin `OwnableUpgradeable` 自己的命名空间 `openzeppelin.storage.Ownable` 中；
   - 本节的其余约束；
   - `AgentOrderAuth` 结构改变时，EIP-712 域的 `version` 递增，旧签名随之失效。
 - 代理在任一时刻只绑定一个 NESP 部署，只在同一条链上工作。切换 NESP 只能通过一次升级完成（SPEC §8）。
@@ -84,8 +84,8 @@ function placeOrder(
    - 挂单所属一方的槽 MUST 已填写：服务对应卖方槽，需求对应买方槽，否则回滚 `ErrListingOwnerMissing`；
    - 另一方的槽可以不填。
 2. 两个槽都已填写时，二者 MUST NOT 是同一个 agent，否则回滚 `ErrSameAgent`。
-3. 对每个已填写的槽依次执行：
-   - 调用 `IERC721(identityRegistry).ownerOf(agentId)` 取当前 owner；调用失败时回滚；
+3. 先买方槽（`clientAgent`）、后卖方槽（`contractorAgent`），对每个已填写的槽依次执行：
+   - 调用 `IERC721(identityRegistry).ownerOf(agentId)` 取当前 owner；调用失败时回滚（§8）；
    - 用 `client = msg.sender`、当前绑定的 `nesp`、本次的 `order` 和 `listing`、该槽的 `nonce` 与对应的 `role`，重建 `AgentOrderAuth` 并计算 EIP-712 摘要；
    - 用 `SignatureChecker.isValidSignatureNow(owner, digest, signature)` 验证，失败回滚 `ErrBadAuth`；
    - 该 nonce 已用过时回滚 `ErrNonceUsed`；否则标记为已用。
@@ -124,6 +124,8 @@ function revokeAuth(address identityRegistry, uint256 agentId, bytes32 nonce) ex
 | `authDigest(AgentOrderAuth)` | 返回待签摘要，供 agent 与签名工具对照 |
 | `eip712Domain()` | ERC-5267，钱包据此显示签名域 |
 
+- `authDigest` 的参数是按 SPEC §2.2 字段顺序编码的 tuple。函数签名为 `authDigest((uint8,address,uint256,address,address,address,address,uint48,uint48,uint48,uint8,string,bytes32,bytes32))`，选择器为 `0x8e1bd350`，返回 `bytes32`。
+
 ## 7. 事件
 
 ```solidity
@@ -154,6 +156,8 @@ event AuthRevoked(address indexed identityRegistry, uint256 indexed agentId, byt
 - 升级和 owner 变更由标准事件记录：ERC-1967 的 `Upgraded(address indexed implementation)` 与 `OwnershipTransferred`。
 
 ## 8. 错误
+
+全部错误都不带参数，例如 `error ErrBadListingKind();`。`ownerOf` 调用回滚时，合约原样抛出注册表的回滚数据；注册表地址没有代码时，以空数据回滚。
 
 | 错误 | 触发条件 |
 |---|---|
