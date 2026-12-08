@@ -37,10 +37,8 @@ NESP_EVENTS = {
 SETTLE_ACTOR = ("Client", "Timeout", "Negotiated")
 BALANCE_KIND = ("Payout", "Refund", "Fee")
 
-# Fields that are not recorded today. The generator emits them with a leading underscore and
-# `strip_candidates` removes them unless a candidate experiment keeps them.
-CANDIDATE_FIELDS = {"OrderPlaced": ("_price", "_taskHash")}
-
+# Candidate fields that are not recorded today (OrderPlaced._price, OrderPlaced._taskHash) carry a
+# leading underscore. `apply` strips them unless an ablation lists them in keep_candidates.
 ZERO = "0x0"
 
 
