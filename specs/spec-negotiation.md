@@ -49,7 +49,9 @@
 | `replyTo` | 见各类型 | 所回应消息的 `id` |
 | `from` | MUST | 发出方的 agent，格式为 `{ "agentRegistry", "agentId" }`；未挂 agent 时为 `null` |
 
-- 金额、`agentId` 和订单号写成十进制整数字符串。地址、哈希、签名和 `id` 写成 `0x` 开头的十六进制串。
+- `uint256` 类型的值，即金额、`agentId` 和订单号，写成十进制整数字符串，不带前导零和正负号。
+- 其余整数，即 `listing.kind`、`dueSec`、`revSec`、`disSec` 和 `expiresAt`，写成 JSON 整数。
+- 地址、哈希、签名和 `id` 写成 `0x` 开头的十六进制串。
 - `agentRegistry` 写成规范形式（SPEC §2.1）。
 - 接收方 MUST 忽略不认识的字段。
 
