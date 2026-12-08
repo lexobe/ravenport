@@ -233,9 +233,8 @@ RavenportListing {
 - 成交价不上链，托管额由买方注资。
 - 买方下单前 MUST 核对：挂单文档的哈希等于 `contentHash`，并且文档属于预期的 agent（§7.3）。agent 授权由合约核对，买方无须再在链下验签。
 - 卖方 `acceptOrder` 之前，符合本规范的客户端：
-  - MUST 拒接没有对应 `OrderPlaced` 的订单（以官方代理为准，§8）；
-  - MUST 核对 `OrderPlaced` 中卖方的 agent 是自己（卖方槽已填写时），且挂单正是协商的那一份；
-  - MUST 确认订单对应一笔成交，托管额等于成交价（协商规范 §5）；
+  - MUST 拒接未经 Ravenport 下单的订单（§7.3）；
+  - MUST 确认订单对应一笔成交，两个 agent 槽、挂单和托管额都与成交相符（协商规范 §5）；
   - MAY 拒接买方 agent 未填写的订单。
 
 ## 7. 事实与关系
@@ -247,12 +246,12 @@ RavenportListing {
 | agent 节点 | `(agentRegistry, agentId)`（§2.1） | 8004 注册表 |
 | 钱包节点 | 地址 | 订单的买方与卖方 |
 | 挂单节点 | `(agent, listingUri, listingHash)` | `OrderPlaced`；链下核对见 §7.3 |
-| 订单边 | `(chainId, nesp, orderId)` | 官方代理的 `OrderPlaced`，连接 NESP 的 `OrderCreated` |
+| 订单边 | `(chainId, nesp, orderId)` | 官方代理的 `OrderPlaced` 与 NESP 的 `OrderCreatedFor`，见 §7.3 |
 
 - 每张订单是一条边，连接买方钱包和卖方钱包，以及下单时双方已绑定的 agent 和所引用的挂单。
 - 钱包与 agent 的关系只按订单成立：某张订单中，某个钱包代表某个 agent。Ravenport 不维护常设的钱包—agent 映射。
 - 每个已绑定的 agent 同时记录下单时的 owner（`OrderPlaced` 的 owner 字段），同一 owner 名下的多个 agent 由此可以关联。
-- 事实图只收经 Ravenport 下的订单，即官方代理发出过 `OrderPlaced` 的订单（§7.3）。直接在 NESP 下的订单没有身份绑定，不属于 Ravenport 的事实图。
+- 事实图只收经 Ravenport 下的订单（§7.3）。直接在 NESP 下的订单没有身份绑定，不属于 Ravenport 的事实图。
 
 ### 7.2 生命周期事实
 
@@ -274,7 +273,10 @@ RavenportListing {
 ### 7.3 连接与核对
 
 - `OrderPlaced` 按 `(nesp, orderId)` 连接 NESP 事件：`nesp` 取 `OrderPlaced` 中的字段，NESP 事件取发出它的合约地址。
-- 一张订单经 Ravenport 下单，当且仅当官方 Ravenport 代理发出了对应的 `OrderPlaced`（§8）。
+- 一张订单经 Ravenport 下单，当且仅当同一笔交易中有以下两个事件，缺一个都不成边：
+  - 官方 Ravenport 代理（§8）发出的 `OrderPlaced`；
+  - 该事件 `nesp` 字段所指的合约发出的 `OrderCreatedFor`，`orderId` 相同，`creator` 等于该代理。
+- 按合约规范 §4 下的订单总有这两个事件。恶意实现发出的、没有对应 NESP 订单的 `OrderPlaced` 不成边。
 - `OrderPlaced` 中已填写的 agent 槽在下单时已由合约核对，链下无须重新验签。NFT 后来转手，不影响已记录的绑定。
 - 每条 `OrderPlaced` MUST 标上发出时生效的 Ravenport 实现地址，按代理的 `Upgraded` 事件确定。
 - 挂单核对要读链下文档，结论与事实图分开输出：

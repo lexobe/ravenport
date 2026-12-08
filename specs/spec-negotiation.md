@@ -177,6 +177,7 @@ RavenportDeal {
 卖方调用 `acceptOrder` 之前，MUST 确认订单对应一笔成交。核对的内容如下：
 
 - `OrderPlaced` 和 NESP 的 `OrderCreated` 中的字段与成交的 `terms` 一致；
+- `OrderPlaced` 的两个 agent 槽与 `terms` 的 `clientAgent`、`contractorAgent` 一致，`null` 对应未填写的槽。需求挂单的卖方槽在合约中可以不填（合约规范 §4），但 `terms` 填了卖方 agent 时，卖方槽 MUST 已填写且相符；
 - NESP 中的托管额等于 `price`。
 
 ## 6. 在 A2A 上承载
