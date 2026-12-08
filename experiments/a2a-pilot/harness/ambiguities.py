@@ -36,13 +36,32 @@ TOPICS = [
      "before": "The buyer burned every id that arrived, the seller only accepted ones. Probe P1 split them on the "
                "old base (seller accepted the real message, buyer stayed silent).",
      "evidence": ["P1 a forged copy", "a replayed offer is treated as not received"]},
-    {"topic": "repeated accept ids",
-     "seller": ["repeat-decline-bytes"], "buyer": ["repeat-accept-decline", "accept-repeat-scope"], "differ": "no",
-     "how": "Both resend the stored decline unchanged and answer a repeated accept from its first conclusion. "
-            "Because the rule also covers an accept that failed its checks, a garbage copy of an accept sent "
-            "first fixes a decline for the real accept on both sides (probe P6): the deal is blocked. That is the "
-            "spec as written, reported as an open problem.",
-     "evidence": ["a replayed accept that was declined", "a replayed accept that made a deal", "P6 a garbage copy"]},
+    {"topic": "accepts answered by the offer's state, whatever their id",
+     "seller": ["repeat-decline-bytes"], "buyer": ["repeat-accept-decline", "accept-repeat-scope"],
+     "differ": "resolved",
+     "how": "9331f7c: an accept that fails its checks is not received and fixes nothing; every other accept is "
+            "answered from its offer's state (valid: deal; deal: the same deal, no decline; declined or expired: "
+            "a decline with replyType 1), whatever its id. Both parties do so (probes P6, P7).",
+     "before": "Under f7a2acf's duplicate-accept rule both parties answered a repeated accept id from its first "
+               "conclusion, so a garbage copy sent first fixed a decline for the real accept and blocked the deal "
+               "(P6 on f7a2acf: both declined the real accept); a valid copy under a fresh id would have given the "
+               "offerer a deal while the accepter believed it had none (P7).",
+     "evidence": ["a replayed accept of an expired offer", "a replayed accept that made a deal", "P6 the real accept",
+                  "P7 a valid accept copied"]},
+    {"topic": "which accepted ids block a later offer with the same id",
+     "seller": ["deal-accept-id"], "buyer": ["accept-id-taken", "deal-record-first-accept"], "differ": "yes",
+     "how": "9331f7c says an accept's id does not matter for accepts but not whether an accept takes its id for "
+            "later offers (§5 item 2). The seller lets only the accept that made the deal take its id; the buyer "
+            "lets every validly signed accept of its offer take one (deal, same deal, or declined). A later offer "
+            "reusing the id of a declined or repeated accept is received by the seller and not by the buyer. Not "
+            "exercised. The buyer's deal record keeps the first of several valid accepts.",
+     "evidence": []},
+    {"topic": "negotiation §8's verification list against §5",
+     "seller": [], "buyer": ["verification-list-vs-accept-rule"], "differ": "one-sided",
+     "how": "§8 still tells implementations to reject accepts with a repeated id or of an expired offer, which "
+            "9331f7c's §5 no longer does (the id does not matter; an expired offer's accept gets a decline). The "
+            "buyer follows §5 and reads §8's 拒绝 as refusing to act. A spec inconsistency to reconcile.",
+     "evidence": []},
     {"topic": "an accept undone by a later decline",
      "seller": ["offer-after-our-accept-is-declined"], "buyer": ["late-decline-of-accept-in-response"],
      "differ": "no",
@@ -83,6 +102,9 @@ TOPICS = [
             "the candidates' taskHash differ the seller waits for the notice. The buyer always notifies when the "
             "seller has an endpoint and sends no taskHash.",
      "before": "The seller took the newest matching deal; the buyer's stand-in any matching deal.",
+     "knownEffect": "By design the two sides may tie an unnotified order to different deals of identical terms: "
+                    "in S12 the buyer placed order 10 for its new deal without a notice and the seller tied it to "
+                    "an earlier open deal from S06 with the same terms (crosscheck.json orderViews). Not a defect.",
      "evidence": ["ties each order to the earliest open deal"]},
     {"topic": "one order per deal",
      "seller": ["one-order-claim"], "buyer": ["one-deal-one-order-buyer"], "differ": "no",
