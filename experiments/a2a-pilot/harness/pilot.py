@@ -38,6 +38,7 @@ ORDER_FIELDS = ("client", "contractor", "tokenAddr", "state", "dueSec", "revSec"
                 "disputeStart", "disSec", "feeRecipient", "feeBps", "forfeitPolicy")
 PRICE, ERC20_PRICE, BUDGET = 10**15, 5 * 10**18, 3 * 10**15
 MAX48 = 2**48 - 1
+NESP_PUBLIC_EVENTS = {"OrderCreated", "EscrowDeposited", "ForfeitPolicySet", "Accepted"}  # SPEC §9
 
 
 def _type(msg) -> str | None:
@@ -213,7 +214,13 @@ class Run:
         out = []
         for addr, abi in ((self.ravenport, self.rp_abi), (self.nesp, self.nesp_abi)):
             logs = self.chain.rpc("eth_getLogs", {"address": addr, "fromBlock": hex(b0), "toBlock": hex(b1)})
-            out += [d for d in (abi.decode(lg) for lg in logs) if d]
+            for d in (abi.decode(lg) for lg in logs):
+                if d and abi is self.nesp_abi and d["event"] not in NESP_PUBLIC_EVENTS:
+                    # results enter git, so a NESP event outside SPEC §9 is kept only as a count per order
+                    d = {"event": "nonPublicNespEvent", "block": d["block"], "logIndex": d["logIndex"],
+                         "orderId": d.get("orderId")}
+                if d:
+                    out.append(d)
         return sorted(out, key=lambda e: (e["block"], e["logIndex"]))
 
     def order_events(self, oid) -> list[dict]:
@@ -228,14 +235,10 @@ class Run:
         return self.order(oid)["state"]
 
     def nesp_tx(self, frm: str, name: str, args: list, value: int = 0) -> dict:
-        """A NESP call outside the CLI, its signature read from the artifact."""
+        """A NESP call outside the CLI, its signature read from the artifact (harness/leakcheck.py lists the
+        two names the runner may use)."""
         sig, types = self.nesp_abi.sig(name)
         return self.chain.transact(frm, self.nesp, sig, types, args, value)
-
-    def nesp_view(self, name: str, args: list):
-        sig, types = self.nesp_abi.sig(name)
-        outs = [o["type"] for o in self.nesp_abi.fns[name]["outputs"]]
-        return self.chain.call(self.nesp, sig, types, args, outs)[0]
 
     def runner_cli(self, *args: str, key: str | None = None, state: str = "runner") -> tuple[int, str]:
         env = {"RAVENPORT_KEY": key} if key else {}
@@ -388,7 +391,7 @@ def agent_bound(r: Run, oid: int) -> dict[int, dict]:
 
 
 def s01_service_eth(r: Run) -> None:
-    r.begin("S01 service svc-eth in ETH, buyer with agent, seller agent bound by its owner's signature, settled")
+    r.begin("S01 service svc-eth in ETH, buyer with agent, seller agent bound by its owner's signature")
     offer = service_deal(r, "svc-eth", PRICE)
     if not offer:
         return
@@ -406,13 +409,8 @@ def s01_service_eth(r: Run) -> None:
             1 in bound and bound[1]["agentId"] == 1 and bound[1]["agentOwner"] == r.seller_owner
             and bound[1]["wallet"] == r.seller.wallet, bound.get(1))
     r.check("escrow equals the price", r.order(oid)["escrow"] == PRICE, r.order(oid)["escrow"])
-    r.nesp_tx(r.seller.wallet, "markReady", [oid])
-    before = r.nesp_view("withdrawableOf", [ZERO, r.seller.wallet])
-    r.nesp_tx(r.buyer.wallet, "approveReceipt", [oid])
-    credited = r.nesp_view("withdrawableOf", [ZERO, r.seller.wallet]) - before
-    r.nesp_tx(r.seller.wallet, "withdraw", [ZERO])
-    r.check("settled on NESP, the seller withdrew the price", r.order(oid)["state"] == "Settled" and credited == PRICE,
-            {"state": r.order(oid)["state"], "credited": credited})
+    # Settlement after Executing goes through NESP functions outside the public interface of SPEC §9, so the
+    # pilot stops at acceptance, where the two-step flow ends.
 
 
 def listing_ref(r: Run, name: str) -> dict | None:
@@ -718,11 +716,8 @@ def s12_cancel_after_registration(r: Run) -> None:
     oid = place(r, offer["id"], notify=False)
     if oid is None:
         return
-    before = r.nesp_view("withdrawableOf", [ZERO, r.buyer.wallet])
     c = r.buyer.ctl("cancel", orderId=str(oid))
-    refund = r.nesp_view("withdrawableOf", [ZERO, r.buyer.wallet]) - before
-    r.check("order cancelled on NESP, escrow credited back to the buyer", r.order(oid)["state"] == "Cancelled"
-            and refund == PRICE, {"cancel": c, "refund": refund})
+    r.check("order cancelled on NESP (getOrder state)", r.order(oid)["state"] == "Cancelled", c)
     expect_refused(r, oid, "order is no longer Initialized")
     st = r.cli_status(oid)
     r.check("CLI status calls it cancelled before acceptance after registration",
