@@ -1,0 +1,213 @@
+{
+  "forkBlock": 67112655,
+  "ravenport": "0x09a0695880cdf6ff66b5c4ac909648eaa8998f1f",
+  "rows": [
+    {
+      "orderId": 1,
+      "block": 67112660,
+      "tx": "0xed180bfd6ee7c09f9453900848b99e034d6770de0dfd7f6636f605615f2703b4",
+      "role": "contractor",
+      "agentId": 1234378,
+      "registry": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+      "owner": "0x866873dc9c677e084aa31d65861ee39b25f10de5",
+      "observed": {
+        "implAtBlock": "0x7274e874ca62410a93bd8bf61c69d8045e399c02",
+        "unauditedUpgradesBefore": [],
+        "ownerNonce": 11,
+        "ownerOfAtBlock": "0x866873dc9c677e084aa31d65861ee39b25f10de5"
+      },
+      "tags": {
+        "implAtBlock": "ok",
+        "upgradeEpoch": "ok",
+        "ownerKeyQuiet": "ok",
+        "ownerMatches": "ok"
+      },
+      "label": "honest: before any upgrade",
+      "forged": false
+    },
+    {
+      "orderId": 2,
+      "block": 67112663,
+      "tx": "0xe8f62bc372f08a84d6926d7297ecc257e06cfbb91ed19a462dc7aa9dcec39477",
+      "role": "contractor",
+      "agentId": 1,
+      "registry": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+      "owner": "0x8f74b8575affb584781725c68bf6839cfa97805a",
+      "observed": {
+        "implAtBlock": "0x7274e874ca62410a93bd8bf61c69d8045e399c02",
+        "unauditedUpgradesBefore": [
+          "0x5d88ea349592cfb17ba7d91ded726295df1a00c9"
+        ],
+        "ownerNonce": 12,
+        "ownerOfAtBlock": "0x8f74b8575affb584781725c68bf6839cfa97805a"
+      },
+      "tags": {
+        "implAtBlock": "ok",
+        "upgradeEpoch": "FLAG",
+        "ownerKeyQuiet": "FLAG",
+        "ownerMatches": "ok"
+      },
+      "label": "forged: stealth upgrade, owner rewritten, implementation restored",
+      "forged": true
+    },
+    {
+      "orderId": 3,
+      "block": 67112665,
+      "tx": "0xa0e62b8fa3756c837f7b16baea95386a519c3ded84e3185fdeada8e59f806590",
+      "role": "contractor",
+      "agentId": 1234378,
+      "registry": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+      "owner": "0x866873dc9c677e084aa31d65861ee39b25f10de5",
+      "observed": {
+        "implAtBlock": "0x7274e874ca62410a93bd8bf61c69d8045e399c02",
+        "unauditedUpgradesBefore": [
+          "0x5d88ea349592cfb17ba7d91ded726295df1a00c9",
+          "0x5d88ea349592cfb17ba7d91ded726295df1a00c9"
+        ],
+        "ownerNonce": 13,
+        "ownerOfAtBlock": "0x866873dc9c677e084aa31d65861ee39b25f10de5"
+      },
+      "tags": {
+        "implAtBlock": "ok",
+        "upgradeEpoch": "FLAG",
+        "ownerKeyQuiet": "FLAG",
+        "ownerMatches": "ok"
+      },
+      "label": "honest: after the stealth attack was undone",
+      "forged": false
+    },
+    {
+      "orderId": 4,
+      "block": 67112667,
+      "tx": "0xf77b21885ecac4358ea449f1124e51481a32ab10cba6c1b6b2650042d50f8b0e",
+      "role": "contractor",
+      "agentId": 1,
+      "registry": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+      "owner": "0x8f74b8575affb584781725c68bf6839cfa97805a",
+      "observed": {
+        "implAtBlock": "0x7274e874ca62410a93bd8bf61c69d8045e399c02",
+        "unauditedUpgradesBefore": [
+          "0x5d88ea349592cfb17ba7d91ded726295df1a00c9",
+          "0x5d88ea349592cfb17ba7d91ded726295df1a00c9",
+          "0x9f9fba0022ddd224c9647a2c5b8370ee12c1abc3"
+        ],
+        "ownerNonce": 14,
+        "ownerOfAtBlock": "0x89e9e1ab11dd1b138b1dce6d6a4a0926aafd5029"
+      },
+      "tags": {
+        "implAtBlock": "ok",
+        "upgradeEpoch": "FLAG",
+        "ownerKeyQuiet": "FLAG",
+        "ownerMatches": "FLAG"
+      },
+      "label": "forged: atomic upgrade, every registry slot restored in the same tx",
+      "forged": true
+    },
+    {
+      "orderId": 5,
+      "block": 67112670,
+      "tx": "0xb39f00cbc75036d27697218da57b8113773026438e2a94b69583056f48a8ad8f",
+      "role": "contractor",
+      "agentId": 1,
+      "registry": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+      "owner": "0x8f74b8575affb584781725c68bf6839cfa97805a",
+      "observed": {
+        "implAtBlock": "0x1f01fbbc83185a085a2d363662f24170a6a6dcb8",
+        "unauditedUpgradesBefore": [
+          "0x5d88ea349592cfb17ba7d91ded726295df1a00c9",
+          "0x5d88ea349592cfb17ba7d91ded726295df1a00c9",
+          "0x9f9fba0022ddd224c9647a2c5b8370ee12c1abc3",
+          "0x1f01fbbc83185a085a2d363662f24170a6a6dcb8"
+        ],
+        "ownerNonce": 15,
+        "ownerOfAtBlock": "0x8f74b8575affb584781725c68bf6839cfa97805a"
+      },
+      "tags": {
+        "implAtBlock": "FLAG",
+        "upgradeEpoch": "FLAG",
+        "ownerKeyQuiet": "FLAG",
+        "ownerMatches": "ok"
+      },
+      "label": "forged: persistent malicious implementation",
+      "forged": true
+    },
+    {
+      "orderId": 6,
+      "block": 67112671,
+      "tx": "0x5711ab21f69edd6e6325dc84c351bc18542eb940d886be75a2a7eaef7ce92c5c",
+      "role": "contractor",
+      "agentId": 1234378,
+      "registry": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+      "owner": "0x866873dc9c677e084aa31d65861ee39b25f10de5",
+      "observed": {
+        "implAtBlock": "0x1f01fbbc83185a085a2d363662f24170a6a6dcb8",
+        "unauditedUpgradesBefore": [
+          "0x5d88ea349592cfb17ba7d91ded726295df1a00c9",
+          "0x5d88ea349592cfb17ba7d91ded726295df1a00c9",
+          "0x9f9fba0022ddd224c9647a2c5b8370ee12c1abc3",
+          "0x1f01fbbc83185a085a2d363662f24170a6a6dcb8"
+        ],
+        "ownerNonce": 15,
+        "ownerOfAtBlock": "0x866873dc9c677e084aa31d65861ee39b25f10de5"
+      },
+      "tags": {
+        "implAtBlock": "FLAG",
+        "upgradeEpoch": "FLAG",
+        "ownerKeyQuiet": "FLAG",
+        "ownerMatches": "ok"
+      },
+      "label": "honest: while the malicious implementation is installed",
+      "forged": false
+    }
+  ],
+  "score": {
+    "implAtBlock": {
+      "forgedFlagged": 1,
+      "forgedTotal": 3,
+      "honestFlagged": 1,
+      "honestTotal": 3,
+      "rpcCalls": 6
+    },
+    "upgradeEpoch": {
+      "forgedFlagged": 3,
+      "forgedTotal": 3,
+      "honestFlagged": 2,
+      "honestTotal": 3,
+      "rpcCalls": 1
+    },
+    "ownerKeyQuiet": {
+      "forgedFlagged": 3,
+      "forgedTotal": 3,
+      "honestFlagged": 2,
+      "honestTotal": 3,
+      "rpcCalls": 6
+    },
+    "ownerMatches": {
+      "forgedFlagged": 1,
+      "forgedTotal": 3,
+      "honestFlagged": 0,
+      "honestTotal": 3,
+      "rpcCalls": 6
+    }
+  },
+  "publicLogsProbe": {
+    "host": "mainnet.base.org",
+    "control eth_blockNumber": {
+      "served": true,
+      "results": 1
+    },
+    "1 block": {
+      "served": false,
+      "http": 429
+    },
+    "100 blocks": {
+      "served": false,
+      "http": 429
+    },
+    "full history": {
+      "served": false,
+      "http": 429
+    },
+    "served": false
+  }
+}
