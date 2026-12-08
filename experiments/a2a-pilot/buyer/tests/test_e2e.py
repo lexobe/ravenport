@@ -52,6 +52,11 @@ def offer_state(w: World, oid: str) -> str:
     return next(o["state"] for o in w.ctl("buyer", "state")["offers"] if o["id"] == oid)
 
 
+def answer(w: World, message, role="buyer"):
+    """POST one message to a party's A2A endpoint; the Ravenport object in its response, or None."""
+    return a2a.ravenport_part(w.post_raw(role, a2a.request(message.wire(), "ctx-raw"))["result"])
+
+
 def deposit(w: World, order_id, amount: int) -> None:
     data = abi_calldata(w.env["nespArtifact"], "depositEscrow", [int(order_id), amount])
     assert w.send_tx(w.env["stranger"]["key"], w.env["contracts"]["nesp"], data, amount)["status"] == "0x1"
@@ -221,6 +226,14 @@ def test_declines(w):
     assert len(log) == 3 and all(e["event"] == "not-received" for e in log), log
     w.post_raw("buyer", a2a.request(real.wire(), "ctx-forged"))
     assert offer_state(w, mine) == "declined"
+    late = Accept("0x" + os.urandom(32).hex(), seller, mine,
+                  eip712.sign(eip712.deal_digest(parse_message(r["offer"])), owner))
+    for _ in range(2):
+        d = answer(w, late)
+        assert d["type"] == "ravenport.decline" and d["replyTo"] == late.id
+        assert eip712.ecdsa_signer(eip712.decline_digest(late.id, 1), d["sig"]) == \
+            eip712.key_address(w.env["parties"]["buyer"]["ownerKey"])
+    assert offer_state(w, mine) == "declined"
     a = w.ctl("buyer", "accept", {"offerId": r["reply"]["id"]})
     assert a["ok"] and a["deal"]
 
@@ -235,23 +248,23 @@ def test_replays_and_reused_ids(w):
 
     w.ctl("buyer", "policy", {"counterPrice": "2500000000000000"})
     counter = w.ctl("seller", "bid", {"agent": w.agent("buyer"), "price": "4000000000000000", "expiresIn": 600})["reply"]
-    bad = Accept("0x" + os.urandom(32).hex(), Agent.parse(w.agent("seller"), "s"), counter["id"], "0x" + "22" * 65)
-    body = a2a.request(bad.wire(), "ctx-bad")
-    first = a2a.ravenport_part(w.post_raw("buyer", body)["result"])
-    assert first["type"] == "ravenport.decline" and first["replyTo"] == bad.id
-    again = a2a.ravenport_part(w.post_raw("buyer", body)["result"])
-    assert again["type"] == "ravenport.decline" and again["replyTo"] == bad.id
-
+    seller = Agent.parse(w.agent("seller"), "s")
     sig = eip712.sign(eip712.deal_digest(parse_message(counter)), w.env["parties"]["seller"]["ownerKey"])
-    no_from = Accept("0x" + os.urandom(32).hex(), None, counter["id"], sig)
-    declined = a2a.ravenport_part(w.post_raw("buyer", a2a.request(no_from.wire(), "ctx-from"))["result"])
-    assert declined["type"] == "ravenport.decline" and declined["replyTo"] == no_from.id
-    assert offer_state(w, counter["id"]) == "valid"
-
-    reused = Accept(counter["id"], Agent.parse(w.agent("seller"), "s"), counter["id"], "0x" + "22" * 65)
-    assert a2a.ravenport_part(w.post_raw("buyer", a2a.request(reused.wire(), "ctx-reuse"))["result"]) is None
+    aid = "0x" + os.urandom(32).hex()
+    junk = [Accept(aid, seller, counter["id"], "0x" + "22" * 65),  # bad dealSig
+            Accept(aid, None, counter["id"], sig),  # `from` is not terms.contractorAgent
+            Accept(aid, seller, "0x" + os.urandom(32).hex(), sig)]  # replyTo is no offer of mine
+    for accept in junk:
+        assert answer(w, accept) is None and offer_state(w, counter["id"]) == "valid"
+    assert answer(w, Accept(aid, seller, counter["id"], sig)) is None
+    assert offer_state(w, counter["id"]) == "deal"
+    assert answer(w, Accept(aid, seller, counter["id"], sig)) is None
+    assert answer(w, Accept("0x" + os.urandom(32).hex(), seller, counter["id"], sig)) is None
     a = w.ctl("seller", "accept", {"offerId": counter["id"]})
     assert a["deal"] and a["reply"] is None
+    log = w.ctl("buyer", "state")["log"]
+    assert len([e for e in log if e["event"] == "not-received" and e["id"] == aid]) == 3
+    assert len([e for e in log if e["event"] == "accept.same-deal" and counter["id"] in e["detail"]]) == 3
     w.ctl("buyer", "policy", {})
 
 

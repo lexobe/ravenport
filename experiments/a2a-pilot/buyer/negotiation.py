@@ -164,8 +164,8 @@ class Party:
                 self.store["log"].append({"t": time.time(), "event": "offer.superseded", "id": oid,
                                           "detail": f"by {o.id}"})
 
-    def _seen(self, mid: str, direction: str, mtype: str, outcome: str, decline: dict | None = None) -> None:
-        self.store["seen"][mid] = {"dir": direction, "type": mtype, "outcome": outcome, "decline": decline}
+    def _seen(self, mid: str, direction: str, mtype: str, outcome: str) -> None:
+        self.store["seen"][mid] = {"dir": direction, "type": mtype, "outcome": outcome}
 
     def new_offer(self, listing: ListingRef, terms: Terms, expires_at: int, context: str, reply_to: str | None = None,
                   task_hash: str | None = None) -> Offer:
@@ -215,13 +215,9 @@ class Party:
             self.store.save()
             return out
 
-    def _not_received(self, mid: str | None, mtype, why: str, decline: dict | None = None) -> dict | None:
-        """negotiation §5: a message that fails a check takes no id. Only an accept of my offer keeps its
-        conclusion (the decline), so that a repeat of its id is answered as the first time."""
-        if decline is not None:
-            self.store["acceptsIn"][mid] = {"outcome": "not-received", "decline": decline}
+    def _not_received(self, mid: str | None, mtype, why: str) -> None:
+        """negotiation §5: a message that fails a check gets no reply, takes no id and changes nothing."""
         self.store.log("not-received", mid, f"{mtype}: {why}")
-        return decline
 
     def _from_error(self, m, o: Offer) -> str | None:
         """negotiation §3.1: `from` is the sender's agent in the terms of the offer concerned. Every message I
@@ -236,35 +232,18 @@ class Party:
         mtype = obj.get("type") if isinstance(obj, dict) else None
         if mid is None:
             return self._not_received(None, mtype, "no well-formed 32-byte id")
-        first = self.store["acceptsIn"].get(mid) if mtype == "ravenport.accept" else None
-        if first is not None:
-            self.store.log("accept.repeated", mid, f"same id as an earlier accept; answering as then "
-                                                   f"({first['outcome']})")
-            return first["decline"]
         prior = self.store["seen"].get(mid)
-        if prior is not None:
+        if prior is not None and mtype != "ravenport.accept":  # an accept's id is not looked at (§5)
             self.store.log("not-received", mid, f"{mtype}: id already {'sent' if prior['dir'] == 'out' else 'received'}"
                                                 f" as a {prior['type']}")
             return None
         try:
             m = parse_message(obj)
         except FormatError as e:
-            decline = None
-            if mtype == "ravenport.accept":
-                decline = self._decline_accept_of_mine(mid, obj.get("replyTo"), f"malformed: {e}")
-            return self._not_received(mid, mtype, f"format: {e}", decline)
+            return self._not_received(mid, mtype, f"format: {e}")
         handler = {Offer: self._on_offer, Accept: self._on_accept, Decline: self._on_decline,
                    Registered: self._on_registered}[type(m)]
         return handler(m, obj, context)
-
-    def _decline_accept_of_mine(self, accept_id: str, reply_to, why: str) -> dict | None:
-        """The offerer's decline of an accept it treats as not received (negotiation §5)."""
-        if not isinstance(reply_to, str):
-            return None
-        rec = self.offer_rec(reply_to)
-        if rec is None or not rec["sentByMe"]:
-            return None
-        return self.new_decline(accept_id, self.offer_of(rec), why).wire()
 
     def _on_offer(self, o: Offer, obj: dict, context: str) -> dict | None:
         me, peer = self.side, OTHER[self.side]
@@ -289,22 +268,27 @@ class Party:
         return self.answer_offer(o)
 
     def _on_accept(self, a: Accept, obj: dict, context: str) -> dict | None:
+        """negotiation §5: an accept my counterparty signed is answered from my offer's state alone, whatever
+        its id; any other accept is not received and gets no decline."""
         rec = self.offer_rec(a.reply_to)
         if rec is None or not rec["sentByMe"]:
             return self._not_received(a.id, "ravenport.accept", f"replyTo {a.reply_to} is not an offer I sent")
         o = self.offer_of(rec)
-        why = self._from_error(a, o)
-        if why is None and not self.valid_sig(o.terms, OTHER[self.side], eip712.deal_digest(o), a.deal_sig):
-            why = "dealSig is not the acceptor's valid signature"
-        elif self.state_of(rec) != "valid":
-            why = f"offer {o.id} is {self.state_of(rec)}"
-        if why:
-            return self._not_received(a.id, "ravenport.accept", why, self.new_decline(a.id, o, why).wire())
-        self.store.log("accept.received", a.id, f"valid accept of my offer {o.id}")
-        self._conclude(rec, obj)
-        self._seen(a.id, "in", "ravenport.accept", "deal")
-        self.store["acceptsIn"][a.id] = {"outcome": "deal", "decline": None}
-        return None
+        if (why := self._from_error(a, o)) is not None:
+            return self._not_received(a.id, "ravenport.accept", why)
+        if not self.valid_sig(o.terms, OTHER[self.side], eip712.deal_digest(o), a.deal_sig):
+            return self._not_received(a.id, "ravenport.accept", "dealSig is not the acceptor's valid signature")
+        state = self.state_of(rec)
+        if a.id not in self.store["seen"]:
+            self._seen(a.id, "in", "ravenport.accept", "deal" if state in ("valid", "deal") else "declined")
+        if state == "valid":
+            self.store.log("accept.received", a.id, f"valid accept of my offer {o.id}")
+            self._conclude(rec, obj)
+            return None
+        if state == "deal":
+            self.store.log("accept.same-deal", a.id, f"my offer {o.id} already made this deal: no decline")
+            return None
+        return self.new_decline(a.id, o, f"offer {o.id} is {state}").wire()
 
     def _on_decline(self, d: Decline, obj: dict, context: str) -> dict | None:
         rec = self.offer_rec(d.reply_to)
