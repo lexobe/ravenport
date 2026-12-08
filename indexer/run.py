@@ -27,6 +27,8 @@ ROOT = HERE.parent
 OUT = HERE / "out"
 DATASETS = ("honest", "adversarial")
 
+TIMELOCK_JOIN = "JOIN cfg_proxy_timelocks pt ON pt.proxy = c.target AND pt.timelock = c.timelock"
+
 # Each mutation breaks one rule in the SQL. A mutation the data does not expose would mean the comparison
 # proves nothing about that rule.
 MUTATIONS = {
@@ -67,10 +69,25 @@ MUTATIONS = {
     "tag_from_any_upgraded": [("mirror.sql", "JOIN cfg_proxies p ON p.proxy = u.proxy AND p.deployment_tx = u.tx_hash",
                                "JOIN cfg_proxies p ON p.proxy = u.proxy")],
     "tag_without_timelock": [("mirror.sql", "    UNION ALL SELECT proxy, block_number, log_index, implementation, FALSE FROM timelock_upgrades\n", "")],
-    "timelock_emitter_unchecked": [("mirror.sql", "    JOIN cfg_timelocks t ON contract_address = t.timelock\n", "")],
-    "timelock_target_unchecked": [("mirror.sql", "SELECT target AS proxy,", "SELECT p.proxy AS proxy,"),
-                                  ("mirror.sql", "JOIN cfg_proxies p ON p.proxy = target", "JOIN cfg_proxies p ON true")],
-    "timelock_selector_unchecked": [("mirror.sql", "WHERE substr(calldata, 1, 10) = '0x4f1ef286' AND", "WHERE")],
+    "timelock_emitter_unchecked": [("mirror.sql", TIMELOCK_JOIN, "JOIN (SELECT DISTINCT proxy FROM cfg_proxy_timelocks) pt ON pt.proxy = c.target")],
+    "timelock_not_scoped_to_proxy": [("mirror.sql", TIMELOCK_JOIN,
+                                      "JOIN (SELECT DISTINCT timelock FROM cfg_proxy_timelocks) pt ON pt.timelock = c.timelock")],
+    "timelock_selector_unchecked": [("mirror.sql", "WHERE substr(c.calldata, 1, 10) = '0x4f1ef286' AND", "WHERE")],
+    "timelock_change_at_callexecuted": [
+        ("mirror.sql", "SELECT c.proxy, u.block_number, u.log_index, c.implementation\n    FROM upgrade_calls c\n    JOIN upgrades u ON",
+         "SELECT c.proxy, c.block_number, c.log_index, c.implementation\n    FROM upgrade_calls c\n    LEFT JOIN upgrades u ON")],
+    "timelock_upgraded_any_implementation": [("mirror.sql", " AND u.implementation = c.implementation", "")],
+    "timelock_upgraded_any_transaction": [("mirror.sql", " AND u.tx_hash = c.tx_hash", "")],
+    "timelock_upgraded_after_callexecuted": [
+        ("mirror.sql", "\n                   AND before(u.block_number, u.log_index, c.block_number, c.log_index)", "")],
+    "timelock_upgraded_first_not_last": [("mirror.sql", "ORDER BY u.block_number DESC, u.log_index DESC", "ORDER BY u.block_number, u.log_index")],
+    "upgraded_from_other_proxy_matched": [("mirror.sql", "JOIN upgrades u ON u.proxy = c.proxy AND ", "JOIN upgrades u ON ")],
+    # SPEC §7.4 decoding of the logs an implementation change rests on.
+    "callexecuted_topic_count_unchecked": [("mirror.sql", "topic2 IS NOT NULL AND topic3 IS NULL", "topic2 IS NOT NULL")],
+    "callexecuted_target_word_unchecked": [("mirror.sql", "has_words(data, 3) AND fits(word(data, 0), 160)", "has_words(data, 3)")],
+    "calldata_short_zero_padded": [("mirror.sql", "dyn_hex(data, 2, 3) AS calldata",
+                                    "rpad(dyn_hex(data, 2, 3), greatest(74, length(dyn_hex(data, 2, 3)))::INTEGER, '0') AS calldata")],
+    "calldata_first_word_unchecked": [("mirror.sql", "\n  AND fits(substr(c.calldata, 11, 64), 160)", "")],
     # SPEC §7.2 and §7.3 outputs.
     "lifecycle_joined_on_orderId_only": [("mirror.sql", "e.nesp = l.emitter AND e.order_id", "e.order_id")],
     "listing_owner_roles_swapped": [("mirror.sql", "(e.listing_kind = '0' AND b.role = '1') OR (e.listing_kind = '1' AND b.role = '0')",
@@ -98,6 +115,8 @@ def check_truth(tables, exp, rule):
     """Problems with one implementation's tables against what the market recorded."""
     problems = []
     tags = {(t["tx_hash"], t["log_index"]): t for t in tables["tags"]}
+    for x in exp["residuals"]:  # disclosed residuals are reported apart, never as a pass
+        tags.pop((x["tx_hash"], x["log_index"]), None)
     for want in exp["tags"]:
         got = tags.pop((want["tx_hash"], want["log_index"]), None)
         if got is None:
@@ -157,6 +176,22 @@ def classification(exp, ref, sql):
     return list(rows.values())
 
 
+def disclosed_residuals(exp, ref, sql):
+    """SPEC §7.4's disclosed residual: what log readers tag against the implementation in the proxy's slot."""
+    labels = exp["labels"]
+    out = []
+    for x in exp["residuals"]:
+        row = {"case": x["case"], "event": x["event"], "verdict": "disclosed residual",
+               "tag_spec_requires": labels.get(x["spec_implementation"], x["spec_implementation"]),
+               "implementation_in_slot": labels.get(x["slot_implementation"], x["slot_implementation"])}
+        for rule in schema.DUPLICATE_RULES:
+            for impl, tables in (("reference", ref[rule]), ("sql", sql[rule])):
+                got = next(t for t in tables["tags"] if (t["tx_hash"], t["log_index"]) == (x["tx_hash"], x["log_index"]))
+                row[f"{impl}_{rule}"] = f"{status(got)} tagged {labels.get(got['implementation'], got['implementation'])}"
+        out.append(row)
+    return out
+
+
 def rule_difference(first, second, labels):
     """Edges, bindings and listing nodes that differ between keep_first and reject_all."""
     out = {}
@@ -199,6 +234,7 @@ def main():
                 entry["rules"][rule]["tag_status"] = dict(sorted(Counter(status(t) for t in ref[rule]["tags"]).items()))
         if ds == "adversarial":
             entry["cases"] = classification(exp, ref, sql)
+            entry["disclosed_residuals"] = disclosed_residuals(exp, ref, sql)
             entry["duplicate_rule_difference"] = rule_difference(ref["keep_first"], ref["reject_all"], exp.get("labels", {}))
         outputs[ds] = ref
 
