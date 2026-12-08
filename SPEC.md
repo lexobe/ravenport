@@ -100,7 +100,7 @@ AgentOrderAuth {
 | `nonce` | 同一个 `(identityRegistry, agentId, nonce)` 只能使用一次 |
 | 域中的 `chainId`、`verifyingContract` | 签名只在这条链、这个 Ravenport 代理上有效 |
 
-- 签名者是 `placeOrder` 核对该槽签名时读到的 `ownerOf(agentId)`，合约把它记入 `OrderPlaced`。同一笔交易中，之后的代币转账回调仍可能转走这个 agent，所以它不一定等于交易结束时的 owner，但它确实签了授权。owner 是外部账户时用 ECDSA 验证，是合约时用 ERC-1271 验证。
+- 签名者是 `placeOrder` 核对该槽签名时读到的 `ownerOf(agentId)`，合约把它记入 `OrderPlaced`。同一笔交易中，之后的代币转账回调仍可能转走这个 agent，所以它不一定等于交易结束时的 owner，但它确实签了授权。签名按 §2.3 验证。
 - 授权没有有效期。owner 可以用 `revokeAuth` 作废尚未使用的授权（合约规范 §5）。
 - 授权在使用时按当时的 `ownerOf` 核对。agent 转走后，原 owner 尚未使用的授权会失败；agent 转回原 owner 后，这些授权重新可用。不希望如此的 owner 可以在转出前作废它们。
 - 时间窗签的是传入值。传入 0 时，NESP 会将其替换为默认值，签名双方签的也是 0。
@@ -108,6 +108,15 @@ AgentOrderAuth {
   - 成交价：不上链，由卖方在接单前自行核对（§6.3）；
   - 对方的 agent：卖方接单本身就是同意，接单前可以先查看 `OrderPlaced`；
   - 费率：合约固定为 0。
+
+### 2.3 签名验证
+
+合约按以下规则核对 `AgentOrderAuth`（合约规范 §4），规则与 OpenZeppelin 5.x 的 `SignatureChecker.isValidSignatureNow` 相同。链下验证本规范的签名（`AgentOrderAuth`、`RavenportListing`、`RavenportDeal`）SHOULD 使用同一规则，否则链下认为有效的授权可能被 `placeOrder` 拒绝。
+
+- 验证在签名对象指明的链上进行：`AgentOrderAuth` 取其域中的 `chainId`，`RavenportListing` 取 `agentRegistry` 中的链，`RavenportDeal` 取其 `chainId` 字段。
+- 签名者地址在该链上没有代码时，用 ECDSA：签名 MUST 为 65 字节 `r‖s‖v`，`v` 为 27 或 28，`s` 不大于 `0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0`（secp256k1 阶的一半），恢复出的地址 MUST 等于签名者。
+- 签名者地址有代码时，只用 ERC-1271，委托过 EIP-7702 的账户也是如此：调用签名者的 `isValidSignature(digest, signature)`，调用成功且返回的第一个 32 字节字等于 `bytes4(0x1626ba7e)` 的 ABI 编码才算通过。
+- 因此，委托过 EIP-7702 的 owner，如果委托合约不实现 ERC-1271，它自己的 ECDSA 签名会被拒绝，无法签署 `AgentOrderAuth`。
 
 ## 3. 8004 注册文件约定
 
@@ -139,7 +148,7 @@ RavenportListing {
 ```
 
 - 签名放在注册文件条目里，不嵌进文档，以免 JSON 规范化带来的问题。文档被缓存或转发时，连同条目一起即可自证来源。
-- 核对：`signer` MUST 是该 agent 当前的 owner。外部账户用 ECDSA；合约在 `agentRegistry` 所在链上用 ERC-1271。NFT 转手后，新 owner 需重新签署全部条目。
+- 核对：`signer` MUST 是该 agent 当前的 owner，签名按 §2.3 验证。NFT 转手后，新 owner 需重新签署全部条目。
 - 文档内容变化时，`contentHash` 和签名 MUST 一起更新。
 - 本节的域不含 `chainId` 和 `verifyingContract`，与 §2.2 的域不同；两者的类型名也不同，签名不会混用。
 

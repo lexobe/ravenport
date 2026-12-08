@@ -80,6 +80,7 @@
 - `nesp` MUST 是官方 Ravenport 代理当前绑定的 NESP（SPEC §8）。否则卖方授权在链上核对不过。
 - 挂单所属一方的 agent MUST 填写：服务对应 `contractorAgent`，需求对应 `clientAgent`。
 - 两个 agent 都填写时，二者 MUST NOT 相同。这两条与合约规范 §4 的第 1、2 步一致。
+- 填写的 agent，其注册表 MUST 与 `nesp` 在同一条链上。合约只能核对同链的注册表（SPEC §2.1）。
 
 ### 3.3 ravenport.accept
 
@@ -157,7 +158,7 @@ RavenportDeal {
 - 签名者由一方是否挂了 agent 决定：
   - 挂了 agent 的一方，由该 agent 的 `AgentOrderAuth` 签名者签（SPEC §2.2）；
   - 没挂 agent 的一方，由它在 `terms` 中的钱包签。
-- 外部账户的签名用 ECDSA 验证。合约账户的签名在 `chainId` 所在的链上用 ERC-1271 验证。
+- 签名按 SPEC §2.3 验证。
 
 ## 5. 收发规则
 
@@ -166,7 +167,7 @@ RavenportDeal {
 1. 消息格式符合 §3。
 2. `dealSig` 有效（§4）。
 3. 所涉及的报价处于"有效"状态。
-4. 消息带 `auth` 时，授权有效。接收方可以调用 Ravenport 合约的 `authDigest` 取得摘要，再验证签名（合约规范 §6）。
+4. 消息带 `auth` 时，授权有效。接收方可以调用 Ravenport 合约的 `authDigest` 取得摘要（合约规范 §6），再按 SPEC §2.3 验证签名。
 
 买方调用 `placeOrder` 之前，还 MUST 按 SPEC §6.3 核对挂单文档。
 

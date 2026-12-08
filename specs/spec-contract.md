@@ -87,7 +87,7 @@ function placeOrder(
 3. 先买方槽（`clientAgent`）、后卖方槽（`contractorAgent`），对每个已填写的槽依次执行：
    - 调用 `IERC721(identityRegistry).ownerOf(agentId)` 取当前 owner；调用失败时回滚（§8）；
    - 用 `client = msg.sender`、当前绑定的 `nesp`、本次的 `order` 和 `listing`、该槽的 `nonce` 与对应的 `role`，重建 `AgentOrderAuth` 并计算 EIP-712 摘要；
-   - 用 `SignatureChecker.isValidSignatureNow(owner, digest, signature)` 验证，失败回滚 `ErrBadAuth`；
+   - 用 `SignatureChecker.isValidSignatureNow(owner, digest, signature)` 验证（规则见 SPEC §2.3），失败回滚 `ErrBadAuth`；
    - 该 nonce 已用过时回滚 `ErrNonceUsed`；否则标记为已用。
 4. 处理资金并调用 NESP，买方固定为 `msg.sender`：
    - `amount = 0`：`msg.value` MUST 为 0；调用 `nesp.createOrderFor`。
