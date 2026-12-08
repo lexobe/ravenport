@@ -619,15 +619,17 @@
   },
   {
    "id": "T13-malicious-or-upgraded-8004-registry",
-   "attacker": "whoever can upgrade the 8004 IdentityRegistry proxy",
+   "attacker": "the holder of the 8004 IdentityRegistry owner key (one EOA, 0x547289319C3e6aedB179C0b8e8aF0B5ACd062603)",
    "goal": "make ownerOf return the attacker for any agent, then authorize orders as that agent",
    "path": [
-    "upgrade the registry implementation",
-    "ownerOf(agentId) returns the attacker",
-    "placeOrder with the attacker's signature"
+    "upgradeToAndCall on the registry proxy, no delay",
+    "ownerOf(victim agent) returns the attacker",
+    "placeOrder with a forged AgentOrderAuth naming the attacker's contractor wallet",
+    "acceptOrder, raiseDispute, timeoutForfeit",
+    "optionally restore the honest implementation"
    ],
    "preconditions": [
-    "control of the registry's upgrade authority"
+    "the registry owner key"
    ],
    "costFormula": "gas only once the authority is held",
    "costScenarios": [],
@@ -635,15 +637,25 @@
     "section": "§2.2, §7.3, §8",
     "says": "签名者是下单时刻该 agent 的 owner，取自 ownerOf(agentId)；参考索引器默认认可 0x8004A169…a432"
    },
-   "trustAssumption": "the registry's ownerOf is honest at order time",
-   "verdict": "INCONCLUSIVE",
-   "status": "pending: the registry workstream proves this part",
-   "observed": "read-only at the pinned fork block (chain-facts.json): the registry is an ERC-1967 proxy, implementation 0x7274e874ca62410a93bd8bf61c69d8045e399c02, owner() 0x547289319C3e6aedB179C0b8e8aF0B5ACd062603 has no code (an EOA, nonce 11). Whether owner() alone can upgrade was not checked here",
+   "trustAssumption": "the registry's upgrade key is honest; SPEC §7.4 authenticity and anti-smear rest on it",
+   "verdict": "NOT VERIFIED",
+   "observed": "8004 workstream, local fork runs (not CI): owner() is an EOA that upgrades the registry in one call with no delay, and a non-owner cannot; one upgrade lets an outsider bind a real agent and drive its order to Forfeited, also when the honest implementation is restored afterwards. This workstream read the same proxy, implementation 0x7274e874ca62410a93bd8bf61c69d8045e399c02 and EOA owner (nonce 11) at the pinned fork block (chain-facts.json)",
    "evidence": {
     "script": "experiments/attack-cost/chain_facts.py",
     "command": "BASE_RPC_URL=<rpc> python3 -I experiments/attack-cost/chain_facts.py"
    },
-   "measured": []
+   "measured": [],
+   "externalEvidence": {
+    "branch": "exp/8004-trust",
+    "tests": [
+     "test/fork/trust/RegistryAuthority.t.sol:test_RegistryIsUupsProxyOwnedByAnEoa",
+     "test/fork/trust/RegistryAuthority.t.sol:test_OwnerUpgradesInOneCallWithNoDelay",
+     "test/fork/trust/RegistryAuthority.t.sol:test_RevertWhen_NonOwnerUpgrades",
+     "test/fork/trust/RegistryUpgradeAttack.t.sol:test_PersistentUpgrade_ForgedAuthBindsVictimAndReachesForfeit",
+     "test/fork/trust/RegistryUpgradeAttack.t.sol:test_StealthUpgrade_ForgedAuthBindsVictimWhileSlotShowsHonestCode"
+    ],
+    "command": "on exp/8004-trust: BASE_RPC_URL=<rpc> forge test --match-path 'test/fork/trust/*'"
+   }
   },
   {
    "id": "T14-reorg",
