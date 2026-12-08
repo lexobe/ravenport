@@ -63,7 +63,7 @@ def run(dataset, rule, mutation=()):
     cfg = json.loads((dataset / "config.json").read_text())
     src = {f: (HERE / "sql" / f).read_text() for f in ("load.sql", "decode.sql", "mirror.sql")}
     for f, old, new in mutation:
-        assert old in src[f], (f, old)
+        assert src[f].count(old) == 1, (f, old)
         src[f] = src[f].replace(old, new)
     generated = dataset / "generated" / "nesp_lifecycle.sql"
     generated.parent.mkdir(exist_ok=True)
@@ -72,8 +72,13 @@ def run(dataset, rule, mutation=()):
     db = duckdb.connect()
     db.execute(src["load.sql"].replace("$LOGS_JSON", str(dataset / "logs.json")))
     db.execute("CREATE TABLE params AS SELECT ?::BIGINT AS chain_id, ?::VARCHAR AS duplicate_rule", [cfg["chainId"], rule])
-    db.execute("CREATE TABLE cfg_proxies (proxy VARCHAR)")
-    db.executemany("INSERT INTO cfg_proxies VALUES (?)", [[p.lower()] for p in cfg["proxies"]])
+    db.execute("CREATE TABLE cfg_proxies (proxy VARCHAR, deployment_tx VARCHAR)")
+    db.execute("CREATE TABLE cfg_proxy_nesps (proxy VARCHAR, nesp VARCHAR)")
+    db.execute("CREATE TABLE cfg_timelocks (timelock VARCHAR)")
+    for proxy, listed in cfg["proxies"].items():
+        db.execute("INSERT INTO cfg_proxies VALUES (?, ?)", [proxy.lower(), listed["deployment_tx"].lower()])
+        db.executemany("INSERT INTO cfg_proxy_nesps VALUES (?, ?)", [[proxy.lower(), n.lower()] for n in listed["nesps"]])
+    db.executemany("INSERT INTO cfg_timelocks VALUES (?)", [[t.lower()] for t in cfg["timelocks"]])
     db.execute(src["decode.sql"])
     db.execute(generated.read_text())
     db.execute(src["mirror.sql"])

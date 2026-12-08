@@ -1,8 +1,10 @@
 -- The SPEC §7 fact graph of two-step Ravenport in DuckDB SQL.
--- Inputs: `logs` (load.sql); the reader's configuration `params(chain_id, duplicate_rule)` and
--- `cfg_proxies(proxy)`; and the view `nesp_lifecycle`, which mirror.py generates at run time from NESP's
--- ABI artifact (one row per SPEC §7.2 event, strictly decoded, with its arguments as canonical JSON).
--- Layouts written here are public: Ravenport's events, ERC-1967 Upgraded, NESP's OrderCreated and Accepted.
+-- Inputs: `logs` (load.sql); the reader's SPEC §8 list as `params(chain_id, duplicate_rule)`,
+-- `cfg_proxies(proxy, deployment_tx)`, `cfg_proxy_nesps(proxy, nesp)` and `cfg_timelocks(timelock)`; and the
+-- view `nesp_lifecycle`, which mirror.py generates at run time from NESP's ABI artifact (one row per SPEC §7.2
+-- event, strictly decoded, with its arguments as canonical JSON).
+-- Layouts written here are public: Ravenport's events, ERC-1967 Upgraded, OpenZeppelin TimelockController's
+-- CallExecuted, NESP's OrderCreated and Accepted.
 
 CREATE OR REPLACE TABLE rp_logs AS
 SELECT l.*,
@@ -17,7 +19,8 @@ SELECT l.*,
 FROM logs l
 JOIN cfg_proxies p ON l.contract_address = p.proxy;
 
--- SPEC §7.4: a log that is not a strict ABI encoding of its event is treated as absent.
+-- SPEC §7.4: a log that is not a strict ABI encoding of its event, or carries a listingKind or role other
+-- than 0 or 1, or a zero identityRegistry, is treated as absent. topic3 present means exactly four topics.
 CREATE OR REPLACE TABLE registered AS
 SELECT contract_address AS proxy, tx_hash, block_number, "index" AS log_index,
        u256(tword(topic1)) AS order_id, addr(tword(topic2)) AS nesp, addr(tword(topic3)) AS client,
@@ -27,6 +30,7 @@ WHERE event = 'OrderRegistered'
   AND topic3 IS NOT NULL
   AND has_words(data, 3)
   AND fits(tword(topic2), 160) AND fits(tword(topic3), 160) AND fits(word(data, 0), 8)
+  AND u256(word(data, 0)) IN ('0', '1')
   AND dyn_hex(data, 1, 3) IS NOT NULL;
 
 CREATE OR REPLACE TABLE bound AS
@@ -39,10 +43,12 @@ WHERE event = 'AgentBound'
   AND topic3 IS NOT NULL
   AND has_words(data, 4)
   AND fits(tword(topic2), 160) AND fits(word(data, 0), 160) AND fits(word(data, 1), 8)
-  AND fits(word(data, 2), 160) AND fits(word(data, 3), 160);
+  AND fits(word(data, 2), 160) AND fits(word(data, 3), 160)
+  AND u256(word(data, 1)) IN ('0', '1')
+  AND addr(tword(topic2)) <> '0x' || repeat('0', 40);
 
 CREATE OR REPLACE TABLE upgrades AS
-SELECT contract_address AS proxy, block_number, "index" AS log_index, addr(tword(topic1)) AS implementation
+SELECT contract_address AS proxy, tx_hash, block_number, "index" AS log_index, addr(tword(topic1)) AS implementation
 FROM rp_logs
 WHERE event = 'Upgraded' AND topic1 IS NOT NULL AND topic2 IS NULL AND fits(tword(topic1), 160);
 
@@ -55,11 +61,30 @@ WHERE event IS NOT NULL
                      UNION ALL SELECT block_number, log_index FROM upgrades) d
       WHERE d.block_number = l.block_number AND d.log_index = l."index");
 
--- SPEC §7.3: the implementation in force when an event was emitted is the latest Upgraded from the same
--- proxy before it, by (block, logIndex).
+-- CallExecuted(bytes32 indexed id, uint256 indexed index, address target, uint256 value, bytes data), from an
+-- official timelock to an official proxy, whose call is upgradeToAndCall(address,bytes) (selector 0x4f1ef286).
+CREATE OR REPLACE TABLE timelock_upgrades AS
+WITH calls AS (
+    SELECT block_number, "index" AS log_index, addr(word(data, 0)) AS target, dyn_hex(data, 2, 3) AS calldata
+    FROM logs
+    JOIN cfg_timelocks t ON contract_address = t.timelock
+    WHERE topic0 = '0xc2617efa69bab66782fa219543714338489c4e9e178271560a91b82c3f612b58'
+      AND topic2 IS NOT NULL AND topic3 IS NULL
+      AND has_words(data, 3) AND fits(word(data, 0), 160)
+)
+SELECT target AS proxy, block_number, log_index, addr(substr(calldata, 11, 64)) AS implementation
+FROM calls
+JOIN cfg_proxies p ON p.proxy = target
+WHERE substr(calldata, 1, 10) = '0x4f1ef286' AND length(calldata) >= 10 + 64 AND fits(substr(calldata, 11, 64), 160);
+
+-- SPEC §7.3: the implementation in force when an event was emitted is the latest implementation change for
+-- the same proxy before it, by (block, logIndex). A change is the proxy's Upgraded in its deployment
+-- transaction, or a timelock upgrade above; any other Upgraded changes nothing.
 CREATE OR REPLACE TABLE tagged AS
 WITH timeline AS (
-    SELECT proxy, block_number, log_index, implementation, FALSE AS is_fact FROM upgrades
+    SELECT u.proxy, u.block_number, u.log_index, u.implementation, FALSE AS is_fact
+    FROM upgrades u JOIN cfg_proxies p ON p.proxy = u.proxy AND p.deployment_tx = u.tx_hash
+    UNION ALL SELECT proxy, block_number, log_index, implementation, FALSE FROM timelock_upgrades
     UNION ALL SELECT proxy, block_number, log_index, NULL, TRUE FROM registered
     UNION ALL SELECT proxy, block_number, log_index, NULL, TRUE FROM bound
 )
@@ -91,15 +116,30 @@ WHERE topic0 = '0xb76abbe4f718d3a5437da4640abcd02e3a2e2975873bd4b168d55f8df50778
   AND topic1 IS NOT NULL AND topic2 IS NULL
   AND has_words(data, 1);
 
--- §7.3 edge rule: an OrderRegistered from an official proxy, plus an OrderCreated from the contract its
--- `nesp` names, with the same orderId and the same client.
-CREATE OR REPLACE TABLE reg_checked AS
+-- §7.3 edge rule: an OrderRegistered from an official proxy whose `nesp` is listed for that proxy, after an
+-- OrderCreated from that contract with the same orderId and client, and before its first Accepted.
+-- The OrderCreated logs of each registration's (nesp, orderId), from the contract its `nesp` names.
+CREATE OR REPLACE TABLE reg_orders AS
+SELECT r.block_number, r.log_index, c.client = r.client AS same_client,
+       before(c.block_number, c.log_index, r.block_number, r.log_index) AS earlier
+FROM registered r
+JOIN created c ON c.emitter = r.nesp AND c.order_id = r.order_id;
+
+CREATE OR REPLACE TABLE reg_facts AS
 SELECT r.*, t.implementation,
-       EXISTS (SELECT 1 FROM created c WHERE c.emitter = r.nesp AND c.order_id = r.order_id) AS has_order,
-       EXISTS (SELECT 1 FROM created c WHERE c.emitter = r.nesp AND c.order_id = r.order_id
-                                         AND c.client = r.client) AS qualifies
+       EXISTS (SELECT 1 FROM cfg_proxy_nesps n WHERE n.proxy = r.proxy AND n.nesp = r.nesp) AS listed,
+       EXISTS (SELECT 1 FROM reg_orders o WHERE o.block_number = r.block_number AND o.log_index = r.log_index) AS has_order,
+       EXISTS (SELECT 1 FROM reg_orders o WHERE o.block_number = r.block_number AND o.log_index = r.log_index
+                                            AND o.same_client) AS has_client,
+       EXISTS (SELECT 1 FROM reg_orders o WHERE o.block_number = r.block_number AND o.log_index = r.log_index
+                                            AND o.same_client AND o.earlier) AS created_before,
+       EXISTS (SELECT 1 FROM accepted a WHERE a.emitter = r.nesp AND a.order_id = r.order_id
+                                          AND before(a.block_number, a.log_index, r.block_number, r.log_index)) AS accepted_before
 FROM registered r
 JOIN tagged t ON t.is_fact AND t.block_number = r.block_number AND t.log_index = r.log_index;
+
+CREATE OR REPLACE TABLE reg_checked AS
+SELECT *, listed AND created_before AND NOT accepted_before AS qualifies FROM reg_facts;
 
 -- SPEC §10 item 15 (open): several qualifying events for one key. `keep_first` keeps the earliest by
 -- (block, logIndex); `reject_all` keeps none of them.
@@ -115,9 +155,12 @@ WITH ranked AS (
 )
 SELECT *, qualifies AND survives(rn, n) AS is_edge,
        concat_ws(',',
-           CASE WHEN has_order AND NOT qualifies THEN 'client_mismatch' END,
+           CASE WHEN accepted_before THEN 'after_accepted' END,
+           CASE WHEN has_client AND NOT created_before THEN 'before_order_created' END,
+           CASE WHEN has_order AND NOT has_client THEN 'client_mismatch' END,
            CASE WHEN qualifies AND NOT survives(rn, n) THEN 'duplicate' END,
-           CASE WHEN NOT has_order THEN 'no_order_created' END) AS reasons
+           CASE WHEN NOT has_order THEN 'no_order_created' END,
+           CASE WHEN NOT listed THEN 'unlisted_nesp' END) AS reasons
 FROM ranked;
 
 CREATE OR REPLACE TABLE edges AS
@@ -138,7 +181,6 @@ SELECT b.*, t.implementation, e.order_id IS NULL AS no_edge,
            CASE WHEN EXISTS (SELECT 1 FROM accepted a WHERE a.emitter = b.nesp AND a.order_id = b.order_id
                                                         AND before(a.block_number, a.log_index, b.block_number, b.log_index))
                 THEN 'after_accepted' END,
-           CASE WHEN b.role NOT IN ('0', '1') THEN 'bad_role' END,
            CASE WHEN before(b.block_number, b.log_index, e.block_number, e.log_index) THEN 'before_registration' END,
            CASE WHEN b.role = '0' AND b.tx_hash <> e.tx_hash THEN 'not_in_registration_tx' END,
            CASE WHEN b.proxy <> e.proxy THEN 'other_proxy' END,
