@@ -261,6 +261,7 @@ RavenportListing {
 | 订单边 | `(chainId, nesp, orderId)` | 官方代理的 `OrderPlaced` 与 NESP 的 `OrderCreatedFor`，见 §7.3 |
 
 - 每张订单是一条边，连接买方钱包和卖方钱包，以及下单时双方已绑定的 agent 和所引用的挂单。
+- 挂单节点的 `listingUri` 按事件中的原始字节比较，不做 UTF-8 解码。字节不是合法的 UTF-8 时，节点照样成立。
 - 钱包与 agent 的关系只按订单成立：某张订单中，某个钱包代表某个 agent。Ravenport 不维护常设的钱包—agent 映射。
 - 每个已绑定的 agent 同时记录下单时的 owner（`OrderPlaced` 的 owner 字段），同一 owner 名下的多个 agent 由此可以关联。
 - 事实图只收经 Ravenport 下的订单（§7.3）。直接在 NESP 下的订单没有身份绑定，不属于 Ravenport 的事实图。
