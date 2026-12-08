@@ -133,7 +133,7 @@ function bindContractor(
 依次执行：
 
 1. `contractorAgent` MUST 已填写，否则回滚 `ErrNoAgent`。
-2. 按 §4 第 2 步核对 `nesp` 并读订单。
+2. `nesp` MUST 等于存储中的 `nesp`，否则回滚 `ErrUnsupportedNesp`。然后调用 `getOrder(orderId)` 读订单。
 3. 订单的 `contractor` MUST 等于 `msg.sender`，否则回滚 `ErrNotContractor`。
 4. 订单的 `state` MUST 为 0（Initialized），否则回滚 `ErrNotInitialized`。
 5. 该 `(nesp, orderId)` MUST 已登记，否则回滚 `ErrNotRegistered`。

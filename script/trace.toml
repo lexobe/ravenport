@@ -494,10 +494,14 @@ evidence = [
   { ref = "test/symbolic/RavenportSymbolic.t.sol:check_registerNeedsClientInitializedNoFee", strength = "partial", gap = "Halmos: any returning registerOrder implies the listing kind is a known one, whatever NESP answers; not run in CI" },
 ]
 
+["contract/5/must-nesp-errunsupportednesp"]
+evidence = [
+  { ref = "test/BindContractor.t.sol:test_RevertWhen_NespIsNotTheSupportedOne", strength = "full" },
+]
+
 ["contract/4/must-nesp-errunsupportednesp"]
 evidence = [
   { ref = "test/RegisterOrder.t.sol:test_RevertWhen_NespIsNotTheSupportedOne", strength = "full" },
-  { ref = "test/BindContractor.t.sol:test_RevertWhen_NespIsNotTheSupportedOne", strength = "partial", gap = "the bind path, which contract spec §5 step 2 delegates to this rule without restating the MUST, so no statement of its own covers it" },
   { ref = "test/Upgrade.t.sol:test_InPlaceUpgradeCannotRegisterOnTheOldNesp", strength = "partial", gap = "the same guard from the other side: after an in-place upgrade the proxy still answers only for the NESP in its storage" },
   { ref = "test/symbolic/RavenportSymbolic.t.sol:check_registerNeedsClientInitializedNoFee", strength = "partial", gap = "Halmos: a returning registerOrder implies nesp equals the stored one, for a symbolic nesp argument; not run in CI" },
 ]
@@ -632,10 +636,9 @@ note = "A stranger reverts, the previous owner reverts after a transfer and leav
 # seller/, written blind from the spec), each with its own pytest suite, plus harness/pilot.py,
 # which runs them against each other and the real NESPCore on anvil. Its last committed run is
 # experiments/a2a-pilot/results/scenarios.json: 126 checks, all passing, at spec bc57626. Three
-# clauses added in aed8eca are not probed and are named in the gaps that depend on them: an offer
-# counts as sent once it is placed in a request or a response, the listing document is the one
-# whose hash equals listing.contentHash, and only a DataPart whose type is one of the four counts
-# as a message of this spec. None of these suites runs in CI.
+# clauses added in aed8eca are only partly probed; see negotiation/2/must-0540ef,
+# negotiation/3.2/must-listing-contenthash and the note on negotiation/6/must-a2a-message.
+# None of these suites runs in CI.
 
 ["negotiation/3.5/must-not-taskhash"]
 evidence = [
@@ -658,7 +661,14 @@ evidence = [
   { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_an_offer_whose_nesp_is_not_the_listings_is_not_received", strength = "full" },
   { ref = "experiments/a2a-pilot/harness/pilot.py:s16_probes", strength = "partial", gap = "probe P10 between live parties: no answer and no record on either side" },
 ]
-note = "Both receivers compare terms.nesp with the settlement.nesp of the document they fetched and hash-checked, and both record the rejected offer as not received, so its id stays free. aed8eca's addition, that the document is the one whose hash equals listing.contentHash and that an unobtainable document makes the offer not received, is not probed: no case serves a second document at the same uri or refuses to serve one."
+note = "Both receivers compare terms.nesp with the settlement.nesp of the document they fetched and hash-checked, and both record the rejected offer as not received, so its id stays free. Which document counts is negotiation/3.2/must-listing-contenthash."
+
+["negotiation/3.2/must-listing-contenthash"]
+evidence = [
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_07e_terms_nesp_must_be_the_listings", strength = "partial", gap = "the receiver checks terms.nesp against the document it fetched and hash-checked, but every case serves the one document whose hash equals contentHash; no case serves another document at the same uri, or none, to show the offer is then not received" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_an_offer_whose_nesp_is_not_the_listings_is_not_received", strength = "partial", gap = "the second implementation, same scope" },
+]
+suggest = "a case where the listing uri serves a document whose hash differs from contentHash, and one where it serves nothing: the offer is not received and its id stays free"
 
 ["negotiation/6/must-a2a-message"]
 evidence = [
@@ -920,7 +930,13 @@ evidence = [
   { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_counters_to_my_agent_then_to_my_bare_wallet_supersede", strength = "partial", gap = "the second implementation, same supersession case" },
   { ref = "experiments/a2a-pilot/harness/pilot.py:s17_supersession", strength = "partial", gap = "the live run: the superseded counter yields no deal on either side" },
 ]
-note = "test_06_declines covers expired (a late accept) and declined (an accept of a declined counter); the supersession links cover the third state. aed8eca's rule that an offer counts as sent once it is placed in a request or a response is not probed; the nearest case is test_an_offer_built_but_not_sent_supersedes_nothing, which covers the unsent side only."
+note = "test_06_declines covers expired (a late accept) and declined (an accept of a declined counter); the supersession links cover the third state. When an offer counts as sent is negotiation/2/must-0540ef."
+
+["negotiation/2/must-0540ef"]
+evidence = [
+  { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_an_offer_built_but_not_sent_supersedes_nothing", strength = "partial", gap = "the converse only: an offer never placed in a request or response supersedes nothing; no case loses or fails the request that carries an offer and shows the offer still supersedes and is still answered" },
+]
+suggest = "a case where the request carrying a counter fails after the counterparty received it: the sender still treats the counter as sent, supersedes its earlier offer, and answers an accept of the counter with the deal"
 
 ["negotiation/5/must-nesp"]
 evidence = [
@@ -1034,7 +1050,7 @@ rationale = ["exp/blind-impl:experiments/blind/vectors.json#demand-bids-accept-o
 
 ["negotiation/8/must-ravenportdeal-14f2"]
 evidence = [
-  { ref = "experiments/a2a-pilot/seller/tests/test_eip712.py:test_deal_digest_matches_eth_account", strength = "partial", gap = "two independent implementations and eth_account agree on the RavenportDeal digest, and test_digest_op_matches_counterparty shows the two agree on the wire; none of them is the reference implementation this section is about, and no reference implementation ships" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_eip712.py:test_deal_digest_matches_eth_account", strength = "partial", gap = "two independent implementations and eth_account agree on the RavenportDeal digest, and test_digest_op_matches_counterparty shows the two agree on the wire; this is a conformance criterion for any implementation, and two implementations meeting it show it can be met, not that every implementation does" },
   { ref = "experiments/a2a-pilot/buyer/tests/test_eip712.py:test_sign_recovers_and_matches_eth_account_signature", strength = "partial", gap = "the second implementation, same scope" },
 ]
 rationale = ["exp/blind-impl:experiments/blind/tests/test_crosscheck.py#test_typed_data_digests_against_eth_account"]
@@ -1047,11 +1063,11 @@ rationale = ["experiments/a2a-pilot/seller/tests/test_eip712.py:test_deal_digest
 
 ["negotiation/8/must-id"]
 evidence = [
-  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_07_replays", strength = "partial", gap = "the §5 receive rules hold for two implementations of this spec, not for a reference implementation, which does not ship; the per-rule links are the negotiation/5 entries above" },
+  { ref = "experiments/a2a-pilot/seller/tests/test_e2e.py:test_07_replays", strength = "partial", gap = "a conformance criterion for any implementation; two implementations meet the §5 receive rules, which shows they can be met, not that every implementation does; the per-rule links are the negotiation/5 entries above" },
   { ref = "experiments/a2a-pilot/buyer/tests/test_e2e.py:test_replays_and_reused_ids", strength = "partial", gap = "the second implementation, same scope" },
 ]
 
 ["negotiation/8/must-d2b298"]
 evidence = [
-  { ref = "experiments/a2a-pilot/buyer/tests/test_model.py:test_unknown_fields_are_ignored_and_upper_case_hex_is_read_by_value", strength = "partial", gap = "one unknown top-level field, in an implementation that is not the reference implementation; same scope as negotiation/3.1/must-9d54eb" },
+  { ref = "experiments/a2a-pilot/buyer/tests/test_model.py:test_unknown_fields_are_ignored_and_upper_case_hex_is_read_by_value", strength = "partial", gap = "one unknown top-level field, in one of two implementations; same scope as negotiation/3.1/must-9d54eb" },
 ]
