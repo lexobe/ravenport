@@ -205,6 +205,11 @@ evidence = [
 rationale = ["exp/blind-impl:experiments/blind/ambiguities.json#FINALITY-STANDARD"]
 suggest = "define a canonical fact-graph serialization, then diff two indexers' output at one finality standard"
 
+["spec/7.4/must-ceeeea"]
+evidence = [
+  { ref = "exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/strict_abi_decoding", strength = "partial", gap = "a SQL mirror and an eth_abi reference both drop the four F7 forgeries (dirty address word, uint8 above 255, dirty string padding, string offset into the head); no shipping reference indexer" },
+]
+
 ["spec/7.4/should-agentorderauth"]
 status = "offchain-unchecked"
 
