@@ -1,0 +1,783 @@
+"""Runs a scripted Ravenport market on a local anvil and exports the raw logs.
+
+    python indexer/market.py honest        # honest flows only
+    python indexer/market.py adversarial   # the same flows, then a malicious implementation
+
+Writes indexer/out/<dataset>/ (git-ignored):
+  logs.json      eth_getLogs for the whole chain
+  config.json    the reader's configuration: chain id and the official proxies
+  expected.json  what the script meant to produce, recorded as it runs
+
+The contracts are the real NESPCore from .nesp/NESPCore.json (script/build-nesp.sh) and Ravenport from src/.
+SPEC §9 makes four NESP entry points public. Every other NESP call (deposit, ready, extend, dispute, settle,
+forfeit, cancel) is named here only by the SPEC §7.2 event it must emit; the function is found in the ABI
+artifact at run time by trying each candidate on an anvil snapshot.
+"""
+
+import json
+import secrets
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+from eth_abi import decode, encode
+from eth_keys import keys
+from eth_utils import keccak
+
+from schema import LIFECYCLE_EVENTS
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+NESP_ARTIFACT = ROOT / ".nesp" / "NESPCore.json"
+ZERO = "0x" + "00" * 20
+ETH = ZERO
+DAY = 86_400
+MIN_DELAY = 7 * DAY
+SECP_N = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
+BOTH = ("reject_all", "keep_first")
+
+
+def topic(signature):
+    return "0x" + keccak(text=signature).hex()
+
+
+T_REGISTERED = topic("OrderRegistered(uint256,address,address,uint8,string,bytes32)")
+T_BOUND = topic("AgentBound(uint256,address,uint256,address,uint8,address,address)")
+T_UPGRADED = topic("Upgraded(address)")
+# NESP's public events (SPEC §9).
+T_CREATED = topic("OrderCreated(uint256,address,address,address,uint48,uint48,uint48,address,uint16)")
+T_ACCEPTED = topic("Accepted(uint256,uint256)")
+T_DEPOSITED = topic("EscrowDeposited(uint256,address,uint256,uint256,address)")
+
+
+def artifact(name, file=None):
+    return json.loads((ROOT / "out" / f"{file or name}.sol" / f"{name}.json").read_text())
+
+
+def abi_type(p):
+    t = p["type"]
+    if t.startswith("tuple"):
+        return "(" + ",".join(abi_type(c) for c in p["components"]) + ")" + t[len("tuple") :]
+    return t
+
+
+def word(v):
+    return v.to_bytes(32, "big") if isinstance(v, int) else bytes(12) + bytes.fromhex(v[2:])
+
+
+def tb(hex_topic):
+    return bytes.fromhex(hex_topic[2:])
+
+
+class Chain:
+    def __init__(self, url):
+        self.url, self.n = url, 0
+        self.receipts = []
+
+    def rpc(self, method, *params):
+        self.n += 1
+        body = json.dumps({"jsonrpc": "2.0", "id": self.n, "method": method, "params": list(params)}).encode()
+        req = urllib.request.Request(self.url, body, {"Content-Type": "application/json"})
+        r = json.load(urllib.request.urlopen(req))
+        if "error" in r:
+            raise RuntimeError(f"{method}: {r['error']}")
+        return r["result"]
+
+    def send(self, sender, to, data, value=0, keep=True):
+        tx = {"from": sender, "data": "0x" + data.hex(), "value": hex(value)}
+        if to:
+            tx["to"] = to
+        h = self.rpc("eth_sendTransaction", tx)
+        while (rc := self.rpc("eth_getTransactionReceipt", h)) is None:
+            time.sleep(0.01)
+        assert rc["status"] == "0x1", rc
+        if keep:
+            self.receipts.append(rc)
+        return rc
+
+    def reverts(self, sender, to, data, value=0):
+        try:
+            self.rpc("eth_estimateGas", {"from": sender, "to": to, "data": "0x" + data.hex(), "value": hex(value)})
+        except RuntimeError:
+            return True
+        return False
+
+    def deploy(self, sender, art, *args):
+        ctor = next((x for x in art["abi"] if x["type"] == "constructor"), {"inputs": []})
+        code = bytes.fromhex(art["bytecode"]["object"].removeprefix("0x"))
+        code += encode([abi_type(i) for i in ctor["inputs"]], list(args))
+        return Contract(self, art["abi"], self.send(sender, None, code)["contractAddress"])
+
+    def warp(self, seconds):
+        self.rpc("evm_increaseTime", seconds)
+        self.rpc("evm_mine")
+
+
+class Contract:
+    def __init__(self, chain, abi, address):
+        self.chain, self.abi, self.address = chain, abi, address.lower()
+        self.fns = {f["name"]: f for f in abi if f["type"] == "function"}
+
+    def data(self, name, *args):
+        types = [abi_type(i) for i in self.fns[name]["inputs"]]
+        return keccak(text=f"{name}({','.join(types)})")[:4] + encode(types, list(args))
+
+    def tx(self, sender, name, *args, value=0):
+        return self.chain.send(sender, self.address, self.data(name, *args), value)
+
+    def call(self, name, *args):
+        raw = self.chain.rpc("eth_call", {"to": self.address, "data": "0x" + self.data(name, *args).hex()}, "latest")
+        out = decode([abi_type(o) for o in self.fns[name]["outputs"]], bytes.fromhex(raw[2:]))
+        return out[0] if len(out) == 1 else out
+
+
+class NespOps:
+    """Calls a NESP entry point that SPEC §9 does not make public, chosen by the event it must emit."""
+
+    def __init__(self, chain, abi):
+        self.chain = chain
+        self.topics = {e["name"]: topic(f"{e['name']}({','.join(abi_type(i) for i in e['inputs'])})")
+                       for e in abi if e["type"] == "event"}
+        self.candidates = [f for f in abi if f["type"] == "function" and f["stateMutability"] in ("nonpayable", "payable")
+                           and f["inputs"] and f["inputs"][0]["type"] == "uint256"]
+        self.found = {}
+        # topic0 -> topic position of `orderId`, for every event that carries one
+        self.order_topic = {}
+        for e in abi:
+            indexed = [i["name"] for i in e.get("inputs", []) if i.get("indexed")]
+            if e["type"] == "event" and "orderId" in indexed:
+                self.order_topic[self.topics[e["name"]]] = 1 + indexed.index("orderId")
+
+    def __call__(self, nesp, sender, order_id, emits, *extra, value=0):
+        want = self.topics[emits]
+        tried = [self.found[emits]] if emits in self.found else []
+        for f in tried + [f for f in self.candidates if f not in tried]:
+            types = [abi_type(i) for i in f["inputs"]]
+            if len(types) != 1 + len(extra) or (value and f["stateMutability"] != "payable"):
+                continue
+            try:
+                data = keccak(text=f"{f['name']}({','.join(types)})")[:4] + encode(types, [order_id, *extra])
+            except Exception:
+                continue
+            if self.chain.reverts(sender, nesp.address, data, value):
+                continue
+            snap = self.chain.rpc("evm_snapshot")
+            rc = self.chain.send(sender, nesp.address, data, value, keep=False)
+            if any(lg["address"].lower() == nesp.address and lg["topics"][0] == want for lg in rc["logs"]):
+                self.found[emits] = f
+                self.chain.receipts.append(rc)
+                return rc
+            self.chain.rpc("evm_revert", snap)
+        raise RuntimeError(f"no NESP call by {sender} on order {order_id} emits {emits}")
+
+
+def sign(key, digest):
+    sig = keys.PrivateKey(bytes.fromhex(key[2:])).sign_msg_hash(digest)
+    s, v = sig.s, sig.v
+    if s > SECP_N // 2:
+        s, v = SECP_N - s, v ^ 1
+    return sig.r.to_bytes(32, "big") + s.to_bytes(32, "big") + bytes([v + 27])
+
+
+def registered_log(order_id, nesp, client, kind, uri, h):
+    return [tb(T_REGISTERED), word(order_id), word(nesp), word(client)], encode(["uint8", "bytes", "bytes32"], [kind, uri, h])
+
+
+def bound_log(order_id, registry, agent_id, nesp, role, owner, wallet):
+    return ([tb(T_BOUND), word(order_id), word(registry), word(agent_id)],
+            encode(["address", "uint8", "address", "address"], [nesp, role, owner, wallet]))
+
+
+class Market:
+    def __init__(self, chain, anvil_cfg):
+        self.c = chain
+        a = anvil_cfg["available_accounts"]
+        self.key = dict(zip((x.lower() for x in a), anvil_cfg["private_keys"]))
+        names = ("ms", "gov", "alice", "bob", "carol", "dave", "erin", "oA", "oB", "oC", "wsigner", "third", "rogue")
+        for name, addr in zip(names, a):
+            setattr(self, name, addr.lower())
+        self.chain_id = int(chain.rpc("eth_chainId"), 16)
+        self.impl = {}
+        self.proxies = []
+        self.edges, self.bindings, self.orders = {}, {}, {}
+        self.tags, self.malformed, self.listing_cases = [], [], []
+
+    # ------------------------------------------------------------------ setup
+
+    def setup(self):
+        c, ms = self.c, self.ms
+        nesp_art = json.loads(NESP_ARTIFACT.read_text())
+        self.nesp_abi = nesp_art["abi"]
+        self.ops = NespOps(c, self.nesp_abi)
+        self.nespA = c.deploy(ms, nesp_art, self.gov)
+        self.nespB = c.deploy(ms, nesp_art, self.gov)
+        self.tl = c.deploy(ms, artifact("TimelockController"), MIN_DELAY, [ms], [ms], ZERO)
+        self.implV1 = c.deploy(ms, artifact("Ravenport")).address
+        self.implV2 = c.deploy(ms, artifact("RavenportV2")).address
+        self.implF = c.deploy(ms, artifact("ForgingRavenport", "MarketHelpers")).address
+        rp = artifact("Ravenport")
+        self.rp_abi = rp["abi"]
+        self.proxy = self.new_proxy(ms, self.implV1, self.nespA, self.tl.address, official=True)
+        self.rogue_proxy = self.new_proxy(self.rogue, self.implV1, self.nespA, self.rogue, official=False)
+        self.R1 = c.deploy(ms, artifact("MockIdentityRegistry"))
+        self.R2 = c.deploy(ms, artifact("MockIdentityRegistry"))
+        self.W = c.deploy(ms, artifact("MockERC1271Wallet"), self.wsigner)
+        self.token = c.deploy(ms, artifact("MockERC20"))
+        self.sw = c.deploy(ms, artifact("CreateAndRegisterWallet", "MarketHelpers"))
+        for who in (self.alice, self.carol, self.erin, self.third):
+            self.token.tx(ms, "mint", who, 10**24)
+        # agent name -> [registry, agentId, current owner]
+        self.agents = {
+            "A1": [self.R1, 1, self.alice], "A0": [self.R1, 0, self.oA], "B1": [self.R1, 2, self.bob],
+            "B2": [self.R1, 3, self.oB], "C1": [self.R1, 4, self.W.address], "T1": [self.R1, 5, self.oA],
+            "Big": [self.R1, 2**255 + 7, self.oB], "X1": [self.R2, 1, self.carol],
+        }
+        for reg, aid, owner in self.agents.values():
+            reg.tx(ms, "mint", owner, aid)
+
+    def new_proxy(self, sender, impl, nesp, owner, official):
+        init = Contract(self.c, self.rp_abi, ZERO).data("initialize", nesp.address, owner)
+        proxy = Contract(self.c, self.rp_abi, self.c.deploy(sender, artifact("ERC1967Proxy"), impl, init).address)
+        if official:
+            self.proxies.append(proxy.address)
+            self.impl[proxy.address] = impl
+        return proxy
+
+    def upgrade(self, impl, init=b""):
+        data = self.proxy.data("upgradeToAndCall", impl, init)
+        salt = secrets.token_bytes(32)
+        self.tl.tx(self.ms, "schedule", self.proxy.address, 0, data, b"\0" * 32, salt, MIN_DELAY)
+        self.c.warp(MIN_DELAY)
+        self.tl.tx(self.ms, "execute", self.proxy.address, 0, data, b"\0" * 32, salt)
+        self.impl[self.proxy.address] = impl
+
+    # ------------------------------------------------------------------ NESP
+
+    def create(self, nesp, client, contractor, token=ETH, amount=0, windows=(3 * DAY, 2 * DAY, DAY)):
+        args = [token, contractor, *windows, ZERO, 0, 0]
+        if amount and token != ETH:
+            self.token.tx(client, "approve", nesp.address, amount)
+        if amount:
+            rc = nesp.tx(client, "createAndDeposit", *args, amount, value=amount if token == ETH else 0)
+        else:
+            rc = nesp.tx(client, "createOrder", *args)
+        oid = next(int(lg["topics"][1], 16) for lg in rc["logs"] if lg["topics"][0] == T_CREATED)
+        self.orders[(nesp.address, oid)] = {"client": client, "contractor": contractor}
+        return oid
+
+    def deposit(self, nesp, oid, sender, amount, token=ETH):
+        if token != ETH:
+            self.token.tx(sender, "approve", nesp.address, amount)
+        return self.ops(nesp, sender, oid, "EscrowDeposited", amount, value=amount if token == ETH else 0)
+
+    def accept(self, nesp, oid):
+        return nesp.tx(self.orders[(nesp.address, oid)]["contractor"], "acceptOrder", oid)
+
+    # ------------------------------------------------------------------ Ravenport
+
+    def listing(self, tag, kind):
+        return (kind, f"https://listings.example/{tag}.json", keccak(text=f"doc:{tag}"))
+
+    def slot(self, agent, role, wallet, nesp, oid, listing, proxy=None):
+        if agent is None:
+            return (ZERO, 0, b"\0" * 32, b"")
+        reg, aid, owner = self.agents[agent]
+        nonce = secrets.token_bytes(32)
+        if owner == wallet:
+            return (reg.address, aid, nonce, b"")
+        binding = (role, reg.address, aid, nesp.address, oid, wallet, *listing, nonce)
+        signer = self.wsigner if owner == self.W.address else owner
+        return (reg.address, aid, nonce, sign(self.key[signer], (proxy or self.proxy).call("bindingDigest", binding)))
+
+    def proxy_logs(self, rc, proxy):
+        return [lg for lg in rc["logs"] if lg["address"].lower() == proxy]
+
+    def expect_tag(self, lg, event, expect=None, implementation=None):
+        expect = expect or {r: "accepted" for r in BOTH}
+        self.tags.append({"tx_hash": lg["transactionHash"], "log_index": str(int(lg["logIndex"], 16)), "event": event,
+                          "implementation": implementation or self.impl[lg["address"].lower()], "expect": expect})
+
+    def pos(self, lg):
+        return {"tx_hash": lg["transactionHash"], "block_number": str(int(lg["blockNumber"], 16)),
+                "log_index": str(int(lg["logIndex"], 16)), "proxy": lg["address"].lower(),
+                "implementation": self.impl[lg["address"].lower()]}
+
+    def expect_binding(self, lg, nesp, oid, role, agent, wallet):
+        reg, aid, owner = self.agents[agent]
+        self.bindings[(nesp.address, oid, role)] = {
+            "chain_id": str(self.chain_id), "nesp": nesp.address, "order_id": str(oid), "role": str(role),
+            "agent_registry": f"eip155:{self.chain_id}:{reg.address}", "agent_id": str(aid), "agent_owner": owner,
+            "wallet": wallet, **self.pos(lg)}
+        self.expect_tag(lg, "AgentBound")
+
+    def register(self, tag, nesp, oid, kind, agent=None, proxy=None, expect=True):
+        proxy = proxy or self.proxy
+        o = self.orders[(nesp.address, oid)]
+        listing = self.listing(tag, kind)
+        o["listing"] = listing
+        slot = self.slot(agent, 0, o["client"], nesp, oid, listing, proxy)
+        rc = proxy.tx(o["client"], "registerOrder", nesp.address, oid, slot, listing)
+        logs = self.proxy_logs(rc, proxy.address)
+        assert [lg["topics"][0] for lg in logs] == [T_REGISTERED] + [T_BOUND] * (agent is not None)
+        if expect:
+            self.edges[(nesp.address, oid)] = {
+                "chain_id": str(self.chain_id), "nesp": nesp.address, "order_id": str(oid), "client": o["client"],
+                "contractor": o["contractor"], "listing_kind": str(kind), "listing_uri_hex": "0x" + listing[1].encode().hex(),
+                "listing_hash": "0x" + listing[2].hex(), **self.pos(logs[0])}
+            self.expect_tag(logs[0], "OrderRegistered")
+            if agent:
+                self.expect_binding(logs[1], nesp, oid, 0, agent, o["client"])
+        return logs
+
+    def bind(self, nesp, oid, agent, proxy=None, expect=True):
+        proxy = proxy or self.proxy
+        o = self.orders[(nesp.address, oid)]
+        slot = self.slot(agent, 1, o["contractor"], nesp, oid, o["listing"], proxy)
+        rc = proxy.tx(o["contractor"], "bindContractor", nesp.address, oid, slot, o["listing"])
+        (lg,) = self.proxy_logs(rc, proxy.address)
+        if expect:
+            self.expect_binding(lg, nesp, oid, 1, agent, o["contractor"])
+        return lg
+
+    def transfer_agent(self, agent, to):
+        reg, aid, owner = self.agents[agent]
+        reg.tx(owner, "transferFrom", owner, to, aid)
+        self.agents[agent][2] = to
+
+    # ------------------------------------------------------------------ honest flows
+
+    def honest(self):
+        A, B, ops, tok, eth = self.nespA, self.nespB, self.ops, self.token.address, 10**18
+
+        # H1 service; client agent by self-call, contractor agent by signature; ETH; full settle.
+        h1 = self.create(A, self.alice, self.bob, amount=eth)
+        self.register("H1-service", A, h1, 0, "A1")
+        self.bind(A, h1, "B2")
+        self.accept(A, h1)
+        ops(A, self.bob, h1, "ReadyMarked")
+        ops(A, self.alice, h1, "Settled")
+
+        # H2 demand; client agent agentId 0 by signature, no contractor agent; ERC-20 funded after creation,
+        # topped up by a third party; settled by timeout.
+        h2 = self.create(A, self.carol, self.dave, token=tok)
+        self.register("H2-demand", A, h2, 1, "A0")
+        self.deposit(A, h2, self.carol, 100, tok)
+        self.deposit(A, h2, self.third, 50, tok)
+        self.accept(A, h2)
+        ops(A, self.dave, h2, "ReadyMarked")
+        self.c.warp(3 * DAY)
+        ops(A, self.third, h2, "Settled")
+
+        # H3 service, no client agent; extensions, a dispute by the contractor, forfeit by timeout.
+        h3 = self.create(A, self.erin, self.bob, amount=eth)
+        self.register("H3-service-forfeit", A, h3, 0)
+        self.bind(A, h3, "B1")
+        self.accept(A, h3)
+        ops(A, self.erin, h3, "DueExtended", 4 * DAY)
+        ops(A, self.bob, h3, "ReviewExtended", 3 * DAY)
+        ops(A, self.bob, h3, "DisputeRaised")
+        self.c.warp(2 * DAY)
+        ops(A, self.third, h3, "Forfeited")
+
+        # H4 demand on a second registry; ERC-1271 contractor agent; ERC-20; the client's dispute stays open.
+        h4 = self.create(A, self.carol, self.dave, token=tok, amount=300)
+        self.register("H4-demand-dispute", A, h4, 1, "X1")
+        self.bind(A, h4, "C1")
+        self.accept(A, h4)
+        ops(A, self.carol, h4, "DisputeRaised")
+
+        # H5 registered with a 2^255+7 client agent, cancelled by the client before any binding.
+        h5 = self.create(A, self.alice, self.bob, amount=eth // 10)
+        self.register("H5-cancel-after-registration", A, h5, 0, "Big")
+        ops(A, self.alice, h5, "Cancelled")
+
+        # H6 bound but never accepted.
+        h6 = self.create(A, self.erin, self.bob)
+        self.register("H6-bound-not-accepted", A, h6, 0)
+        self.bind(A, h6, "B1")
+
+        # H7 accepted, then cancelled by the contractor.
+        h7 = self.create(A, self.alice, self.dave, amount=eth // 5)
+        self.register("H7-accept-then-cancel", A, h7, 1, "A1")
+        self.accept(A, h7)
+        ops(A, self.dave, h7, "Cancelled")
+
+        # H8, H9: agent T1 changes owner between two orders.
+        h8 = self.create(A, self.erin, self.bob)
+        self.register("H8-T1-first-owner", A, h8, 0, "T1")
+        self.bind(A, h8, "B2")
+        self.transfer_agent("T1", self.oC)
+        h9 = self.create(A, self.carol, self.bob)
+        self.register("H9-T1-second-owner", A, h9, 1, "T1")
+        self.bind(A, h9, "B1")
+        self.accept(A, h9)
+
+        # S1 a smart wallet creates and registers in one transaction; it is the client.
+        listing = self.listing("S1-smart-wallet", 0)
+        create = A.data("createOrder", ETH, self.dave, DAY, DAY, DAY, ZERO, 0, 0)
+        rc = self.sw.tx(self.ms, "createAndRegister", A.address, create, self.proxy.address,
+                        (ZERO, 0, b"\0" * 32, b""), listing)
+        s1 = next(int(lg["topics"][1], 16) for lg in rc["logs"] if lg["topics"][0] == T_CREATED)
+        (lg,) = self.proxy_logs(rc, self.proxy.address)
+        self.orders[(A.address, s1)] = {"client": self.sw.address, "contractor": self.dave, "listing": listing}
+        self.edges[(A.address, s1)] = {
+            "chain_id": str(self.chain_id), "nesp": A.address, "order_id": str(s1), "client": self.sw.address,
+            "contractor": self.dave, "listing_kind": "0", "listing_uri_hex": "0x" + listing[1].encode().hex(),
+            "listing_hash": "0x" + listing[2].hex(), **self.pos(lg)}
+        self.expect_tag(lg, "OrderRegistered")
+        self.accept(A, s1)
+
+        # D1 accepted before registration: registerOrder reverts, so the order never enters the graph.
+        d1 = self.create(A, self.alice, self.bob)
+        self.accept(A, d1)
+        slot = (ZERO, 0, b"\0" * 32, b"")
+        assert self.c.reverts(self.alice, self.proxy.address,
+                              self.proxy.data("registerOrder", A.address, d1, slot, self.listing("D1", 0)))
+        # D2 a direct NESP order that nobody registers.
+        d2 = self.create(A, self.carol, self.dave)
+        ops(A, self.carol, d2, "Cancelled")
+        # U1 registered and bound through a proxy the reader does not list as official.
+        u1 = self.create(A, self.alice, self.bob, amount=eth // 100)
+        self.register("U1-unofficial", A, u1, 0, "A1", proxy=self.rogue_proxy, expect=False)
+        self.bind(A, u1, "B1", proxy=self.rogue_proxy, expect=False)
+        self.accept(A, u1)
+
+        # H10 registered on NESP-A; after the upgrade below the contractor can no longer bind, and accepts.
+        h10 = self.create(A, self.carol, self.bob)
+        self.register("H10-unbound-after-upgrade", A, h10, 0, "X1")
+
+        # Upgrade to V2, which moves the proxy to NESP-B. orderIds restart at 1 there.
+        self.upgrade(self.implV2, Contract(self.c, artifact("RavenportV2")["abi"], ZERO).data("rebindNesp", B.address))
+        o = self.orders[(A.address, h10)]
+        slot = self.slot("B1", 1, self.bob, A, h10, o["listing"])
+        assert self.c.reverts(self.bob, self.proxy.address,
+                              self.proxy.data("bindContractor", A.address, h10, slot, o["listing"]))
+        self.accept(A, h10)
+
+        b1 = self.create(B, self.alice, self.bob, amount=eth)
+        assert b1 == h1 == 1
+        self.register("B1-nespB-service", B, b1, 0, "A1")
+        self.bind(B, b1, "B2")
+        self.accept(B, b1)
+        ops(B, self.bob, b1, "ReadyMarked")
+        ops(B, self.alice, b1, "Settled")
+
+        b2 = self.create(B, self.carol, self.bob, token=tok, amount=70)
+        self.register("B2-nespB-demand", B, b2, 1, "A0")
+        self.bind(B, b2, "B1")
+        self.accept(B, b2)
+        self.honest_keys = {"b1": b1, "b2": b2}
+
+    # ------------------------------------------------------------------ malicious implementation
+
+    def forge(self, proxy, logs):
+        """Emits raw logs from `proxy` in one transaction; returns them as the chain recorded them."""
+        rc = proxy.tx(self.rogue, "forge", [(t, d) for t, d in logs])
+        out = self.proxy_logs(rc, proxy.address)
+        assert len(out) == len(logs)
+        return out
+
+    def expect(self, lg, event, keep_first, reject_all=None, implementation=None):
+        self.expect_tag(lg, event, {"keep_first": keep_first, "reject_all": reject_all or keep_first}, implementation)
+
+    def fresh(self, client=None, contractor=None):
+        return self.create(self.nespB, client or self.alice, contractor or self.bob)
+
+    def adversarial(self):
+        B, ok = self.nespB, "accepted"
+        A1, B1, B2, A0, X1 = (self.agents[n] for n in ("A1", "B1", "B2", "A0", "X1"))
+        b, alice, bob, carol, dave = B.address, self.alice, self.bob, self.carol, self.dave
+        h = keccak(text="forged")
+
+        def reg(oid, client=alice, kind=0, uri=b"https://forged.example/x", nesp=b):
+            return registered_log(oid, nesp, client, kind, uri, h)
+
+        def bound(oid, agent, role, wallet, nesp=b, owner=None):
+            reg_, aid, own = agent
+            return bound_log(oid, reg_.address, aid, nesp, role, owner or own, wallet)
+
+        self.upgrade(self.implF)
+        F = Contract(self.c, artifact("ForgingRavenport", "MarketHelpers")["abi"], self.proxy.address)
+        # A second official proxy, behind the malicious implementation from its deployment.
+        P = Contract(self.c, F.abi, self.new_proxy(self.ms, self.implF, B, self.tl.address, official=True).address)
+
+        # Edge rule.
+        r, ab = self.forge(F, [reg(999), bound(999, A1, 0, alice)])
+        self.expect(r, "OrderRegistered", "rejected:no_order_created")
+        self.expect(ab, "AgentBound", "rejected:no_edge")
+
+        oid = self.fresh()
+        (r,) = self.forge(F, [reg(oid, client=carol)])
+        self.expect(r, "OrderRegistered", "rejected:client_mismatch")
+
+        # A binding after Accepted.
+        oid = self.fresh()
+        r, ab = self.forge(F, [reg(oid), bound(oid, A1, 0, alice)])
+        self.expect(r, "OrderRegistered", ok)
+        self.expect(ab, "AgentBound", ok)
+        self.accept(B, oid)
+        (ab,) = self.forge(F, [bound(oid, B1, 1, bob)])
+        self.expect(ab, "AgentBound", "rejected:after_accepted")
+
+        # Wrong wallets.
+        oid = self.fresh()
+        r, ab = self.forge(F, [reg(oid), bound(oid, A1, 0, carol)])
+        self.expect(r, "OrderRegistered", ok)
+        self.expect(ab, "AgentBound", "rejected:wallet_mismatch")
+        (ab,) = self.forge(F, [bound(oid, B1, 1, dave)])
+        self.expect(ab, "AgentBound", "rejected:wallet_mismatch")
+
+        # Role 0 outside the registration transaction, and bindings before the registration.
+        oid = self.fresh()
+        (ab1,) = self.forge(F, [bound(oid, B1, 1, bob)])
+        ab0, r = self.forge(F, [bound(oid, A1, 0, alice), reg(oid)])
+        (ab0b,) = self.forge(F, [bound(oid, A1, 0, alice)])
+        self.expect(ab1, "AgentBound", "rejected:before_registration")
+        self.expect(ab0, "AgentBound", "rejected:before_registration")
+        self.expect(r, "OrderRegistered", ok)
+        self.expect(ab0b, "AgentBound", "rejected:not_in_registration_tx")
+
+        # An unknown listing kind, a role that is neither 0 nor 1, a zero identityRegistry, another official proxy.
+        oid = self.fresh()
+        r, ab = self.forge(F, [reg(oid, kind=7), bound(oid, A1, 0, alice)])
+        self.expect(r, "OrderRegistered", ok)
+        self.expect(ab, "AgentBound", ok)
+        (ab,) = self.forge(F, [bound(oid, B1, 2, bob)])
+        self.expect(ab, "AgentBound", "rejected:bad_role")
+        (ab,) = self.forge(P, [bound(oid, B1, 1, bob)])
+        self.expect(ab, "AgentBound", "rejected:other_proxy")
+        (ab,) = self.forge(F, [bound_log(oid, ZERO, 9, b, 1, bob, bob)])
+        self.expect(ab, "AgentBound", ok)
+        self.listing_cases.append({"case": "unknown-kind", "nesp": b, "order_id": str(oid),
+                                   "expect": {"keep_first": [], "reject_all": []}})
+
+        # Duplicates (SPEC §10 item 15): two qualifying registrations, each with its client binding.
+        oid = self.fresh()
+        r1, ab1 = self.forge(F, [reg(oid, kind=1, uri=b"https://forged.example/first"), bound(oid, A0, 0, alice)])
+        r2, ab2 = self.forge(F, [reg(oid, kind=1, uri=b"https://forged.example/second"), bound(oid, X1, 0, alice)])
+        self.expect(r1, "OrderRegistered", ok, "rejected:duplicate")
+        self.expect(ab1, "AgentBound", ok, "rejected:no_edge")
+        self.expect(r2, "OrderRegistered", "rejected:duplicate")
+        self.expect(ab2, "AgentBound", "rejected:not_in_registration_tx", "rejected:no_edge")
+        self.listing_cases.append({"case": "duplicate-registration", "nesp": b, "order_id": str(oid), "expect": {
+            "keep_first": [[f"eip155:{self.chain_id}:{A0[0].address}", str(A0[1]),
+                            "0x" + b"https://forged.example/first".hex(), "0x" + h.hex()]],
+            "reject_all": []}})
+
+        # Two qualifying contractor bindings for one order.
+        oid = self.fresh()
+        (r,) = self.forge(F, [reg(oid, uri=b"https://forged.example/two-sellers")])
+        (ab1,) = self.forge(F, [bound(oid, B1, 1, bob)])
+        (ab2,) = self.forge(F, [bound(oid, B2, 1, bob)])
+        self.expect(r, "OrderRegistered", ok)
+        self.expect(ab1, "AgentBound", ok, "rejected:duplicate")
+        self.expect(ab2, "AgentBound", "rejected:duplicate")
+        self.listing_cases.append({"case": "duplicate-contractor-binding", "nesp": b, "order_id": str(oid), "expect": {
+            "keep_first": [[f"eip155:{self.chain_id}:{B1[0].address}", str(B1[1]),
+                            "0x" + b"https://forged.example/two-sellers".hex(), "0x" + h.hex()]],
+            "reject_all": []}})
+
+        # A forged duplicate of an honest edge, from the same proxy and from the second official proxy.
+        for proxy, key in ((F, "b1"), (P, "b2")):
+            hk = self.honest_keys[key]
+            (r,) = self.forge(proxy, [reg(hk, client=self.orders[(b, hk)]["client"])])
+            self.expect(r, "OrderRegistered", "rejected:duplicate")
+            self.retag_honest(b, hk, "rejected:duplicate", "rejected:no_edge")
+
+        # A registration that precedes the NESP order; the honest registration after recovery duplicates it.
+        pre = max(oid for (n, oid) in self.orders if n == b) + 1
+        (r,) = self.forge(F, [reg(pre, uri=b"https://forged.example/early")])
+        self.expect(r, "OrderRegistered", ok, "rejected:duplicate")
+        assert self.fresh(contractor=dave) == pre
+
+        # A registration after Accepted.
+        oid = self.fresh()
+        self.accept(B, oid)
+        r, ab = self.forge(F, [reg(oid), bound(oid, A1, 0, alice)])
+        self.expect(r, "OrderRegistered", ok)
+        self.expect(ab, "AgentBound", "rejected:after_accepted")
+
+        # A contract that is not NESP, named as `nesp`, emits the NESP events itself.
+        E = self.c.deploy(self.ms, artifact("LogEmitter", "MarketHelpers"))
+        e = E.address
+        created = ([tb(T_CREATED), word(1), word(alice), word(bob)],
+                   encode(["address", "uint48", "uint48", "uint48", "address", "uint16"], [ETH, DAY, DAY, DAY, ZERO, 0]))
+        E.tx(self.rogue, "forge", [created])
+        r, ab = self.forge(F, [reg(1, nesp=e), bound(1, A1, 0, alice, nesp=e)])
+        E.tx(self.rogue, "forge", [([tb(T_ACCEPTED), word(1)], encode(["uint256"], [5]))])
+        self.expect(r, "OrderRegistered", ok)
+        self.expect(ab, "AgentBound", ok)
+        self.fake_nesp = e
+
+        self.dirty_abi(F, reg, bound)
+
+        # A forged Upgraded: the implementation tag names V2 while the malicious implementation is in force.
+        oid = self.fresh()
+        self.forge(F, [([tb(T_UPGRADED), word(self.implV2)], b"")])
+        r, ab = self.forge(F, [reg(oid), bound(oid, A1, 0, alice)])
+        self.expect(r, "OrderRegistered", ok, implementation=self.implV2)
+        self.expect(ab, "AgentBound", ok, implementation=self.implV2)
+
+        # Recovery: back to V2. The honest registration of `pre` duplicates the forged one.
+        self.upgrade(self.implV2)
+        listing = self.listing("R1-after-forged-early", 0)
+        self.orders[(b, pre)]["listing"] = listing
+        rc = self.proxy.tx(alice, "registerOrder", b, pre, self.slot("A1", 0, alice, B, pre, listing), listing)
+        r, ab = self.proxy_logs(rc, self.proxy.address)
+        self.expect(r, "OrderRegistered", "rejected:duplicate")
+        self.expect(ab, "AgentBound", "rejected:not_in_registration_tx", "rejected:no_edge")
+        oid = self.fresh(contractor=dave)
+        self.register("R2-after-recovery", B, oid, 0, "A1")
+        self.bind(B, oid, "C1")
+        self.accept(B, oid)
+
+    def retag_honest(self, nesp, oid, registration, bindings):
+        """The honest logs of (nesp, oid) under reject_all once a forged duplicate exists."""
+        regs = {self.edges[(nesp, oid)]["tx_hash"] + "/" + self.edges[(nesp, oid)]["log_index"]}
+        binds = {v["tx_hash"] + "/" + v["log_index"] for k, v in self.bindings.items() if k[:2] == (nesp, oid)}
+        for t in self.tags:
+            at = t["tx_hash"] + "/" + t["log_index"]
+            if at in regs:
+                t["expect"] = {"keep_first": "accepted", "reject_all": registration}
+            elif at in binds:
+                t["expect"] = {"keep_first": "accepted", "reject_all": bindings}
+
+    def dirty_abi(self, F, reg, bound):
+        """SPEC §7.4 strict decoding: each malformed log sits beside a real NESP order, so only decoding decides."""
+        a1 = self.agents["A1"]
+
+        def patch(data, offset, value):
+            return data[:offset] + value + data[offset + len(value):]
+
+        def malformed_registration(mutate_topics=None, mutate_data=None):
+            oid = self.fresh()
+            t, d = reg(oid)
+            t = mutate_topics(t) if mutate_topics else t
+            d = mutate_data(d) if mutate_data else d
+            (lg,) = self.forge(F, [(t, d)])
+            self.malformed.append({"tx_hash": lg["transactionHash"], "log_index": str(int(lg["logIndex"], 16)),
+                                   "event": "OrderRegistered"})
+
+        # data: kind (word 0), string offset (word 1), hash (word 2), length (word 3), bytes (word 4)
+        malformed_registration(mutate_topics=lambda t: [t[0], t[1], t[2], b"\x01" + t[3][1:]])
+        malformed_registration(mutate_data=lambda d: patch(d, 30, b"\x01"))
+        malformed_registration(mutate_data=lambda d: d[:-1] + b"\x01")
+        malformed_registration(mutate_data=lambda d: patch(d, 32, word(64)))
+        malformed_registration(mutate_data=lambda d: patch(d, 96, word(1000)))
+        malformed_registration(mutate_data=lambda d: d[:-1])
+
+        # Valid but not canonical: the string's offset skips a word, and junk trails the encoding.
+        oid = self.fresh()
+        t, d = reg(oid)
+        gap = patch(d, 32, word(128))[:96] + b"\0" * 32 + d[96:]
+        (lg,) = self.forge(F, [(t, gap)])
+        self.expect(lg, "OrderRegistered", "accepted")
+        oid = self.fresh()
+        t, d = reg(oid)
+        (lg,) = self.forge(F, [(t, d + b"\xff" * 7)])
+        self.expect(lg, "OrderRegistered", "accepted")
+
+        # AgentBound data: nesp (word 0), role (word 1), agentOwner (word 2), wallet (word 3).
+        oid = self.fresh()
+        (lg,) = self.forge(F, [reg(oid)])
+        self.expect(lg, "OrderRegistered", "accepted")
+        t, d = bound(oid, a1, 1, self.bob)
+        variants = [([t[0], t[1], b"\x01" + t[2][1:], t[3]], d), (t, patch(d, 32, b"\x01")), (t, patch(d, 96, b"\x01")),
+                    (t, d[:96])]
+        for vt, vd in variants:
+            (lg,) = self.forge(F, [(vt, vd)])
+            self.malformed.append({"tx_hash": lg["transactionHash"], "log_index": str(int(lg["logIndex"], 16)),
+                                   "event": "AgentBound"})
+
+    # ------------------------------------------------------------------ ground truth
+
+    def expected(self, dataset):
+        tags = [{**t, "tx_hash": t["tx_hash"].lower()} for t in self.tags]
+        malformed = [{**m, "tx_hash": m["tx_hash"].lower()} for m in self.malformed]
+        out = {"tags": tags, "malformed": malformed, "listing_cases": self.listing_cases}
+        if dataset == "honest":
+            out["tables"] = self.honest_tables()
+        return out
+
+    def honest_tables(self):
+        edges = list(self.edges.values())
+        bindings = list(self.bindings.values())
+        listings = []
+        for e in edges:
+            owner_role = {"0": 1, "1": 0}[e["listing_kind"]]
+            bd = self.bindings.get((e["nesp"], int(e["order_id"]), owner_role))
+            if bd:
+                listings.append({"agent_registry": bd["agent_registry"], "agent_id": bd["agent_id"],
+                                 "listing_uri_hex": e["listing_uri_hex"], "listing_hash": e["listing_hash"]})
+        listings = [dict(t) for t in {tuple(x.items()) for x in listings}]
+        names = {self.ops.topics[n]: n for n in LIFECYCLE_EVENTS}
+        nesps = {self.nespA.address, self.nespB.address}
+        lifecycle = []
+        for rc in self.c.receipts:
+            for lg in rc["logs"]:
+                addr, t0 = lg["address"].lower(), lg["topics"][0]
+                if addr not in nesps or t0 not in names:
+                    continue
+                oid = int(lg["topics"][self.ops.order_topic[t0]], 16)
+                if (addr, oid) in self.edges:
+                    lifecycle.append({"nesp": addr, "order_id": str(oid),
+                                      "block_number": str(int(lg["blockNumber"], 16)),
+                                      "log_index": str(int(lg["logIndex"], 16)),
+                                      "tx_hash": lg["transactionHash"].lower(), "event": names[lg["topics"][0]]})
+        return {
+            "edges": edges,
+            "bindings": bindings,
+            "agents": [dict(agent_registry=r, agent_id=i) for r, i in {(x["agent_registry"], x["agent_id"]) for x in bindings}],
+            "wallets": [dict(address=w) for w in {e[k] for e in edges for k in ("client", "contractor")}],
+            "listings": listings,
+            "listing_checks": [{**x, "result": "unchecked"} for x in listings],
+            "lifecycle": lifecycle,
+        }
+
+
+def free_port():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def main():
+    dataset = sys.argv[1] if len(sys.argv) > 1 else ""
+    if dataset not in ("honest", "adversarial"):
+        sys.exit("usage: market.py honest|adversarial")
+    if not NESP_ARTIFACT.exists():
+        sys.exit("run script/build-nesp.sh first")
+    out = HERE / "out" / dataset
+    out.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["forge", "build", "src", "script", "test/mocks", str(HERE / "contracts")], cwd=ROOT, check=True)
+    port = free_port()
+    cfg_path = out / "anvil.json"
+    cfg_path.unlink(missing_ok=True)
+    anvil = subprocess.Popen(["anvil", "--port", str(port), "--accounts", "16", "--config-out", str(cfg_path), "--silent"])
+    try:
+        for _ in range(100):
+            if cfg_path.exists() and cfg_path.stat().st_size:
+                break
+            time.sleep(0.1)
+        time.sleep(0.3)
+        chain = Chain(f"http://127.0.0.1:{port}")
+        m = Market(chain, json.loads(cfg_path.read_text()))
+        m.setup()
+        m.honest()
+        if dataset == "adversarial":
+            m.adversarial()
+        logs = chain.rpc("eth_getLogs", {"fromBlock": "0x0", "toBlock": "latest"})
+        (out / "logs.json").write_text(json.dumps(logs))
+        (out / "config.json").write_text(json.dumps({"chainId": m.chain_id, "proxies": m.proxies}, indent=1))
+        (out / "expected.json").write_text(json.dumps(m.expected(dataset), indent=1))
+        print(f"{dataset}: {len(logs)} logs, {len(m.edges)} honest edges, {len(m.tags)} tagged Ravenport logs -> {out}")
+    finally:
+        anvil.terminate()
+        cfg_path.unlink(missing_ok=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,5 @@
+duckdb==2.0.1
+eth-abi==6.0.0
+eth-hash[pycryptodome]==0.8.0
+eth-keys==0.8.0
+eth-utils==6.0.0
