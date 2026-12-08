@@ -217,6 +217,11 @@ status = "offchain-unchecked"
 status = "missing"
 suggest = "ship the reference indexer in this repo and run it in CI against a local-chain fixture and the blind fact-graph vectors"
 
+["spec/7.5/must-67121b"]
+status = "offchain-unchecked"
+rationale = ["exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/finality"]
+suggest = "a published mirror's description names its finality standard or its cutoff-block parameter"
+
 ["spec/7.5/should-249571"]
 status = "offchain-unchecked"
 
