@@ -1,0 +1,181 @@
+{
+ "claim": "SPEC §7.5: a public mirror such as Dune can be built in pure SQL, with no external service.",
+ "engine": "DuckDB 2.0.1",
+ "nesp_commit": "9fadae78bbe27f7007ca5df899c75781bbd7d092",
+ "independent_implementation": "reference.py (Python, eth_abi), written from SPEC §7, reading raw eth_getLogs",
+ "input": {
+  "logs": 178,
+  "official_proxies": 1,
+  "expected_edges": [
+   "A1-service-both",
+   "A2-demand-agent0",
+   "A3-service-1271",
+   "A4-forfeit-bigid",
+   "A5-same-owner",
+   "A6-after-transfer",
+   "A7-batch",
+   "A8-batch",
+   "A9-1271-client",
+   "B1-nespB",
+   "B2-nespB-demand",
+   "B5-after-recovery",
+   "F3-forged-edge"
+  ],
+  "expected_non_edges": [
+   "D1-direct",
+   "D2-createOrderFor-third",
+   "F1-no-nesp-order",
+   "F2-wrong-nesp",
+   "F2-wrong-nesp-orderCreatedFor-side",
+   "F4-creator-not-proxy",
+   "U1-unofficial-proxy"
+  ],
+  "malformed_forgeries": [
+   "F7a-dirty-address",
+   "F7b-uint8-over-255",
+   "F7c-dirty-string-padding",
+   "F7d-offset-into-head"
+  ],
+  "duplicate_key_forgery": "F6-two-orderplaced-one-order"
+ },
+ "comparison": {
+  "out_order_placed": {
+   "sql_rows": 19,
+   "reference_rows": 19,
+   "divergent_rows": 0
+  },
+  "out_edges": {
+   "sql_rows": 15,
+   "reference_rows": 15,
+   "divergent_rows": 0
+  },
+  "out_bindings": {
+   "sql_rows": 22,
+   "reference_rows": 22,
+   "divergent_rows": 0
+  },
+  "out_agent_nodes": {
+   "sql_rows": 7,
+   "reference_rows": 7,
+   "divergent_rows": 0
+  },
+  "out_wallet_nodes": {
+   "sql_rows": 5,
+   "reference_rows": 5,
+   "divergent_rows": 0
+  },
+  "out_listing_nodes": {
+   "sql_rows": 14,
+   "reference_rows": 14,
+   "divergent_rows": 0
+  },
+  "out_owner_changes": {
+   "sql_rows": 2,
+   "reference_rows": 2,
+   "divergent_rows": 0
+  },
+  "out_lifecycle": {
+   "sql_rows": 248,
+   "reference_rows": 248,
+   "divergent_rows": 0
+  },
+  "out_auth_revocations": {
+   "sql_rows": 1,
+   "reference_rows": 1,
+   "divergent_rows": 0
+  }
+ },
+ "sql_equals_reference": true,
+ "expected_check_failures": {
+  "sql": [],
+  "reference": []
+ },
+ "sensitivity": {
+  "lenient_abi_decoding": {
+   "caught": true,
+   "divergent_rows": 50,
+   "expected_check_failures": 5
+  },
+  "edge_rule_without_creator_check": {
+   "caught": true,
+   "divergent_rows": 12,
+   "expected_check_failures": 3
+  },
+  "edge_rule_without_same_tx": {
+   "caught": true,
+   "divergent_rows": 3,
+   "expected_check_failures": 1
+  },
+  "edge_rule_without_emitter_check": {
+   "caught": true,
+   "divergent_rows": 5,
+   "expected_check_failures": 2
+  },
+  "lifecycle_join_by_orderId_only": {
+   "caught": true,
+   "divergent_rows": 65,
+   "expected_check_failures": 2
+  },
+  "implementation_tag_from_first_upgrade": {
+   "caught": true,
+   "divergent_rows": 32,
+   "expected_check_failures": 4
+  },
+  "empty_slot_by_agentId": {
+   "caught": true,
+   "divergent_rows": 7,
+   "expected_check_failures": 3
+  },
+  "uint256_high_bits_dropped": {
+   "caught": true,
+   "divergent_rows": 6,
+   "expected_check_failures": 1
+  },
+  "string_offset_assumed_canonical": {
+   "caught": true,
+   "divergent_rows": 17,
+   "expected_check_failures": 3
+  }
+ },
+ "verdicts": {
+  "fact_graph": {
+   "verdict": "VERIFIED",
+   "evidence": "Nodes, edges and per-order bindings match the reference row for row and match the market's intent, incl. agentId 0, agentId 2^255+7, two registries, an ERC-1271 owner, two orders in one transaction, and orderIds reused across two NESP deployments."
+  },
+  "lifecycle_facts": {
+   "verdict": "VERIFIED",
+   "evidence": "All 13 NESP events of SPEC §7.2 appear, joined on (emitting contract, orderId); direct NESP orders have no lifecycle rows."
+  },
+  "edge_rule": {
+   "verdict": "VERIFIED",
+   "evidence": "Direct orders, a third party's createOrderFor, an unofficial proxy, and forgeries F1/F2/F4/F5 stay out; dropping any one condition of the rule lets a forgery in."
+  },
+  "owner_change_detection": {
+   "verdict": "VERIFIED",
+   "evidence": "Both transfers of one agent between orders (EOA to EOA, EOA to an ERC-1271 wallet) are found from the OrderPlaced owner fields alone."
+  },
+  "implementation_tagging": {
+   "verdict": "VERIFIED",
+   "evidence": "OrderPlaced by implementation {'implF': 7, 'implV2': 3, 'implV1': 9}, edges {'implV2': 3, 'implF': 3, 'implV1': 9}; the order after the downgrade back to V2 is tagged V2. Needs the proxy's logs from its deployment block on."
+  },
+  "strict_abi_decoding": {
+   "verdict": "VERIFIED",
+   "evidence": "SQL can reject non-canonical encodings as eth_abi does. Lenient SQL diverges on 50 rows: the four F7 forgeries become edges. SPEC does not say which is right."
+  },
+  "listing_check": {
+   "verdict": "NOT VERIFIED",
+   "evidence": "The check needs the document bytes whose keccak256 is listingHash (SPEC §7.3). Logs carry only listingUri and listingHash, so no query over chain tables can produce it. With archived bytes uploaded as a table it would be SQL on Dune (keccak, JSON functions); DuckDB has no keccak256 built in. Not implemented here."
+  },
+  "finality": {
+   "verdict": "INCONCLUSIVE",
+   "evidence": "A logs table has no notion of finality; a mirror inherits its platform's ingestion. A block cutoff is expressible as a parameter, but Dune documents no reorg or finality policy for raw tables, and a local anvil cannot test one."
+  }
+ },
+ "findings": {
+  "duplicate_edge_key": {
+   "sql": 2,
+   "reference": 2,
+   "detail": "Forgery F6 emits two OrderPlaced for one new NESP order in one transaction. Both satisfy the §7.3 rule, so both implementations output two edges with the same (chainId, nesp, orderId), which §7.1 calls the edge's identity."
+  }
+ }
+}
