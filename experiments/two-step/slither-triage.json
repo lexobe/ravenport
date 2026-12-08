@@ -1,0 +1,34 @@
+{
+  "tool": "slither 0.11.6, 102 detectors, all enabled",
+  "command": "slither . --filter-paths \"lib/|test/|script/\" --json slither.json",
+  "exit": 255,
+  "exit_meaning": "slither exits 255 when it reports any finding; the analysis itself succeeded (success: true, error: null)",
+  "scope": "src/Ravenport.sol, src/INESP.sol at the commit this file was added with (contract code of fcf3a18)",
+  "findings": [
+    {
+      "check": "assembly",
+      "impact": "Informational",
+      "confidence": "High",
+      "location": "Ravenport._getStorage() src/Ravenport.sol#247-251",
+      "verdict": "accepted",
+      "reason": "The ERC-7201 storage accessor. It only assigns the fixed root slot; test/Upgrade.t.sol checks the root value, the slot of each member and that registerOrder and bindContractor write nothing else, and script/storage-layout.sh fails CI if the layout drifts."
+    },
+    {
+      "check": "naming-convention",
+      "impact": "Informational",
+      "confidence": "High",
+      "location": "Ravenport._EIP712Name() src/Ravenport.sol#239-241",
+      "verdict": "accepted",
+      "reason": "The name is OpenZeppelin's virtual hook in EIP712Upgradeable; the override must keep it."
+    },
+    {
+      "check": "naming-convention",
+      "impact": "Informational",
+      "confidence": "High",
+      "location": "Ravenport._EIP712Version() src/Ravenport.sol#243-245",
+      "verdict": "accepted",
+      "reason": "As above. Returning \"2\" here, not the version stored by an initializer, is what makes the domain version 2 after an upgrade from main; test/Upgrade.t.sol checks eip712Domain() after the upgrade."
+    }
+  ],
+  "not_reported": "No reentrancy, unchecked-call, arbitrary-send, locked-ether, uninitialized-state, missing-zero-check, calls-loop or low/medium/high finding. Every external call Ravenport makes is a staticcall (getOrder, ownerOf, ERC-1271), which test/AgentBindingAuth.t.sol checks with a state-diff recording."
+}
