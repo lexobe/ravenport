@@ -55,7 +55,7 @@ contract PlaceOrderTest is RavenportTestBase {
         _place(clientAgent, contractorAgent, listing);
     }
 
-    // §5.4 step 1: listing kind and listing owner slot
+    // spec-contract §4 step 1: listing kind and listing owner slot
 
     function testFuzz_RevertWhen_ListingKindIsNotServiceOrDemand(uint8 kind) public {
         kind = uint8(bound(kind, 2, type(uint8).max));
@@ -165,7 +165,7 @@ contract PlaceOrderTest is RavenportTestBase {
         assertFalse(ravenport.usedNonce(address(registry), SELLER_AGENT, "seller-nonce"));
     }
 
-    // §5.4 step 2: same agent
+    // spec-contract §4 step 2: same agent
 
     function test_RevertWhen_BothSlotsHoldSameAgent() public {
         Ravenport.AgentSlot memory asClient =
@@ -182,7 +182,7 @@ contract PlaceOrderTest is RavenportTestBase {
         assertEq(_place(_slot(buyerOwnerKey, auth), _sellerSlot(order, service), service), 1);
     }
 
-    // §5.4 step 3 and §2.2: who signs
+    // spec-contract §4 step 3 and SPEC §2.2: who signs
 
     function test_RevertWhen_SignerIsNotAgentOwner() public {
         Ravenport.AgentSlot memory forged =
@@ -288,7 +288,7 @@ contract PlaceOrderTest is RavenportTestBase {
         assertTrue(ravenport.usedNonce(address(registry), 0, "n"));
     }
 
-    // §2.2: what the signature binds
+    // SPEC §2.2: what the signature binds
 
     function test_RevertWhen_AnotherCallerUsesAuth() public {
         Ravenport.AgentSlot memory slot = _sellerSlot(order, service);
@@ -382,7 +382,7 @@ contract PlaceOrderTest is RavenportTestBase {
         assertEq(created.disSec, nesp.DEFAULT_DIS_SEC());
     }
 
-    // §5.4 step 3: nonces
+    // spec-contract §4 step 3: nonces
 
     function test_PlaceOrderUsesBothNonces() public {
         assertFalse(ravenport.usedNonce(address(registry), BUYER_AGENT, "buyer-nonce"));
@@ -413,7 +413,7 @@ contract PlaceOrderTest is RavenportTestBase {
         _expectPlaceRevert(Ravenport.ErrNonceUsed.selector, clientSlot, freshSeller, service);
     }
 
-    // §5.5 revokeAuth
+    // spec-contract §5 revokeAuth
 
     function test_RevokeAuthBlocksPlaceOrder() public {
         Ravenport.AgentSlot memory slot = _sellerSlot(order, service);
@@ -460,7 +460,7 @@ contract PlaceOrderTest is RavenportTestBase {
         vm.stopPrank();
     }
 
-    // §5.4 steps 4 and 5, §5.7
+    // spec-contract §4 steps 4 and 5, spec-contract §7
 
     function test_OrderPlacedRecordsBothAgentsAndOwners() public {
         nesp.createOrderFor(makeAddr("x"), address(0), makeAddr("y"), 0, 0, 0, address(0), 0);
@@ -511,7 +511,7 @@ contract PlaceOrderTest is RavenportTestBase {
         _expectPlaceRevert(Ravenport.ErrBadAuth.selector, _noSlot(), forged, service);
     }
 
-    // §5.6 views and §2.2 digest
+    // spec-contract §6 views and SPEC §2.2 digest
 
     function test_ConstantsMatchSpec() public view {
         assertEq(ravenport.AGENT_ORDER_AUTH_TYPEHASH(), keccak256(bytes(AUTH_TYPE)));

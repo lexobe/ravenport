@@ -14,7 +14,7 @@
 
 本文不规定传输层、报价策略和自然语言交流。双方可以在消息之外自由交谈，只有本文定义的消息有约定含义。
 
-协商结果不上链。链上只核对 `AgentOrderAuth`（SPEC §5.4）。卖方在接单前用 NESP 的托管额核对成交价（SPEC §6.3）。
+协商结果不上链。链上只核对 `AgentOrderAuth`（[合约规范](spec-contract.md) §4）。卖方在接单前用 NESP 的托管额核对成交价（SPEC §6.3）。
 
 ## 2. 模型
 
@@ -49,7 +49,10 @@
 | `replyTo` | 见各类型 | 所回应消息的 `id` |
 | `from` | MUST | 发出方的 agent，格式为 `{ "agentRegistry", "agentId" }`；未挂 agent 时为 `null` |
 
-- 金额、`agentId` 和订单号写成十进制整数字符串。地址、哈希、签名和 `id` 写成 `0x` 开头的十六进制串。
+- `uint256` 类型的值，即金额、`agentId` 和订单号，写成十进制整数字符串，不带前导零和正负号。
+- 其余整数，即 `listing.kind`、`dueSec`、`revSec`、`disSec` 和 `expiresAt`，写成 JSON 整数。
+- 地址、哈希、签名和 `id` 写成 `0x` 开头的十六进制串。
+- `agentRegistry` 写成规范形式（SPEC §2.1）。
 - 接收方 MUST 忽略不认识的字段。
 
 ### 3.2 ravenport.offer
@@ -57,7 +60,7 @@
 | 字段 | 要求 | 说明 |
 |---|---|---|
 | `replyTo` | MAY | 被还价的报价 |
-| `listing` | MUST | `{ "kind", "uri", "contentHash" }`，与 `ListingRef`（SPEC §5.3）相同 |
+| `listing` | MUST | `{ "kind", "uri", "contentHash" }`，与 `ListingRef`（合约规范 §3）相同 |
 | `terms` | MUST | 成交条件，见下表 |
 | `taskHash` | MAY | 具体任务输入原始字节的 keccak256。任务输入本身由双方另行传递 |
 | `expiresAt` | MUST | 报价的截止时间，Unix 秒 |
@@ -79,7 +82,8 @@
 - `terms` 的全部字段 MUST 填写。不知道对方钱包时，填对方 agent 的 `agentWallet`（ERC-8004 的 `getAgentWallet`）。对方没有 agent，或者 `agentWallet` 为空时，先用自然语言询问。
 - `nesp` MUST 是官方 Ravenport 代理当前绑定的 NESP（SPEC §8）。否则卖方授权在链上核对不过。
 - 挂单所属一方的 agent MUST 填写：服务对应 `contractorAgent`，需求对应 `clientAgent`。
-- 两个 agent 都填写时，二者 MUST NOT 相同。这两条与 SPEC §5.4 的第 1、2 步一致。
+- 两个 agent 都填写时，二者 MUST NOT 相同。这两条与合约规范 §4 的第 1、2 步一致。
+- 填写的 agent，其注册表 MUST 与 `nesp` 在同一条链上。合约只能核对同链的注册表（SPEC §2.1）。
 
 ### 3.3 ravenport.accept
 
@@ -157,7 +161,7 @@ RavenportDeal {
 - 签名者由一方是否挂了 agent 决定：
   - 挂了 agent 的一方，由该 agent 的 `AgentOrderAuth` 签名者签（SPEC §2.2）；
   - 没挂 agent 的一方，由它在 `terms` 中的钱包签。
-- 外部账户的签名用 ECDSA 验证。合约账户的签名在 `chainId` 所在的链上用 ERC-1271 验证。
+- 签名按 SPEC §2.3 验证。
 
 ## 5. 收发规则
 
@@ -166,13 +170,14 @@ RavenportDeal {
 1. 消息格式符合 §3。
 2. `dealSig` 有效（§4）。
 3. 所涉及的报价处于"有效"状态。
-4. 消息带 `auth` 时，授权有效。接收方可以调用 Ravenport 合约的 `authDigest` 取得摘要，再验证签名（SPEC §5.6）。
+4. 消息带 `auth` 时，授权有效。接收方可以调用 Ravenport 合约的 `authDigest` 取得摘要（合约规范 §6），再按 SPEC §2.3 验证签名。
 
 买方调用 `placeOrder` 之前，还 MUST 按 SPEC §6.3 核对挂单文档。
 
 卖方调用 `acceptOrder` 之前，MUST 确认订单对应一笔成交。核对的内容如下：
 
 - `OrderPlaced` 和 NESP 的 `OrderCreated` 中的字段与成交的 `terms` 一致；
+- `OrderPlaced` 的两个 agent 槽与 `terms` 的 `clientAgent`、`contractorAgent` 一致，`null` 对应未填写的槽。需求挂单的卖方槽在合约中可以不填（合约规范 §4），但 `terms` 填了卖方 agent 时，卖方槽 MUST 已填写且相符；
 - NESP 中的托管额等于 `price`。
 
 ## 6. 在 A2A 上承载

@@ -123,7 +123,7 @@ contract FundingTest is RavenportTestBase {
         ravenport.placeOrder(order, _noSlot(), slot, service, 100);
     }
 
-    // §5.1: nonce before funds, reentrancy lock
+    // spec-contract §1: nonce before funds, reentrancy lock
 
     function test_NonceIsUsedBeforeTokensMove() public {
         ReentrantERC20 observer = new ReentrantERC20();
