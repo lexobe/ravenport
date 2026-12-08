@@ -24,3 +24,5 @@ if [ ! -x "$PY" ]; then
 fi
 rm -rf results/run
 "$PY" harness/pilot.py --out results
+"$PY" harness/ambiguities.py results
+"$PY" harness/leakcheck.py
