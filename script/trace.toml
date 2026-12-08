@@ -492,13 +492,20 @@ evidence = [
   { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "covers number formats, one missing term, wrong NESP, same agent; most §3 fields have no negative vector" },
 ]
 
+["negotiation/5/must-id"]
+evidence = [
+  { ref = "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/32", strength = "partial", gap = "one pilot seller, offers only; written before this rule, so it shows the behaviour, not a check of the rule" },
+]
+rationale = ["exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S4-replayed-offer-id"]
+suggest = "receiver vectors: a replayed offer, a tampered copy that keeps the id, and a message reusing an id the receiver itself sent are all not received"
+
 ["negotiation/5/must-dealsig"]
 evidence = [
   { ref = "exp/blind-impl:experiments/blind/vectors.json#seller-auth-presence-rules", strength = "partial", gap = "bad dealSig on accept, earlier-SPEC model" },
   { ref = "exp/blind-impl:experiments/blind/vectors.json#buyer-without-agent-signs-with-wallet", strength = "partial", gap = "bad dealSig on offer, earlier-SPEC model" },
 ]
 
-["negotiation/5/must-4511b6"]
+["negotiation/5/must-4949be"]
 evidence = [
   { ref = "exp/blind-impl:experiments/blind/vectors.json#expiry-boundary", strength = "partial", gap = "expired; earlier-SPEC model" },
   { ref = "exp/blind-impl:experiments/blind/vectors.json#supersede-same-sender-same-listing", strength = "partial", gap = "superseded; what counts as the same listing is open (SUPERSEDE-IDENTITY)" },
@@ -580,11 +587,12 @@ evidence = [
   { ref = "test/PlaceOrder.t.sol:testFuzz_AuthDigestIsTheDigestPlaceOrderVerifies", strength = "partial", gap = "authDigest equals what placeOrder verifies; says nothing about off-chain encoders" },
 ]
 
-["negotiation/8/must-ab7b45"]
+["negotiation/8/must-id"]
 evidence = [
   { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "malformed cases; earlier-SPEC model" },
   { ref = "exp/blind-impl:experiments/blind/vectors.json#seller-auth-presence-rules", strength = "partial", gap = "bad signatures; earlier-SPEC model" },
   { ref = "exp/blind-impl:experiments/blind/vectors.json#expiry-boundary", strength = "partial", gap = "expired offers; earlier-SPEC model" },
+  { ref = "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/32", strength = "partial", gap = "a replayed offer at one pilot seller; no vector replays an accept" },
 ]
 
 ["negotiation/8/must-d2b298"]
