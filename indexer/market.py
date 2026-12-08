@@ -204,6 +204,7 @@ class Market:
         self.proxies = []
         self.edges, self.bindings, self.orders = {}, {}, {}
         self.tags, self.malformed, self.listing_cases, self.lifecycle_cases = [], [], [], []
+        self.case = None
 
     # ------------------------------------------------------------------ setup
 
@@ -297,7 +298,8 @@ class Market:
 
     def expect_tag(self, lg, event, expect=None, implementation=None):
         expect = expect or {r: "accepted" for r in BOTH}
-        self.tags.append({"tx_hash": lg["transactionHash"], "log_index": str(int(lg["logIndex"], 16)), "event": event,
+        self.tags.append({"case": self.case, "tx_hash": lg["transactionHash"], "log_index": str(int(lg["logIndex"], 16)),
+                          "event": event,
                           "implementation": implementation or self.impl[lg["address"].lower()], "expect": expect})
 
     def pos(self, lg):
@@ -315,9 +317,10 @@ class Market:
 
     def register(self, tag, nesp, oid, kind, agent=None, proxy=None, expect=True):
         proxy = proxy or self.proxy
+        self.case = tag
         o = self.orders[(nesp.address, oid)]
         listing = self.listing(tag, kind)
-        o["listing"] = listing
+        o["listing"], o["tag"] = listing, tag
         slot = self.slot(agent, 0, o["client"], nesp, oid, listing, proxy)
         rc = proxy.tx(o["client"], "registerOrder", nesp.address, oid, slot, listing)
         logs = self.proxy_logs(rc, proxy.address)
@@ -335,6 +338,7 @@ class Market:
     def bind(self, nesp, oid, agent, proxy=None, expect=True):
         proxy = proxy or self.proxy
         o = self.orders[(nesp.address, oid)]
+        self.case = o["tag"]
         slot = self.slot(agent, 1, o["contractor"], nesp, oid, o["listing"], proxy)
         rc = proxy.tx(o["contractor"], "bindContractor", nesp.address, oid, slot, o["listing"])
         (lg,) = self.proxy_logs(rc, proxy.address)
@@ -416,6 +420,7 @@ class Market:
         self.accept(A, h9)
 
         # S1 a smart wallet creates and registers in one transaction; it is the client.
+        self.case = "S1-smart-wallet"
         listing = self.listing("S1-smart-wallet", 0)
         create = A.data("createOrder", ETH, self.dave, DAY, DAY, DAY, ZERO, 0, 0)
         rc = self.sw.tx(self.ms, "createAndRegister", A.address, create, self.proxy.address,
@@ -503,17 +508,19 @@ class Market:
         F = Contract(self.c, artifact("ForgingRavenport", "MarketHelpers")["abi"], self.proxy.address)
         # A second official proxy, behind the malicious implementation from its deployment.
         P = Contract(self.c, F.abi, self.new_proxy(self.ms, self.implF, B, self.tl.address, official=True).address)
+        self.proxy2 = P.address
 
-        # Edge rule.
+        self.case = "registration without a NESP order"
         r, ab = self.forge(F, [reg(999), bound(999, A1, 0, alice)])
         self.expect(r, "OrderRegistered", "rejected:no_order_created")
         self.expect(ab, "AgentBound", "rejected:no_edge")
 
+        self.case = "registration whose client differs from OrderCreated"
         oid = self.fresh()
         (r,) = self.forge(F, [reg(oid, client=carol)])
         self.expect(r, "OrderRegistered", "rejected:client_mismatch")
 
-        # A binding after Accepted.
+        self.case = "contractor binding after Accepted"
         oid = self.fresh()
         r, ab = self.forge(F, [reg(oid), bound(oid, A1, 0, alice)])
         self.expect(r, "OrderRegistered", ok)
@@ -522,7 +529,7 @@ class Market:
         (ab,) = self.forge(F, [bound(oid, B1, 1, bob)])
         self.expect(ab, "AgentBound", "rejected:after_accepted")
 
-        # Wrong wallets.
+        self.case = "bindings with the wrong wallet"
         oid = self.fresh()
         r, ab = self.forge(F, [reg(oid), bound(oid, A1, 0, carol)])
         self.expect(r, "OrderRegistered", ok)
@@ -530,7 +537,7 @@ class Market:
         (ab,) = self.forge(F, [bound(oid, B1, 1, dave)])
         self.expect(ab, "AgentBound", "rejected:wallet_mismatch")
 
-        # Role 0 outside the registration transaction, and bindings before the registration.
+        self.case = "bindings before the registration; role 0 in another transaction"
         oid = self.fresh()
         (ab1,) = self.forge(F, [bound(oid, B1, 1, bob)])
         ab0, r = self.forge(F, [bound(oid, A1, 0, alice), reg(oid)])
@@ -540,7 +547,7 @@ class Market:
         self.expect(r, "OrderRegistered", ok)
         self.expect(ab0b, "AgentBound", "rejected:not_in_registration_tx")
 
-        # An unknown listing kind, a role that is neither 0 nor 1, a zero identityRegistry, another official proxy.
+        self.case = "listing kind 7; role 2; zero identityRegistry; binding from the other official proxy"
         oid = self.fresh()
         r, ab = self.forge(F, [reg(oid, kind=7), bound(oid, A1, 0, alice)])
         self.expect(r, "OrderRegistered", ok)
@@ -554,7 +561,7 @@ class Market:
         self.listing_cases.append({"case": "unknown-kind", "nesp": b, "order_id": str(oid),
                                    "expect": {"keep_first": [], "reject_all": []}})
 
-        # Duplicates (SPEC §10 item 15): two qualifying registrations, each with its client binding.
+        self.case = "duplicate registrations, each with a client binding (SPEC §10 item 15)"
         oid = self.fresh()
         r1, ab1 = self.forge(F, [reg(oid, kind=1, uri=b"https://forged.example/first"), bound(oid, A0, 0, alice)])
         r2, ab2 = self.forge(F, [reg(oid, kind=1, uri=b"https://forged.example/second"), bound(oid, X1, 0, alice)])
@@ -567,7 +574,7 @@ class Market:
                             "0x" + b"https://forged.example/first".hex(), "0x" + h.hex()]],
             "reject_all": []}})
 
-        # Two qualifying contractor bindings for one order.
+        self.case = "duplicate contractor bindings (SPEC §10 item 15)"
         oid = self.fresh()
         (r,) = self.forge(F, [reg(oid, uri=b"https://forged.example/two-sellers")])
         (ab1,) = self.forge(F, [bound(oid, B1, 1, bob)])
@@ -582,27 +589,28 @@ class Market:
 
         # A forged duplicate of an honest edge, from the same proxy and from the second official proxy.
         for proxy, key in ((F, "b1"), (P, "b2")):
+            self.case = f"forged duplicate of honest edge {key} from {'the same' if proxy is F else 'the other official'} proxy"
             hk = self.honest_keys[key]
             (r,) = self.forge(proxy, [reg(hk, client=self.orders[(b, hk)]["client"])])
             self.expect(r, "OrderRegistered", "rejected:duplicate")
             self.retag_honest(b, hk, "rejected:duplicate", "rejected:no_edge")
 
-        # A registration that precedes the NESP order; the honest registration after recovery duplicates it.
+        self.case = "registration before NESP's OrderCreated"
         pre = max(oid for (n, oid) in self.orders if n == b) + 1
         (r,) = self.forge(F, [reg(pre, uri=b"https://forged.example/early")])
         self.expect(r, "OrderRegistered", ok, "rejected:duplicate")
         assert self.fresh(contractor=dave) == pre
 
-        # A registration after Accepted.
+        self.case = "registration after Accepted"
         oid = self.fresh()
         self.accept(B, oid)
         r, ab = self.forge(F, [reg(oid), bound(oid, A1, 0, alice)])
         self.expect(r, "OrderRegistered", ok)
         self.expect(ab, "AgentBound", "rejected:after_accepted")
 
-        # A contract that is not NESP, named as `nesp`, emits the NESP events itself.
+        self.case = "a contract that is not NESP named as nesp, emitting NESP's events"
         E = self.c.deploy(self.ms, artifact("LogEmitter", "MarketHelpers"))
-        e = E.address
+        e = self.fake_nesp = E.address
 
         def created(oid, client, contractor):
             return ([tb(T_CREATED), word(oid), word(client), word(contractor)],
@@ -623,12 +631,12 @@ class Market:
                                    deposited(1, alice, 5, 10, ZERO)])
         self.lifecycle_cases.append({"case": "fake-nesp", "nesp": e, "order_id": "1",
                                      "events": ["OrderCreated", "Accepted", "EscrowDeposited"]})
-        # An OrderCreated with a dirty uint48 word does not exist, so the registration naming it has no order.
+        self.case = "fake NESP: OrderCreated with a dirty uint48 word"
         bad = created(2, alice, bob)
         E.tx(self.rogue, "forge", [(bad[0], bad[1][:32 + 25] + b"\x01" + bad[1][32 + 26:])])
         (r,) = self.forge(F, [reg(2, nesp=e)])
         self.expect(r, "OrderRegistered", "rejected:no_order_created")
-        # Two OrderCreated for one orderId: the one with the registration's client decides the contractor.
+        self.case = "fake NESP: two OrderCreated for one orderId"
         E.tx(self.rogue, "forge", [created(3, carol, bob), created(3, alice, dave)])
         (r,) = self.forge(F, [reg(3, nesp=e, uri=b"https://forged.example/second-created")])
         (ab,) = self.forge(F, [bound(3, B1, 1, dave, nesp=e)])
@@ -642,14 +650,14 @@ class Market:
         self.dirty_abi(F, reg, bound)
         self.decoding_edges(F, reg, bound)
 
-        # A forged Upgraded: the implementation tag names V2 while the malicious implementation is in force.
+        self.case = "forged Upgraded naming V2 while the malicious implementation runs"
         oid = self.fresh()
         self.forge(F, [([tb(T_UPGRADED), word(self.implV2)], b"")])
         r, ab = self.forge(F, [reg(oid), bound(oid, A1, 0, alice)])
         self.expect(r, "OrderRegistered", ok, implementation=self.implV2)
         self.expect(ab, "AgentBound", ok, implementation=self.implV2)
 
-        # Recovery: back to V2. The honest registration of `pre` duplicates the forged one.
+        self.case = "honest registration after recovery, duplicating the earlier forged one"
         self.upgrade(self.implV2)
         listing = self.listing("R1-after-forged-early", 0)
         self.orders[(b, pre)]["listing"] = listing
@@ -677,25 +685,30 @@ class Market:
         """Values where SQL and eth_abi could part ways: a uint256 above 2^128, empty and unaligned strings,
         a uint8 at its maximum, and Upgraded logs that do not decode."""
         a1, ok = self.agents["A1"], "accepted"
+        self.case = "orderId 2^256-1 without a NESP order"
         (r,) = self.forge(F, [reg(2**256 - 1)])
         self.expect(r, "OrderRegistered", "rejected:no_order_created")
+        self.case = "empty listingUri"
         oid = self.fresh()
         r, ab = self.forge(F, [reg(oid, uri=b""), bound(oid, a1, 0, self.alice)])
         self.expect(r, "OrderRegistered", ok)
         self.expect(ab, "AgentBound", ok)
+        self.case = "string offset 97, not a multiple of 32"
         oid = self.fresh()
         t, d = reg(oid)
         (r,) = self.forge(F, [(t, d[:32] + word(97) + d[64:96] + b"\0" + d[96:])])
         self.expect(r, "OrderRegistered", ok)
+        self.case = "listing kind 255; role 255"
         oid = self.fresh()
         r, ab = self.forge(F, [reg(oid, kind=255), bound(oid, a1, 0, self.alice)])
         self.expect(r, "OrderRegistered", ok)
         self.expect(ab, "AgentBound", ok)
         (ab,) = self.forge(F, [bound(oid, self.agents["B1"], 255, self.bob)])
         self.expect(ab, "AgentBound", "rejected:bad_role")
+        self.case = "Upgraded with a dirty topic, Upgraded with an extra topic; the tag stays"
         for topics in ([tb(T_UPGRADED), b"\x01" + word(self.implV2)[1:]], [tb(T_UPGRADED), word(self.implV2), word(0)]):
             (lg,) = self.forge(F, [(topics, b"")])
-            self.malformed.append({"tx_hash": lg["transactionHash"], "log_index": str(int(lg["logIndex"], 16)),
+            self.malformed.append({"case": self.case, "tx_hash": lg["transactionHash"], "log_index": str(int(lg["logIndex"], 16)),
                                    "event": "Upgraded"})
         oid = self.fresh()
         (r,) = self.forge(F, [reg(oid)])
@@ -703,50 +716,52 @@ class Market:
 
     def dirty_abi(self, F, reg, bound):
         """SPEC §7.4 strict decoding: each malformed log sits beside a real NESP order, so only decoding decides."""
-        a1 = self.agents["A1"]
 
         def patch(data, offset, value):
             return data[:offset] + value + data[offset + len(value):]
 
-        def malformed_registration(mutate_topics=None, mutate_data=None):
-            oid = self.fresh()
-            t, d = reg(oid)
-            t = mutate_topics(t) if mutate_topics else t
-            d = mutate_data(d) if mutate_data else d
-            (lg,) = self.forge(F, [(t, d)])
-            self.malformed.append({"tx_hash": lg["transactionHash"], "log_index": str(int(lg["logIndex"], 16)),
-                                   "event": "OrderRegistered"})
+        def malformed(event, topics, data):
+            (lg,) = self.forge(F, [(topics, data)])
+            self.malformed.append({"case": self.case, "tx_hash": lg["transactionHash"],
+                                   "log_index": str(int(lg["logIndex"], 16)), "event": event})
 
-        # data: kind (word 0), string offset (word 1), hash (word 2), length (word 3), bytes (word 4)
-        malformed_registration(mutate_topics=lambda t: [t[0], t[1], t[2], b"\x01" + t[3][1:]])
-        malformed_registration(mutate_data=lambda d: patch(d, 30, b"\x01"))
-        malformed_registration(mutate_data=lambda d: d[:-1] + b"\x01")
-        malformed_registration(mutate_data=lambda d: patch(d, 32, word(64)))
-        malformed_registration(mutate_data=lambda d: patch(d, 96, word(1000)))
-        malformed_registration(mutate_data=lambda d: d[:-1])
+        # OrderRegistered data: kind (word 0), string offset (word 1), hash (word 2), length (word 3), bytes.
+        registrations = {
+            "dirty ABI: client topic with a high bit set": lambda t, d: ([*t[:3], b"\x01" + t[3][1:]], d),
+            "dirty ABI: listingKind word holding 256": lambda t, d: (t, patch(d, 30, b"\x01")),
+            "dirty ABI: nonzero string padding": lambda t, d: (t, d[:-1] + b"\x01"),
+            "dirty ABI: string offset into the head": lambda t, d: (t, patch(d, 32, word(64))),
+            "dirty ABI: string length past the data": lambda t, d: (t, patch(d, 96, word(1000))),
+            "dirty ABI: string padding cut short": lambda t, d: (t, d[:-1]),
+        }
+        for label, mutate in registrations.items():
+            self.case = label
+            malformed("OrderRegistered", *mutate(*reg(self.fresh())))
 
-        # Valid but not canonical: the string's offset skips a word, and junk trails the encoding.
-        oid = self.fresh()
-        t, d = reg(oid)
-        gap = patch(d, 32, word(128))[:96] + b"\0" * 32 + d[96:]
-        (lg,) = self.forge(F, [(t, gap)])
+        self.case = "valid, not canonical: string offset skips a word"
+        t, d = reg(self.fresh())
+        (lg,) = self.forge(F, [(t, patch(d, 32, word(128))[:96] + b"\0" * 32 + d[96:])])
         self.expect(lg, "OrderRegistered", "accepted")
-        oid = self.fresh()
-        t, d = reg(oid)
+        self.case = "valid, not canonical: junk after the encoding"
+        t, d = reg(self.fresh())
         (lg,) = self.forge(F, [(t, d + b"\xff" * 7)])
         self.expect(lg, "OrderRegistered", "accepted")
 
         # AgentBound data: nesp (word 0), role (word 1), agentOwner (word 2), wallet (word 3).
+        self.case = "dirty ABI: AgentBound beside a valid registration"
         oid = self.fresh()
         (lg,) = self.forge(F, [reg(oid)])
         self.expect(lg, "OrderRegistered", "accepted")
-        t, d = bound(oid, a1, 1, self.bob)
-        variants = [([t[0], t[1], b"\x01" + t[2][1:], t[3]], d), (t, patch(d, 32, b"\x01")), (t, patch(d, 96, b"\x01")),
-                    (t, d[:96])]
-        for vt, vd in variants:
-            (lg,) = self.forge(F, [(vt, vd)])
-            self.malformed.append({"tx_hash": lg["transactionHash"], "log_index": str(int(lg["logIndex"], 16)),
-                                   "event": "AgentBound"})
+        t, d = bound(oid, self.agents["A1"], 1, self.bob)
+        bindings = {
+            "dirty ABI: identityRegistry topic with a high bit set": ([*t[:2], b"\x01" + t[2][1:], t[3]], d),
+            "dirty ABI: role word with a high bit set": (t, patch(d, 32, b"\x01")),
+            "dirty ABI: wallet word with a high bit set": (t, patch(d, 96, b"\x01")),
+            "dirty ABI: data one word short": (t, d[:96]),
+        }
+        for label, (vt, vd) in bindings.items():
+            self.case = label
+            malformed("AgentBound", vt, vd)
 
     # ------------------------------------------------------------------ ground truth
 
@@ -754,10 +769,17 @@ class Market:
         tags = [{**t, "tx_hash": t["tx_hash"].lower()} for t in self.tags]
         malformed = [{**m, "tx_hash": m["tx_hash"].lower()} for m in self.malformed]
         out = {"tags": tags, "malformed": malformed, "listing_cases": self.listing_cases,
-               "lifecycle_cases": self.lifecycle_cases}
+               "lifecycle_cases": self.lifecycle_cases, "labels": self.labels()}
         if dataset == "honest":
             out["tables"] = self.honest_tables()
         return out
+
+    def labels(self):
+        named = {n: getattr(self, n) for n in ("ms", "alice", "bob", "carol", "dave", "erin", "oA", "oB", "oC", "rogue",
+                                               "implV1", "implV2", "implF", "proxy2", "fake_nesp") if hasattr(self, n)}
+        named.update({n: getattr(self, n).address for n in ("nespA", "nespB", "proxy", "rogue_proxy", "W", "sw")})
+        named.update({f"eip155:{self.chain_id}:{c.address}": n for n, c in (("R1", self.R1), ("R2", self.R2))})
+        return {(k if k.startswith("eip155") else v): (v if k.startswith("eip155") else k) for k, v in named.items()}
 
     def honest_tables(self):
         edges = list(self.edges.values())
