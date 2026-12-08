@@ -415,9 +415,9 @@ suggest = "revokeAuth by a non-owner, and by the previous owner after a transfer
 status = "offchain-unchecked"
 suggest = "two-party run: two open deals with identical terms and different taskHash, one order without a notice; the seller neither binds nor accepts until notified"
 
-["negotiation/5/must-not-replyto-terms"]
+["negotiation/5/must-not-replyto-dealsig"]
 status = "offchain-unchecked"
-suggest = "two-party run (S16): an accept naming an offer the receiver never sent gets no decline from either party"
+suggest = "two-party run (S16): an accept naming an offer the receiver never sent, a garbage copy of a real accept sent first, and a valid accept re-sent under a new id after the deal: no decline for the first two, the real accept concludes, and the re-sent one is answered as the same deal"
 
 ["negotiation/3.2/must-duesec-revsec-dissec"]
 status = "offchain-unchecked"
@@ -586,14 +586,6 @@ status = "offchain-unchecked"
 status = "offchain-unchecked"
 note = "The decline arrives asynchronously, so a buyer that accepted a bid in a response can place an order before it arrives; the seller then refuses the order and the buyer cancels it."
 suggest = "two-party run of a demand bid whose accept reaches the bidder after expiresAt"
-
-["negotiation/5/must-id-replyto"]
-status = "offchain-unchecked"
-suggest = "receiver vector: the same accept sent twice, once after a deal and once after a decline, gets the same answer both times"
-
-["negotiation/5/must-not-id"]
-status = "offchain-unchecked"
-suggest = "receiver vector: an accept whose id equals an offer the receiver holds gets no decline, and that offer stays acceptable"
 
 ["negotiation/5/must-828d1a"]
 evidence = [
