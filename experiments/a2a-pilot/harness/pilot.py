@@ -416,7 +416,7 @@ def listing_ref(r: Run, name: str) -> dict | None:
 
 
 def s02_service_erc20_no_agent(r: Run) -> None:
-    r.begin("S02 service in ERC-20, buyer without agent: svc-erc20 (0 windows) makes no deal, svc-erc20-timed settles")
+    r.begin("S02 service in ERC-20, buyer without agent: svc-erc20 (0 windows) makes no deal, svc-erc20-timed is accepted")
     res = r.buyer.ctl("offer", agent=r.seller_ref, listingUri=r.uri("svc-erc20"), price=str(ERC20_PRICE),
                       expiresIn=600, withAgent=False)
     r.check("no deal on svc-erc20 from the buyer's side (negotiation §3.2: windows MUST be > 0)",
