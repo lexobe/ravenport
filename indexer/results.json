@@ -1513,7 +1513,7 @@
  },
  "leakcheck": {
   "exit_code": 0,
-  "output": "leakcheck: 13 files, 98 non-public tokens, 0 hits"
+  "output": "leakcheck: 14 files, 98 non-public tokens, 0 hits"
  },
  "all_checks_pass": true
 }
