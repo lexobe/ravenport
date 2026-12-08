@@ -1,0 +1,5 @@
+pycryptodome==3.24.1
+eth-keys==0.8.0
+pytest==9.2.0
+eth-account==0.14.0
+eth-abi==6.0.0
