@@ -132,10 +132,16 @@ AgentOrderAuth {
   - `contentHash`：文档原始字节的 keccak256（§4.1）；
   - `signer`、`signature`：owner 为该条目签署的 `RavenportListing`（见下）。
 - 原有的 A2A、MCP 等端点条目照常保留在 `services` 中，并用作协商通道（§6.1）。
-- ERC-8004 定义的结构中没有 `demands` 字段，也没有条目里的 `contentHash`、`signer`、`signature`，通用 8004 工具会忽略它们。8004 合约只保存注册文件的 URI，不读取也不校验文件内容，这些扩展不影响注册。ERC-8004 仍是草案，Ravenport 按 `type` 为 `…#registration-v1` 的结构解析注册文件，该类型变化时再跟进。
+- ERC-8004 定义的结构中没有 `demands` 字段，也没有条目里的 `contentHash`、`signer`、`signature`。8004 合约只保存注册文件的 URI，不读取也不校验文件内容，这些扩展不影响注册。ERC-8004 仍是草案，Ravenport 按 `type` 为 `…#registration-v1` 的结构解析注册文件，该类型变化时再跟进。
+- 现有的 8004 工具对这些扩展的处理不同：
+  - 只读的工具多半忽略它们；
+  - 改写注册文件的工具会丢掉它们。例如 agent0-sdk 1.7.1 丢掉顶层 `demands` 和条目中的 `contentHash`、`signer`、`signature`，agent0 子图保存的规范化副本也不含这三个条目字段；
+  - agent0-py 遇到它不认识的条目名，会拒绝整个文件，`Ravenport` 和 ERC-8004 示例中的 `web` 都在此列。
+- 条目签名被丢掉时，该挂单变为未上架，不会被伪造。上架核对 MUST 读取原始注册文件，不能用索引服务的规范化副本。
 - 上架判定：服务或需求按上述方式出现在发布者的 8004 注册文件中，且条目签名有效，即为上架。文档 MUST 反向指向该 agent（§4.1）。
 - 8004 中只放挂单条目（文档指针、哈希与签名），不放能力证明。挂单文档是自我描述，登记本身不能当作已交付或可交付的证据；能力是否成立，由 NESP 的履约与结算记录兜底（§7）。
 - agentURI SHOULD 使用 `https://`。这样增删需求时只需改文件，不用发链上交易；若用 `ipfs://` 或 `data:`，每次变更都要调用 `setAgentURI`。
+- 读取 `ipfs://` 内容的一方 SHOULD NOT 只依赖一个 IPFS 网关。公共网关可能拒绝自动化客户端，例如 ipfs.io 对它们返回 403。
 
 条目签名（EIP-712）：
 
@@ -173,11 +179,14 @@ RavenportListing {
     { "name": "Ravenport", "endpoint": "https://…/demand-42.json", "version": "1",
       "contentHash": "0x…", "signer": "0xO…", "signature": "0x…" }
   ],
+  "active": true,
   "registrations": [
     { "agentId": 22, "agentRegistry": "eip155:8453:0x742…" }
   ]
 }
 ```
+
+- 示例写了 ERC-8004 示例中也有的 `"active": true`。agent0-sdk 和 agent0-py 都把缺少 `active` 的文件当作 `false`。
 
 ## 4. 市场对象
 
