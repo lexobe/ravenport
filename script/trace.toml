@@ -176,8 +176,9 @@ status = "offchain-unchecked"
 rationale = [
   "exp/composed-invariants:experiments/composed-invariants/results.json#F1",
   "exp/composed-invariants:test/invariant/ComposedProbes.t.sol#test_P6Liveness_OverflowingDisputeWindowLocksEscrow",
+  "exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S1-clock",
 ]
-suggest = "seller-client check plus vectors at now + sum = 2^48-1 and 2^48; or a placeOrder cap (SPEC §10 item 11)"
+suggest = "seller-client check plus vectors at latest block timestamp + sum = 2^48-1 and 2^48; or a placeOrder cap (SPEC §10 item 11)"
 
 ["spec/6.3/may-agent"]
 status = "offchain-unchecked"
