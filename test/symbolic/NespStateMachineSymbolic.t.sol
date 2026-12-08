@@ -12,8 +12,9 @@ import { MockERC20 } from "../mocks/MockERC20.sol";
 /// under test, so this loses no case. Token arguments are ETH or one deployed ERC-20, so no call goes to a symbolic
 /// address. Together the checks give the induction behind P1:
 ///   - every order starts Initialized (check_createdOrderStartsInitialized);
-///   - from Initialized the only way out other than Cancelled is acceptOrder by the order's contractor;
-///   - Cancelled is terminal.
+///   - from Initialized the only way out other than Cancelled is acceptOrder by the order's contractor
+///     (check_initializedExit_*);
+///   - Cancelled is terminal (check_cancelledTerminal_*).
 /// So any order in Executing, Reviewing, Disputing, Settled or Forfeited had acceptOrder called by its contractor.
 /// Run with `halmos --match-contract NespStateMachineSymbolic`. Needs .nesp/.
 contract NespStateMachineSymbolicTest is Test {
@@ -67,7 +68,46 @@ contract NespStateMachineSymbolicTest is Test {
         assert(o.client != address(0) && o.contractor != address(0) && o.client != o.contractor);
     }
 
-    function check_initializedLeavesOnlyByContractorAccept(SymOrder memory order, SymCall memory c) public {
+    // Each property is split by entry-point group (create 0-3, lifecycle 4-12, windows 13-14, admin and withdraw
+    // 15-23) so that each part finishes, or times out, on its own.
+
+    function check_initializedExit_create(SymOrder memory order, SymCall memory c) public {
+        _initializedLeavesOnlyByContractorAccept(order, c, 0, 4);
+    }
+
+    function check_initializedExit_lifecycle(SymOrder memory order, SymCall memory c) public {
+        _initializedLeavesOnlyByContractorAccept(order, c, 4, 13);
+    }
+
+    function check_initializedExit_windows(SymOrder memory order, SymCall memory c) public {
+        _initializedLeavesOnlyByContractorAccept(order, c, 13, 15);
+    }
+
+    function check_initializedExit_admin(SymOrder memory order, SymCall memory c) public {
+        _initializedLeavesOnlyByContractorAccept(order, c, 15, FN_COUNT);
+    }
+
+    function check_cancelledTerminal_create(SymOrder memory order, bool byClient, SymCall memory c) public {
+        _cancelledIsTerminal(order, byClient, c, 0, 4);
+    }
+
+    function check_cancelledTerminal_lifecycle(SymOrder memory order, bool byClient, SymCall memory c) public {
+        _cancelledIsTerminal(order, byClient, c, 4, 13);
+    }
+
+    function check_cancelledTerminal_windows(SymOrder memory order, bool byClient, SymCall memory c) public {
+        _cancelledIsTerminal(order, byClient, c, 13, 15);
+    }
+
+    function check_cancelledTerminal_admin(SymOrder memory order, bool byClient, SymCall memory c) public {
+        _cancelledIsTerminal(order, byClient, c, 15, FN_COUNT);
+    }
+
+    /// From Initialized, a call leaves the order Initialized or Cancelled, unless it is acceptOrder by the contractor.
+    function _initializedLeavesOnlyByContractorAccept(SymOrder memory order, SymCall memory c, uint256 lo, uint256 hi)
+        internal
+    {
+        vm.assume(c.fn >= lo && c.fn < hi);
         uint256 id = _createOrder(order);
         bool ok = _symbolicCall(c, id);
 
@@ -77,7 +117,11 @@ contract NespStateMachineSymbolicTest is Test {
         if (contractorAccepted) assert(o.state == NespState.EXECUTING);
     }
 
-    function check_cancelledIsTerminal(SymOrder memory order, bool byClient, SymCall memory c) public {
+    /// A Cancelled order stays Cancelled with no escrow, whatever call follows.
+    function _cancelledIsTerminal(SymOrder memory order, bool byClient, SymCall memory c, uint256 lo, uint256 hi)
+        internal
+    {
+        vm.assume(c.fn >= lo && c.fn < hi);
         uint256 id = _createOrder(order);
         vm.prank(byClient ? CLIENT : CONTRACTOR);
         core.cancelOrder(id);

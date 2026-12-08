@@ -26,6 +26,11 @@ REPRO_PROBE = "forge test --match-path test/invariant/ComposedProbes.t.sol --mat
 REPRO_FORK = "BASE_RPC_URL=<base mainnet rpc> forge test --match-path test/invariant/ComposedRegistryFork.t.sol"
 REPRO_HALMOS = "FOUNDRY_DYNAMIC_TEST_LINKING=false halmos --match-contract {c} --match-test '^{t}\\('"
 
+# NESP's accept gate, one Halmos check per entry-point group (create, lifecycle, windows, admin and withdraw).
+NESP_HALMOS = ["halmos:NespStateMachineSymbolicTest.check_createdOrderStartsInitialized"] + [
+    "halmos:NespStateMachineSymbolicTest.check_%s_%s" % (p, g)
+    for p in ("initializedExit", "cancelledTerminal") for g in ("create", "lifecycle", "windows", "admin")]
+
 CLAIMS = [
     {
         "id": "P1",
@@ -40,10 +45,7 @@ CLAIMS = [
             "order.contractor is the wallet the agent owner named in the signed auth; acceptance is by that wallet",
         ],
         "evidence": [INV + "invariant_P1_AntiSmear", PROBE + "test_P1_UnacceptedOrderCanOnlyBeCancelledWithFullRefund",
-                     PROBE + "test_P1_FakeRegistryBindsItselfNotTheRealAgent",
-                     "halmos:NespStateMachineSymbolicTest.check_createdOrderStartsInitialized",
-                     "halmos:NespStateMachineSymbolicTest.check_initializedLeavesOnlyByContractorAccept",
-                     "halmos:NespStateMachineSymbolicTest.check_cancelledIsTerminal",
+                     PROBE + "test_P1_FakeRegistryBindsItselfNotTheRealAgent"] + NESP_HALMOS + [
                      "halmos:RavenportSymbolicTest.check_placeOrderNeedsOwnerSignatureOverCallParams",
                      "halmos:RavenportSymbolicTest.check_digestBindsEveryField",
                      "mutant:sig-ignored", "mutant:client-not-bound", "mutant:hash-unsigned"],
@@ -230,7 +232,8 @@ METHOD = {
                   "(specs/spec-negotiation.md), which is outside this workstream.",
     },
     "halmos_scope": "Halmos assumes keccak256 is collision-free. NESP checks make one symbolic call (any of 24 entry "
-                    "points, any sender, value and later time) from a fresh order with symbolic windows and escrow; an "
+                    "points, split into four groups that each run as their own check; any sender, value and later "
+                    "time) from a fresh order with symbolic windows and escrow; an "
                     "order argument is the order under test or a second real order, and token arguments are ETH or one "
                     "deployed ERC-20. Global NESP state other than these orders is concrete: unpaused, no fee validator.",
     "local_vs_ci": "CI has no .nesp/ artifact and no BASE_RPC_URL, so it skips every suite in this workstream "
