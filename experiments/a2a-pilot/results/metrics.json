@@ -1,0 +1,320 @@
+{
+ "perScenario": [
+  {
+   "scenario": "S1 service order, both agents, settled",
+   "a2aRoundTrips": 2,
+   "documentFetches": 4,
+   "messages": [
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "bytes": 1040,
+     "envelopeBytes": 1505
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "seller",
+     "bytes": 655,
+     "envelopeBytes": 1184
+    },
+    {
+     "type": "ravenport.placed",
+     "from": "buyer",
+     "bytes": 369,
+     "envelopeBytes": 802
+    }
+   ],
+   "chainTxs": 5,
+   "gasUsed": 470885
+  },
+  {
+   "scenario": "S2 demand order, seller without agent",
+   "a2aRoundTrips": 1,
+   "documentFetches": 5,
+   "messages": [
+    {
+     "type": "ravenport.offer",
+     "from": "bidder",
+     "bytes": 861,
+     "envelopeBytes": 1320
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "buyer",
+     "bytes": 422,
+     "envelopeBytes": 815
+    }
+   ],
+   "chainTxs": 3,
+   "gasUsed": 542723
+  },
+  {
+   "scenario": "S4 expired offer",
+   "a2aRoundTrips": 3,
+   "documentFetches": 6,
+   "messages": [
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "bytes": 1040,
+     "envelopeBytes": 1505
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "bytes": 1039,
+     "envelopeBytes": 1504
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "seller",
+     "bytes": 1352,
+     "envelopeBytes": 1952
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "buyer",
+     "bytes": 422,
+     "envelopeBytes": 853
+    }
+   ],
+   "chainTxs": 0,
+   "gasUsed": 0
+  },
+  {
+   "scenario": "S5 tampered offer",
+   "a2aRoundTrips": 0,
+   "documentFetches": 9,
+   "messages": [],
+   "chainTxs": 0,
+   "gasUsed": 0
+  },
+  {
+   "scenario": "S6 orders that do not match the deal",
+   "a2aRoundTrips": 6,
+   "documentFetches": 12,
+   "messages": [
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "bytes": 1040,
+     "envelopeBytes": 1505
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "seller",
+     "bytes": 655,
+     "envelopeBytes": 1184
+    },
+    {
+     "type": "ravenport.placed",
+     "from": "buyer",
+     "bytes": 369,
+     "envelopeBytes": 802
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "bytes": 1040,
+     "envelopeBytes": 1505
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "seller",
+     "bytes": 655,
+     "envelopeBytes": 1184
+    },
+    {
+     "type": "ravenport.placed",
+     "from": "buyer",
+     "bytes": 369,
+     "envelopeBytes": 802
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "bytes": 1039,
+     "envelopeBytes": 1504
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "seller",
+     "bytes": 1352,
+     "envelopeBytes": 1952
+    },
+    {
+     "type": "ravenport.placed",
+     "from": "buyer",
+     "bytes": 369,
+     "envelopeBytes": 802
+    }
+   ],
+   "chainTxs": 3,
+   "gasUsed": 834081
+  },
+  {
+   "scenario": "S7 escrow timing: funded later, and a stranger's 1-wei deposit",
+   "a2aRoundTrips": 3,
+   "documentFetches": 8,
+   "messages": [
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "bytes": 1040,
+     "envelopeBytes": 1505
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "seller",
+     "bytes": 655,
+     "envelopeBytes": 1184
+    },
+    {
+     "type": "ravenport.placed",
+     "from": "buyer",
+     "bytes": 369,
+     "envelopeBytes": 802
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "bidder",
+     "bytes": 861,
+     "envelopeBytes": 1320
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "buyer",
+     "bytes": 422,
+     "envelopeBytes": 815
+    }
+   ],
+   "chainTxs": 5,
+   "gasUsed": 644208
+  },
+  {
+   "scenario": "S8 forged decline of a live counter-offer",
+   "a2aRoundTrips": 3,
+   "documentFetches": 7,
+   "messages": [
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "bytes": 1039,
+     "envelopeBytes": 1504
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "seller",
+     "bytes": 1352,
+     "envelopeBytes": 1952
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "buyer",
+     "bytes": 422,
+     "envelopeBytes": 853
+    },
+    {
+     "type": "ravenport.placed",
+     "from": "buyer",
+     "bytes": 369,
+     "envelopeBytes": 802
+    }
+   ],
+   "chainTxs": 1,
+   "gasUsed": 291269
+  },
+  {
+   "scenario": "S9 superseded counter-offer",
+   "a2aRoundTrips": 3,
+   "documentFetches": 6,
+   "messages": [
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "bytes": 1039,
+     "envelopeBytes": 1504
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "seller",
+     "bytes": 1352,
+     "envelopeBytes": 1952
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "bytes": 1039,
+     "envelopeBytes": 1504
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "seller",
+     "bytes": 1352,
+     "envelopeBytes": 1952
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "buyer",
+     "bytes": 422,
+     "envelopeBytes": 853
+    }
+   ],
+   "chainTxs": 0,
+   "gasUsed": 0
+  },
+  {
+   "scenario": "S3 counter-offer, then dispute and forfeit",
+   "a2aRoundTrips": 3,
+   "documentFetches": 4,
+   "messages": [
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "bytes": 1039,
+     "envelopeBytes": 1504
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "seller",
+     "bytes": 1352,
+     "envelopeBytes": 1952
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "buyer",
+     "bytes": 422,
+     "envelopeBytes": 853
+    },
+    {
+     "type": "ravenport.placed",
+     "from": "buyer",
+     "bytes": 370,
+     "envelopeBytes": 803
+    }
+   ],
+   "chainTxs": 4,
+   "gasUsed": 425717
+  }
+ ],
+ "messageBytes": {
+  "ravenport.offer": {
+   "n": 19,
+   "min": 861,
+   "median": 1040,
+   "max": 1352
+  },
+  "ravenport.accept": {
+   "n": 10,
+   "min": 422,
+   "median": 422.0,
+   "max": 655
+  },
+  "ravenport.placed": {
+   "n": 7,
+   "min": 369,
+   "median": 369,
+   "max": 370
+  }
+ }
+}

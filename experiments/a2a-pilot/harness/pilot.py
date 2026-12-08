@@ -17,6 +17,7 @@ import time
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import transport  # noqa: E402
 from chain import Chain, topic  # noqa: E402
+from eth_account import Account  # noqa: E402
 from crosscheck import crosscheck  # noqa: E402
 from metrics import find_ravenport, summarize  # noqa: E402
 
@@ -125,6 +126,12 @@ class Run:
             time.sleep(0.25)
         return self.order(order_id)["state"]
 
+    def deposit(self, order_id, amount: int) -> None:
+        """depositEscrow from the runner's own account: anyone may top up an order (SPEC §7.2)."""
+        me = Account.from_key(self.env["runner"]["key"]).address
+        self.chain.transact(me, self.env["contracts"]["nesp"], "depositEscrow(uint256,uint256)", ["uint256", "uint256"],
+                            [int(order_id), amount], value=amount)
+
     def order_placed(self, order_id) -> dict | None:
         logs = self.chain.rpc("eth_getLogs", {"fromBlock": "0x0", "toBlock": "latest",
                                               "address": self.env["contracts"]["ravenport"],
@@ -175,7 +182,9 @@ def s1_service_both_agents(r: Run) -> None:
     r.check("buyer filled its own agent in terms.clientAgent", terms.get("clientAgent") is not None, terms.get("clientAgent"))
     placed = r.buyer.ctl("place", offerId=offer.get("id"))
     oid = placed.get("orderId")
-    r.check("buyer placed the order and sent ravenport.placed", bool(oid) and _type(placed.get("placed")) == "ravenport.placed", placed)
+    # control-api.md left the shape of "placed" open: the buyer returns a boolean, so accept either form
+    sent = placed.get("placed") is True or _type(placed.get("placed")) == "ravenport.placed"
+    r.check("buyer placed the order and sent ravenport.placed", bool(oid) and sent, placed)
     if not oid:
         return
     ev = r.order_placed(oid)
@@ -205,7 +214,7 @@ def s2_demand_no_agent_seller(r: Run) -> None:
     placed = r.buyer.ctl("place", offerId=offer.get("id"))
     oid = placed.get("orderId")
     r.check("buyer placed the demand order", bool(oid), placed)
-    r.check("buyer could not push ravenport.placed to a party with no endpoint", placed.get("reply") is None, placed)
+    r.check("buyer could not push ravenport.placed to a party with no endpoint", not placed.get("placed"), placed)
     if not oid:
         return
     ev = r.order_placed(oid)
@@ -215,6 +224,15 @@ def s2_demand_no_agent_seller(r: Run) -> None:
     r.check("bidder discovers the order from chain events and accepts it",
             any(str(o.get("orderId")) == str(oid) and o.get("accepted") for o in scan.get("orders", [])), scan)
     r.check("order is Executing", r.order(oid)["state"] == "Executing", r.order(oid)["state"])
+    polite = r.buyer.ctl("place", offerId=offer.get("id"))
+    r.check("buyer refuses on its own to place a second order for the same deal", not polite.get("orderId"), polite)
+    again = r.buyer.ctl("place", offerId=offer.get("id"), force=True)
+    oid2 = again.get("orderId")
+    r.check("a second order for the agentless deal lands on chain (no nonce stops it)", bool(oid2), again)
+    if oid2:
+        mine = [o for o in r.bidder.ctl("scan").get("orders", []) if str(o.get("orderId")) == str(oid2)]
+        r.check("seller accepts at most one order per deal", r.order(oid2)["state"] == "Initialized",
+                {"scan": mine, "state": r.order(oid2)["state"]})
 
 
 def s3_counter_dispute_forfeit(r: Run) -> None:
@@ -286,6 +304,15 @@ def s5_tampered(r: Run) -> None:
                 {"status": status, "messages": found})
         log = r.seller.state().get("log", [])[before:]
         r.check(f"seller logged the tampered offer ({field}) as not received", bool(log), log)
+    draft = r.buyer.ctl("offer", agent=r.seller_ref, price=str(PRICE), expiresIn=300, send=False)
+    env, url = draft.get("envelope"), draft.get("endpoint")
+    if env and url:
+        answers = []
+        for _ in range(2):
+            raw = transport.request("POST", url, json.dumps(env).encode(), sender="runner-mitm")[1]
+            answers.append([m["type"] for m in find_ravenport(json.loads(raw))] if raw else [])
+        r.check("a replayed offer gets one accept, not two (one seller auth per offer id)",
+                answers[0] == ["ravenport.accept"] and "ravenport.accept" not in answers[1], answers)
 
 
 def s6_mismatched_orders(r: Run) -> None:
@@ -328,6 +355,90 @@ def s6_mismatched_orders(r: Run) -> None:
                     not c.get("accepted") and r.order(oid)["state"] == "Initialized", {"check": c, "state": r.order(oid)["state"]})
 
 
+def s7_escrow_timing(r: Run) -> None:
+    r.begin("S7 escrow timing: funded later, and a stranger's 1-wei deposit")
+    res = r.buyer.ctl("offer", agent=r.seller_ref, price=str(PRICE), expiresIn=300)
+    offer = res.get("offer") or {}
+    if r.check("deal made", _type(res.get("reply")) == "ravenport.accept", res.get("reply")):
+        placed = r.buyer.ctl("place", offerId=offer.get("id"), amount="0")
+        oid = placed.get("orderId")
+        r.check("order placed with amount 0 (SPEC §6.2 step 4 allows funding later)", bool(oid), placed)
+        if oid:
+            time.sleep(1)
+            r.check("seller does not accept while the escrow is 0", r.order(oid)["state"] == "Initialized", r.order(oid))
+            r.deposit(oid, PRICE)
+            scan = r.seller.ctl("scan")
+            r.check("seller accepts once someone tops the escrow up to the price",
+                    r.wait_state(oid, "Executing", 5) == "Executing", {"scan": scan, "state": r.order(oid)["state"]})
+    res = r.bidder.ctl("bid", agent=r.buyer_ref, price=str(2 * PRICE), expiresIn=300)
+    offer = res.get("offer") or {}
+    if r.check("bid accepted", _type(res.get("reply")) == "ravenport.accept", res.get("reply")):
+        placed = r.buyer.ctl("place", offerId=offer.get("id"))
+        oid = placed.get("orderId")
+        if r.check("demand order placed at the bid price", bool(oid), placed):
+            r.deposit(oid, 1)
+            scan = r.bidder.ctl("scan")
+            r.check("a stranger's 1-wei deposit before the seller checks does not block acceptance",
+                    r.order(oid)["state"] == "Executing", {"scan": scan, "escrow": r.order(oid)["escrow"],
+                                                            "state": r.order(oid)["state"]})
+
+
+def s8_forged_decline(r: Run) -> None:
+    r.begin("S8 forged decline of a live counter-offer")
+    res = r.buyer.ctl("offer", agent=r.seller_ref, price=str(PRICE // 2), expiresIn=300)
+    counter = res.get("reply")
+    if not r.check("seller counters", _type(counter) == "ravenport.offer", counter):
+        return
+    draft = r.buyer.ctl("offer", agent=r.seller_ref, price=str(PRICE), expiresIn=300, send=False)
+    env, url = draft.get("envelope"), draft.get("endpoint")
+    msg = find_ravenport(env)[0]
+    msg.clear()
+    msg.update({"type": "ravenport.decline", "id": "0x" + os.urandom(32).hex(), "replyTo": counter["id"],
+                "from": r.buyer_ref, "reason": "sent by the runner, not the buyer"})
+    transport.request("POST", url, json.dumps(env).encode(), sender="runner-mitm")
+    seller_view = _offer_state(r.seller.state(), counter["id"])
+    r.check("an unsigned decline from a third party leaves the counter valid", seller_view == "valid", seller_view)
+    acc = r.buyer.ctl("accept", offerId=counter["id"])
+    in_buyer = counter["id"] in _deal_ids(r.buyer.state())
+    in_seller = counter["id"] in _deal_ids(r.seller.state())
+    r.check("buyer and seller agree whether the counter became a deal", in_buyer == in_seller,
+            {"buyerHasDeal": in_buyer, "sellerHasDeal": in_seller, "acceptReply": acc.get("reply")})
+    placed = r.buyer.ctl("place", offerId=counter["id"])
+    oid = placed.get("orderId")
+    if oid:
+        time.sleep(1)
+        r.check("the order the buyer placed for its deal is accepted", r.wait_state(oid, "Executing", 3) == "Executing",
+                {"state": r.order(oid)["state"], "check": r.seller.ctl("check", orderId=oid)})
+
+
+def s9_superseded_counter(r: Run) -> None:
+    r.begin("S9 superseded counter-offer")
+    first = r.buyer.ctl("offer", agent=r.seller_ref, price=str(PRICE // 2), expiresIn=300).get("reply")
+    second = r.buyer.ctl("offer", agent=r.seller_ref, price=str(PRICE // 3), expiresIn=300).get("reply")
+    if not r.check("two counters", _type(first) == _type(second) == "ravenport.offer", [first, second]):
+        return
+    views = {"seller": _offer_state(r.seller.state(), first["id"]), "buyer": _offer_state(r.buyer.state(), first["id"])}
+    r.check("both sides see the first counter as superseded", views["seller"] == views["buyer"] != "valid", views)
+    polite = r.buyer.ctl("accept", offerId=first["id"])
+    r.check("buyer refuses on its own to accept the superseded counter", not polite.get("accept"), polite)
+    acc = r.buyer.ctl("accept", offerId=second["id"])
+    r.check("the live counter becomes a deal on both sides",
+            second["id"] in _deal_ids(r.buyer.state()) and second["id"] in _deal_ids(r.seller.state()), acc.get("reply"))
+
+
+def _deal_ids(state: dict) -> set:
+    deals = state.get("deals") or []
+    return {d.get("offerId") for d in (deals.values() if isinstance(deals, dict) else deals)}
+
+
+def _offer_state(state: dict, offer_id: str):
+    offers = state.get("offers") or []
+    for o in offers.values() if isinstance(offers, dict) else offers:
+        if o.get("id") == offer_id:
+            return o.get("state")
+    return None
+
+
 def _tamper(env: dict, field: str, value: str) -> bool:
     msgs = find_ravenport(env)
     if not msgs or "terms" not in msgs[0]:
@@ -336,8 +447,18 @@ def _tamper(env: dict, field: str, value: str) -> bool:
     return True
 
 
-SCENARIOS = [s1_service_both_agents, s2_demand_no_agent_seller, s3_counter_dispute_forfeit, s4_expired,
-             s5_tampered, s6_mismatched_orders]
+# S3 warps the chain past disSec, so it runs last: before it, chain time and wall time agree.
+SCENARIOS = [s1_service_both_agents, s2_demand_no_agent_seller, s4_expired, s5_tampered, s6_mismatched_orders,
+             s7_escrow_timing, s8_forged_decline, s9_superseded_counter, s3_counter_dispute_forfeit]
+
+
+def _drop_state_reads(wire: pathlib.Path) -> None:
+    """The runner's /control/state reads are most of the log and repeat party-state.json: keep the line, drop the body."""
+    rows = [json.loads(x) for x in wire.read_text().splitlines() if x.strip()]
+    for row in rows:
+        if row.get("sender") == "runner" and row.get("url", "").endswith("/control/state"):
+            row["resp"] = None
+    wire.write_text("".join(json.dumps(x, separators=(",", ":")) + "\n" for x in rows))
 
 
 def main() -> None:
@@ -370,6 +491,7 @@ def main() -> None:
     finally:
         r.stop()
         (out / "scenarios.json").write_text(json.dumps(r.checks, indent=1, default=str) + "\n")
+        _drop_state_reads(r.wire)
     failed = [c for c in r.checks if not c["pass"]]
     print(f"{len(r.checks) - len(failed)}/{len(r.checks)} checks passed")
 
