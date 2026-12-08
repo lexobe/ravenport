@@ -84,16 +84,19 @@ def summarize(results: pathlib.Path, chain: Chain | None) -> dict:
         cli_rows = clis.get(name, (None, []))[1]
         cli = [{"by": c["sender"], "cmd": " ".join(a for a in c["argv"][3:5] if not a.startswith("--")),
                 "fault": c.get("fault"), "exit": c["code"]} for c in cli_rows]
-        txs = gas = None
+        txs = gas = price = None
         if chain:
             end = wire[names[i + 1]][0] if i + 1 < len(names) else int(chain.rpc("eth_blockNumber"), 16)
-            txs = gas = 0
+            txs = gas = price = 0
             for n in range(block + 1, end + 1):
-                blk = chain.rpc("eth_getBlockByNumber", hex(n), False)
+                blk = chain.rpc("eth_getBlockByNumber", hex(n), True)
                 txs += len(blk["transactions"])
                 gas += int(blk["gasUsed"], 16)
+                for tx in blk["transactions"]:
+                    receipt = chain.rpc("eth_getTransactionReceipt", tx["hash"])
+                    price = max(price, int(receipt["effectiveGasPrice"], 16))
         out.append({"scenario": name, "a2aRoundTrips": a2a, "documentFetches": docs, "injectedByRunner": injected,
-                    "messages": msgs, "cliRuns": cli, "chainTxs": txs, "gasUsed": gas})
+                    "messages": msgs, "cliRuns": cli, "chainTxs": txs, "gasUsed": gas, "maxGasPriceWei": price})
     summary = {t: {"n": len(v), "min": min(v), "median": statistics.median(v), "max": max(v)} for t, v in sizes.items()}
     exits: dict[str, int] = {}
     for s in out:
@@ -102,10 +105,11 @@ def summarize(results: pathlib.Path, chain: Chain | None) -> dict:
             exits[key] = exits.get(key, 0) + 1
     result = {"perScenario": out, "messageBytes": summary, "cliExitCodes": dict(sorted(exits.items()))}
     (results / "metrics.json").write_text(json.dumps(result, indent=1) + "\n")
-    print(f"{'scenario':44} {'a2a':>4} {'docs':>4} {'msgs':>4} {'cli':>4} {'txs':>4} {'gas':>9}")
+    print(f"{'scenario':44} {'a2a':>4} {'docs':>4} {'msgs':>4} {'cli':>4} {'txs':>4} {'gas':>9} {'max gwei':>9}")
     for s in out:
+        gwei = "-" if s["maxGasPriceWei"] is None else f"{s['maxGasPriceWei'] / 1e9:.3f}"
         print(f"{s['scenario'][:44]:44} {s['a2aRoundTrips']:>4} {s['documentFetches']:>4} {len(s['messages']):>4} "
-              f"{len(s['cliRuns']):>4} {str(s['chainTxs']):>4} {str(s['gasUsed']):>9}")
+              f"{len(s['cliRuns']):>4} {str(s['chainTxs']):>4} {str(s['gasUsed']):>9} {gwei:>9}")
     for t, s in summary.items():
         print(f"{t:22} n={s['n']:<3} bytes min={s['min']} median={s['median']} max={s['max']}")
     return result

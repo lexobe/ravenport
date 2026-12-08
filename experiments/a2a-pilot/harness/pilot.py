@@ -148,9 +148,6 @@ class Run:
 
     def begin(self, name: str) -> None:
         self.end_scenario()
-        # The CLI signs at twice eth_gasPrice and anvil's price follows recent tips, so the price doubles with
-        # every CLI transaction. 64 empty blocks (2 s of chain time) reset it; see the pilot report.
-        self.chain.rpc("anvil_mine", "0x40", "0x0")
         block = self.block()
         self.scenario = {"scenario": name, "fromBlock": block + 1, "orders": []}
         for path in (self.wire, self.cli_log):
