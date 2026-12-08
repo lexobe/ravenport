@@ -41,6 +41,8 @@ MIN_DELAY = 7 * DAY
 IMPL_SLOT = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
 # An address named only in logs, whose last byte is zero (the 35-byte CallExecuted case).
 ANNOUNCED = "0x" + "ab" * 19 + "00"
+# An address the proxy announces in one transaction and a timelock call names in another.
+ELSEWHERE = "0x" + "cd" * 20
 SECP_N = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
 BOTH = ("reject_all", "keep_first")
 
@@ -745,9 +747,18 @@ class Market:
 
         self.tag_sources(F, P, reg, bound)
 
-        # Recovery in one executeBatch: upgradeToAndCall calldata sent to an account that is not a proxy, then the
-        # real upgrade back to V2 at index 1.
-        self.upgrade(self.implV2, before=[(self.third, self.proxy.data("upgradeToAndCall", self.implV1, b""))])
+        # Recovery in one executeBatch. Call 0 makes the proxy emit an Upgraded naming V2, then two facts; call 1
+        # sends upgradeToAndCall calldata to an account that is not a proxy; call 2 is the real upgrade. The change
+        # sits among call 2's own logs, so call 0's facts keep the tag in force before the batch.
+        self.case = "facts in an earlier call of the recovery batch, after an Upgraded naming V2"
+        oid = self.fresh()
+        kept = self.impl[self.proxy.address]
+        early = F.data("forge", [([tb(T_UPGRADED), word(self.implV2)], b""), reg(oid), bound(oid, A1, 0, alice)])
+        rc = self.upgrade(self.implV2, before=[(self.proxy.address, early),
+                                               (self.third, self.proxy.data("upgradeToAndCall", self.implV1, b""))])
+        r, ab = [lg for lg in self.proxy_logs(rc, self.proxy.address) if lg["topics"][0] != T_UPGRADED]
+        self.expect(r, "OrderRegistered", ok, implementation=kept)
+        self.expect(ab, "AgentBound", ok, implementation=kept)
         self.case = "honest registration after recovery, of the order the forged early registration named"
         listing = self.listing("R1-after-forged-early", 0)
         self.orders[(b, pre)]["listing"] = listing
@@ -761,15 +772,14 @@ class Market:
         self.accept(B, oid)
 
         # The new implementation's initializer ends with an Upgraded naming itself. SPEC §7.3 places the change at
-        # the last such Upgraded, after the initializer's facts, so they carry the replaced implementation's tag.
+        # the first such Upgraded of the call, the one the upgrade emits before the initializer runs.
         self.case = "initializer facts followed by an Upgraded naming the new implementation"
         oid = self.fresh()
-        replaced = self.impl[self.proxy.address]
         init = forging.data("forge", [reg(oid), bound(oid, A1, 0, alice), ([tb(T_UPGRADED), word(self.implF)], b"")])
         rc = self.upgrade(self.implF, init)
         r, ab = [lg for lg in self.proxy_logs(rc, self.proxy.address) if lg["topics"][0] != T_UPGRADED]
-        self.expect(r, "OrderRegistered", ok, implementation=replaced)
-        self.expect(ab, "AgentBound", ok, implementation=replaced)
+        self.expect(r, "OrderRegistered", ok)
+        self.expect(ab, "AgentBound", ok)
 
     def tag_sources(self, F, P, reg, bound):
         """SPEC §7.3 implementation changes and the §7.4 decoding of the logs they rest on. The first proxy runs the
@@ -799,20 +809,18 @@ class Market:
                         encode(["address", "uint256", "bytes"], [proxy.address, 0, call]))])
         show()
 
-        self.case = "timelock upgradeToAndCall that emits no Upgraded"
-        self.execute([up(self.implV2, b"skip")])
+        self.case = "timelock upgradeToAndCall that emits no Upgraded, naming what the proxy announced in another tx"
+        self.forge(F, [upgraded(ELSEWHERE)])
+        show()
+        self.execute([up(ELSEWHERE, b"skip")])
         show()
 
         self.case = "timelock upgradeToAndCall whose matching Upgraded comes after its CallExecuted"
         self.execute([up(self.implV2, b"skip"), (proxy.address, F.data("forge", [upgraded(self.implV2)]))])
         show()
 
-        self.case = "timelock upgradeToAndCall after an Upgraded naming another implementation"
-        self.execute([(proxy.address, F.data("forge", [upgraded(self.implV1)])), up(self.implV2, b"skip")])
-        show()
-
-        self.case = "timelock upgradeToAndCall after the second proxy's Upgraded naming the same implementation"
-        self.execute([(P.address, P.data("upgradeToAndCall", self.implV1, b"pretend")), up(self.implV1, b"skip")])
+        self.case = "timelock upgradeToAndCall naming V2 whose own call emits Upgraded naming V1"
+        self.execute([up(self.implV2, encode(["address"], [self.implV1]))])
         show()
 
         self.case = "the second proxy's timelock upgrades the first proxy"
@@ -868,6 +876,9 @@ class Market:
         upg, _ = relayed(([tb(T_UPGRADED), b"\x01" + word(self.implV1)[1:]], b""), executed(to_v1))
         self.absent(upg, "Upgraded")
         show(P)
+        self.case = "CallExecuted upgrading the second proxy, whose call made the first proxy emit the matching Upgraded"
+        self.relayP.tx(self.rogue, "relay", proxy.address, F.data("forge", [upgraded(self.implV1)]), [executed(to_v1)])
+        show(P)
         self.case = "valid, not canonical: CallExecuted with its bytes offset skipping a word and junk after"
         t, d = executed(P.data("upgradeToAndCall", self.implV2, b""))
         relayed(upgraded(self.implV2), (t, d[:64] + word(128) + b"\0" * 32 + d[96:] + b"\xff" * 5))
@@ -877,8 +888,8 @@ class Market:
         # SPEC §7.4 residual, disclosed: the timelock upgrades the proxy away from the malicious implementation,
         # which emits Upgraded without writing the slot. Log readers take the change; the slot says otherwise.
         self.case = "disclosed residual: an Upgraded without the slot write"
-        self.execute([up(self.implV2, b"pretend")])
-        self.impl[proxy.address] = self.implV2
+        self.execute([up(self.implV1, b"pretend")])
+        self.impl[proxy.address] = self.implV1
         oid = self.fresh()
         r, ab = self.forge(F, [reg(oid), bound(oid, a1, 0, alice)])
         slot = self.slot_implementation(proxy.address, r["blockNumber"])
@@ -886,7 +897,7 @@ class Market:
         for lg, event in ((r, "OrderRegistered"), (ab, "AgentBound")):
             self.residuals.append({"case": self.case, "tx_hash": lg["transactionHash"],
                                    "log_index": str(int(lg["logIndex"], 16)), "event": event,
-                                   "expect": {rule: ok for rule in BOTH}, "spec_implementation": self.implV2,
+                                   "expect": {rule: ok for rule in BOTH}, "spec_implementation": self.implV1,
                                    "slot_implementation": slot})
 
     def absent(self, lg, event):
@@ -1007,6 +1018,7 @@ class Market:
         named.update({n: getattr(self, n).address for n in ("nespA", "nespB", "proxy", "rogue_proxy", "W", "sw", "tl")})
         named.update({n: getattr(self, n).address for n in ("tl2", "relay", "relayP") if hasattr(self, n)})
         named["announced-only"] = ANNOUNCED
+        named["announced-elsewhere"] = ELSEWHERE
         named.update({f"eip155:{self.chain_id}:{c.address}": n for n, c in (("R1", self.R1), ("R2", self.R2))})
         return {(k if k.startswith("eip155") else v): (v if k.startswith("eip155") else k) for k, v in named.items()}
 

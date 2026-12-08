@@ -41,10 +41,14 @@ contract ForgingRavenport is Ravenport {
     }
 
     /// Being upgraded away, it can lie (SPEC §7.4 residual). With data "skip" it does nothing; with data
-    /// "pretend" it emits Upgraded without writing the implementation slot. Neither checks the caller. Any
-    /// other call upgrades as usual.
+    /// "pretend" it emits Upgraded without writing the implementation slot; with 32 bytes of data it emits Upgraded
+    /// naming the address in data instead. None checks the caller. Any other call upgrades as usual.
     function upgradeToAndCall(address newImplementation, bytes memory data) public payable override {
         if (keccak256(data) == keccak256("skip")) return;
+        if (data.length == 32) {
+            emit IERC1967.Upgraded(abi.decode(data, (address)));
+            return;
+        }
         if (keccak256(data) == keccak256("pretend")) {
             emit IERC1967.Upgraded(newImplementation);
             return;
