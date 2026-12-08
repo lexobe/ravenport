@@ -402,7 +402,7 @@ suggest = "vectors: missing from, and from naming neither terms agent, are malfo
 
 ["negotiation/3.1/must-9d54eb"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "one unknown top-level field on one offer; nested unknown fields and accept, decline, placed are not exercised" },
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "one unknown top-level field on one offer; nested unknown fields and accept, decline, registered are not exercised" },
 ]
 
 ["negotiation/3.1/must-replyto-id-terms-nesp"]
@@ -493,30 +493,15 @@ suggest = "RavenportDecline digest vectors, including a decline signed by an age
 
 ["negotiation/3.5/must-replyto"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#service-offer-accept-placed", strength = "partial", gap = "placed before the accept is ignored in an earlier-SPEC model; missing replyTo is not vectored" },
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#service-offer-accept-placed", strength = "partial", gap = "a ravenport.placed notice sent before the accept is ignored in an earlier-SPEC model; the rule is unchanged for ravenport.registered, but no vector carries it; missing replyTo is not vectored" },
 ]
 
 ["negotiation/3.5/must-orderid-nesp"]
 status = "offchain-unchecked"
 
-["negotiation/3.5/must-txhash-placeorder"]
+["negotiation/3.5/must-txhash-orderregistered"]
 status = "offchain-unchecked"
-
-["negotiation/3.6/must-agent-contractoragent-null"]
-evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#seller-auth-presence-rules", strength = "partial", gap = "authMissing on a seller accept in an earlier-SPEC model; a seller offer without auth is not vectored" },
-]
-
-["negotiation/3.6/must-not-auth"]
-evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#seller-auth-presence-rules", strength = "partial", gap = "authForbidden on a buyer offer in an earlier-SPEC model; a buyer accept carrying auth is not vectored" },
-]
-
-["negotiation/3.6/may-revokeauth"]
-evidence = [
-  { ref = "test/PlaceOrder.t.sol:test_RevokeAuthBlocksPlaceOrder", strength = "full" },
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#revoked-seller-auth", strength = "partial", gap = "the receiver side in an earlier-SPEC model" },
-]
+suggest = "seller-client vector: a ravenport.registered whose txHash has no OrderRegistered for the stated order from the official proxy is not trusted, and the seller falls back to registration(nesp, orderId)"
 
 ["negotiation/5/must-sig"]
 status = "offchain-unchecked"
@@ -599,54 +584,44 @@ evidence = [
   { ref = "exp/blind-impl:experiments/blind/vectors.json#demand-bids-accept-one-decline-other", strength = "partial", gap = "declined; earlier-SPEC model" },
 ]
 
-["negotiation/5/must-auth-agent-owner"]
-evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#seller-auth-presence-rules", strength = "partial", gap = "badAuth on accept in an earlier-SPEC model" },
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#revoked-seller-auth", strength = "partial", gap = "a revoked auth counts as invalid in an earlier-SPEC model; no vector has a used (not revoked) nonce or a former owner's signature" },
-]
-rationale = ["exp/a2a-pilot:experiments/a2a-pilot/buyer/ambiguities.json#AMB-11"]
-
-["negotiation/5/must-placeorder"]
+["negotiation/5/must-nesp"]
 evidence = [
   { ref = "exp/blind-impl:experiments/blind/vectors.json#unverified-hash-differs", strength = "partial", gap = "listing-check model from an earlier SPEC; no buyer client exists" },
 ]
 
-["negotiation/5/must-acceptorder"]
+["negotiation/5/must-bindcontractor-acceptorder"]
 status = "offchain-unchecked"
-suggest = "seller-client check with vectors built from real OrderPlaced and OrderCreated logs and a closed deal"
+suggest = "seller-client check with vectors built from real getOrder results, registrations and a closed deal"
 
-["negotiation/5/must-orderplaced-nesp-ordercreated"]
+["negotiation/5/must-ravenport-listingdigest-listing"]
+status = "offchain-unchecked"
+suggest = "seller-client vectors: no registration, a registration at a proxy that is not official, a nesp other than terms.nesp, and a listingDigest that differs from the deal's listing are all refused"
+
+["negotiation/5/must-nesp-getorder-orderid-terms"]
+status = "offchain-unchecked"
+rationale = ["exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S14-zero-window-in-order-check"]
+suggest = "seller-client vectors: each getOrder field that differs from terms is refused, as are state != 0 and a non-zero fee; a 0 window in terms matches the NESP default"
+
+["negotiation/5/must-da93b5"]
 status = "offchain-unchecked"
 rationale = [
-  "exp/wallets-cost:experiments/attack-cost/threats.json#T09-front-run-leaked-auth",
-  "exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S14-zero-window-in-order-check",
+  "exp/composed-invariants:experiments/composed-invariants/results.json#F1",
+  "exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S1-clock",
 ]
-suggest = "seller-client vectors: each OrderCreated field that differs from terms makes the order refused; a 0 window in terms matches the NESP default"
+suggest = "seller-client vectors at latest block timestamp + sum = 2^48-1 (accepted) and 2^48 (refused)"
 
-["negotiation/5/must-nonce"]
-evidence = [
-  { ref = "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/41", strength = "partial", gap = "one pilot seller reading the nonce from top-level calldata; a smart-wallet batch is not exercised and cannot be checked today (SPEC §10 item 14)" },
-]
-rationale = ["exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S5-order-to-deal-binding"]
-
-["negotiation/5/must-not-92c015"]
-evidence = [
-  { ref = "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/19", strength = "partial", gap = "one pilot seller, demand order with an agentless seller; written before this rule" },
-]
-rationale = [
-  "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/18",
-  "exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S6-one-order-per-deal",
-  "exp/a2a-pilot:experiments/a2a-pilot/buyer/ambiguities.json#AMB-25",
-]
-
-["negotiation/5/must-orderplaced-agent-terms"]
+["negotiation/5/must-nesp-forfeitpolicy"]
 status = "offchain-unchecked"
-suggest = "seller-client vectors: slot/terms agent mismatch and null-vs-filled mismatch are refused"
+suggest = "seller-client vector: a deal whose parties agreed on Lock refuses an order whose getOrder forfeitPolicy is Donate"
 
-["negotiation/5/must-terms-agent"]
+["negotiation/5/must-agent-terms-clientagent-null"]
 status = "offchain-unchecked"
 rationale = ["exp/blind-impl:experiments/blind/ambiguities.json#SELLER-CHECK-UNFILLED-SLOT"]
-suggest = "seller-client vector: demand order with an empty contractor slot while terms name the seller agent is refused"
+suggest = "seller-client vectors: a registered client agent that differs from terms.clientAgent, and a null-versus-bound mismatch either way, are refused"
+
+["negotiation/5/must-agent-terms-contractoragent-null"]
+status = "offchain-unchecked"
+suggest = "seller-client test: it binds exactly terms.contractorAgent, and sends no bindContractor when terms.contractorAgent is null"
 
 ["negotiation/5/must-nesp-price"]
 status = "offchain-unchecked"
@@ -656,9 +631,20 @@ rationale = [
 ]
 suggest = "seller-client vectors: escrow below price is not accepted until topped up; escrow above price, including a stranger's extra 1 wei, is accepted"
 
-["negotiation/5/may-347d52"]
+["negotiation/5/may-9ba1d9"]
 status = "offchain-unchecked"
 rationale = ["exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/45"]
+
+["negotiation/5/must-not-c376d9"]
+evidence = [
+  { ref = "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/19", strength = "partial", gap = "one pilot seller under the placeOrder flow, demand order with an agentless seller; written before this rule, and no pilot run binds" },
+]
+rationale = [
+  "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/18",
+  "exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S6-one-order-per-deal",
+  "exp/a2a-pilot:experiments/a2a-pilot/buyer/ambiguities.json#AMB-25",
+]
+suggest = "two-party run: the buyer registers two orders matching one deal; the seller binds and accepts the first and refuses the second"
 
 ["negotiation/6/should-agent-card-capabilities-extensions"]
 status = "offchain-unchecked"
@@ -701,13 +687,6 @@ suggest = "ship RavenportDeal vectors from this SPEC with the reference implemen
 status = "not-testable"
 reason = "no reference implementation exists yet, so there are no vectors to deliver or compare; testable once it ships"
 rationale = ["exp/blind-impl:experiments/blind/vectors.json#service-both-agents-taskHash"]
-
-["negotiation/8/must-ravenport-authdigest"]
-evidence = [
-  { ref = "exp/blind-vs-contract:experiments/blind/compare.json#service-contractor-erc20", strength = "partial", gap = "one independent model matches the contract's authDigest on 8 vectors; no negotiation implementation ships" },
-  { ref = "test/PlaceOrder.t.sol:test_AuthDigestMatchesWalletTypedData", strength = "partial", gap = "Foundry's EIP-712 encoder agrees with authDigest on one input" },
-  { ref = "test/PlaceOrder.t.sol:testFuzz_AuthDigestIsTheDigestPlaceOrderVerifies", strength = "partial", gap = "authDigest equals what placeOrder verifies; says nothing about off-chain encoders" },
-]
 
 ["negotiation/8/must-id"]
 evidence = [
