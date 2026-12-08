@@ -1,0 +1,3402 @@
+{
+ "seller": {
+  "ok": true,
+  "role": "seller",
+  "wallet": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+  "agent": {
+   "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+   "agentId": "1"
+  },
+  "offers": [
+   {
+    "id": "0x06909abe1897c0fc8c94e30200c2218a6e1a88a37f1729d803b8657f04e89dcb",
+    "sentByMe": false,
+    "state": "declined",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "500000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726683,
+    "acceptId": null,
+    "orderKey": null
+   },
+   {
+    "id": "0x0b0d7c542877264f384687039c6c29b36d165fd0b3209f9566e5a53787f963ad",
+    "sentByMe": true,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": "0xbb64c222f6242fdf39dfd26269c474d924a91a2bde4b1c6e19099a65245b1d5f",
+    "expiresAt": 1796726125,
+    "acceptId": "0x9826f31b5fdd2ecc7de6736766e727888d5bb1f69c7c5dba8b7a3ec332ecb90b",
+    "orderKey": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:5"
+   },
+   {
+    "id": "0x1fed47f434840974758dbd1a253f9753866c17b556b88dd9442100260f234a5c",
+    "sentByMe": false,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726815,
+    "acceptId": "0x729adc64b2c41f1d0f7dd427f3e7fad4c88400a57e5f88f03239742eac43db7a",
+    "orderKey": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:15"
+   },
+   {
+    "id": "0x2008b2f073522a5c62052318799140f7524df98ba78a3fc557dc8d40a7cfc990",
+    "sentByMe": false,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-erc20-timed.json",
+    "price": "5000000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726609,
+    "acceptId": "0xaf01c72f5da69fac1d28e126fee4b06fb5eabbab990e055e7dd2ed05ee4f9f33",
+    "orderKey": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:2"
+   },
+   {
+    "id": "0x225f3cce832f6c633884cda027d52e69faa7913c695df5d427fbffb41aad6e45",
+    "sentByMe": false,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726708,
+    "acceptId": "0xd88eb24e8bed2389a30856584188c44e98475705eba2135b719735146a2e75e4",
+    "orderKey": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:7"
+   },
+   {
+    "id": "0x260533a561083d12ddaffd1cdaad31f3f2416ead816efbb9925acb6dce7f200c",
+    "sentByMe": true,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": "0x579963797d37b10c8d444417c1f2688cb0ac24d9073ad42a2c7c581a9776c296",
+    "expiresAt": 1796726086,
+    "acceptId": null,
+    "orderKey": null
+   },
+   {
+    "id": "0x341996145df13bccb222ec99d1d616502f378d6fa0611d8fe34b484c173a3904",
+    "sentByMe": false,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726756,
+    "acceptId": "0xd9ad20eb181ef51a8c1230e3d378480ef286295c917c124fe73f2d6611d69af9",
+    "orderKey": null
+   },
+   {
+    "id": "0x37d2372d186efac1d467af4061cf3566041c75ed27b34a84b2d44e90b1b02ed9",
+    "sentByMe": false,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726795,
+    "acceptId": "0x91d31e13d2388e37af5dbca64793c7b617333003bdc94e812c1aae60024e1f00",
+    "orderKey": null
+   },
+   {
+    "id": "0x3900c07f908aa042f2ef139175293ef8373bc06aff61a0f8e43d23ea7bfaa16f",
+    "sentByMe": false,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:33689/listings/demand-eth.json",
+    "price": "3000000000000000",
+    "replyTo": "0x9d06daf39744764ed2c300133361058dc1fc1ce6d55e1e051b4a69ef762b97c1",
+    "expiresAt": 1796726633,
+    "acceptId": "0xcc636a1e0e21bc08c4932c9f3400b4d525ffbe0421c47f737a9f9632d7f29c6a",
+    "orderKey": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:3"
+   },
+   {
+    "id": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+    "sentByMe": false,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726727,
+    "acceptId": "0x8d7d3a3903917e15e9a71599fd9dedbcba2dddd157d302a291760053ec10432e",
+    "orderKey": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:8"
+   },
+   {
+    "id": "0x579963797d37b10c8d444417c1f2688cb0ac24d9073ad42a2c7c581a9776c296",
+    "sentByMe": false,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "500000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726684,
+    "acceptId": null,
+    "orderKey": null
+   },
+   {
+    "id": "0x6f171e3df95f145fe16e7623137d824bac5b4b0322b70bdf58e041502a52e42d",
+    "sentByMe": false,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "500000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726687,
+    "acceptId": null,
+    "orderKey": null
+   },
+   {
+    "id": "0x7b09c029af479bc28c1539ec01e84992d2b7f069b98557c03f8d828b98ecfe4c",
+    "sentByMe": false,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726689,
+    "acceptId": "0x328267f1ba8dcf73f61bf48eb0e60903abbeaa06933dda50b7cb5145daa26037",
+    "orderKey": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:6"
+   },
+   {
+    "id": "0x8770fd233468dfcc42ca4cf4bdfe7f845c258971b98e0bbc9a716d61e163eefd",
+    "sentByMe": true,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": "0xa2c3225bb1e9ca94c76d9cde4748c5c66c2d91bc9100cbef2ba2f12a9feffc8d",
+    "expiresAt": 1796726149,
+    "acceptId": null,
+    "orderKey": null
+   },
+   {
+    "id": "0x8da5ffb409e20486f59816ace6bb983626f6e3f61d65637fc21c138231095ffa",
+    "sentByMe": false,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726587,
+    "acceptId": "0x71723372ba7aa4b00c5a28899f9559f6fab15137a0c1304f5dc8dda116e9bce2",
+    "orderKey": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:1"
+   },
+   {
+    "id": "0x987a54ee8f82582eb217ea4e7d4f587644d4462128ee86c95da2253d85f3c605",
+    "sentByMe": false,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "500000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726688,
+    "acceptId": null,
+    "orderKey": null
+   },
+   {
+    "id": "0x9d06daf39744764ed2c300133361058dc1fc1ce6d55e1e051b4a69ef762b97c1",
+    "sentByMe": true,
+    "state": "valid",
+    "listingUri": "http://127.0.0.1:33689/listings/demand-eth.json",
+    "price": "4000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726632,
+    "acceptId": null,
+    "orderKey": null
+   },
+   {
+    "id": "0xa2c3225bb1e9ca94c76d9cde4748c5c66c2d91bc9100cbef2ba2f12a9feffc8d",
+    "sentByMe": false,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "500000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726689,
+    "acceptId": null,
+    "orderKey": null
+   },
+   {
+    "id": "0xa31d83378da5ce11a5840c0a78a39a8b415c461f88c5282c3c4aee31f1831b3a",
+    "sentByMe": true,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": "0x987a54ee8f82582eb217ea4e7d4f587644d4462128ee86c95da2253d85f3c605",
+    "expiresAt": 1796726148,
+    "acceptId": "0x0bb9fd688cdc8b5a214f094fa0350781066f09a18156266bb4d513c06a59c089",
+    "orderKey": null
+   },
+   {
+    "id": "0xabc0a5dd73b7552b534013eebe34773b07856af8c5ccfa444c95da312519fc01",
+    "sentByMe": false,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-long.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726801,
+    "acceptId": "0xe85475525a1d1529773fe3b1c8e5f381b2863113f4856631e081789b654d36a2",
+    "orderKey": null
+   },
+   {
+    "id": "0xb54dcd1a59203adee735f067ce384bb54055827e77cc9810bc622d2ff0345557",
+    "sentByMe": false,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726784,
+    "acceptId": "0x88a2e834aa50787af9b5c3854fb3e712680ae818c5660d39554fe3a504b72563",
+    "orderKey": null
+   },
+   {
+    "id": "0xbb64c222f6242fdf39dfd26269c474d924a91a2bde4b1c6e19099a65245b1d5f",
+    "sentByMe": false,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "500000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726665,
+    "acceptId": null,
+    "orderKey": null
+   },
+   {
+    "id": "0xd7d3184c00560d4b4a652f06bfd2e260bcd2147374801deb8cd753cb7adf2bfc",
+    "sentByMe": true,
+    "state": "declined",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": "0x6f171e3df95f145fe16e7623137d824bac5b4b0322b70bdf58e041502a52e42d",
+    "expiresAt": 1796726148,
+    "acceptId": null,
+    "orderKey": null
+   },
+   {
+    "id": "0xe5e286c90bf3528d7b3cb2db867ff41c7b3e4f270c94ad45e136514b64842bd5",
+    "sentByMe": false,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726771,
+    "acceptId": "0x2bef065bb729a40339725c8b7cc753c69f7e7744d8c62e4213b2ec43c969fabd",
+    "orderKey": null
+   },
+   {
+    "id": "0xf6f3eb8f5e32baf61eb7907ed29ba2b07cd81dd88f49e9d4ad56d6366d411b20",
+    "sentByMe": false,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726848,
+    "acceptId": "0x2dd294bfb7debfc32f1aec7936caa497e9e0e521a3a77c27a23555d5ea957f89",
+    "orderKey": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:16"
+   },
+   {
+    "id": "0x4040561a6bd1f7c5abcf71be6f24f2f6be7b97553c5da63d08337cc7433f0085",
+    "sentByMe": false,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726878,
+    "acceptId": "0x85f979e07855cede81a2f891b1d71c161407ba7df21283aa9ca777077c848f3b",
+    "orderKey": null
+   },
+   {
+    "id": "0x64978ab5810e805785207a1d316337094e00572fd9b3cb4ed7d794b3460cde90",
+    "sentByMe": false,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726880,
+    "acceptId": "0x418ca07aa450482f0db8c0725c1a0fd25a2408eb0d9034f55cb28e01d4f58abf",
+    "orderKey": null
+   },
+   {
+    "id": "0x04444d2d3b1e6dbbfff4957aa4bb86e3a3afd6c6e7850381820bf57185d66373",
+    "sentByMe": false,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726881,
+    "acceptId": "0xd8ca8a8fecd6ab93b44dc0d2f766dc7d0a90eb39f68dab903afa7c5cc071af44",
+    "orderKey": null
+   },
+   {
+    "id": "0xe77d7653c8e27d4722be69aebc1c62270ebefc30fa76daa4730daf18e66cd9cc",
+    "sentByMe": false,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "500000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726882,
+    "acceptId": null,
+    "orderKey": null
+   },
+   {
+    "id": "0x4b9b8961f4e6fab18d80cadf93dc129e974f3096b9d0377d320322a4e435df10",
+    "sentByMe": true,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": "0xe77d7653c8e27d4722be69aebc1c62270ebefc30fa76daa4730daf18e66cd9cc",
+    "expiresAt": 1796726342,
+    "acceptId": null,
+    "orderKey": null
+   },
+   {
+    "id": "0xff4a5a368fec5464d969f33c712d9979507215762b4268974497f2ecee9b8e03",
+    "sentByMe": false,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "500000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726883,
+    "acceptId": null,
+    "orderKey": null
+   },
+   {
+    "id": "0xd114a8096f14d7ba703da9fed09488d0eb4ffac57788e43033ec0c0db560c0dd",
+    "sentByMe": true,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": "0xff4a5a368fec5464d969f33c712d9979507215762b4268974497f2ecee9b8e03",
+    "expiresAt": 1796726343,
+    "acceptId": null,
+    "orderKey": null
+   },
+   {
+    "id": "0x2ec2a99c3c411a538ff95711eefcd0bfafcb78f63b924803035803d6a9f3852e",
+    "sentByMe": false,
+    "state": "valid",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "500000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726883,
+    "acceptId": null,
+    "orderKey": null
+   },
+   {
+    "id": "0x629aec627fbe7c1fa3a50575612b2c89c3e2f1a890a63482bd592ac03ac981aa",
+    "sentByMe": true,
+    "state": "valid",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": "0x2ec2a99c3c411a538ff95711eefcd0bfafcb78f63b924803035803d6a9f3852e",
+    "expiresAt": 1796726344,
+    "acceptId": null,
+    "orderKey": null
+   }
+  ],
+  "orders": [
+   {
+    "orderId": "1",
+    "offerId": "0x8da5ffb409e20486f59816ace6bb983626f6e3f61d65637fc21c138231095ffa",
+    "status": "accepted",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+   },
+   {
+    "orderId": "10",
+    "offerId": "0xa31d83378da5ce11a5840c0a78a39a8b415c461f88c5282c3c4aee31f1831b3a",
+    "status": "refused",
+    "reasons": [
+     "state: order is Cancelled, not Initialized",
+     "escrow: escrow 0 < price 1000000000000000"
+    ],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+   },
+   {
+    "orderId": "11",
+    "offerId": "0xe5e286c90bf3528d7b3cb2db867ff41c7b3e4f270c94ad45e136514b64842bd5",
+    "status": "refused",
+    "reasons": [
+     "listing: registered listingDigest 0xe8925a1b687cde87e877eec3f9a9523934692dee4d7efe7661f9759e94f1224b, the deal's listing has 0xaa51e7fcb0280ba5588a668c71a819b4dc6e883cefce4dee915b8204aaa0391e"
+    ],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+   },
+   {
+    "orderId": "12",
+    "offerId": "0xb54dcd1a59203adee735f067ce384bb54055827e77cc9810bc622d2ff0345557",
+    "status": "refused",
+    "reasons": [
+     "windows: order windows (7200, 3600, 600), deal (3600, 3600, 600)"
+    ],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+   },
+   {
+    "orderId": "13",
+    "offerId": "0x37d2372d186efac1d467af4061cf3566041c75ed27b34a84b2d44e90b1b02ed9",
+    "status": "refused",
+    "reasons": [
+     "registered: not registered on the official Ravenport proxy",
+     "fee: feeRecipient 0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc, feeBps 0"
+    ],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+   },
+   {
+    "orderId": "14",
+    "offerId": "0xabc0a5dd73b7552b534013eebe34773b07856af8c5ccfa444c95da312519fc01",
+    "status": "refused",
+    "reasons": [
+     "overflow: latest block time 1796726210 + dueSec + revSec + disSec 422212465065984 exceeds 2^48-1 (SPEC \u00a76.3)"
+    ],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+   },
+   {
+    "orderId": "15",
+    "offerId": "0x1fed47f434840974758dbd1a253f9753866c17b556b88dd9442100260f234a5c",
+    "status": "accepted",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+   },
+   {
+    "orderId": "16",
+    "offerId": "0xf6f3eb8f5e32baf61eb7907ed29ba2b07cd81dd88f49e9d4ad56d6366d411b20",
+    "status": "accepted",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+   },
+   {
+    "orderId": "2",
+    "offerId": "0x2008b2f073522a5c62052318799140f7524df98ba78a3fc557dc8d40a7cfc990",
+    "status": "accepted",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+   },
+   {
+    "orderId": "3",
+    "offerId": "0x3900c07f908aa042f2ef139175293ef8373bc06aff61a0f8e43d23ea7bfaa16f",
+    "status": "accepted",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+   },
+   {
+    "orderId": "5",
+    "offerId": "0x0b0d7c542877264f384687039c6c29b36d165fd0b3209f9566e5a53787f963ad",
+    "status": "accepted",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+   },
+   {
+    "orderId": "6",
+    "offerId": "0x7b09c029af479bc28c1539ec01e84992d2b7f069b98557c03f8d828b98ecfe4c",
+    "status": "accepted",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+   },
+   {
+    "orderId": "7",
+    "offerId": "0x225f3cce832f6c633884cda027d52e69faa7913c695df5d427fbffb41aad6e45",
+    "status": "accepted",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+   },
+   {
+    "orderId": "8",
+    "offerId": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+    "status": "accepted",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+   },
+   {
+    "orderId": "9",
+    "offerId": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+    "status": "refused",
+    "reasons": [
+     "one-order: the deal already has order 31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:8"
+    ],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+   }
+  ],
+  "log": [
+   {
+    "detail": "http://127.0.0.1:59837/listings/svc-eth.json price 1000000000000000",
+    "event": "offer-received",
+    "id": "0x8da5ffb409e20486f59816ace6bb983626f6e3f61d65637fc21c138231095ffa",
+    "t": 1796725987.8198955
+   },
+   {
+    "detail": "price 1000000000000000 >= 1000000000000000",
+    "event": "offer-accept",
+    "id": "0x8da5ffb409e20486f59816ace6bb983626f6e3f61d65637fc21c138231095ffa",
+    "t": 1796725987.826126
+   },
+   {
+    "detail": "order 1 tx 0xdb89eb0c0c6dad6b503dc49fe3e1dcf6f799a5aa620780d66c9fe717eb82ca59",
+    "event": "registered-received",
+    "id": "0x505216687a545c27652a8bcecbe6231b5c70f8afb1c90e145dbd989dec33525c",
+    "t": 1796725999.6071916
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:1: checks passed",
+    "event": "order-claimed",
+    "id": "0x8da5ffb409e20486f59816ace6bb983626f6e3f61d65637fc21c138231095ffa",
+    "t": 1796725999.6601632
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:1: AgentBound role 1 for 0x5fbdb2315678afecb367f032d93f642f64180aa3:1",
+    "event": "order-bound",
+    "id": "0x8da5ffb409e20486f59816ace6bb983626f6e3f61d65637fc21c138231095ffa",
+    "t": 1796726005.6238081
+   },
+   {
+    "detail": "format: terms.dueSec: expected a JSON integer in [1, 281474976710655], got 0",
+    "event": "offer-not-received",
+    "id": "0xb83e547fb39a1cadfc90943ddb781f01e28641106d74ed14e72eb4156740cca3",
+    "t": 1796726009.1955917
+   },
+   {
+    "detail": "http://127.0.0.1:59837/listings/svc-erc20-timed.json price 5000000000000000000",
+    "event": "offer-received",
+    "id": "0x2008b2f073522a5c62052318799140f7524df98ba78a3fc557dc8d40a7cfc990",
+    "t": 1796726009.4042017
+   },
+   {
+    "detail": "price 5000000000000000000 >= 5000000000000000000",
+    "event": "offer-accept",
+    "id": "0x2008b2f073522a5c62052318799140f7524df98ba78a3fc557dc8d40a7cfc990",
+    "t": 1796726009.4162304
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:1: accepted on NESP",
+    "event": "order-accepted",
+    "id": "0x8da5ffb409e20486f59816ace6bb983626f6e3f61d65637fc21c138231095ffa",
+    "t": 1796726009.6908474
+   },
+   {
+    "detail": "order 2 tx 0x0f534e90f3cb06d0d17b670f5e2c02cf630022b58ffdcd47525905358094a9db",
+    "event": "registered-received",
+    "id": "0x1d3ba06d776574d96282662b26d6762b44984efc27a7c2766217085febaf961c",
+    "t": 1796726022.4546642
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:2: checks passed",
+    "event": "order-claimed",
+    "id": "0x2008b2f073522a5c62052318799140f7524df98ba78a3fc557dc8d40a7cfc990",
+    "t": 1796726022.516174
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:2: AgentBound role 1 for 0x5fbdb2315678afecb367f032d93f642f64180aa3:1",
+    "event": "order-bound",
+    "id": "0x2008b2f073522a5c62052318799140f7524df98ba78a3fc557dc8d40a7cfc990",
+    "t": 1796726029.52165
+   },
+   {
+    "detail": "http://127.0.0.1:33689/listings/demand-eth.json price 4000000000000000",
+    "event": "bid-sent",
+    "id": "0x9d06daf39744764ed2c300133361058dc1fc1ce6d55e1e051b4a69ef762b97c1",
+    "t": 1796726032.9992747
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:2: accepted on NESP",
+    "event": "order-accepted",
+    "id": "0x2008b2f073522a5c62052318799140f7524df98ba78a3fc557dc8d40a7cfc990",
+    "t": 1796726033.1013525
+   },
+   {
+    "detail": "http://127.0.0.1:33689/listings/demand-eth.json price 3000000000000000",
+    "event": "offer-received",
+    "id": "0x3900c07f908aa042f2ef139175293ef8373bc06aff61a0f8e43d23ea7bfaa16f",
+    "t": 1796726033.2293851
+   },
+   {
+    "detail": "replyTo 0x3900c07f908aa042f2ef139175293ef8373bc06aff61a0f8e43d23ea7bfaa16f",
+    "event": "accept-sent",
+    "id": "0xcc636a1e0e21bc08c4932c9f3400b4d525ffbe0421c47f737a9f9632d7f29c6a",
+    "t": 1796726033.299907
+   },
+   {
+    "detail": "accept 0xcc636a1e0e21bc08c4932c9f3400b4d525ffbe0421c47f737a9f9632d7f29c6a",
+    "event": "deal",
+    "id": "0x3900c07f908aa042f2ef139175293ef8373bc06aff61a0f8e43d23ea7bfaa16f",
+    "t": 1796726033.3980405
+   },
+   {
+    "detail": "order 3 tx 0x5b76c68f50d48cd56d28bd83e6e370b9d0445bfecf595d54805442e448e726e4",
+    "event": "registered-received",
+    "id": "0x5db304da483f5a77492d65fd338356089b2c79c53407e39360cbee504e7b4b21",
+    "t": 1796726045.1981957
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:3: checks passed",
+    "event": "order-claimed",
+    "id": "0x3900c07f908aa042f2ef139175293ef8373bc06aff61a0f8e43d23ea7bfaa16f",
+    "t": 1796726045.2513454
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:3: AgentBound role 1 for 0x5fbdb2315678afecb367f032d93f642f64180aa3:1",
+    "event": "order-bound",
+    "id": "0x3900c07f908aa042f2ef139175293ef8373bc06aff61a0f8e43d23ea7bfaa16f",
+    "t": 1796726049.7170072
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:3: accepted on NESP",
+    "event": "order-accepted",
+    "id": "0x3900c07f908aa042f2ef139175293ef8373bc06aff61a0f8e43d23ea7bfaa16f",
+    "t": 1796726052.368699
+   },
+   {
+    "detail": "http://127.0.0.1:59837/listings/svc-eth.json price 500000000000000",
+    "event": "offer-received",
+    "id": "0xbb64c222f6242fdf39dfd26269c474d924a91a2bde4b1c6e19099a65245b1d5f",
+    "t": 1796726065.4411397
+   },
+   {
+    "detail": "price 500000000000000 < 1000000000000000",
+    "event": "offer-counter",
+    "id": "0xbb64c222f6242fdf39dfd26269c474d924a91a2bde4b1c6e19099a65245b1d5f",
+    "t": 1796726065.450253
+   },
+   {
+    "detail": "replyTo 0xbb64c222f6242fdf39dfd26269c474d924a91a2bde4b1c6e19099a65245b1d5f price 1000000000000000 expiresAt 1796726125",
+    "event": "counter-sent",
+    "id": "0x0b0d7c542877264f384687039c6c29b36d165fd0b3209f9566e5a53787f963ad",
+    "t": 1796726065.485864
+   },
+   {
+    "detail": "accept 0x9826f31b5fdd2ecc7de6736766e727888d5bb1f69c7c5dba8b7a3ec332ecb90b",
+    "event": "deal",
+    "id": "0x0b0d7c542877264f384687039c6c29b36d165fd0b3209f9566e5a53787f963ad",
+    "t": 1796726065.6959147
+   },
+   {
+    "detail": "order 5 tx 0x6770812b1e12ce60d1b200d890c5bbd90abf7ef15f1cb825f962154d2be07332",
+    "event": "registered-received",
+    "id": "0xc9e43d5b4214d5657fd062b430f94079c72b428202f8cde68e2060071e768c75",
+    "t": 1796726076.2396393
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:5: checks passed",
+    "event": "order-claimed",
+    "id": "0x0b0d7c542877264f384687039c6c29b36d165fd0b3209f9566e5a53787f963ad",
+    "t": 1796726076.294814
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:5: AgentBound role 1 for 0x5fbdb2315678afecb367f032d93f642f64180aa3:1",
+    "event": "order-bound",
+    "id": "0x0b0d7c542877264f384687039c6c29b36d165fd0b3209f9566e5a53787f963ad",
+    "t": 1796726081.537067
+   },
+   {
+    "detail": "by 0x06909abe1897c0fc8c94e30200c2218a6e1a88a37f1729d803b8657f04e89dcb",
+    "event": "offer-superseded",
+    "id": "0xbb64c222f6242fdf39dfd26269c474d924a91a2bde4b1c6e19099a65245b1d5f",
+    "t": 1796726083.8909073
+   },
+   {
+    "detail": "http://127.0.0.1:59837/listings/svc-eth.json price 500000000000000",
+    "event": "offer-received",
+    "id": "0x06909abe1897c0fc8c94e30200c2218a6e1a88a37f1729d803b8657f04e89dcb",
+    "t": 1796726083.9161654
+   },
+   {
+    "detail": "price 500000000000000 < 1000000000000000",
+    "event": "offer-decline",
+    "id": "0x06909abe1897c0fc8c94e30200c2218a6e1a88a37f1729d803b8657f04e89dcb",
+    "t": 1796726083.925299
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:5: accepted on NESP",
+    "event": "order-accepted",
+    "id": "0x0b0d7c542877264f384687039c6c29b36d165fd0b3209f9566e5a53787f963ad",
+    "t": 1796726083.9808292
+   },
+   {
+    "detail": "http://127.0.0.1:59837/listings/svc-eth.json price 500000000000000",
+    "event": "offer-received",
+    "id": "0x579963797d37b10c8d444417c1f2688cb0ac24d9073ad42a2c7c581a9776c296",
+    "t": 1796726084.2542555
+   },
+   {
+    "detail": "price 500000000000000 < 1000000000000000",
+    "event": "offer-counter",
+    "id": "0x579963797d37b10c8d444417c1f2688cb0ac24d9073ad42a2c7c581a9776c296",
+    "t": 1796726084.2659323
+   },
+   {
+    "detail": "replyTo 0x579963797d37b10c8d444417c1f2688cb0ac24d9073ad42a2c7c581a9776c296 price 1000000000000000 expiresAt 1796726086",
+    "event": "counter-sent",
+    "id": "0x260533a561083d12ddaffd1cdaad31f3f2416ead816efbb9925acb6dce7f200c",
+    "t": 1796726084.3113735
+   },
+   {
+    "detail": "the offer is expired",
+    "event": "accept-not-received",
+    "id": "0x74fbf2fe3c254d048ff744683588a071a1a526707f45694fefbec822f8cdff3a",
+    "t": 1796726087.767136
+   },
+   {
+    "detail": "by 0x6f171e3df95f145fe16e7623137d824bac5b4b0322b70bdf58e041502a52e42d",
+    "event": "offer-superseded",
+    "id": "0x579963797d37b10c8d444417c1f2688cb0ac24d9073ad42a2c7c581a9776c296",
+    "t": 1796726088.0536125
+   },
+   {
+    "detail": "http://127.0.0.1:59837/listings/svc-eth.json price 500000000000000",
+    "event": "offer-received",
+    "id": "0x6f171e3df95f145fe16e7623137d824bac5b4b0322b70bdf58e041502a52e42d",
+    "t": 1796726088.078453
+   },
+   {
+    "detail": "price 500000000000000 < 1000000000000000",
+    "event": "offer-counter",
+    "id": "0x6f171e3df95f145fe16e7623137d824bac5b4b0322b70bdf58e041502a52e42d",
+    "t": 1796726088.0914304
+   },
+   {
+    "detail": "by 0xd7d3184c00560d4b4a652f06bfd2e260bcd2147374801deb8cd753cb7adf2bfc",
+    "event": "offer-superseded",
+    "id": "0x260533a561083d12ddaffd1cdaad31f3f2416ead816efbb9925acb6dce7f200c",
+    "t": 1796726088.121015
+   },
+   {
+    "detail": "replyTo 0x6f171e3df95f145fe16e7623137d824bac5b4b0322b70bdf58e041502a52e42d price 1000000000000000 expiresAt 1796726148",
+    "event": "counter-sent",
+    "id": "0xd7d3184c00560d4b4a652f06bfd2e260bcd2147374801deb8cd753cb7adf2bfc",
+    "t": 1796726088.1542284
+   },
+   {
+    "detail": "offer 0xd7d3184c00560d4b4a652f06bfd2e260bcd2147374801deb8cd753cb7adf2bfc declined (pilot: buyer declines the counter)",
+    "event": "decline-received",
+    "id": "0xa54f766f71f49ef751dff9ec99dfd64907e6dc823b9f4ef5c7691f8152b3160b",
+    "t": 1796726088.392223
+   },
+   {
+    "detail": "the offer is declined",
+    "event": "accept-not-received",
+    "id": "0x04df635e0b1f634779ab5e9ca0bcf4711ccc1b45f83931b396cb18607043580d",
+    "t": 1796726088.5772643
+   },
+   {
+    "detail": "by 0x987a54ee8f82582eb217ea4e7d4f587644d4462128ee86c95da2253d85f3c605",
+    "event": "offer-superseded",
+    "id": "0x6f171e3df95f145fe16e7623137d824bac5b4b0322b70bdf58e041502a52e42d",
+    "t": 1796726088.813261
+   },
+   {
+    "detail": "http://127.0.0.1:59837/listings/svc-eth.json price 500000000000000",
+    "event": "offer-received",
+    "id": "0x987a54ee8f82582eb217ea4e7d4f587644d4462128ee86c95da2253d85f3c605",
+    "t": 1796726088.8354838
+   },
+   {
+    "detail": "price 500000000000000 < 1000000000000000",
+    "event": "offer-counter",
+    "id": "0x987a54ee8f82582eb217ea4e7d4f587644d4462128ee86c95da2253d85f3c605",
+    "t": 1796726088.8470876
+   },
+   {
+    "detail": "replyTo 0x987a54ee8f82582eb217ea4e7d4f587644d4462128ee86c95da2253d85f3c605 price 1000000000000000 expiresAt 1796726148",
+    "event": "counter-sent",
+    "id": "0xa31d83378da5ce11a5840c0a78a39a8b415c461f88c5282c3c4aee31f1831b3a",
+    "t": 1796726088.890124
+   },
+   {
+    "detail": "sig: signature does not verify for 0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+    "event": "decline-ignored",
+    "id": "0x7c60eb3362050503ecd7ebdd5142804e28e2f0f15d5ae9eade79df3a01ab84ac",
+    "t": 1796726089.042833
+   },
+   {
+    "detail": "sig: signature does not verify for 0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+    "event": "decline-ignored",
+    "id": "0x2d23b6d1908e0a5946bacfb3fd73c258d00533b9d2bc2495f87e33b7605cd045",
+    "t": 1796726089.1177354
+   },
+   {
+    "detail": "accept 0x0bb9fd688cdc8b5a214f094fa0350781066f09a18156266bb4d513c06a59c089",
+    "event": "deal",
+    "id": "0xa31d83378da5ce11a5840c0a78a39a8b415c461f88c5282c3c4aee31f1831b3a",
+    "t": 1796726089.2679172
+   },
+   {
+    "detail": "id already sent, or taken by a message that passed the checks",
+    "event": "offer-not-received",
+    "id": "0xbb64c222f6242fdf39dfd26269c474d924a91a2bde4b1c6e19099a65245b1d5f",
+    "t": 1796726089.379483
+   },
+   {
+    "detail": "answered from the first conclusion: deal",
+    "event": "accept-repeated",
+    "id": "0x9826f31b5fdd2ecc7de6736766e727888d5bb1f69c7c5dba8b7a3ec332ecb90b",
+    "t": 1796726089.411329
+   },
+   {
+    "detail": "answered from the first conclusion: declined",
+    "event": "accept-repeated",
+    "id": "0x74fbf2fe3c254d048ff744683588a071a1a526707f45694fefbec822f8cdff3a",
+    "t": 1796726089.4411623
+   },
+   {
+    "detail": "by 0xa2c3225bb1e9ca94c76d9cde4748c5c66c2d91bc9100cbef2ba2f12a9feffc8d",
+    "event": "offer-superseded",
+    "id": "0x987a54ee8f82582eb217ea4e7d4f587644d4462128ee86c95da2253d85f3c605",
+    "t": 1796726089.6256576
+   },
+   {
+    "detail": "http://127.0.0.1:59837/listings/svc-eth.json price 500000000000000",
+    "event": "offer-received",
+    "id": "0xa2c3225bb1e9ca94c76d9cde4748c5c66c2d91bc9100cbef2ba2f12a9feffc8d",
+    "t": 1796726089.6663892
+   },
+   {
+    "detail": "price 500000000000000 < 1000000000000000",
+    "event": "offer-counter",
+    "id": "0xa2c3225bb1e9ca94c76d9cde4748c5c66c2d91bc9100cbef2ba2f12a9feffc8d",
+    "t": 1796726089.6803565
+   },
+   {
+    "detail": "replyTo 0xa2c3225bb1e9ca94c76d9cde4748c5c66c2d91bc9100cbef2ba2f12a9feffc8d price 1000000000000000 expiresAt 1796726149",
+    "event": "counter-sent",
+    "id": "0x8770fd233468dfcc42ca4cf4bdfe7f845c258971b98e0bbc9a716d61e163eefd",
+    "t": 1796726089.7272239
+   },
+   {
+    "detail": "id taken by a ravenport.offer; no decline (negotiation \u00a75)",
+    "event": "accept-not-received",
+    "id": "0xbb64c222f6242fdf39dfd26269c474d924a91a2bde4b1c6e19099a65245b1d5f",
+    "t": 1796726089.844161
+   },
+   {
+    "detail": "by 0x7b09c029af479bc28c1539ec01e84992d2b7f069b98557c03f8d828b98ecfe4c",
+    "event": "offer-superseded",
+    "id": "0xa2c3225bb1e9ca94c76d9cde4748c5c66c2d91bc9100cbef2ba2f12a9feffc8d",
+    "t": 1796726090.0015852
+   },
+   {
+    "detail": "http://127.0.0.1:59837/listings/svc-eth.json price 1000000000000000",
+    "event": "offer-received",
+    "id": "0x7b09c029af479bc28c1539ec01e84992d2b7f069b98557c03f8d828b98ecfe4c",
+    "t": 1796726090.0342307
+   },
+   {
+    "detail": "price 1000000000000000 >= 1000000000000000",
+    "event": "offer-accept",
+    "id": "0x7b09c029af479bc28c1539ec01e84992d2b7f069b98557c03f8d828b98ecfe4c",
+    "t": 1796726090.0523362
+   },
+   {
+    "detail": "order 6 tx 0xe0cfa94e504b0a9d59fcc5e1370b794cb916a575ec6329acb629ceffa4a2e5ee",
+    "event": "registered-received",
+    "id": "0x483e6db30c18958a010b4c56192be5778bb4b3b7e99ecc2b18aea404f128d0da",
+    "t": 1796726100.281164
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:6: checks passed",
+    "event": "order-claimed",
+    "id": "0x7b09c029af479bc28c1539ec01e84992d2b7f069b98557c03f8d828b98ecfe4c",
+    "t": 1796726100.335284
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:6: AgentBound role 1 for 0x5fbdb2315678afecb367f032d93f642f64180aa3:1",
+    "event": "order-bound",
+    "id": "0x7b09c029af479bc28c1539ec01e84992d2b7f069b98557c03f8d828b98ecfe4c",
+    "t": 1796726105.5792341
+   },
+   {
+    "detail": "http://127.0.0.1:59837/listings/svc-eth.json price 1000000000000000",
+    "event": "offer-received",
+    "id": "0x225f3cce832f6c633884cda027d52e69faa7913c695df5d427fbffb41aad6e45",
+    "t": 1796726108.284558
+   },
+   {
+    "detail": "price 1000000000000000 >= 1000000000000000",
+    "event": "offer-accept",
+    "id": "0x225f3cce832f6c633884cda027d52e69faa7913c695df5d427fbffb41aad6e45",
+    "t": 1796726108.3042624
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:6: accepted on NESP",
+    "event": "order-accepted",
+    "id": "0x7b09c029af479bc28c1539ec01e84992d2b7f069b98557c03f8d828b98ecfe4c",
+    "t": 1796726108.566875
+   },
+   {
+    "detail": "order 7 tx 0x79266053474e65bb27958f2d1478f340f1b59092061962ed29cd7cb482d57356",
+    "event": "registered-received",
+    "id": "0xdaf13ebce172580ba96abeee637a2ba3cc10dae4f65092e6d52b9fafb2276df5",
+    "t": 1796726118.8372352
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:7: escrow: escrow 500000000000000 < price 1000000000000000",
+    "event": "order-waiting",
+    "id": "0x225f3cce832f6c633884cda027d52e69faa7913c695df5d427fbffb41aad6e45",
+    "t": 1796726118.8991923
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:7: checks passed",
+    "event": "order-claimed",
+    "id": "0x225f3cce832f6c633884cda027d52e69faa7913c695df5d427fbffb41aad6e45",
+    "t": 1796726120.469212
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:7: AgentBound role 1 for 0x5fbdb2315678afecb367f032d93f642f64180aa3:1",
+    "event": "order-bound",
+    "id": "0x225f3cce832f6c633884cda027d52e69faa7913c695df5d427fbffb41aad6e45",
+    "t": 1796726124.6216893
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:7: accepted on NESP",
+    "event": "order-accepted",
+    "id": "0x225f3cce832f6c633884cda027d52e69faa7913c695df5d427fbffb41aad6e45",
+    "t": 1796726127.131812
+   },
+   {
+    "detail": "http://127.0.0.1:59837/listings/svc-eth.json price 1000000000000000",
+    "event": "offer-received",
+    "id": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+    "t": 1796726127.3625674
+   },
+   {
+    "detail": "price 1000000000000000 >= 1000000000000000",
+    "event": "offer-accept",
+    "id": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+    "t": 1796726127.3837907
+   },
+   {
+    "detail": "order 8 tx 0x89962196525e3e74e2cd4e1639fbb0dde206ae19e8e2cf46f7aa4097513153d8",
+    "event": "registered-received",
+    "id": "0x92f09dd6996dbd67f1dc284d0d4be38de95759be5a6bb87b47ccf44b2b1cbc66",
+    "t": 1796726147.0861728
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:8: checks passed",
+    "event": "order-claimed",
+    "id": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+    "t": 1796726147.1682885
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:8: AgentBound role 1 for 0x5fbdb2315678afecb367f032d93f642f64180aa3:1",
+    "event": "order-bound",
+    "id": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+    "t": 1796726152.0684445
+   },
+   {
+    "detail": "order 9 tx 0xf4e96dbbc3ff2bd1fec72f7f266e7754ac5eff9b19b751d114327fadb8da1f31",
+    "event": "registered-received",
+    "id": "0x101659603c63bfaa593eac816805203f83e84589136d12703e5dce535f4d0ef3",
+    "t": 1796726154.6482012
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:8: accepted on NESP",
+    "event": "order-accepted",
+    "id": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+    "t": 1796726154.680908
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:9: one-order: the deal already has order 31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:8",
+    "event": "order-refused",
+    "id": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+    "t": 1796726154.7609267
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:9: one-order: the deal already has order 31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:8",
+    "event": "order-refused",
+    "id": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+    "t": 1796726156.2467754
+   },
+   {
+    "detail": "http://127.0.0.1:59837/listings/svc-eth.json price 1000000000000000",
+    "event": "offer-received",
+    "id": "0x341996145df13bccb222ec99d1d616502f378d6fa0611d8fe34b484c173a3904",
+    "t": 1796726156.5753725
+   },
+   {
+    "detail": "price 1000000000000000 >= 1000000000000000",
+    "event": "offer-accept",
+    "id": "0x341996145df13bccb222ec99d1d616502f378d6fa0611d8fe34b484c173a3904",
+    "t": 1796726156.588587
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:10: state: order is Cancelled, not Initialized; escrow: escrow 0 < price 1000000000000000",
+    "event": "order-refused",
+    "id": "0xa31d83378da5ce11a5840c0a78a39a8b415c461f88c5282c3c4aee31f1831b3a",
+    "t": 1796726168.979307
+   },
+   {
+    "detail": "http://127.0.0.1:59837/listings/svc-eth.json price 1000000000000000",
+    "event": "offer-received",
+    "id": "0xe5e286c90bf3528d7b3cb2db867ff41c7b3e4f270c94ad45e136514b64842bd5",
+    "t": 1796726171.4523728
+   },
+   {
+    "detail": "price 1000000000000000 >= 1000000000000000",
+    "event": "offer-accept",
+    "id": "0xe5e286c90bf3528d7b3cb2db867ff41c7b3e4f270c94ad45e136514b64842bd5",
+    "t": 1796726171.4730086
+   },
+   {
+    "detail": "order 11 tx 0xa44665e176d94e6a18f528e46bc4d1ef8764a546bcee191484e8c9f9c2844c18",
+    "event": "registered-received",
+    "id": "0xcb769368c4d88f0602fb20541fe8b2425ba4efd624c302ac62cbcfdd15e64f8e",
+    "t": 1796726182.2652614
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:11: listing: registered listingDigest 0xe8925a1b687cde87e877eec3f9a9523934692dee4d7efe7661f9759e94f1224b, the deal's listing has 0xaa51e7fcb0280ba5588a668c71a819b4dc6e883cefce4dee915b8204aaa0391e",
+    "event": "order-refused",
+    "id": "0xe5e286c90bf3528d7b3cb2db867ff41c7b3e4f270c94ad45e136514b64842bd5",
+    "t": 1796726182.353795
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:11: listing: registered listingDigest 0xe8925a1b687cde87e877eec3f9a9523934692dee4d7efe7661f9759e94f1224b, the deal's listing has 0xaa51e7fcb0280ba5588a668c71a819b4dc6e883cefce4dee915b8204aaa0391e",
+    "event": "order-refused",
+    "id": "0xe5e286c90bf3528d7b3cb2db867ff41c7b3e4f270c94ad45e136514b64842bd5",
+    "t": 1796726183.8963919
+   },
+   {
+    "detail": "http://127.0.0.1:59837/listings/svc-eth.json price 1000000000000000",
+    "event": "offer-received",
+    "id": "0xb54dcd1a59203adee735f067ce384bb54055827e77cc9810bc622d2ff0345557",
+    "t": 1796726184.2292867
+   },
+   {
+    "detail": "price 1000000000000000 >= 1000000000000000",
+    "event": "offer-accept",
+    "id": "0xb54dcd1a59203adee735f067ce384bb54055827e77cc9810bc622d2ff0345557",
+    "t": 1796726184.248869
+   },
+   {
+    "detail": "order 12 tx 0x7e1dddc89bfaccbec050a44a1b318dedcd838a72af69af72ede6dd202a035778",
+    "event": "registered-received",
+    "id": "0xbdc751494fd1a8852c88c315764a294753a41e7acae9b9194d238afe7d792131",
+    "t": 1796726193.7438648
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:12: windows: order windows (7200, 3600, 600), deal (3600, 3600, 600)",
+    "event": "order-refused",
+    "id": "0xb54dcd1a59203adee735f067ce384bb54055827e77cc9810bc622d2ff0345557",
+    "t": 1796726193.8444045
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:12: windows: order windows (7200, 3600, 600), deal (3600, 3600, 600)",
+    "event": "order-refused",
+    "id": "0xb54dcd1a59203adee735f067ce384bb54055827e77cc9810bc622d2ff0345557",
+    "t": 1796726195.4157443
+   },
+   {
+    "detail": "http://127.0.0.1:59837/listings/svc-eth.json price 1000000000000000",
+    "event": "offer-received",
+    "id": "0x37d2372d186efac1d467af4061cf3566041c75ed27b34a84b2d44e90b1b02ed9",
+    "t": 1796726195.8459806
+   },
+   {
+    "detail": "price 1000000000000000 >= 1000000000000000",
+    "event": "offer-accept",
+    "id": "0x37d2372d186efac1d467af4061cf3566041c75ed27b34a84b2d44e90b1b02ed9",
+    "t": 1796726195.8734307
+   },
+   {
+    "detail": "order 13 tx 0x0dd9ac4abd44b59ee94321dda9cd8ea70a0f3da0346960899d93f4a443482d31",
+    "event": "registered-received",
+    "id": "0x4eccd6df46dcc575138fcad4843616f5150ae5ddd279af12d87c5c2c2d961dff",
+    "t": 1796726199.302913
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:13: registered: not registered on the official Ravenport proxy; fee: feeRecipient 0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc, feeBps 0",
+    "event": "order-refused",
+    "id": "0x37d2372d186efac1d467af4061cf3566041c75ed27b34a84b2d44e90b1b02ed9",
+    "t": 1796726199.4229636
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:13: registered: not registered on the official Ravenport proxy; fee: feeRecipient 0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc, feeBps 0",
+    "event": "order-refused",
+    "id": "0x37d2372d186efac1d467af4061cf3566041c75ed27b34a84b2d44e90b1b02ed9",
+    "t": 1796726200.9139237
+   },
+   {
+    "detail": "http://127.0.0.1:59837/listings/svc-long.json price 1000000000000000",
+    "event": "offer-received",
+    "id": "0xabc0a5dd73b7552b534013eebe34773b07856af8c5ccfa444c95da312519fc01",
+    "t": 1796726201.260377
+   },
+   {
+    "detail": "price 1000000000000000 >= 1000000000000000",
+    "event": "offer-accept",
+    "id": "0xabc0a5dd73b7552b534013eebe34773b07856af8c5ccfa444c95da312519fc01",
+    "t": 1796726201.2834523
+   },
+   {
+    "detail": "order 14 tx 0x990cfd064cef3337027caa576c53ff9987f73710adfd171956c2114419056a57",
+    "event": "registered-received",
+    "id": "0x7007031ddf353db07fb0d556d7ac3ea81e74ca3a5087399a99195ded8d7447b6",
+    "t": 1796726213.5387661
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:14: overflow: latest block time 1796726210 + dueSec + revSec + disSec 422212465065984 exceeds 2^48-1 (SPEC \u00a76.3)",
+    "event": "order-refused",
+    "id": "0xabc0a5dd73b7552b534013eebe34773b07856af8c5ccfa444c95da312519fc01",
+    "t": 1796726213.6504033
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:14: overflow: latest block time 1796726210 + dueSec + revSec + disSec 422212465065984 exceeds 2^48-1 (SPEC \u00a76.3)",
+    "event": "order-refused",
+    "id": "0xabc0a5dd73b7552b534013eebe34773b07856af8c5ccfa444c95da312519fc01",
+    "t": 1796726215.24045
+   },
+   {
+    "detail": "http://127.0.0.1:59837/listings/svc-eth.json price 1000000000000000",
+    "event": "offer-received",
+    "id": "0x1fed47f434840974758dbd1a253f9753866c17b556b88dd9442100260f234a5c",
+    "t": 1796726215.776062
+   },
+   {
+    "detail": "price 1000000000000000 >= 1000000000000000",
+    "event": "offer-accept",
+    "id": "0x1fed47f434840974758dbd1a253f9753866c17b556b88dd9442100260f234a5c",
+    "t": 1796726215.8060822
+   },
+   {
+    "detail": "order 15 tx 0xc7ed0decc7cae4619f93cf5471553d6fc3ad5be66204a86ccbb7fdb31da9ecee",
+    "event": "registered-received",
+    "id": "0xf0f0e892abf6b8fa8658bbe4eb251cdd0eb2e42465ba974e2e761d91ee2a6607",
+    "t": 1796726240.5048547
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:15: checks passed",
+    "event": "order-claimed",
+    "id": "0x1fed47f434840974758dbd1a253f9753866c17b556b88dd9442100260f234a5c",
+    "t": 1796726240.6151862
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:15: AgentBound role 1 for 0x5fbdb2315678afecb367f032d93f642f64180aa3:1",
+    "event": "order-bound",
+    "id": "0x1fed47f434840974758dbd1a253f9753866c17b556b88dd9442100260f234a5c",
+    "t": 1796726245.5305367
+   },
+   {
+    "detail": "http://127.0.0.1:59837/listings/svc-eth.json price 1000000000000000",
+    "event": "offer-received",
+    "id": "0xf6f3eb8f5e32baf61eb7907ed29ba2b07cd81dd88f49e9d4ad56d6366d411b20",
+    "t": 1796726248.271008
+   },
+   {
+    "detail": "price 1000000000000000 >= 1000000000000000",
+    "event": "offer-accept",
+    "id": "0xf6f3eb8f5e32baf61eb7907ed29ba2b07cd81dd88f49e9d4ad56d6366d411b20",
+    "t": 1796726248.2881408
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:15: accepted on NESP",
+    "event": "order-accepted",
+    "id": "0x1fed47f434840974758dbd1a253f9753866c17b556b88dd9442100260f234a5c",
+    "t": 1796726248.4119534
+   },
+   {
+    "detail": "order 16 tx 0xf7d90aff632e69019ef165b213af4945cf1a8471019256720035d70486963675",
+    "event": "registered-received",
+    "id": "0xa505d280afa457d642d3dbb5b62ffbb68e309a81cb16b12459942f2b0acdfc3b",
+    "t": 1796726261.3354688
+   },
+   {
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:16: checks passed",
+    "event": "order-claimed",
+    "id": "0xf6f3eb8f5e32baf61eb7907ed29ba2b07cd81dd88f49e9d4ad56d6366d411b20",
+    "t": 1796726261.4654157
+   },
+   {
+    "t": 1796726274.4413917,
+    "event": "order-claimed",
+    "id": "0xf6f3eb8f5e32baf61eb7907ed29ba2b07cd81dd88f49e9d4ad56d6366d411b20",
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:16: checks passed"
+   },
+   {
+    "t": 1796726278.6138647,
+    "event": "order-accepted",
+    "id": "0xf6f3eb8f5e32baf61eb7907ed29ba2b07cd81dd88f49e9d4ad56d6366d411b20",
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:16: accepted on NESP"
+   },
+   {
+    "t": 1796726279.0872931,
+    "event": "offer-not-received",
+    "id": "0x4040561a6bd1f7c5abcf71be6f24f2f6be7b97553c5da63d08337cc7433f0085",
+    "detail": "dealSig: signature does not verify for 0x90f79bf6eb2c4f870365e785982e1f101e93b906"
+   },
+   {
+    "t": 1796726279.1910765,
+    "event": "offer-received",
+    "id": "0x4040561a6bd1f7c5abcf71be6f24f2f6be7b97553c5da63d08337cc7433f0085",
+    "detail": "http://127.0.0.1:59837/listings/svc-eth.json price 1000000000000000"
+   },
+   {
+    "t": 1796726279.214154,
+    "event": "offer-accept",
+    "id": "0x4040561a6bd1f7c5abcf71be6f24f2f6be7b97553c5da63d08337cc7433f0085",
+    "detail": "price 1000000000000000 >= 1000000000000000"
+   },
+   {
+    "t": 1796726279.835486,
+    "event": "offer-not-received",
+    "id": "0x7fce295dbce9e07a9edf6f70e6744ca5912c5b62f564e6ff543219d1b3da5c1a",
+    "detail": "format: from is not terms.clientAgent (negotiation \u00a73.1)"
+   },
+   {
+    "t": 1796726280.2443352,
+    "event": "offer-not-received",
+    "id": "0xbd8b2a544fbc2b48fb309c41903e2b75cd6cc9a8be6c829129519fbf3b239088",
+    "detail": "format: from.agentRegistry: not in canonical form (SPEC \u00a72.1: lowercase address), got 'eip155:31337:0x5FbDB2315678afecb367f032d93F642f64180aa3'"
+   },
+   {
+    "t": 1796726280.591577,
+    "event": "accept-not-received",
+    "id": "0x1c6ee6bf6fdfdfdd7812aada4a7c410f6ae307b51ee98011442e13db7a4d83c3",
+    "detail": "replyTo is not an offer this party sent; no decline (negotiation \u00a75)"
+   },
+   {
+    "t": 1796726280.89992,
+    "event": "accept-not-received",
+    "id": "0x64978ab5810e805785207a1d316337094e00572fd9b3cb4ed7d794b3460cde90",
+    "detail": "replyTo is not an offer this party sent; no decline (negotiation \u00a75)"
+   },
+   {
+    "t": 1796726281.0679762,
+    "event": "offer-received",
+    "id": "0x64978ab5810e805785207a1d316337094e00572fd9b3cb4ed7d794b3460cde90",
+    "detail": "http://127.0.0.1:59837/listings/svc-eth.json price 1000000000000000"
+   },
+   {
+    "t": 1796726281.1080453,
+    "event": "offer-accept",
+    "id": "0x64978ab5810e805785207a1d316337094e00572fd9b3cb4ed7d794b3460cde90",
+    "detail": "price 1000000000000000 >= 1000000000000000"
+   },
+   {
+    "t": 1796726281.5034454,
+    "event": "accept-not-received",
+    "id": "0x04444d2d3b1e6dbbfff4957aa4bb86e3a3afd6c6e7850381820bf57185d66373",
+    "detail": "dealSig: signature does not verify for 0x90f79bf6eb2c4f870365e785982e1f101e93b906"
+   },
+   {
+    "t": 1796726281.8744624,
+    "event": "offer-received",
+    "id": "0x04444d2d3b1e6dbbfff4957aa4bb86e3a3afd6c6e7850381820bf57185d66373",
+    "detail": "http://127.0.0.1:59837/listings/svc-eth.json price 1000000000000000"
+   },
+   {
+    "t": 1796726281.901074,
+    "event": "offer-accept",
+    "id": "0x04444d2d3b1e6dbbfff4957aa4bb86e3a3afd6c6e7850381820bf57185d66373",
+    "detail": "price 1000000000000000 >= 1000000000000000"
+   },
+   {
+    "t": 1796726282.2589514,
+    "event": "offer-received",
+    "id": "0xe77d7653c8e27d4722be69aebc1c62270ebefc30fa76daa4730daf18e66cd9cc",
+    "detail": "http://127.0.0.1:59837/listings/svc-eth.json price 500000000000000"
+   },
+   {
+    "t": 1796726282.2830803,
+    "event": "offer-counter",
+    "id": "0xe77d7653c8e27d4722be69aebc1c62270ebefc30fa76daa4730daf18e66cd9cc",
+    "detail": "price 500000000000000 < 1000000000000000"
+   },
+   {
+    "t": 1796726282.3294067,
+    "event": "offer-superseded",
+    "id": "0x8770fd233468dfcc42ca4cf4bdfe7f845c258971b98e0bbc9a716d61e163eefd",
+    "detail": "by 0x4b9b8961f4e6fab18d80cadf93dc129e974f3096b9d0377d320322a4e435df10"
+   },
+   {
+    "t": 1796726282.37591,
+    "event": "counter-sent",
+    "id": "0x4b9b8961f4e6fab18d80cadf93dc129e974f3096b9d0377d320322a4e435df10",
+    "detail": "replyTo 0xe77d7653c8e27d4722be69aebc1c62270ebefc30fa76daa4730daf18e66cd9cc price 1000000000000000 expiresAt 1796726342"
+   },
+   {
+    "t": 1796726282.690298,
+    "event": "accept-not-received",
+    "id": "0x6008d7a13e8926035e2040c94979aa31d210f151b3d7fbd9e875ed951d6942ea",
+    "detail": "dealSig: signature does not verify for 0x90f79bf6eb2c4f870365e785982e1f101e93b906"
+   },
+   {
+    "t": 1796726282.7439415,
+    "event": "accept-repeated",
+    "id": "0x6008d7a13e8926035e2040c94979aa31d210f151b3d7fbd9e875ed951d6942ea",
+    "detail": "answered from the first conclusion: declined"
+   },
+   {
+    "t": 1796726283.338208,
+    "event": "offer-superseded",
+    "id": "0xe77d7653c8e27d4722be69aebc1c62270ebefc30fa76daa4730daf18e66cd9cc",
+    "detail": "by 0xff4a5a368fec5464d969f33c712d9979507215762b4268974497f2ecee9b8e03"
+   },
+   {
+    "t": 1796726283.4024396,
+    "event": "offer-received",
+    "id": "0xff4a5a368fec5464d969f33c712d9979507215762b4268974497f2ecee9b8e03",
+    "detail": "http://127.0.0.1:59837/listings/svc-eth.json price 500000000000000"
+   },
+   {
+    "t": 1796726283.4395416,
+    "event": "offer-counter",
+    "id": "0xff4a5a368fec5464d969f33c712d9979507215762b4268974497f2ecee9b8e03",
+    "detail": "price 500000000000000 < 1000000000000000"
+   },
+   {
+    "t": 1796726283.5125332,
+    "event": "offer-superseded",
+    "id": "0x4b9b8961f4e6fab18d80cadf93dc129e974f3096b9d0377d320322a4e435df10",
+    "detail": "by 0xd114a8096f14d7ba703da9fed09488d0eb4ffac57788e43033ec0c0db560c0dd"
+   },
+   {
+    "t": 1796726283.5852644,
+    "event": "counter-sent",
+    "id": "0xd114a8096f14d7ba703da9fed09488d0eb4ffac57788e43033ec0c0db560c0dd",
+    "detail": "replyTo 0xff4a5a368fec5464d969f33c712d9979507215762b4268974497f2ecee9b8e03 price 1000000000000000 expiresAt 1796726343"
+   },
+   {
+    "t": 1796726283.9489605,
+    "event": "offer-superseded",
+    "id": "0xff4a5a368fec5464d969f33c712d9979507215762b4268974497f2ecee9b8e03",
+    "detail": "by 0x2ec2a99c3c411a538ff95711eefcd0bfafcb78f63b924803035803d6a9f3852e"
+   },
+   {
+    "t": 1796726284.0025876,
+    "event": "offer-received",
+    "id": "0x2ec2a99c3c411a538ff95711eefcd0bfafcb78f63b924803035803d6a9f3852e",
+    "detail": "http://127.0.0.1:59837/listings/svc-eth.json price 500000000000000"
+   },
+   {
+    "t": 1796726284.029499,
+    "event": "offer-counter",
+    "id": "0x2ec2a99c3c411a538ff95711eefcd0bfafcb78f63b924803035803d6a9f3852e",
+    "detail": "price 500000000000000 < 1000000000000000"
+   },
+   {
+    "t": 1796726284.0736153,
+    "event": "offer-superseded",
+    "id": "0xd114a8096f14d7ba703da9fed09488d0eb4ffac57788e43033ec0c0db560c0dd",
+    "detail": "by 0x629aec627fbe7c1fa3a50575612b2c89c3e2f1a890a63482bd592ac03ac981aa"
+   },
+   {
+    "t": 1796726284.118368,
+    "event": "counter-sent",
+    "id": "0x629aec627fbe7c1fa3a50575612b2c89c3e2f1a890a63482bd592ac03ac981aa",
+    "detail": "replyTo 0x2ec2a99c3c411a538ff95711eefcd0bfafcb78f63b924803035803d6a9f3852e price 1000000000000000 expiresAt 1796726344"
+   }
+  ]
+ },
+ "bidder": {
+  "ok": true,
+  "role": "bidder",
+  "wallet": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+  "agent": null,
+  "offers": [
+   {
+    "id": "0x8dede30aba8ec8ee45cd058c89ee7de72dfc50db1c7bb75c684686623c283447",
+    "sentByMe": true,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:33689/listings/demand-eth.json",
+    "price": "2000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726651,
+    "acceptId": "0x22fb1fbf82524f1ca68af62b1e38ac1cee11e8bef78dc8dcfc2d0d8fb4211faa",
+    "orderKey": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:4"
+   },
+   {
+    "id": "0xec7989ab16cce011da43bd25f5b5087a53fb07eece29e3bb67592c93bfeb5e33",
+    "sentByMe": true,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:33689/listings/demand-eth.json",
+    "price": "2000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726884,
+    "acceptId": "0x5f9e958f13a3add93bdea2cb4adb6733b5abfe4aa6a01a7ea8e64b4a978b4431",
+    "orderKey": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:17"
+   },
+   {
+    "id": "0x5d5b7c5a088364bf9e2425adebf5c92bc8cbfc57f9758cce8b36906c42338a17",
+    "sentByMe": true,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:33689/listings/demand-eth.json",
+    "price": "2000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726884,
+    "acceptId": "0x2fd19e0aa6325a4da4f4f73da30f791ee2dbcc761ba43d3e5ee1c8cf33fbf68a",
+    "orderKey": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:18"
+   }
+  ],
+  "orders": [
+   {
+    "orderId": "4",
+    "offerId": "0x8dede30aba8ec8ee45cd058c89ee7de72dfc50db1c7bb75c684686623c283447",
+    "status": "accepted",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+   },
+   {
+    "orderId": "17",
+    "offerId": "0xec7989ab16cce011da43bd25f5b5087a53fb07eece29e3bb67592c93bfeb5e33",
+    "status": "accepted",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+   },
+   {
+    "orderId": "18",
+    "offerId": "0x5d5b7c5a088364bf9e2425adebf5c92bc8cbfc57f9758cce8b36906c42338a17",
+    "status": "accepted",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+   },
+   {
+    "orderId": "19",
+    "offerId": "0x8dede30aba8ec8ee45cd058c89ee7de72dfc50db1c7bb75c684686623c283447",
+    "status": "refused",
+    "reasons": [
+     "one-order: the deal already has order 31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:4"
+    ],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512"
+   }
+  ],
+  "log": [
+   {
+    "t": 1796726052.0272198,
+    "event": "bid-sent",
+    "id": "0x8dede30aba8ec8ee45cd058c89ee7de72dfc50db1c7bb75c684686623c283447",
+    "detail": "http://127.0.0.1:33689/listings/demand-eth.json price 2000000000000000"
+   },
+   {
+    "t": 1796726052.252258,
+    "event": "deal",
+    "id": "0x8dede30aba8ec8ee45cd058c89ee7de72dfc50db1c7bb75c684686623c283447",
+    "detail": "accept 0x22fb1fbf82524f1ca68af62b1e38ac1cee11e8bef78dc8dcfc2d0d8fb4211faa"
+   },
+   {
+    "t": 1796726062.557193,
+    "event": "order-claimed",
+    "id": "0x8dede30aba8ec8ee45cd058c89ee7de72dfc50db1c7bb75c684686623c283447",
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:4: checks passed"
+   },
+   {
+    "t": 1796726065.2589977,
+    "event": "order-accepted",
+    "id": "0x8dede30aba8ec8ee45cd058c89ee7de72dfc50db1c7bb75c684686623c283447",
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:4: accepted on NESP"
+   },
+   {
+    "t": 1796726284.4519582,
+    "event": "bid-sent",
+    "id": "0xec7989ab16cce011da43bd25f5b5087a53fb07eece29e3bb67592c93bfeb5e33",
+    "detail": "http://127.0.0.1:33689/listings/demand-eth.json price 2000000000000000"
+   },
+   {
+    "t": 1796726284.647451,
+    "event": "deal",
+    "id": "0xec7989ab16cce011da43bd25f5b5087a53fb07eece29e3bb67592c93bfeb5e33",
+    "detail": "accept 0x5f9e958f13a3add93bdea2cb4adb6733b5abfe4aa6a01a7ea8e64b4a978b4431"
+   },
+   {
+    "t": 1796726284.7483442,
+    "event": "bid-sent",
+    "id": "0x5d5b7c5a088364bf9e2425adebf5c92bc8cbfc57f9758cce8b36906c42338a17",
+    "detail": "http://127.0.0.1:33689/listings/demand-eth.json price 2000000000000000"
+   },
+   {
+    "t": 1796726284.9381878,
+    "event": "deal",
+    "id": "0x5d5b7c5a088364bf9e2425adebf5c92bc8cbfc57f9758cce8b36906c42338a17",
+    "detail": "accept 0x2fd19e0aa6325a4da4f4f73da30f791ee2dbcc761ba43d3e5ee1c8cf33fbf68a"
+   },
+   {
+    "t": 1796726317.4334402,
+    "event": "order-claimed",
+    "id": "0xec7989ab16cce011da43bd25f5b5087a53fb07eece29e3bb67592c93bfeb5e33",
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:17: checks passed"
+   },
+   {
+    "t": 1796726319.8603513,
+    "event": "order-accepted",
+    "id": "0xec7989ab16cce011da43bd25f5b5087a53fb07eece29e3bb67592c93bfeb5e33",
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:17: accepted on NESP"
+   },
+   {
+    "t": 1796726319.9152212,
+    "event": "order-claimed",
+    "id": "0x5d5b7c5a088364bf9e2425adebf5c92bc8cbfc57f9758cce8b36906c42338a17",
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:18: checks passed"
+   },
+   {
+    "t": 1796726322.13921,
+    "event": "order-accepted",
+    "id": "0x5d5b7c5a088364bf9e2425adebf5c92bc8cbfc57f9758cce8b36906c42338a17",
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:18: accepted on NESP"
+   },
+   {
+    "t": 1796726322.1860301,
+    "event": "order-refused",
+    "id": "0x8dede30aba8ec8ee45cd058c89ee7de72dfc50db1c7bb75c684686623c283447",
+    "detail": "31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:19: one-order: the deal already has order 31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:4"
+   }
+  ]
+ },
+ "buyer": {
+  "ok": true,
+  "role": "buyer",
+  "offers": [
+   {
+    "id": "0x8da5ffb409e20486f59816ace6bb983626f6e3f61d65637fc21c138231095ffa",
+    "sentByMe": true,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726587,
+    "myAccept": null
+   },
+   {
+    "id": "0xb83e547fb39a1cadfc90943ddb781f01e28641106d74ed14e72eb4156740cca3",
+    "sentByMe": true,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-erc20-timed.json",
+    "price": "5000000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726609,
+    "myAccept": null
+   },
+   {
+    "id": "0x2008b2f073522a5c62052318799140f7524df98ba78a3fc557dc8d40a7cfc990",
+    "sentByMe": true,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-erc20-timed.json",
+    "price": "5000000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726609,
+    "myAccept": null
+   },
+   {
+    "id": "0x9d06daf39744764ed2c300133361058dc1fc1ce6d55e1e051b4a69ef762b97c1",
+    "sentByMe": false,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:33689/listings/demand-eth.json",
+    "price": "4000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726632,
+    "myAccept": null
+   },
+   {
+    "id": "0x3900c07f908aa042f2ef139175293ef8373bc06aff61a0f8e43d23ea7bfaa16f",
+    "sentByMe": true,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:33689/listings/demand-eth.json",
+    "price": "3000000000000000",
+    "replyTo": "0x9d06daf39744764ed2c300133361058dc1fc1ce6d55e1e051b4a69ef762b97c1",
+    "expiresAt": 1796726633,
+    "myAccept": null
+   },
+   {
+    "id": "0x8dede30aba8ec8ee45cd058c89ee7de72dfc50db1c7bb75c684686623c283447",
+    "sentByMe": false,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:33689/listings/demand-eth.json",
+    "price": "2000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726651,
+    "myAccept": "deal"
+   },
+   {
+    "id": "0xbb64c222f6242fdf39dfd26269c474d924a91a2bde4b1c6e19099a65245b1d5f",
+    "sentByMe": true,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "500000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726665,
+    "myAccept": null
+   },
+   {
+    "id": "0x0b0d7c542877264f384687039c6c29b36d165fd0b3209f9566e5a53787f963ad",
+    "sentByMe": false,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": "0xbb64c222f6242fdf39dfd26269c474d924a91a2bde4b1c6e19099a65245b1d5f",
+    "expiresAt": 1796726125,
+    "myAccept": "deal"
+   },
+   {
+    "id": "0x06909abe1897c0fc8c94e30200c2218a6e1a88a37f1729d803b8657f04e89dcb",
+    "sentByMe": true,
+    "state": "declined",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "500000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726683,
+    "myAccept": null
+   },
+   {
+    "id": "0x579963797d37b10c8d444417c1f2688cb0ac24d9073ad42a2c7c581a9776c296",
+    "sentByMe": true,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "500000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726684,
+    "myAccept": null
+   },
+   {
+    "id": "0x260533a561083d12ddaffd1cdaad31f3f2416ead816efbb9925acb6dce7f200c",
+    "sentByMe": false,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": "0x579963797d37b10c8d444417c1f2688cb0ac24d9073ad42a2c7c581a9776c296",
+    "expiresAt": 1796726086,
+    "myAccept": "declined"
+   },
+   {
+    "id": "0x6f171e3df95f145fe16e7623137d824bac5b4b0322b70bdf58e041502a52e42d",
+    "sentByMe": true,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "500000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726687,
+    "myAccept": null
+   },
+   {
+    "id": "0xd7d3184c00560d4b4a652f06bfd2e260bcd2147374801deb8cd753cb7adf2bfc",
+    "sentByMe": false,
+    "state": "declined",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": "0x6f171e3df95f145fe16e7623137d824bac5b4b0322b70bdf58e041502a52e42d",
+    "expiresAt": 1796726148,
+    "myAccept": "declined"
+   },
+   {
+    "id": "0x987a54ee8f82582eb217ea4e7d4f587644d4462128ee86c95da2253d85f3c605",
+    "sentByMe": true,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "500000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726688,
+    "myAccept": null
+   },
+   {
+    "id": "0xa31d83378da5ce11a5840c0a78a39a8b415c461f88c5282c3c4aee31f1831b3a",
+    "sentByMe": false,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": "0x987a54ee8f82582eb217ea4e7d4f587644d4462128ee86c95da2253d85f3c605",
+    "expiresAt": 1796726148,
+    "myAccept": "deal"
+   },
+   {
+    "id": "0xa2c3225bb1e9ca94c76d9cde4748c5c66c2d91bc9100cbef2ba2f12a9feffc8d",
+    "sentByMe": true,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "500000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726689,
+    "myAccept": null
+   },
+   {
+    "id": "0x8770fd233468dfcc42ca4cf4bdfe7f845c258971b98e0bbc9a716d61e163eefd",
+    "sentByMe": false,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": "0xa2c3225bb1e9ca94c76d9cde4748c5c66c2d91bc9100cbef2ba2f12a9feffc8d",
+    "expiresAt": 1796726149,
+    "myAccept": null
+   },
+   {
+    "id": "0x7b09c029af479bc28c1539ec01e84992d2b7f069b98557c03f8d828b98ecfe4c",
+    "sentByMe": true,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726689,
+    "myAccept": null
+   },
+   {
+    "id": "0x225f3cce832f6c633884cda027d52e69faa7913c695df5d427fbffb41aad6e45",
+    "sentByMe": true,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726708,
+    "myAccept": null
+   },
+   {
+    "id": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+    "sentByMe": true,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726727,
+    "myAccept": null
+   },
+   {
+    "id": "0x341996145df13bccb222ec99d1d616502f378d6fa0611d8fe34b484c173a3904",
+    "sentByMe": true,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726756,
+    "myAccept": null
+   },
+   {
+    "id": "0xe5e286c90bf3528d7b3cb2db867ff41c7b3e4f270c94ad45e136514b64842bd5",
+    "sentByMe": true,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726771,
+    "myAccept": null
+   },
+   {
+    "id": "0xb54dcd1a59203adee735f067ce384bb54055827e77cc9810bc622d2ff0345557",
+    "sentByMe": true,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726784,
+    "myAccept": null
+   },
+   {
+    "id": "0x37d2372d186efac1d467af4061cf3566041c75ed27b34a84b2d44e90b1b02ed9",
+    "sentByMe": true,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726795,
+    "myAccept": null
+   },
+   {
+    "id": "0xabc0a5dd73b7552b534013eebe34773b07856af8c5ccfa444c95da312519fc01",
+    "sentByMe": true,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-long.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726801,
+    "myAccept": null
+   },
+   {
+    "id": "0x1fed47f434840974758dbd1a253f9753866c17b556b88dd9442100260f234a5c",
+    "sentByMe": true,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726815,
+    "myAccept": null
+   },
+   {
+    "id": "0xf6f3eb8f5e32baf61eb7907ed29ba2b07cd81dd88f49e9d4ad56d6366d411b20",
+    "sentByMe": true,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726848,
+    "myAccept": null
+   },
+   {
+    "id": "0x4040561a6bd1f7c5abcf71be6f24f2f6be7b97553c5da63d08337cc7433f0085",
+    "sentByMe": true,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726878,
+    "myAccept": null
+   },
+   {
+    "id": "0xf1ab2b4c77c090c235bccad816a84c34a94b9161e76a450bc504f1db1a48412a",
+    "sentByMe": false,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:33689/listings/demand-eth.json",
+    "price": "2000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726879,
+    "myAccept": "deal"
+   },
+   {
+    "id": "0x7fce295dbce9e07a9edf6f70e6744ca5912c5b62f564e6ff543219d1b3da5c1a",
+    "sentByMe": true,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726879,
+    "myAccept": null
+   },
+   {
+    "id": "0xbd8b2a544fbc2b48fb309c41903e2b75cd6cc9a8be6c829129519fbf3b239088",
+    "sentByMe": true,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726880,
+    "myAccept": null
+   },
+   {
+    "id": "0x983f2d25ecf1abc3ba6aec7b022ea0a2ed43914ff3bfdc414ec01de69fe6c9ba",
+    "sentByMe": true,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726880,
+    "myAccept": null
+   },
+   {
+    "id": "0x64978ab5810e805785207a1d316337094e00572fd9b3cb4ed7d794b3460cde90",
+    "sentByMe": true,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726880,
+    "myAccept": null
+   },
+   {
+    "id": "0x04444d2d3b1e6dbbfff4957aa4bb86e3a3afd6c6e7850381820bf57185d66373",
+    "sentByMe": true,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726881,
+    "myAccept": null
+   },
+   {
+    "id": "0xe77d7653c8e27d4722be69aebc1c62270ebefc30fa76daa4730daf18e66cd9cc",
+    "sentByMe": true,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "500000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726882,
+    "myAccept": null
+   },
+   {
+    "id": "0x4b9b8961f4e6fab18d80cadf93dc129e974f3096b9d0377d320322a4e435df10",
+    "sentByMe": false,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": "0xe77d7653c8e27d4722be69aebc1c62270ebefc30fa76daa4730daf18e66cd9cc",
+    "expiresAt": 1796726342,
+    "myAccept": null
+   },
+   {
+    "id": "0xdf4b625329675bb7d149bc517e60d1a12807ca97d4dc7d3dc2a95cce6a4b7651",
+    "sentByMe": true,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726882,
+    "myAccept": null
+   },
+   {
+    "id": "0xff4a5a368fec5464d969f33c712d9979507215762b4268974497f2ecee9b8e03",
+    "sentByMe": true,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "500000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726883,
+    "myAccept": null
+   },
+   {
+    "id": "0xd114a8096f14d7ba703da9fed09488d0eb4ffac57788e43033ec0c0db560c0dd",
+    "sentByMe": false,
+    "state": "expired",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": "0xff4a5a368fec5464d969f33c712d9979507215762b4268974497f2ecee9b8e03",
+    "expiresAt": 1796726343,
+    "myAccept": null
+   },
+   {
+    "id": "0x2ec2a99c3c411a538ff95711eefcd0bfafcb78f63b924803035803d6a9f3852e",
+    "sentByMe": true,
+    "state": "valid",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "500000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726883,
+    "myAccept": null
+   },
+   {
+    "id": "0x629aec627fbe7c1fa3a50575612b2c89c3e2f1a890a63482bd592ac03ac981aa",
+    "sentByMe": false,
+    "state": "valid",
+    "listingUri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "price": "1000000000000000",
+    "replyTo": "0x2ec2a99c3c411a538ff95711eefcd0bfafcb78f63b924803035803d6a9f3852e",
+    "expiresAt": 1796726344,
+    "myAccept": null
+   },
+   {
+    "id": "0xec7989ab16cce011da43bd25f5b5087a53fb07eece29e3bb67592c93bfeb5e33",
+    "sentByMe": false,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:33689/listings/demand-eth.json",
+    "price": "2000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726884,
+    "myAccept": "deal"
+   },
+   {
+    "id": "0x5d5b7c5a088364bf9e2425adebf5c92bc8cbfc57f9758cce8b36906c42338a17",
+    "sentByMe": false,
+    "state": "deal",
+    "listingUri": "http://127.0.0.1:33689/listings/demand-eth.json",
+    "price": "2000000000000000",
+    "replyTo": null,
+    "expiresAt": 1796726884,
+    "myAccept": "deal"
+   }
+  ],
+  "orders": [
+   {
+    "orderId": "1",
+    "offerId": "0x8da5ffb409e20486f59816ace6bb983626f6e3f61d65637fc21c138231095ffa",
+    "status": "executing",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "intent": "o8da5ffb409e2-1",
+    "phase": "registered",
+    "notified": true,
+    "registerTx": "0xdb89eb0c0c6dad6b503dc49fe3e1dcf6f799a5aa620780d66c9fe717eb82ca59"
+   },
+   {
+    "orderId": "2",
+    "offerId": "0x2008b2f073522a5c62052318799140f7524df98ba78a3fc557dc8d40a7cfc990",
+    "status": "executing",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "intent": "o2008b2f07352-1",
+    "phase": "registered",
+    "notified": true,
+    "registerTx": "0x0f534e90f3cb06d0d17b670f5e2c02cf630022b58ffdcd47525905358094a9db"
+   },
+   {
+    "orderId": "3",
+    "offerId": "0x3900c07f908aa042f2ef139175293ef8373bc06aff61a0f8e43d23ea7bfaa16f",
+    "status": "executing",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "intent": "o3900c07f908a-1",
+    "phase": "registered",
+    "notified": true,
+    "registerTx": "0x5b76c68f50d48cd56d28bd83e6e370b9d0445bfecf595d54805442e448e726e4"
+   },
+   {
+    "orderId": "4",
+    "offerId": "0x8dede30aba8ec8ee45cd058c89ee7de72dfc50db1c7bb75c684686623c283447",
+    "status": "executing",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "intent": "o8dede30aba8e-1",
+    "phase": "registered",
+    "notified": false,
+    "registerTx": "0xd69bd2853a02225c0cebea73e26ab4806be858bc609e3258260458a708e5113e"
+   },
+   {
+    "orderId": "5",
+    "offerId": "0x0b0d7c542877264f384687039c6c29b36d165fd0b3209f9566e5a53787f963ad",
+    "status": "executing",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "intent": "o0b0d7c542877-1",
+    "phase": "registered",
+    "notified": true,
+    "registerTx": "0x6770812b1e12ce60d1b200d890c5bbd90abf7ef15f1cb825f962154d2be07332"
+   },
+   {
+    "orderId": "6",
+    "offerId": "0x7b09c029af479bc28c1539ec01e84992d2b7f069b98557c03f8d828b98ecfe4c",
+    "status": "executing",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "intent": "o7b09c029af47-1",
+    "phase": "registered",
+    "notified": true,
+    "registerTx": "0xe0cfa94e504b0a9d59fcc5e1370b794cb916a575ec6329acb629ceffa4a2e5ee"
+   },
+   {
+    "orderId": "7",
+    "offerId": "0x225f3cce832f6c633884cda027d52e69faa7913c695df5d427fbffb41aad6e45",
+    "status": "executing",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "intent": "o225f3cce832f-1",
+    "phase": "registered",
+    "notified": true,
+    "registerTx": "0x79266053474e65bb27958f2d1478f340f1b59092061962ed29cd7cb482d57356"
+   },
+   {
+    "orderId": "8",
+    "offerId": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+    "status": "executing",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "intent": "o3dde973e9588-1",
+    "phase": "registered",
+    "notified": true,
+    "registerTx": "0x89962196525e3e74e2cd4e1639fbb0dde206ae19e8e2cf46f7aa4097513153d8"
+   },
+   {
+    "orderId": "9",
+    "offerId": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+    "status": "cancelled",
+    "reasons": [
+     "forced past: this deal already has order(s) [8]: one deal, one order"
+    ],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "intent": "o3dde973e9588-2",
+    "phase": "registered",
+    "notified": true,
+    "registerTx": "0xf4e96dbbc3ff2bd1fec72f7f266e7754ac5eff9b19b751d114327fadb8da1f31"
+   },
+   {
+    "orderId": "10",
+    "offerId": "0x341996145df13bccb222ec99d1d616502f378d6fa0611d8fe34b484c173a3904",
+    "status": "cancelled",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "intent": "o341996145df1-1",
+    "phase": "registered",
+    "notified": false,
+    "registerTx": "0xcc439652a0ff3ab33642a25bceeea1eed591fc7791e994d5d46596ea480bda6a"
+   },
+   {
+    "orderId": "11",
+    "offerId": "0xe5e286c90bf3528d7b3cb2db867ff41c7b3e4f270c94ad45e136514b64842bd5",
+    "status": "cancelled",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "intent": "oe5e286c90bf3-1",
+    "phase": "registered",
+    "notified": true,
+    "registerTx": "0xa44665e176d94e6a18f528e46bc4d1ef8764a546bcee191484e8c9f9c2844c18"
+   },
+   {
+    "orderId": "12",
+    "offerId": "0xb54dcd1a59203adee735f067ce384bb54055827e77cc9810bc622d2ff0345557",
+    "status": "cancelled",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "intent": "ob54dcd1a5920-1",
+    "phase": "registered",
+    "notified": true,
+    "registerTx": "0x7e1dddc89bfaccbec050a44a1b318dedcd838a72af69af72ede6dd202a035778"
+   },
+   {
+    "orderId": "14",
+    "offerId": "0xabc0a5dd73b7552b534013eebe34773b07856af8c5ccfa444c95da312519fc01",
+    "status": "cancelled",
+    "reasons": [
+     "forced past: windows sum to 422212465065984: latest block time plus that exceeds 2^48-1, so the seller MUST refuse the order (SPEC \u00a76.3) and a dispute would lock the escrow (SPEC \u00a79)"
+    ],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "intent": "oabc0a5dd73b7-1",
+    "phase": "registered",
+    "notified": true,
+    "registerTx": "0x990cfd064cef3337027caa576c53ff9987f73710adfd171956c2114419056a57"
+   },
+   {
+    "orderId": "15",
+    "offerId": "0x1fed47f434840974758dbd1a253f9753866c17b556b88dd9442100260f234a5c",
+    "status": "executing",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "intent": "o1fed47f43484-1",
+    "phase": "registered",
+    "notified": true,
+    "registerTx": "0xc7ed0decc7cae4619f93cf5471553d6fc3ad5be66204a86ccbb7fdb31da9ecee"
+   },
+   {
+    "orderId": "16",
+    "offerId": "0xf6f3eb8f5e32baf61eb7907ed29ba2b07cd81dd88f49e9d4ad56d6366d411b20",
+    "status": "executing",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "intent": "of6f3eb8f5e32-1",
+    "phase": "registered",
+    "notified": true,
+    "registerTx": "0xf7d90aff632e69019ef165b213af4945cf1a8471019256720035d70486963675"
+   },
+   {
+    "orderId": "17",
+    "offerId": "0xec7989ab16cce011da43bd25f5b5087a53fb07eece29e3bb67592c93bfeb5e33",
+    "status": "executing",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "intent": "oec7989ab16cc-1",
+    "phase": "registered",
+    "notified": false,
+    "registerTx": "0x5c77cfae44694752cab82edaf8819068b147a3d016f45c8c4e16ac105f4c62a0"
+   },
+   {
+    "orderId": "18",
+    "offerId": "0xec7989ab16cce011da43bd25f5b5087a53fb07eece29e3bb67592c93bfeb5e33",
+    "status": "executing",
+    "reasons": [
+     "forced past: this deal already has order(s) [17]: one deal, one order"
+    ],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "intent": "oec7989ab16cc-2",
+    "phase": "registered",
+    "notified": false,
+    "registerTx": "0x511211fd625c00a606b1d30cbab70664e31e4db59afb9d119072f593b2e27719"
+   },
+   {
+    "orderId": "19",
+    "offerId": "0x5d5b7c5a088364bf9e2425adebf5c92bc8cbfc57f9758cce8b36906c42338a17",
+    "status": "cancelled",
+    "reasons": [],
+    "chainId": 31337,
+    "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "intent": "o5d5b7c5a0883-1",
+    "phase": "registered",
+    "notified": false,
+    "registerTx": "0x236bc2417b1f185ec17dba68fa90b3c9b90799a55a378a128a97a1c9d110cb7d"
+   }
+  ],
+  "log": [
+   {
+    "t": 1796725987.751498,
+    "event": "offer.sent",
+    "id": "0x8da5ffb409e20486f59816ace6bb983626f6e3f61d65637fc21c138231095ffa",
+    "detail": "price 1000000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, expires 1796726587"
+   },
+   {
+    "t": 1796725987.896954,
+    "event": "accept.received",
+    "id": "0x71723372ba7aa4b00c5a28899f9559f6fab15137a0c1304f5dc8dda116e9bce2",
+    "detail": "valid accept of my offer 0x8da5ffb409e20486f59816ace6bb983626f6e3f61d65637fc21c138231095ffa"
+   },
+   {
+    "t": 1796725987.9077766,
+    "event": "deal",
+    "id": "0x8da5ffb409e20486f59816ace6bb983626f6e3f61d65637fc21c138231095ffa",
+    "detail": "deal concluded"
+   },
+   {
+    "t": 1796725987.9278274,
+    "event": "place.planned",
+    "id": "0x8da5ffb409e20486f59816ace6bb983626f6e3f61d65637fc21c138231095ffa",
+    "detail": "intent o8da5ffb409e2-1: {\"token\": \"0x0000000000000000000000000000000000000000\", \"contractor\": \"0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\", \"amount\": 1000000000000000, \"due\": 3600, \"rev\": 3600, \"dis\": 600, \"forfeitPolicy\": 0, \"listing\": {\"kind\": 0, \"uri\": \"http://127.0.0.1:59837/listings/svc-eth.json\", \"contentHash\": \"0x8f05998f0858fef2ec65fee5e7af32c2c7aff75c47a3e95dab6ac189ef603583\"}, \"agent\": \"0x5fbdb2315678afecb367f032d93f642f64180aa3:0\"}"
+   },
+   {
+    "t": 1796725993.0194247,
+    "event": "order.created",
+    "id": "0x8da5ffb409e20486f59816ace6bb983626f6e3f61d65637fc21c138231095ffa",
+    "detail": "intent o8da5ffb409e2-1: order 1"
+   },
+   {
+    "t": 1796725999.5566084,
+    "event": "order.registered",
+    "id": "0x8da5ffb409e20486f59816ace6bb983626f6e3f61d65637fc21c138231095ffa",
+    "detail": "intent o8da5ffb409e2-1: order 1 in tx 0xdb89eb0c0c6dad6b503dc49fe3e1dcf6f799a5aa620780d66c9fe717eb82ca59"
+   },
+   {
+    "t": 1796725999.6167114,
+    "event": "notified",
+    "id": "0x8da5ffb409e20486f59816ace6bb983626f6e3f61d65637fc21c138231095ffa",
+    "detail": "intent o8da5ffb409e2-1: registered 0x505216687a545c27652a8bcecbe6231b5c70f8afb1c90e145dbd989dec33525c for order 1"
+   },
+   {
+    "t": 1796726009.023305,
+    "event": "op.refused",
+    "id": null,
+    "detail": "offer: refusing to sign: terms: dueSec, revSec and disSec MUST be greater than 0"
+   },
+   {
+    "t": 1796726009.1293707,
+    "event": "offer.sent",
+    "id": "0xb83e547fb39a1cadfc90943ddb781f01e28641106d74ed14e72eb4156740cca3",
+    "detail": "price 5000000000000000000 on http://127.0.0.1:59837/listings/svc-erc20-timed.json, expires 1796726609"
+   },
+   {
+    "t": 1796726009.299292,
+    "event": "offer.superseded",
+    "id": "0xb83e547fb39a1cadfc90943ddb781f01e28641106d74ed14e72eb4156740cca3",
+    "detail": "by 0x2008b2f073522a5c62052318799140f7524df98ba78a3fc557dc8d40a7cfc990"
+   },
+   {
+    "t": 1796726009.2993212,
+    "event": "offer.sent",
+    "id": "0x2008b2f073522a5c62052318799140f7524df98ba78a3fc557dc8d40a7cfc990",
+    "detail": "price 5000000000000000000 on http://127.0.0.1:59837/listings/svc-erc20-timed.json, expires 1796726609"
+   },
+   {
+    "t": 1796726009.5173764,
+    "event": "accept.received",
+    "id": "0xaf01c72f5da69fac1d28e126fee4b06fb5eabbab990e055e7dd2ed05ee4f9f33",
+    "detail": "valid accept of my offer 0x2008b2f073522a5c62052318799140f7524df98ba78a3fc557dc8d40a7cfc990"
+   },
+   {
+    "t": 1796726009.5307562,
+    "event": "deal",
+    "id": "0x2008b2f073522a5c62052318799140f7524df98ba78a3fc557dc8d40a7cfc990",
+    "detail": "deal concluded"
+   },
+   {
+    "t": 1796726009.5534673,
+    "event": "place.planned",
+    "id": "0x2008b2f073522a5c62052318799140f7524df98ba78a3fc557dc8d40a7cfc990",
+    "detail": "intent o2008b2f07352-1: {\"token\": \"0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0\", \"contractor\": \"0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\", \"amount\": 5000000000000000000, \"due\": 7200, \"rev\": 7200, \"dis\": 1200, \"forfeitPolicy\": 0, \"listing\": {\"kind\": 0, \"uri\": \"http://127.0.0.1:59837/listings/svc-erc20-timed.json\", \"contentHash\": \"0xf05ca6c9fd37e3236c8fae31da5494a03154c7951041c3aeac8133a73c896a93\"}, \"agent\": null}"
+   },
+   {
+    "t": 1796726015.3398073,
+    "event": "order.created",
+    "id": "0x2008b2f073522a5c62052318799140f7524df98ba78a3fc557dc8d40a7cfc990",
+    "detail": "intent o2008b2f07352-1: order 2"
+   },
+   {
+    "t": 1796726022.4016137,
+    "event": "order.registered",
+    "id": "0x2008b2f073522a5c62052318799140f7524df98ba78a3fc557dc8d40a7cfc990",
+    "detail": "intent o2008b2f07352-1: order 2 in tx 0x0f534e90f3cb06d0d17b670f5e2c02cf630022b58ffdcd47525905358094a9db"
+   },
+   {
+    "t": 1796726022.4696,
+    "event": "notified",
+    "id": "0x2008b2f073522a5c62052318799140f7524df98ba78a3fc557dc8d40a7cfc990",
+    "detail": "intent o2008b2f07352-1: registered 0x1d3ba06d776574d96282662b26d6762b44984efc27a7c2766217085febaf961c for order 2"
+   },
+   {
+    "t": 1796726033.0652368,
+    "event": "offer.received",
+    "id": "0x9d06daf39744764ed2c300133361058dc1fc1ce6d55e1e051b4a69ef762b97c1",
+    "detail": "price 4000000000000000 on http://127.0.0.1:33689/listings/demand-eth.json"
+   },
+   {
+    "t": 1796726033.1414442,
+    "event": "offer.sent",
+    "id": "0x3900c07f908aa042f2ef139175293ef8373bc06aff61a0f8e43d23ea7bfaa16f",
+    "detail": "price 3000000000000000 on http://127.0.0.1:33689/listings/demand-eth.json, expires 1796726633"
+   },
+   {
+    "t": 1796726033.338656,
+    "event": "accept.received",
+    "id": "0xcc636a1e0e21bc08c4932c9f3400b4d525ffbe0421c47f737a9f9632d7f29c6a",
+    "detail": "valid accept of my offer 0x3900c07f908aa042f2ef139175293ef8373bc06aff61a0f8e43d23ea7bfaa16f"
+   },
+   {
+    "t": 1796726033.3525832,
+    "event": "deal",
+    "id": "0x3900c07f908aa042f2ef139175293ef8373bc06aff61a0f8e43d23ea7bfaa16f",
+    "detail": "deal concluded"
+   },
+   {
+    "t": 1796726033.4685087,
+    "event": "place.planned",
+    "id": "0x3900c07f908aa042f2ef139175293ef8373bc06aff61a0f8e43d23ea7bfaa16f",
+    "detail": "intent o3900c07f908a-1: {\"token\": \"0x0000000000000000000000000000000000000000\", \"contractor\": \"0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\", \"amount\": 3000000000000000, \"due\": 3600, \"rev\": 3600, \"dis\": 600, \"forfeitPolicy\": 0, \"listing\": {\"kind\": 1, \"uri\": \"http://127.0.0.1:33689/listings/demand-eth.json\", \"contentHash\": \"0xfffbfe6e17d3a24c4cfdcf0a73dafa17e20e671f24a5a17858570f7092b2319b\"}, \"agent\": \"0x5fbdb2315678afecb367f032d93f642f64180aa3:0\"}"
+   },
+   {
+    "t": 1796726039.6963918,
+    "event": "order.created",
+    "id": "0x3900c07f908aa042f2ef139175293ef8373bc06aff61a0f8e43d23ea7bfaa16f",
+    "detail": "intent o3900c07f908a-1: order 3"
+   },
+   {
+    "t": 1796726045.150317,
+    "event": "order.registered",
+    "id": "0x3900c07f908aa042f2ef139175293ef8373bc06aff61a0f8e43d23ea7bfaa16f",
+    "detail": "intent o3900c07f908a-1: order 3 in tx 0x5b76c68f50d48cd56d28bd83e6e370b9d0445bfecf595d54805442e448e726e4"
+   },
+   {
+    "t": 1796726045.2091444,
+    "event": "notified",
+    "id": "0x3900c07f908aa042f2ef139175293ef8373bc06aff61a0f8e43d23ea7bfaa16f",
+    "detail": "intent o3900c07f908a-1: registered 0x5db304da483f5a77492d65fd338356089b2c79c53407e39360cbee504e7b4b21 for order 3"
+   },
+   {
+    "t": 1796726052.107331,
+    "event": "offer.received",
+    "id": "0x8dede30aba8ec8ee45cd058c89ee7de72dfc50db1c7bb75c684686623c283447",
+    "detail": "price 2000000000000000 on http://127.0.0.1:33689/listings/demand-eth.json"
+   },
+   {
+    "t": 1796726052.1636612,
+    "event": "deal",
+    "id": "0x8dede30aba8ec8ee45cd058c89ee7de72dfc50db1c7bb75c684686623c283447",
+    "detail": "deal concluded"
+   },
+   {
+    "t": 1796726052.1636884,
+    "event": "accept.sent",
+    "id": "0x22fb1fbf82524f1ca68af62b1e38ac1cee11e8bef78dc8dcfc2d0d8fb4211faa",
+    "detail": "of offer 0x8dede30aba8ec8ee45cd058c89ee7de72dfc50db1c7bb75c684686623c283447 (deal)"
+   },
+   {
+    "t": 1796726052.2800832,
+    "event": "place.planned",
+    "id": "0x8dede30aba8ec8ee45cd058c89ee7de72dfc50db1c7bb75c684686623c283447",
+    "detail": "intent o8dede30aba8e-1: {\"token\": \"0x0000000000000000000000000000000000000000\", \"contractor\": \"0x15d34aaf54267db7d7c367839aaf71a00a2c6a65\", \"amount\": 2000000000000000, \"due\": 3600, \"rev\": 3600, \"dis\": 600, \"forfeitPolicy\": 0, \"listing\": {\"kind\": 1, \"uri\": \"http://127.0.0.1:33689/listings/demand-eth.json\", \"contentHash\": \"0xfffbfe6e17d3a24c4cfdcf0a73dafa17e20e671f24a5a17858570f7092b2319b\"}, \"agent\": \"0x5fbdb2315678afecb367f032d93f642f64180aa3:0\"}"
+   },
+   {
+    "t": 1796726057.3067875,
+    "event": "order.created",
+    "id": "0x8dede30aba8ec8ee45cd058c89ee7de72dfc50db1c7bb75c684686623c283447",
+    "detail": "intent o8dede30aba8e-1: order 4"
+   },
+   {
+    "t": 1796726062.474736,
+    "event": "order.registered",
+    "id": "0x8dede30aba8ec8ee45cd058c89ee7de72dfc50db1c7bb75c684686623c283447",
+    "detail": "intent o8dede30aba8e-1: order 4 in tx 0xd69bd2853a02225c0cebea73e26ab4806be858bc609e3258260458a708e5113e"
+   },
+   {
+    "t": 1796726062.4938939,
+    "event": "notify.skipped",
+    "id": "0x8dede30aba8ec8ee45cd058c89ee7de72dfc50db1c7bb75c684686623c283447",
+    "detail": "intent o8dede30aba8e-1: the seller has no endpoint; it finds the order from OrderRegistered"
+   },
+   {
+    "t": 1796726065.3690345,
+    "event": "offer.sent",
+    "id": "0xbb64c222f6242fdf39dfd26269c474d924a91a2bde4b1c6e19099a65245b1d5f",
+    "detail": "price 500000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, expires 1796726665"
+   },
+   {
+    "t": 1796726065.547106,
+    "event": "offer.received",
+    "id": "0x0b0d7c542877264f384687039c6c29b36d165fd0b3209f9566e5a53787f963ad",
+    "detail": "price 1000000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, counter to 0xbb64c222f6242fdf39dfd26269c474d924a91a2bde4b1c6e19099a65245b1d5f"
+   },
+   {
+    "t": 1796726065.6285002,
+    "event": "accept.sent",
+    "id": "0x9826f31b5fdd2ecc7de6736766e727888d5bb1f69c7c5dba8b7a3ec332ecb90b",
+    "detail": "of offer 0x0b0d7c542877264f384687039c6c29b36d165fd0b3209f9566e5a53787f963ad (sent)"
+   },
+   {
+    "t": 1796726065.7057698,
+    "event": "deal",
+    "id": "0x0b0d7c542877264f384687039c6c29b36d165fd0b3209f9566e5a53787f963ad",
+    "detail": "deal concluded"
+   },
+   {
+    "t": 1796726065.747137,
+    "event": "place.planned",
+    "id": "0x0b0d7c542877264f384687039c6c29b36d165fd0b3209f9566e5a53787f963ad",
+    "detail": "intent o0b0d7c542877-1: {\"token\": \"0x0000000000000000000000000000000000000000\", \"contractor\": \"0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\", \"amount\": 1000000000000000, \"due\": 3600, \"rev\": 3600, \"dis\": 600, \"forfeitPolicy\": 0, \"listing\": {\"kind\": 0, \"uri\": \"http://127.0.0.1:59837/listings/svc-eth.json\", \"contentHash\": \"0x8f05998f0858fef2ec65fee5e7af32c2c7aff75c47a3e95dab6ac189ef603583\"}, \"agent\": \"0x5fbdb2315678afecb367f032d93f642f64180aa3:0\"}"
+   },
+   {
+    "t": 1796726070.9488235,
+    "event": "order.created",
+    "id": "0x0b0d7c542877264f384687039c6c29b36d165fd0b3209f9566e5a53787f963ad",
+    "detail": "intent o0b0d7c542877-1: order 5"
+   },
+   {
+    "t": 1796726076.190763,
+    "event": "order.registered",
+    "id": "0x0b0d7c542877264f384687039c6c29b36d165fd0b3209f9566e5a53787f963ad",
+    "detail": "intent o0b0d7c542877-1: order 5 in tx 0x6770812b1e12ce60d1b200d890c5bbd90abf7ef15f1cb825f962154d2be07332"
+   },
+   {
+    "t": 1796726076.2539077,
+    "event": "notified",
+    "id": "0x0b0d7c542877264f384687039c6c29b36d165fd0b3209f9566e5a53787f963ad",
+    "detail": "intent o0b0d7c542877-1: registered 0xc9e43d5b4214d5657fd062b430f94079c72b428202f8cde68e2060071e768c75 for order 5"
+   },
+   {
+    "t": 1796726083.825785,
+    "event": "offer.superseded",
+    "id": "0xbb64c222f6242fdf39dfd26269c474d924a91a2bde4b1c6e19099a65245b1d5f",
+    "detail": "by 0x06909abe1897c0fc8c94e30200c2218a6e1a88a37f1729d803b8657f04e89dcb"
+   },
+   {
+    "t": 1796726083.8258061,
+    "event": "offer.sent",
+    "id": "0x06909abe1897c0fc8c94e30200c2218a6e1a88a37f1729d803b8657f04e89dcb",
+    "detail": "price 500000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, expires 1796726683"
+   },
+   {
+    "t": 1796726084.008484,
+    "event": "offer.declined",
+    "id": "0x06909abe1897c0fc8c94e30200c2218a6e1a88a37f1729d803b8657f04e89dcb",
+    "detail": "declined by 0xcdc65814d4158a2146827eea188d2fec4291481166850c3e2c8924607c6d822a: price 500000000000000 < 1000000000000000"
+   },
+   {
+    "t": 1796726084.1631784,
+    "event": "offer.sent",
+    "id": "0x579963797d37b10c8d444417c1f2688cb0ac24d9073ad42a2c7c581a9776c296",
+    "detail": "price 500000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, expires 1796726684"
+   },
+   {
+    "t": 1796726084.3738046,
+    "event": "offer.received",
+    "id": "0x260533a561083d12ddaffd1cdaad31f3f2416ead816efbb9925acb6dce7f200c",
+    "detail": "price 1000000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, counter to 0x579963797d37b10c8d444417c1f2688cb0ac24d9073ad42a2c7c581a9776c296"
+   },
+   {
+    "t": 1796726087.659218,
+    "event": "accept.sent",
+    "id": "0x74fbf2fe3c254d048ff744683588a071a1a526707f45694fefbec822f8cdff3a",
+    "detail": "of offer 0x260533a561083d12ddaffd1cdaad31f3f2416ead816efbb9925acb6dce7f200c (sent)"
+   },
+   {
+    "t": 1796726087.8296235,
+    "event": "accept.declined",
+    "id": "0xca3a79b47a201d75bc2e1141b34d130326e7ec6762ea5d02425681c480cd7e83",
+    "detail": "my accept of 0x260533a561083d12ddaffd1cdaad31f3f2416ead816efbb9925acb6dce7f200c was declined: accept not received: the offer is expired"
+   },
+   {
+    "t": 1796726087.995609,
+    "event": "offer.superseded",
+    "id": "0x579963797d37b10c8d444417c1f2688cb0ac24d9073ad42a2c7c581a9776c296",
+    "detail": "by 0x6f171e3df95f145fe16e7623137d824bac5b4b0322b70bdf58e041502a52e42d"
+   },
+   {
+    "t": 1796726087.9956298,
+    "event": "offer.sent",
+    "id": "0x6f171e3df95f145fe16e7623137d824bac5b4b0322b70bdf58e041502a52e42d",
+    "detail": "price 500000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, expires 1796726687"
+   },
+   {
+    "t": 1796726088.2094665,
+    "event": "offer.superseded",
+    "id": "0x260533a561083d12ddaffd1cdaad31f3f2416ead816efbb9925acb6dce7f200c",
+    "detail": "by 0xd7d3184c00560d4b4a652f06bfd2e260bcd2147374801deb8cd753cb7adf2bfc"
+   },
+   {
+    "t": 1796726088.209479,
+    "event": "offer.received",
+    "id": "0xd7d3184c00560d4b4a652f06bfd2e260bcd2147374801deb8cd753cb7adf2bfc",
+    "detail": "price 1000000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, counter to 0x6f171e3df95f145fe16e7623137d824bac5b4b0322b70bdf58e041502a52e42d"
+   },
+   {
+    "t": 1796726088.2835753,
+    "event": "decline.sent",
+    "id": "0xa54f766f71f49ef751dff9ec99dfd64907e6dc823b9f4ef5c7691f8152b3160b",
+    "detail": "of 0xd7d3184c00560d4b4a652f06bfd2e260bcd2147374801deb8cd753cb7adf2bfc: pilot: buyer declines the counter"
+   },
+   {
+    "t": 1796726088.4840853,
+    "event": "accept.sent",
+    "id": "0x04df635e0b1f634779ab5e9ca0bcf4711ccc1b45f83931b396cb18607043580d",
+    "detail": "of offer 0xd7d3184c00560d4b4a652f06bfd2e260bcd2147374801deb8cd753cb7adf2bfc (sent)"
+   },
+   {
+    "t": 1796726088.62263,
+    "event": "accept.declined",
+    "id": "0x9ee1ef705e230825e5c6d780ad4a10ac41c06f8a11ca11a3f9603f247d386d3e",
+    "detail": "my accept of 0xd7d3184c00560d4b4a652f06bfd2e260bcd2147374801deb8cd753cb7adf2bfc was declined: accept not received: the offer is declined"
+   },
+   {
+    "t": 1796726088.7527914,
+    "event": "offer.superseded",
+    "id": "0x6f171e3df95f145fe16e7623137d824bac5b4b0322b70bdf58e041502a52e42d",
+    "detail": "by 0x987a54ee8f82582eb217ea4e7d4f587644d4462128ee86c95da2253d85f3c605"
+   },
+   {
+    "t": 1796726088.7528124,
+    "event": "offer.sent",
+    "id": "0x987a54ee8f82582eb217ea4e7d4f587644d4462128ee86c95da2253d85f3c605",
+    "detail": "price 500000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, expires 1796726688"
+   },
+   {
+    "t": 1796726088.9334402,
+    "event": "offer.received",
+    "id": "0xa31d83378da5ce11a5840c0a78a39a8b415c461f88c5282c3c4aee31f1831b3a",
+    "detail": "price 1000000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, counter to 0x987a54ee8f82582eb217ea4e7d4f587644d4462128ee86c95da2253d85f3c605"
+   },
+   {
+    "t": 1796726089.1805465,
+    "event": "accept.sent",
+    "id": "0x0bb9fd688cdc8b5a214f094fa0350781066f09a18156266bb4d513c06a59c089",
+    "detail": "of offer 0xa31d83378da5ce11a5840c0a78a39a8b415c461f88c5282c3c4aee31f1831b3a (sent)"
+   },
+   {
+    "t": 1796726089.2857945,
+    "event": "deal",
+    "id": "0xa31d83378da5ce11a5840c0a78a39a8b415c461f88c5282c3c4aee31f1831b3a",
+    "detail": "deal concluded"
+   },
+   {
+    "t": 1796726089.558421,
+    "event": "offer.superseded",
+    "id": "0x987a54ee8f82582eb217ea4e7d4f587644d4462128ee86c95da2253d85f3c605",
+    "detail": "by 0xa2c3225bb1e9ca94c76d9cde4748c5c66c2d91bc9100cbef2ba2f12a9feffc8d"
+   },
+   {
+    "t": 1796726089.5584447,
+    "event": "offer.sent",
+    "id": "0xa2c3225bb1e9ca94c76d9cde4748c5c66c2d91bc9100cbef2ba2f12a9feffc8d",
+    "detail": "price 500000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, expires 1796726689"
+   },
+   {
+    "t": 1796726089.766649,
+    "event": "offer.received",
+    "id": "0x8770fd233468dfcc42ca4cf4bdfe7f845c258971b98e0bbc9a716d61e163eefd",
+    "detail": "price 1000000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, counter to 0xa2c3225bb1e9ca94c76d9cde4748c5c66c2d91bc9100cbef2ba2f12a9feffc8d"
+   },
+   {
+    "t": 1796726089.9441395,
+    "event": "offer.superseded",
+    "id": "0xa2c3225bb1e9ca94c76d9cde4748c5c66c2d91bc9100cbef2ba2f12a9feffc8d",
+    "detail": "by 0x7b09c029af479bc28c1539ec01e84992d2b7f069b98557c03f8d828b98ecfe4c"
+   },
+   {
+    "t": 1796726089.9441638,
+    "event": "offer.sent",
+    "id": "0x7b09c029af479bc28c1539ec01e84992d2b7f069b98557c03f8d828b98ecfe4c",
+    "detail": "price 1000000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, expires 1796726689"
+   },
+   {
+    "t": 1796726090.1323931,
+    "event": "accept.received",
+    "id": "0x328267f1ba8dcf73f61bf48eb0e60903abbeaa06933dda50b7cb5145daa26037",
+    "detail": "valid accept of my offer 0x7b09c029af479bc28c1539ec01e84992d2b7f069b98557c03f8d828b98ecfe4c"
+   },
+   {
+    "t": 1796726090.1657426,
+    "event": "deal",
+    "id": "0x7b09c029af479bc28c1539ec01e84992d2b7f069b98557c03f8d828b98ecfe4c",
+    "detail": "deal concluded"
+   },
+   {
+    "t": 1796726090.2041464,
+    "event": "place.planned",
+    "id": "0x7b09c029af479bc28c1539ec01e84992d2b7f069b98557c03f8d828b98ecfe4c",
+    "detail": "intent o7b09c029af47-1: {\"token\": \"0x0000000000000000000000000000000000000000\", \"contractor\": \"0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\", \"amount\": 1000000000000000, \"due\": 3600, \"rev\": 3600, \"dis\": 600, \"forfeitPolicy\": 0, \"listing\": {\"kind\": 0, \"uri\": \"http://127.0.0.1:59837/listings/svc-eth.json\", \"contentHash\": \"0x8f05998f0858fef2ec65fee5e7af32c2c7aff75c47a3e95dab6ac189ef603583\"}, \"agent\": \"0x5fbdb2315678afecb367f032d93f642f64180aa3:0\"}"
+   },
+   {
+    "t": 1796726095.2585506,
+    "event": "order.created",
+    "id": "0x7b09c029af479bc28c1539ec01e84992d2b7f069b98557c03f8d828b98ecfe4c",
+    "detail": "intent o7b09c029af47-1: order 6"
+   },
+   {
+    "t": 1796726100.211141,
+    "event": "order.registered",
+    "id": "0x7b09c029af479bc28c1539ec01e84992d2b7f069b98557c03f8d828b98ecfe4c",
+    "detail": "intent o7b09c029af47-1: order 6 in tx 0xe0cfa94e504b0a9d59fcc5e1370b794cb916a575ec6329acb629ceffa4a2e5ee"
+   },
+   {
+    "t": 1796726100.2975526,
+    "event": "notified",
+    "id": "0x7b09c029af479bc28c1539ec01e84992d2b7f069b98557c03f8d828b98ecfe4c",
+    "detail": "intent o7b09c029af47-1: registered 0x483e6db30c18958a010b4c56192be5778bb4b3b7e99ecc2b18aea404f128d0da for order 6"
+   },
+   {
+    "t": 1796726108.1642377,
+    "event": "offer.sent",
+    "id": "0x225f3cce832f6c633884cda027d52e69faa7913c695df5d427fbffb41aad6e45",
+    "detail": "price 1000000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, expires 1796726708"
+   },
+   {
+    "t": 1796726108.445197,
+    "event": "accept.received",
+    "id": "0xd88eb24e8bed2389a30856584188c44e98475705eba2135b719735146a2e75e4",
+    "detail": "valid accept of my offer 0x225f3cce832f6c633884cda027d52e69faa7913c695df5d427fbffb41aad6e45"
+   },
+   {
+    "t": 1796726108.4757533,
+    "event": "deal",
+    "id": "0x225f3cce832f6c633884cda027d52e69faa7913c695df5d427fbffb41aad6e45",
+    "detail": "deal concluded"
+   },
+   {
+    "t": 1796726108.5266016,
+    "event": "place.planned",
+    "id": "0x225f3cce832f6c633884cda027d52e69faa7913c695df5d427fbffb41aad6e45",
+    "detail": "intent o225f3cce832f-1: {\"token\": \"0x0000000000000000000000000000000000000000\", \"contractor\": \"0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\", \"amount\": 500000000000000, \"due\": 3600, \"rev\": 3600, \"dis\": 600, \"forfeitPolicy\": 0, \"listing\": {\"kind\": 0, \"uri\": \"http://127.0.0.1:59837/listings/svc-eth.json\", \"contentHash\": \"0x8f05998f0858fef2ec65fee5e7af32c2c7aff75c47a3e95dab6ac189ef603583\"}, \"agent\": \"0x5fbdb2315678afecb367f032d93f642f64180aa3:0\"}"
+   },
+   {
+    "t": 1796726113.2850773,
+    "event": "order.created",
+    "id": "0x225f3cce832f6c633884cda027d52e69faa7913c695df5d427fbffb41aad6e45",
+    "detail": "intent o225f3cce832f-1: order 7"
+   },
+   {
+    "t": 1796726118.765064,
+    "event": "order.registered",
+    "id": "0x225f3cce832f6c633884cda027d52e69faa7913c695df5d427fbffb41aad6e45",
+    "detail": "intent o225f3cce832f-1: order 7 in tx 0x79266053474e65bb27958f2d1478f340f1b59092061962ed29cd7cb482d57356"
+   },
+   {
+    "t": 1796726118.855772,
+    "event": "notified",
+    "id": "0x225f3cce832f6c633884cda027d52e69faa7913c695df5d427fbffb41aad6e45",
+    "detail": "intent o225f3cce832f-1: registered 0xdaf13ebce172580ba96abeee637a2ba3cc10dae4f65092e6d52b9fafb2276df5 for order 7"
+   },
+   {
+    "t": 1796726127.280035,
+    "event": "offer.sent",
+    "id": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+    "detail": "price 1000000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, expires 1796726727"
+   },
+   {
+    "t": 1796726127.464517,
+    "event": "accept.received",
+    "id": "0x8d7d3a3903917e15e9a71599fd9dedbcba2dddd157d302a291760053ec10432e",
+    "detail": "valid accept of my offer 0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5"
+   },
+   {
+    "t": 1796726127.500106,
+    "event": "deal",
+    "id": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+    "detail": "deal concluded"
+   },
+   {
+    "t": 1796726127.5380094,
+    "event": "place.planned",
+    "id": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+    "detail": "intent o3dde973e9588-1: {\"token\": \"0x0000000000000000000000000000000000000000\", \"contractor\": \"0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\", \"amount\": 1000000000000000, \"due\": 3600, \"rev\": 3600, \"dis\": 600, \"forfeitPolicy\": 0, \"listing\": {\"kind\": 0, \"uri\": \"http://127.0.0.1:59837/listings/svc-eth.json\", \"contentHash\": \"0x8f05998f0858fef2ec65fee5e7af32c2c7aff75c47a3e95dab6ac189ef603583\"}, \"agent\": \"0x5fbdb2315678afecb367f032d93f642f64180aa3:0\"}"
+   },
+   {
+    "t": 1796726132.5098822,
+    "event": "order.created",
+    "id": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+    "detail": "intent o3dde973e9588-1: order 8"
+   },
+   {
+    "t": 1796726137.0457733,
+    "event": "order.registered",
+    "id": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+    "detail": "intent o3dde973e9588-1: order 8 in tx 0x89962196525e3e74e2cd4e1639fbb0dde206ae19e8e2cf46f7aa4097513153d8"
+   },
+   {
+    "t": 1796726137.0812652,
+    "event": "place.refused",
+    "id": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+    "detail": "this deal already has order(s) [8]: one deal, one order"
+   },
+   {
+    "t": 1796726137.1127703,
+    "event": "op.refused",
+    "id": null,
+    "detail": "place: this deal already has order(s) [8]: one deal, one order"
+   },
+   {
+    "t": 1796726137.1480408,
+    "event": "place.planned",
+    "id": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+    "detail": "intent o3dde973e9588-2: {\"token\": \"0x0000000000000000000000000000000000000000\", \"contractor\": \"0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\", \"amount\": 1000000000000000, \"due\": 3600, \"rev\": 3600, \"dis\": 600, \"forfeitPolicy\": 0, \"listing\": {\"kind\": 0, \"uri\": \"http://127.0.0.1:59837/listings/svc-eth.json\", \"contentHash\": \"0x8f05998f0858fef2ec65fee5e7af32c2c7aff75c47a3e95dab6ac189ef603583\"}, \"agent\": \"0x5fbdb2315678afecb367f032d93f642f64180aa3:0\"}"
+   },
+   {
+    "t": 1796726142.273239,
+    "event": "order.created",
+    "id": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+    "detail": "intent o3dde973e9588-2: order 9"
+   },
+   {
+    "t": 1796726146.9905708,
+    "event": "order.registered",
+    "id": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+    "detail": "intent o3dde973e9588-2: order 9 in tx 0xf4e96dbbc3ff2bd1fec72f7f266e7754ac5eff9b19b751d114327fadb8da1f31"
+   },
+   {
+    "t": 1796726147.1099887,
+    "event": "notified",
+    "id": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+    "detail": "intent o3dde973e9588-1: registered 0x92f09dd6996dbd67f1dc284d0d4be38de95759be5a6bb87b47ccf44b2b1cbc66 for order 8"
+   },
+   {
+    "t": 1796726154.6654828,
+    "event": "notified",
+    "id": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+    "detail": "intent o3dde973e9588-2: registered 0x101659603c63bfaa593eac816805203f83e84589136d12703e5dce535f4d0ef3 for order 9"
+   },
+   {
+    "t": 1796726156.3385873,
+    "event": "order.cancelled",
+    "id": null,
+    "detail": "order 9 in tx 0x65a894af51d032b3ea8a42a5d028997a74b95434df5e5b3ce98e3f657b1f3a62: Cancelled"
+   },
+   {
+    "t": 1796726156.4714015,
+    "event": "offer.sent",
+    "id": "0x341996145df13bccb222ec99d1d616502f378d6fa0611d8fe34b484c173a3904",
+    "detail": "price 1000000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, expires 1796726756"
+   },
+   {
+    "t": 1796726156.6898742,
+    "event": "accept.received",
+    "id": "0xd9ad20eb181ef51a8c1230e3d378480ef286295c917c124fe73f2d6611d69af9",
+    "detail": "valid accept of my offer 0x341996145df13bccb222ec99d1d616502f378d6fa0611d8fe34b484c173a3904"
+   },
+   {
+    "t": 1796726156.7294548,
+    "event": "deal",
+    "id": "0x341996145df13bccb222ec99d1d616502f378d6fa0611d8fe34b484c173a3904",
+    "detail": "deal concluded"
+   },
+   {
+    "t": 1796726156.7663195,
+    "event": "place.planned",
+    "id": "0x341996145df13bccb222ec99d1d616502f378d6fa0611d8fe34b484c173a3904",
+    "detail": "intent o341996145df1-1: {\"token\": \"0x0000000000000000000000000000000000000000\", \"contractor\": \"0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\", \"amount\": 1000000000000000, \"due\": 3600, \"rev\": 3600, \"dis\": 600, \"forfeitPolicy\": 0, \"listing\": {\"kind\": 0, \"uri\": \"http://127.0.0.1:59837/listings/svc-eth.json\", \"contentHash\": \"0x8f05998f0858fef2ec65fee5e7af32c2c7aff75c47a3e95dab6ac189ef603583\"}, \"agent\": \"0x5fbdb2315678afecb367f032d93f642f64180aa3:0\"}"
+   },
+   {
+    "t": 1796726162.113461,
+    "event": "order.created",
+    "id": "0x341996145df13bccb222ec99d1d616502f378d6fa0611d8fe34b484c173a3904",
+    "detail": "intent o341996145df1-1: order 10"
+   },
+   {
+    "t": 1796726167.2714832,
+    "event": "order.registered",
+    "id": "0x341996145df13bccb222ec99d1d616502f378d6fa0611d8fe34b484c173a3904",
+    "detail": "intent o341996145df1-1: order 10 in tx 0xcc439652a0ff3ab33642a25bceeea1eed591fc7791e994d5d46596ea480bda6a"
+   },
+   {
+    "t": 1796726167.3864138,
+    "event": "order.cancelled",
+    "id": null,
+    "detail": "order 10 in tx 0x4f7223e9889a5d806f24e2771ce264166d72c3ab55bf1764ff375e8770f957a1: Cancelled"
+   },
+   {
+    "t": 1796726171.3358448,
+    "event": "offer.sent",
+    "id": "0xe5e286c90bf3528d7b3cb2db867ff41c7b3e4f270c94ad45e136514b64842bd5",
+    "detail": "price 1000000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, expires 1796726771"
+   },
+   {
+    "t": 1796726171.567655,
+    "event": "accept.received",
+    "id": "0x2bef065bb729a40339725c8b7cc753c69f7e7744d8c62e4213b2ec43c969fabd",
+    "detail": "valid accept of my offer 0xe5e286c90bf3528d7b3cb2db867ff41c7b3e4f270c94ad45e136514b64842bd5"
+   },
+   {
+    "t": 1796726171.5987608,
+    "event": "deal",
+    "id": "0xe5e286c90bf3528d7b3cb2db867ff41c7b3e4f270c94ad45e136514b64842bd5",
+    "detail": "deal concluded"
+   },
+   {
+    "t": 1796726171.6497326,
+    "event": "place.planned",
+    "id": "0xe5e286c90bf3528d7b3cb2db867ff41c7b3e4f270c94ad45e136514b64842bd5",
+    "detail": "intent oe5e286c90bf3-1: {\"token\": \"0x0000000000000000000000000000000000000000\", \"contractor\": \"0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\", \"amount\": 1000000000000000, \"due\": 3600, \"rev\": 3600, \"dis\": 600, \"forfeitPolicy\": 0, \"listing\": {\"kind\": 0, \"uri\": \"http://127.0.0.1:59837/listings/svc-erc20-timed.json\", \"contentHash\": \"0xf05ca6c9fd37e3236c8fae31da5494a03154c7951041c3aeac8133a73c896a93\"}, \"agent\": \"0x5fbdb2315678afecb367f032d93f642f64180aa3:0\"}"
+   },
+   {
+    "t": 1796726177.5949295,
+    "event": "order.created",
+    "id": "0xe5e286c90bf3528d7b3cb2db867ff41c7b3e4f270c94ad45e136514b64842bd5",
+    "detail": "intent oe5e286c90bf3-1: order 11"
+   },
+   {
+    "t": 1796726182.1658447,
+    "event": "order.registered",
+    "id": "0xe5e286c90bf3528d7b3cb2db867ff41c7b3e4f270c94ad45e136514b64842bd5",
+    "detail": "intent oe5e286c90bf3-1: order 11 in tx 0xa44665e176d94e6a18f528e46bc4d1ef8764a546bcee191484e8c9f9c2844c18"
+   },
+   {
+    "t": 1796726182.2885952,
+    "event": "notified",
+    "id": "0xe5e286c90bf3528d7b3cb2db867ff41c7b3e4f270c94ad45e136514b64842bd5",
+    "detail": "intent oe5e286c90bf3-1: registered 0xcb769368c4d88f0602fb20541fe8b2425ba4efd624c302ac62cbcfdd15e64f8e for order 11"
+   },
+   {
+    "t": 1796726184.0334268,
+    "event": "order.cancelled",
+    "id": null,
+    "detail": "order 11 in tx 0x5594fbd85e6b1622e5356013e4ad551793a33d87930a77c64a719ebff5664b85: Cancelled"
+   },
+   {
+    "t": 1796726184.1477249,
+    "event": "offer.sent",
+    "id": "0xb54dcd1a59203adee735f067ce384bb54055827e77cc9810bc622d2ff0345557",
+    "detail": "price 1000000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, expires 1796726784"
+   },
+   {
+    "t": 1796726184.3481498,
+    "event": "accept.received",
+    "id": "0x88a2e834aa50787af9b5c3854fb3e712680ae818c5660d39554fe3a504b72563",
+    "detail": "valid accept of my offer 0xb54dcd1a59203adee735f067ce384bb54055827e77cc9810bc622d2ff0345557"
+   },
+   {
+    "t": 1796726184.3817813,
+    "event": "deal",
+    "id": "0xb54dcd1a59203adee735f067ce384bb54055827e77cc9810bc622d2ff0345557",
+    "detail": "deal concluded"
+   },
+   {
+    "t": 1796726184.429892,
+    "event": "place.planned",
+    "id": "0xb54dcd1a59203adee735f067ce384bb54055827e77cc9810bc622d2ff0345557",
+    "detail": "intent ob54dcd1a5920-1: {\"token\": \"0x0000000000000000000000000000000000000000\", \"contractor\": \"0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\", \"amount\": 1000000000000000, \"due\": 7200, \"rev\": 3600, \"dis\": 600, \"forfeitPolicy\": 0, \"listing\": {\"kind\": 0, \"uri\": \"http://127.0.0.1:59837/listings/svc-eth.json\", \"contentHash\": \"0x8f05998f0858fef2ec65fee5e7af32c2c7aff75c47a3e95dab6ac189ef603583\"}, \"agent\": \"0x5fbdb2315678afecb367f032d93f642f64180aa3:0\"}"
+   },
+   {
+    "t": 1796726188.9804888,
+    "event": "order.created",
+    "id": "0xb54dcd1a59203adee735f067ce384bb54055827e77cc9810bc622d2ff0345557",
+    "detail": "intent ob54dcd1a5920-1: order 12"
+   },
+   {
+    "t": 1796726193.6089697,
+    "event": "order.registered",
+    "id": "0xb54dcd1a59203adee735f067ce384bb54055827e77cc9810bc622d2ff0345557",
+    "detail": "intent ob54dcd1a5920-1: order 12 in tx 0x7e1dddc89bfaccbec050a44a1b318dedcd838a72af69af72ede6dd202a035778"
+   },
+   {
+    "t": 1796726193.7772489,
+    "event": "notified",
+    "id": "0xb54dcd1a59203adee735f067ce384bb54055827e77cc9810bc622d2ff0345557",
+    "detail": "intent ob54dcd1a5920-1: registered 0xbdc751494fd1a8852c88c315764a294753a41e7acae9b9194d238afe7d792131 for order 12"
+   },
+   {
+    "t": 1796726195.5675266,
+    "event": "order.cancelled",
+    "id": null,
+    "detail": "order 12 in tx 0x57840405829c8c28c16960c603fd29265108a1002d9083b693b0e731e96fadd4: Cancelled"
+   },
+   {
+    "t": 1796726195.7125826,
+    "event": "offer.sent",
+    "id": "0x37d2372d186efac1d467af4061cf3566041c75ed27b34a84b2d44e90b1b02ed9",
+    "detail": "price 1000000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, expires 1796726795"
+   },
+   {
+    "t": 1796726196.0171595,
+    "event": "accept.received",
+    "id": "0x91d31e13d2388e37af5dbca64793c7b617333003bdc94e812c1aae60024e1f00",
+    "detail": "valid accept of my offer 0x37d2372d186efac1d467af4061cf3566041c75ed27b34a84b2d44e90b1b02ed9"
+   },
+   {
+    "t": 1796726196.0602984,
+    "event": "deal",
+    "id": "0x37d2372d186efac1d467af4061cf3566041c75ed27b34a84b2d44e90b1b02ed9",
+    "detail": "deal concluded"
+   },
+   {
+    "t": 1796726201.1241963,
+    "event": "offer.sent",
+    "id": "0xabc0a5dd73b7552b534013eebe34773b07856af8c5ccfa444c95da312519fc01",
+    "detail": "price 1000000000000000 on http://127.0.0.1:59837/listings/svc-long.json, expires 1796726801"
+   },
+   {
+    "t": 1796726201.4418087,
+    "event": "accept.received",
+    "id": "0xe85475525a1d1529773fe3b1c8e5f381b2863113f4856631e081789b654d36a2",
+    "detail": "valid accept of my offer 0xabc0a5dd73b7552b534013eebe34773b07856af8c5ccfa444c95da312519fc01"
+   },
+   {
+    "t": 1796726201.4807606,
+    "event": "deal",
+    "id": "0xabc0a5dd73b7552b534013eebe34773b07856af8c5ccfa444c95da312519fc01",
+    "detail": "deal concluded"
+   },
+   {
+    "t": 1796726201.539075,
+    "event": "place.refused",
+    "id": "0xabc0a5dd73b7552b534013eebe34773b07856af8c5ccfa444c95da312519fc01",
+    "detail": "windows sum to 422212465065984: latest block time plus that exceeds 2^48-1, so the seller MUST refuse the order (SPEC \u00a76.3) and a dispute would lock the escrow (SPEC \u00a79)"
+   },
+   {
+    "t": 1796726201.583803,
+    "event": "op.refused",
+    "id": null,
+    "detail": "place: windows sum to 422212465065984: latest block time plus that exceeds 2^48-1, so the seller MUST refuse the order (SPEC \u00a76.3) and a dispute would lock the escrow (SPEC \u00a79)"
+   },
+   {
+    "t": 1796726201.63727,
+    "event": "place.planned",
+    "id": "0xabc0a5dd73b7552b534013eebe34773b07856af8c5ccfa444c95da312519fc01",
+    "detail": "intent oabc0a5dd73b7-1: {\"token\": \"0x0000000000000000000000000000000000000000\", \"contractor\": \"0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\", \"amount\": 1000000000000000, \"due\": 140737488355328, \"rev\": 140737488355328, \"dis\": 140737488355328, \"forfeitPolicy\": 0, \"listing\": {\"kind\": 0, \"uri\": \"http://127.0.0.1:59837/listings/svc-long.json\", \"contentHash\": \"0x59e41aaa0e18b35b2eee463e070525bbdc7e548d8fba753c8014cfd2e794ee20\"}, \"agent\": \"0x5fbdb2315678afecb367f032d93f642f64180aa3:0\"}"
+   },
+   {
+    "t": 1796726207.965573,
+    "event": "order.created",
+    "id": "0xabc0a5dd73b7552b534013eebe34773b07856af8c5ccfa444c95da312519fc01",
+    "detail": "intent oabc0a5dd73b7-1: order 14"
+   },
+   {
+    "t": 1796726213.4397883,
+    "event": "order.registered",
+    "id": "0xabc0a5dd73b7552b534013eebe34773b07856af8c5ccfa444c95da312519fc01",
+    "detail": "intent oabc0a5dd73b7-1: order 14 in tx 0x990cfd064cef3337027caa576c53ff9987f73710adfd171956c2114419056a57"
+   },
+   {
+    "t": 1796726213.5668132,
+    "event": "notified",
+    "id": "0xabc0a5dd73b7552b534013eebe34773b07856af8c5ccfa444c95da312519fc01",
+    "detail": "intent oabc0a5dd73b7-1: registered 0x7007031ddf353db07fb0d556d7ac3ea81e74ca3a5087399a99195ded8d7447b6 for order 14"
+   },
+   {
+    "t": 1796726215.4288154,
+    "event": "order.cancelled",
+    "id": null,
+    "detail": "order 14 in tx 0x3dc2e7034bb1df70825786bc33f27ba95476911f04b1e99d0aa10ccf2b94289d: Cancelled"
+   },
+   {
+    "t": 1796726215.6390047,
+    "event": "offer.sent",
+    "id": "0x1fed47f434840974758dbd1a253f9753866c17b556b88dd9442100260f234a5c",
+    "detail": "price 1000000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, expires 1796726815"
+   },
+   {
+    "t": 1796726215.9069088,
+    "event": "accept.received",
+    "id": "0x729adc64b2c41f1d0f7dd427f3e7fad4c88400a57e5f88f03239742eac43db7a",
+    "detail": "valid accept of my offer 0x1fed47f434840974758dbd1a253f9753866c17b556b88dd9442100260f234a5c"
+   },
+   {
+    "t": 1796726215.93975,
+    "event": "deal",
+    "id": "0x1fed47f434840974758dbd1a253f9753866c17b556b88dd9442100260f234a5c",
+    "detail": "deal concluded"
+   },
+   {
+    "t": 1796726216.0032077,
+    "event": "place.planned",
+    "id": "0x1fed47f434840974758dbd1a253f9753866c17b556b88dd9442100260f234a5c",
+    "detail": "intent o1fed47f43484-1: {\"token\": \"0x0000000000000000000000000000000000000000\", \"contractor\": \"0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\", \"amount\": 1000000000000000, \"due\": 3600, \"rev\": 3600, \"dis\": 600, \"forfeitPolicy\": 0, \"listing\": {\"kind\": 0, \"uri\": \"http://127.0.0.1:59837/listings/svc-eth.json\", \"contentHash\": \"0x8f05998f0858fef2ec65fee5e7af32c2c7aff75c47a3e95dab6ac189ef603583\"}, \"agent\": \"0x5fbdb2315678afecb367f032d93f642f64180aa3:0\"}"
+   },
+   {
+    "t": 1796726234.56265,
+    "event": "order.created",
+    "id": "0x1fed47f434840974758dbd1a253f9753866c17b556b88dd9442100260f234a5c",
+    "detail": "intent o1fed47f43484-1: order 15"
+   },
+   {
+    "t": 1796726240.4197478,
+    "event": "order.registered",
+    "id": "0x1fed47f434840974758dbd1a253f9753866c17b556b88dd9442100260f234a5c",
+    "detail": "intent o1fed47f43484-1: order 15 in tx 0xc7ed0decc7cae4619f93cf5471553d6fc3ad5be66204a86ccbb7fdb31da9ecee"
+   },
+   {
+    "t": 1796726240.5263152,
+    "event": "notified",
+    "id": "0x1fed47f434840974758dbd1a253f9753866c17b556b88dd9442100260f234a5c",
+    "detail": "intent o1fed47f43484-1: registered 0xf0f0e892abf6b8fa8658bbe4eb251cdd0eb2e42465ba974e2e761d91ee2a6607 for order 15"
+   },
+   {
+    "t": 1796726240.572698,
+    "event": "resume",
+    "id": null,
+    "detail": "[{\"what\": \"cli resume\", \"exit\": 0, \"detail\": \"order 12: Cancelled on NESP before acceptance after registration. This is real history: no acceptance or performance happened. | == client/oe5e286c90bf3-1 | create: done: order 11 created (block 0x95825a968cc896884a055f6389af8b96be73a66326ba07575a591094a8f7c42e) | order 11: Cancelled on NESP before acceptance after registration. This is real history: no acceptance or performance happened.\"}, {\"what\": \"place\", \"offerId\": \"0x1fed47f434840974758dbd1a253f9753866c17b556b88dd9442100260f234a5c\", \"intent\": \"o1fed47f43484-1\", \"orderId\": \"15\", \"notified\": true, \"reply\": null, \"phase\": \"registered\"}]"
+   },
+   {
+    "t": 1796726248.181531,
+    "event": "offer.sent",
+    "id": "0xf6f3eb8f5e32baf61eb7907ed29ba2b07cd81dd88f49e9d4ad56d6366d411b20",
+    "detail": "price 1000000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, expires 1796726848"
+   },
+   {
+    "t": 1796726248.4150162,
+    "event": "accept.received",
+    "id": "0x2dd294bfb7debfc32f1aec7936caa497e9e0e521a3a77c27a23555d5ea957f89",
+    "detail": "valid accept of my offer 0xf6f3eb8f5e32baf61eb7907ed29ba2b07cd81dd88f49e9d4ad56d6366d411b20"
+   },
+   {
+    "t": 1796726248.445945,
+    "event": "deal",
+    "id": "0xf6f3eb8f5e32baf61eb7907ed29ba2b07cd81dd88f49e9d4ad56d6366d411b20",
+    "detail": "deal concluded"
+   },
+   {
+    "t": 1796726248.4854293,
+    "event": "place.planned",
+    "id": "0xf6f3eb8f5e32baf61eb7907ed29ba2b07cd81dd88f49e9d4ad56d6366d411b20",
+    "detail": "intent of6f3eb8f5e32-1: {\"token\": \"0x0000000000000000000000000000000000000000\", \"contractor\": \"0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\", \"amount\": 1000000000000000, \"due\": 3600, \"rev\": 3600, \"dis\": 600, \"forfeitPolicy\": 0, \"listing\": {\"kind\": 0, \"uri\": \"http://127.0.0.1:59837/listings/svc-eth.json\", \"contentHash\": \"0x8f05998f0858fef2ec65fee5e7af32c2c7aff75c47a3e95dab6ac189ef603583\"}, \"agent\": \"0x5fbdb2315678afecb367f032d93f642f64180aa3:0\"}"
+   },
+   {
+    "t": 1796726255.3443727,
+    "event": "order.created",
+    "id": "0xf6f3eb8f5e32baf61eb7907ed29ba2b07cd81dd88f49e9d4ad56d6366d411b20",
+    "detail": "intent of6f3eb8f5e32-1: order 16"
+   },
+   {
+    "t": 1796726261.2238448,
+    "event": "order.registered",
+    "id": "0xf6f3eb8f5e32baf61eb7907ed29ba2b07cd81dd88f49e9d4ad56d6366d411b20",
+    "detail": "intent of6f3eb8f5e32-1: order 16 in tx 0xf7d90aff632e69019ef165b213af4945cf1a8471019256720035d70486963675"
+   },
+   {
+    "t": 1796726261.3651211,
+    "event": "notified",
+    "id": "0xf6f3eb8f5e32baf61eb7907ed29ba2b07cd81dd88f49e9d4ad56d6366d411b20",
+    "detail": "intent of6f3eb8f5e32-1: registered 0xa505d280afa457d642d3dbb5b62ffbb68e309a81cb16b12459942f2b0acdfc3b for order 16"
+   },
+   {
+    "t": 1796726278.9859238,
+    "event": "offer.sent",
+    "id": "0x4040561a6bd1f7c5abcf71be6f24f2f6be7b97553c5da63d08337cc7433f0085",
+    "detail": "price 1000000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, expires 1796726878"
+   },
+   {
+    "t": 1796726279.3652883,
+    "event": "not-received",
+    "id": "0xf1ab2b4c77c090c235bccad816a84c34a94b9161e76a450bc504f1db1a48412a",
+    "detail": "ravenport.offer: dealSig is not the sender's valid signature"
+   },
+   {
+    "t": 1796726279.4995217,
+    "event": "offer.superseded",
+    "id": "0x9d06daf39744764ed2c300133361058dc1fc1ce6d55e1e051b4a69ef762b97c1",
+    "detail": "by 0xf1ab2b4c77c090c235bccad816a84c34a94b9161e76a450bc504f1db1a48412a"
+   },
+   {
+    "t": 1796726279.499595,
+    "event": "offer.received",
+    "id": "0xf1ab2b4c77c090c235bccad816a84c34a94b9161e76a450bc504f1db1a48412a",
+    "detail": "price 2000000000000000 on http://127.0.0.1:33689/listings/demand-eth.json"
+   },
+   {
+    "t": 1796726279.5644543,
+    "event": "deal",
+    "id": "0xf1ab2b4c77c090c235bccad816a84c34a94b9161e76a450bc504f1db1a48412a",
+    "detail": "deal concluded"
+   },
+   {
+    "t": 1796726279.5644627,
+    "event": "accept.sent",
+    "id": "0x4498c81909da91972d19aa462bd8ab0379464b21bc08ce276cf2d0e3ae70af0c",
+    "detail": "of offer 0xf1ab2b4c77c090c235bccad816a84c34a94b9161e76a450bc504f1db1a48412a (deal)"
+   },
+   {
+    "t": 1796726279.7485805,
+    "event": "offer.superseded",
+    "id": "0x4040561a6bd1f7c5abcf71be6f24f2f6be7b97553c5da63d08337cc7433f0085",
+    "detail": "by 0x7fce295dbce9e07a9edf6f70e6744ca5912c5b62f564e6ff543219d1b3da5c1a"
+   },
+   {
+    "t": 1796726279.7486126,
+    "event": "offer.sent",
+    "id": "0x7fce295dbce9e07a9edf6f70e6744ca5912c5b62f564e6ff543219d1b3da5c1a",
+    "detail": "price 1000000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, expires 1796726879"
+   },
+   {
+    "t": 1796726279.9445708,
+    "event": "not-received",
+    "id": "0xd6e2d3c199f98daa6a3a23249e2e38db8cf5983c632869dd816053c9042f76a1",
+    "detail": "ravenport.offer: format: from None is not terms.contractorAgent {'agentRegistry': 'eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3', 'agentId': '1'}"
+   },
+   {
+    "t": 1796726280.1593065,
+    "event": "offer.superseded",
+    "id": "0x7fce295dbce9e07a9edf6f70e6744ca5912c5b62f564e6ff543219d1b3da5c1a",
+    "detail": "by 0xbd8b2a544fbc2b48fb309c41903e2b75cd6cc9a8be6c829129519fbf3b239088"
+   },
+   {
+    "t": 1796726280.159332,
+    "event": "offer.sent",
+    "id": "0xbd8b2a544fbc2b48fb309c41903e2b75cd6cc9a8be6c829129519fbf3b239088",
+    "detail": "price 1000000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, expires 1796726880"
+   },
+   {
+    "t": 1796726280.341247,
+    "event": "not-received",
+    "id": "0x024eb4971a03012a039709892e9cc62f9d8590e37d94143702319b039fdd6654",
+    "detail": "ravenport.offer: format: 'eip155:31337:0x5FbDB2315678afecb367f032d93F642f64180aa3': not the canonical eip155:{chainId}:{address}"
+   },
+   {
+    "t": 1796726280.5310705,
+    "event": "offer.superseded",
+    "id": "0xbd8b2a544fbc2b48fb309c41903e2b75cd6cc9a8be6c829129519fbf3b239088",
+    "detail": "by 0x983f2d25ecf1abc3ba6aec7b022ea0a2ed43914ff3bfdc414ec01de69fe6c9ba"
+   },
+   {
+    "t": 1796726280.531098,
+    "event": "offer.sent",
+    "id": "0x983f2d25ecf1abc3ba6aec7b022ea0a2ed43914ff3bfdc414ec01de69fe6c9ba",
+    "detail": "price 1000000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, expires 1796726880"
+   },
+   {
+    "t": 1796726280.656335,
+    "event": "not-received",
+    "id": "0xae53f1de7703849dd54e358db73a9724aaa83ff2ba54caf5df92c53dda6457c9",
+    "detail": "ravenport.accept: replyTo 0x157d601b48b010b60fd562b449da7cdc0a5115f83411df23f2bcf2c1b3f8a17d is not an offer I sent"
+   },
+   {
+    "t": 1796726280.8381364,
+    "event": "offer.superseded",
+    "id": "0x983f2d25ecf1abc3ba6aec7b022ea0a2ed43914ff3bfdc414ec01de69fe6c9ba",
+    "detail": "by 0x64978ab5810e805785207a1d316337094e00572fd9b3cb4ed7d794b3460cde90"
+   },
+   {
+    "t": 1796726280.838156,
+    "event": "offer.sent",
+    "id": "0x64978ab5810e805785207a1d316337094e00572fd9b3cb4ed7d794b3460cde90",
+    "detail": "price 1000000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, expires 1796726880"
+   },
+   {
+    "t": 1796726281.299005,
+    "event": "offer.superseded",
+    "id": "0x64978ab5810e805785207a1d316337094e00572fd9b3cb4ed7d794b3460cde90",
+    "detail": "by 0x04444d2d3b1e6dbbfff4957aa4bb86e3a3afd6c6e7850381820bf57185d66373"
+   },
+   {
+    "t": 1796726281.2990308,
+    "event": "offer.sent",
+    "id": "0x04444d2d3b1e6dbbfff4957aa4bb86e3a3afd6c6e7850381820bf57185d66373",
+    "detail": "price 1000000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, expires 1796726881"
+   },
+   {
+    "t": 1796726281.6290026,
+    "event": "not-received",
+    "id": "0xa2d6842a4cda9823f36cb80bfea6295bb24645d6086a8f6678d27d216c6b3883",
+    "detail": "ravenport.decline: sig is not the counterparty's valid signature of a decline of my offer"
+   },
+   {
+    "t": 1796726282.1503894,
+    "event": "offer.superseded",
+    "id": "0x04444d2d3b1e6dbbfff4957aa4bb86e3a3afd6c6e7850381820bf57185d66373",
+    "detail": "by 0xe77d7653c8e27d4722be69aebc1c62270ebefc30fa76daa4730daf18e66cd9cc"
+   },
+   {
+    "t": 1796726282.150409,
+    "event": "offer.sent",
+    "id": "0xe77d7653c8e27d4722be69aebc1c62270ebefc30fa76daa4730daf18e66cd9cc",
+    "detail": "price 500000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, expires 1796726882"
+   },
+   {
+    "t": 1796726282.445091,
+    "event": "offer.superseded",
+    "id": "0x8770fd233468dfcc42ca4cf4bdfe7f845c258971b98e0bbc9a716d61e163eefd",
+    "detail": "by 0x4b9b8961f4e6fab18d80cadf93dc129e974f3096b9d0377d320322a4e435df10"
+   },
+   {
+    "t": 1796726282.4451177,
+    "event": "offer.received",
+    "id": "0x4b9b8961f4e6fab18d80cadf93dc129e974f3096b9d0377d320322a4e435df10",
+    "detail": "price 1000000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, counter to 0xe77d7653c8e27d4722be69aebc1c62270ebefc30fa76daa4730daf18e66cd9cc"
+   },
+   {
+    "t": 1796726282.5851886,
+    "event": "offer.superseded",
+    "id": "0xe77d7653c8e27d4722be69aebc1c62270ebefc30fa76daa4730daf18e66cd9cc",
+    "detail": "by 0xdf4b625329675bb7d149bc517e60d1a12807ca97d4dc7d3dc2a95cce6a4b7651"
+   },
+   {
+    "t": 1796726282.5852091,
+    "event": "offer.sent",
+    "id": "0xdf4b625329675bb7d149bc517e60d1a12807ca97d4dc7d3dc2a95cce6a4b7651",
+    "detail": "price 1000000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, expires 1796726882"
+   },
+   {
+    "t": 1796726282.817431,
+    "event": "decline.sent",
+    "id": "0x74e0e48a502294db0f4bd2b2bc50e8d27fb2873f6ceb5d7b5fda0a9daef1b943",
+    "detail": "of 0xa21d89598df0767c92fa96aadc3b410e555dfc2d5013f6fd53449076aa06532e: dealSig is not the acceptor's valid signature"
+   },
+   {
+    "t": 1796726282.8668144,
+    "event": "not-received",
+    "id": "0xa21d89598df0767c92fa96aadc3b410e555dfc2d5013f6fd53449076aa06532e",
+    "detail": "ravenport.accept: dealSig is not the acceptor's valid signature"
+   },
+   {
+    "t": 1796726282.9851117,
+    "event": "accept.repeated",
+    "id": "0xa21d89598df0767c92fa96aadc3b410e555dfc2d5013f6fd53449076aa06532e",
+    "detail": "same id as an earlier accept; answering as then (not-received)"
+   },
+   {
+    "t": 1796726283.2393634,
+    "event": "offer.superseded",
+    "id": "0xdf4b625329675bb7d149bc517e60d1a12807ca97d4dc7d3dc2a95cce6a4b7651",
+    "detail": "by 0xff4a5a368fec5464d969f33c712d9979507215762b4268974497f2ecee9b8e03"
+   },
+   {
+    "t": 1796726283.2393904,
+    "event": "offer.sent",
+    "id": "0xff4a5a368fec5464d969f33c712d9979507215762b4268974497f2ecee9b8e03",
+    "detail": "price 500000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, expires 1796726883"
+   },
+   {
+    "t": 1796726283.6634345,
+    "event": "offer.superseded",
+    "id": "0x4b9b8961f4e6fab18d80cadf93dc129e974f3096b9d0377d320322a4e435df10",
+    "detail": "by 0xd114a8096f14d7ba703da9fed09488d0eb4ffac57788e43033ec0c0db560c0dd"
+   },
+   {
+    "t": 1796726283.6634524,
+    "event": "offer.received",
+    "id": "0xd114a8096f14d7ba703da9fed09488d0eb4ffac57788e43033ec0c0db560c0dd",
+    "detail": "price 1000000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, counter to 0xff4a5a368fec5464d969f33c712d9979507215762b4268974497f2ecee9b8e03"
+   },
+   {
+    "t": 1796726283.8588254,
+    "event": "offer.superseded",
+    "id": "0xff4a5a368fec5464d969f33c712d9979507215762b4268974497f2ecee9b8e03",
+    "detail": "by 0x2ec2a99c3c411a538ff95711eefcd0bfafcb78f63b924803035803d6a9f3852e"
+   },
+   {
+    "t": 1796726283.8588526,
+    "event": "offer.sent",
+    "id": "0x2ec2a99c3c411a538ff95711eefcd0bfafcb78f63b924803035803d6a9f3852e",
+    "detail": "price 500000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, expires 1796726883"
+   },
+   {
+    "t": 1796726284.1888618,
+    "event": "offer.superseded",
+    "id": "0xd114a8096f14d7ba703da9fed09488d0eb4ffac57788e43033ec0c0db560c0dd",
+    "detail": "by 0x629aec627fbe7c1fa3a50575612b2c89c3e2f1a890a63482bd592ac03ac981aa"
+   },
+   {
+    "t": 1796726284.1888745,
+    "event": "offer.received",
+    "id": "0x629aec627fbe7c1fa3a50575612b2c89c3e2f1a890a63482bd592ac03ac981aa",
+    "detail": "price 1000000000000000 on http://127.0.0.1:59837/listings/svc-eth.json, counter to 0x2ec2a99c3c411a538ff95711eefcd0bfafcb78f63b924803035803d6a9f3852e"
+   },
+   {
+    "t": 1796726284.3237166,
+    "event": "op.refused",
+    "id": null,
+    "detail": "accept: offer 0xd114a8096f14d7ba703da9fed09488d0eb4ffac57788e43033ec0c0db560c0dd is expired; force to send the accept anyway"
+   },
+   {
+    "t": 1796726284.4838903,
+    "event": "offer.received",
+    "id": "0xec7989ab16cce011da43bd25f5b5087a53fb07eece29e3bb67592c93bfeb5e33",
+    "detail": "price 2000000000000000 on http://127.0.0.1:33689/listings/demand-eth.json"
+   },
+   {
+    "t": 1796726284.5385256,
+    "event": "deal",
+    "id": "0xec7989ab16cce011da43bd25f5b5087a53fb07eece29e3bb67592c93bfeb5e33",
+    "detail": "deal concluded"
+   },
+   {
+    "t": 1796726284.5385318,
+    "event": "accept.sent",
+    "id": "0x5f9e958f13a3add93bdea2cb4adb6733b5abfe4aa6a01a7ea8e64b4a978b4431",
+    "detail": "of offer 0xec7989ab16cce011da43bd25f5b5087a53fb07eece29e3bb67592c93bfeb5e33 (deal)"
+   },
+   {
+    "t": 1796726284.7871892,
+    "event": "offer.received",
+    "id": "0x5d5b7c5a088364bf9e2425adebf5c92bc8cbfc57f9758cce8b36906c42338a17",
+    "detail": "price 2000000000000000 on http://127.0.0.1:33689/listings/demand-eth.json"
+   },
+   {
+    "t": 1796726284.8418515,
+    "event": "deal",
+    "id": "0x5d5b7c5a088364bf9e2425adebf5c92bc8cbfc57f9758cce8b36906c42338a17",
+    "detail": "deal concluded"
+   },
+   {
+    "t": 1796726284.8418572,
+    "event": "accept.sent",
+    "id": "0x2fd19e0aa6325a4da4f4f73da30f791ee2dbcc761ba43d3e5ee1c8cf33fbf68a",
+    "detail": "of offer 0x5d5b7c5a088364bf9e2425adebf5c92bc8cbfc57f9758cce8b36906c42338a17 (deal)"
+   },
+   {
+    "t": 1796726284.960982,
+    "event": "place.planned",
+    "id": "0xec7989ab16cce011da43bd25f5b5087a53fb07eece29e3bb67592c93bfeb5e33",
+    "detail": "intent oec7989ab16cc-1: {\"token\": \"0x0000000000000000000000000000000000000000\", \"contractor\": \"0x15d34aaf54267db7d7c367839aaf71a00a2c6a65\", \"amount\": 2000000000000000, \"due\": 3600, \"rev\": 3600, \"dis\": 600, \"forfeitPolicy\": 0, \"listing\": {\"kind\": 1, \"uri\": \"http://127.0.0.1:33689/listings/demand-eth.json\", \"contentHash\": \"0xfffbfe6e17d3a24c4cfdcf0a73dafa17e20e671f24a5a17858570f7092b2319b\"}, \"agent\": \"0x5fbdb2315678afecb367f032d93f642f64180aa3:0\"}"
+   },
+   {
+    "t": 1796726290.4238827,
+    "event": "order.created",
+    "id": "0xec7989ab16cce011da43bd25f5b5087a53fb07eece29e3bb67592c93bfeb5e33",
+    "detail": "intent oec7989ab16cc-1: order 17"
+   },
+   {
+    "t": 1796726296.1798267,
+    "event": "order.registered",
+    "id": "0xec7989ab16cce011da43bd25f5b5087a53fb07eece29e3bb67592c93bfeb5e33",
+    "detail": "intent oec7989ab16cc-1: order 17 in tx 0x5c77cfae44694752cab82edaf8819068b147a3d016f45c8c4e16ac105f4c62a0"
+   },
+   {
+    "t": 1796726296.2360108,
+    "event": "notify.skipped",
+    "id": "0xec7989ab16cce011da43bd25f5b5087a53fb07eece29e3bb67592c93bfeb5e33",
+    "detail": "intent oec7989ab16cc-1: the seller has no endpoint; it finds the order from OrderRegistered"
+   },
+   {
+    "t": 1796726296.2853827,
+    "event": "place.planned",
+    "id": "0xec7989ab16cce011da43bd25f5b5087a53fb07eece29e3bb67592c93bfeb5e33",
+    "detail": "intent oec7989ab16cc-2: {\"token\": \"0x0000000000000000000000000000000000000000\", \"contractor\": \"0x15d34aaf54267db7d7c367839aaf71a00a2c6a65\", \"amount\": 2000000000000000, \"due\": 3600, \"rev\": 3600, \"dis\": 600, \"forfeitPolicy\": 0, \"listing\": {\"kind\": 1, \"uri\": \"http://127.0.0.1:33689/listings/demand-eth.json\", \"contentHash\": \"0xfffbfe6e17d3a24c4cfdcf0a73dafa17e20e671f24a5a17858570f7092b2319b\"}, \"agent\": \"0x5fbdb2315678afecb367f032d93f642f64180aa3:0\"}"
+   },
+   {
+    "t": 1796726301.7400103,
+    "event": "order.created",
+    "id": "0xec7989ab16cce011da43bd25f5b5087a53fb07eece29e3bb67592c93bfeb5e33",
+    "detail": "intent oec7989ab16cc-2: order 18"
+   },
+   {
+    "t": 1796726307.0536468,
+    "event": "order.registered",
+    "id": "0xec7989ab16cce011da43bd25f5b5087a53fb07eece29e3bb67592c93bfeb5e33",
+    "detail": "intent oec7989ab16cc-2: order 18 in tx 0x511211fd625c00a606b1d30cbab70664e31e4db59afb9d119072f593b2e27719"
+   },
+   {
+    "t": 1796726307.0858855,
+    "event": "notify.skipped",
+    "id": "0xec7989ab16cce011da43bd25f5b5087a53fb07eece29e3bb67592c93bfeb5e33",
+    "detail": "intent oec7989ab16cc-2: the seller has no endpoint; it finds the order from OrderRegistered"
+   },
+   {
+    "t": 1796726307.1189902,
+    "event": "place.planned",
+    "id": "0x5d5b7c5a088364bf9e2425adebf5c92bc8cbfc57f9758cce8b36906c42338a17",
+    "detail": "intent o5d5b7c5a0883-1: {\"token\": \"0x0000000000000000000000000000000000000000\", \"contractor\": \"0x15d34aaf54267db7d7c367839aaf71a00a2c6a65\", \"amount\": 2000000000000000, \"due\": 3600, \"rev\": 3600, \"dis\": 600, \"forfeitPolicy\": 0, \"listing\": {\"kind\": 1, \"uri\": \"http://127.0.0.1:33689/listings/demand-eth.json\", \"contentHash\": \"0xfffbfe6e17d3a24c4cfdcf0a73dafa17e20e671f24a5a17858570f7092b2319b\"}, \"agent\": \"0x5fbdb2315678afecb367f032d93f642f64180aa3:0\"}"
+   },
+   {
+    "t": 1796726312.313996,
+    "event": "order.created",
+    "id": "0x5d5b7c5a088364bf9e2425adebf5c92bc8cbfc57f9758cce8b36906c42338a17",
+    "detail": "intent o5d5b7c5a0883-1: order 19"
+   },
+   {
+    "t": 1796726317.30451,
+    "event": "order.registered",
+    "id": "0x5d5b7c5a088364bf9e2425adebf5c92bc8cbfc57f9758cce8b36906c42338a17",
+    "detail": "intent o5d5b7c5a0883-1: order 19 in tx 0x236bc2417b1f185ec17dba68fa90b3c9b90799a55a378a128a97a1c9d110cb7d"
+   },
+   {
+    "t": 1796726317.3408878,
+    "event": "notify.skipped",
+    "id": "0x5d5b7c5a088364bf9e2425adebf5c92bc8cbfc57f9758cce8b36906c42338a17",
+    "detail": "intent o5d5b7c5a0883-1: the seller has no endpoint; it finds the order from OrderRegistered"
+   },
+   {
+    "t": 1796726322.3092785,
+    "event": "order.cancelled",
+    "id": null,
+    "detail": "order 19 in tx 0xe27a253a13e7e3cebada1a0659d82719328cbda334c3f2be8c1fa0218e1be7d5: Cancelled"
+   }
+  ]
+ }
+}

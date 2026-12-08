@@ -1,0 +1,1418 @@
+{
+ "perScenario": [
+  {
+   "scenario": "S01 service svc-eth in ETH, buyer with agent, seller agent bound by its owner's signature",
+   "a2aRoundTrips": 2,
+   "documentFetches": 7,
+   "injectedByRunner": 0,
+   "messages": [
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 1042,
+     "envelopeBytes": 1474
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 422,
+     "envelopeBytes": 782
+    },
+    {
+     "type": "ravenport.registered",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 373,
+     "envelopeBytes": 773
+    }
+   ],
+   "cliRuns": [
+    {
+     "by": "buyer",
+     "cmd": "client create",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client register",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "seller",
+     "cmd": "owner sign-binding",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "seller",
+     "cmd": "contractor bind",
+     "fault": null,
+     "exit": 0
+    }
+   ],
+   "chainTxs": 4,
+   "gasUsed": 462811,
+   "maxGasPriceWei": 1219399302
+  },
+  {
+   "scenario": "S02 service in ERC-20, buyer without agent: svc-erc20 (0 windows) makes no deal, svc-erc20-timed settles",
+   "a2aRoundTrips": 2,
+   "documentFetches": 13,
+   "injectedByRunner": 1,
+   "messages": [
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 884,
+     "envelopeBytes": 1310
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 422,
+     "envelopeBytes": 782
+    },
+    {
+     "type": "ravenport.registered",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 288,
+     "envelopeBytes": 685
+    }
+   ],
+   "cliRuns": [
+    {
+     "by": "seller",
+     "cmd": "contractor accept",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client create",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client register",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "seller",
+     "cmd": "owner sign-binding",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "seller",
+     "cmd": "contractor bind",
+     "fault": null,
+     "exit": 0
+    }
+   ],
+   "chainTxs": 5,
+   "gasUsed": 526808,
+   "maxGasPriceWei": 1129175576
+  },
+  {
+   "scenario": "S03 demand demand-eth: seller bids above budget, buyer counters, seller accepts the counter",
+   "a2aRoundTrips": 3,
+   "documentFetches": 7,
+   "injectedByRunner": 0,
+   "messages": [
+    {
+     "type": "ravenport.offer",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 1045,
+     "envelopeBytes": 1477
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 1124,
+     "envelopeBytes": 1520
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 422,
+     "envelopeBytes": 820
+    },
+    {
+     "type": "ravenport.registered",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 373,
+     "envelopeBytes": 773
+    }
+   ],
+   "cliRuns": [
+    {
+     "by": "seller",
+     "cmd": "contractor accept",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client create",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client register",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "seller",
+     "cmd": "owner sign-binding",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "seller",
+     "cmd": "contractor bind",
+     "fault": null,
+     "exit": 0
+    }
+   ],
+   "chainTxs": 4,
+   "gasUsed": 462903,
+   "maxGasPriceWei": 1066588318
+  },
+  {
+   "scenario": "S04 demand demand-eth: bidder without agent or endpoint, finds the order on chain",
+   "a2aRoundTrips": 1,
+   "documentFetches": 5,
+   "injectedByRunner": 0,
+   "messages": [
+    {
+     "type": "ravenport.offer",
+     "from": "bidder",
+     "to": "buyer",
+     "bytes": 875,
+     "envelopeBytes": 1301
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "buyer",
+     "to": "bidder",
+     "bytes": 422,
+     "envelopeBytes": 782
+    }
+   ],
+   "cliRuns": [
+    {
+     "by": "seller",
+     "cmd": "contractor accept",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client create",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client register",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "bidder",
+     "cmd": "contractor accept",
+     "fault": null,
+     "exit": 0
+    }
+   ],
+   "chainTxs": 3,
+   "gasUsed": 354064,
+   "maxGasPriceWei": 1039205193
+  },
+  {
+   "scenario": "S05 service svc-eth: buyer offers low, seller counters, buyer accepts the counter",
+   "a2aRoundTrips": 3,
+   "documentFetches": 9,
+   "injectedByRunner": 0,
+   "messages": [
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 1041,
+     "envelopeBytes": 1473
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 1121,
+     "envelopeBytes": 1517
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 422,
+     "envelopeBytes": 820
+    },
+    {
+     "type": "ravenport.registered",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 373,
+     "envelopeBytes": 773
+    }
+   ],
+   "cliRuns": [
+    {
+     "by": "buyer",
+     "cmd": "client create",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client register",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "seller",
+     "cmd": "owner sign-binding",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "seller",
+     "cmd": "contractor bind",
+     "fault": null,
+     "exit": 0
+    }
+   ],
+   "chainTxs": 4,
+   "gasUsed": 462811,
+   "maxGasPriceWei": 1026353067
+  },
+  {
+   "scenario": "S06 signed declines: of an offer, of a late accept, of a counter; a forged decline is ignored",
+   "a2aRoundTrips": 8,
+   "documentFetches": 24,
+   "injectedByRunner": 2,
+   "messages": [
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 1041,
+     "envelopeBytes": 1473
+    },
+    {
+     "type": "ravenport.decline",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 471,
+     "envelopeBytes": 833
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 1041,
+     "envelopeBytes": 1473
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 1121,
+     "envelopeBytes": 1517
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 422,
+     "envelopeBytes": 820
+    },
+    {
+     "type": "ravenport.decline",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 472,
+     "envelopeBytes": 884
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 1041,
+     "envelopeBytes": 1473
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 1121,
+     "envelopeBytes": 1517
+    },
+    {
+     "type": "ravenport.decline",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 464,
+     "envelopeBytes": 864
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 422,
+     "envelopeBytes": 820
+    },
+    {
+     "type": "ravenport.decline",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 473,
+     "envelopeBytes": 886
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 1041,
+     "envelopeBytes": 1473
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 1121,
+     "envelopeBytes": 1517
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 422,
+     "envelopeBytes": 820
+    }
+   ],
+   "cliRuns": [
+    {
+     "by": "seller",
+     "cmd": "contractor accept",
+     "fault": null,
+     "exit": 0
+    }
+   ],
+   "chainTxs": 0,
+   "gasUsed": 0,
+   "maxGasPriceWei": 0
+  },
+  {
+   "scenario": "S07 replayed message ids",
+   "a2aRoundTrips": 1,
+   "documentFetches": 4,
+   "injectedByRunner": 4,
+   "messages": [
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 1041,
+     "envelopeBytes": 1473
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 1121,
+     "envelopeBytes": 1517
+    }
+   ],
+   "cliRuns": [],
+   "chainTxs": 0,
+   "gasUsed": 0,
+   "maxGasPriceWei": 0
+  },
+  {
+   "scenario": "S08 escrow: a stranger's 1-wei top-up before the check; half the price topped up later",
+   "a2aRoundTrips": 4,
+   "documentFetches": 14,
+   "injectedByRunner": 0,
+   "messages": [
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 1042,
+     "envelopeBytes": 1474
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 422,
+     "envelopeBytes": 782
+    },
+    {
+     "type": "ravenport.registered",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 373,
+     "envelopeBytes": 773
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 1042,
+     "envelopeBytes": 1474
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 422,
+     "envelopeBytes": 782
+    },
+    {
+     "type": "ravenport.registered",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 373,
+     "envelopeBytes": 773
+    }
+   ],
+   "cliRuns": [
+    {
+     "by": "buyer",
+     "cmd": "client create",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client register",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "seller",
+     "cmd": "owner sign-binding",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "seller",
+     "cmd": "contractor bind",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "seller",
+     "cmd": "contractor accept",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client create",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client register",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "seller",
+     "cmd": "owner sign-binding",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "seller",
+     "cmd": "contractor bind",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "seller",
+     "cmd": "contractor accept",
+     "fault": null,
+     "exit": 0
+    }
+   ],
+   "chainTxs": 10,
+   "gasUsed": 1003488,
+   "maxGasPriceWei": 1015515879
+  },
+  {
+   "scenario": "S09 two matching orders for one deal: only the first is bound and accepted",
+   "a2aRoundTrips": 3,
+   "documentFetches": 11,
+   "injectedByRunner": 0,
+   "messages": [
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 1042,
+     "envelopeBytes": 1474
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 422,
+     "envelopeBytes": 782
+    },
+    {
+     "type": "ravenport.registered",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 373,
+     "envelopeBytes": 773
+    },
+    {
+     "type": "ravenport.registered",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 373,
+     "envelopeBytes": 773
+    }
+   ],
+   "cliRuns": [
+    {
+     "by": "buyer",
+     "cmd": "client create",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client register",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client create",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client register",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "seller",
+     "cmd": "owner sign-binding",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "seller",
+     "cmd": "contractor bind",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "seller",
+     "cmd": "contractor accept",
+     "fault": null,
+     "exit": 0
+    }
+   ],
+   "chainTxs": 7,
+   "gasUsed": 835158,
+   "maxGasPriceWei": 1004121023
+  },
+  {
+   "scenario": "S12 buyer cancels after registration, before the seller checks",
+   "a2aRoundTrips": 1,
+   "documentFetches": 5,
+   "injectedByRunner": 0,
+   "messages": [
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 1042,
+     "envelopeBytes": 1474
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 422,
+     "envelopeBytes": 782
+    }
+   ],
+   "cliRuns": [
+    {
+     "by": "buyer",
+     "cmd": "client create",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client register",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "runner",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    }
+   ],
+   "chainTxs": 3,
+   "gasUsed": 355247,
+   "maxGasPriceWei": 1001631226
+  },
+  {
+   "scenario": "S13 registration with a different listing than agreed",
+   "a2aRoundTrips": 2,
+   "documentFetches": 7,
+   "injectedByRunner": 0,
+   "messages": [
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 1042,
+     "envelopeBytes": 1474
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 422,
+     "envelopeBytes": 782
+    },
+    {
+     "type": "ravenport.registered",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 374,
+     "envelopeBytes": 774
+    }
+   ],
+   "cliRuns": [
+    {
+     "by": "buyer",
+     "cmd": "client create",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client register",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    }
+   ],
+   "chainTxs": 3,
+   "gasUsed": 355343,
+   "maxGasPriceWei": 1001096495
+  },
+  {
+   "scenario": "S14 windows or fee not matching the deal",
+   "a2aRoundTrips": 3,
+   "documentFetches": 11,
+   "injectedByRunner": 1,
+   "messages": [
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 1042,
+     "envelopeBytes": 1474
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 422,
+     "envelopeBytes": 782
+    },
+    {
+     "type": "ravenport.registered",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 374,
+     "envelopeBytes": 774
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 1042,
+     "envelopeBytes": 1474
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 422,
+     "envelopeBytes": 782
+    }
+   ],
+   "cliRuns": [
+    {
+     "by": "buyer",
+     "cmd": "client create",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client register",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "runner",
+     "cmd": "client register",
+     "fault": null,
+     "exit": 3
+    }
+   ],
+   "chainTxs": 5,
+   "gasUsed": 595433,
+   "maxGasPriceWei": 1000737056
+  },
+  {
+   "scenario": "S15 windows that fail the overflow self-check (svc-long)",
+   "a2aRoundTrips": 2,
+   "documentFetches": 8,
+   "injectedByRunner": 0,
+   "messages": [
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 1077,
+     "envelopeBytes": 1509
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 422,
+     "envelopeBytes": 782
+    },
+    {
+     "type": "ravenport.registered",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 374,
+     "envelopeBytes": 774
+    }
+   ],
+   "cliRuns": [
+    {
+     "by": "buyer",
+     "cmd": "client create",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client register",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    }
+   ],
+   "chainTxs": 3,
+   "gasUsed": 355223,
+   "maxGasPriceWei": 1000380192
+  },
+  {
+   "scenario": "S10 buyer crashes after broadcasting create, before registering; restarts and resumes",
+   "a2aRoundTrips": 2,
+   "documentFetches": 7,
+   "injectedByRunner": 0,
+   "messages": [
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 1042,
+     "envelopeBytes": 1474
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 422,
+     "envelopeBytes": 782
+    },
+    {
+     "type": "ravenport.registered",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 374,
+     "envelopeBytes": 774
+    }
+   ],
+   "cliRuns": [
+    {
+     "by": "buyer",
+     "cmd": "client create",
+     "fault": "after-send:create",
+     "exit": 86
+    },
+    {
+     "by": "runner",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "resume",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client create",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client register",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "seller",
+     "cmd": "owner sign-binding",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "seller",
+     "cmd": "contractor bind",
+     "fault": null,
+     "exit": 0
+    }
+   ],
+   "chainTxs": 4,
+   "gasUsed": 462811,
+   "maxGasPriceWei": 1000255563
+  },
+  {
+   "scenario": "S11 seller crashes after broadcasting bind, before accepting; restarts and resumes",
+   "a2aRoundTrips": 2,
+   "documentFetches": 7,
+   "injectedByRunner": 0,
+   "messages": [
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 1042,
+     "envelopeBytes": 1474
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 422,
+     "envelopeBytes": 782
+    },
+    {
+     "type": "ravenport.registered",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 374,
+     "envelopeBytes": 774
+    }
+   ],
+   "cliRuns": [
+    {
+     "by": "seller",
+     "cmd": "contractor accept",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client create",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client register",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "seller",
+     "cmd": "owner sign-binding",
+     "fault": "after-send:bind",
+     "exit": 0
+    },
+    {
+     "by": "seller",
+     "cmd": "contractor bind",
+     "fault": "after-send:bind",
+     "exit": 86
+    },
+    {
+     "by": "seller",
+     "cmd": "resume",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "seller",
+     "cmd": "contractor accept",
+     "fault": null,
+     "exit": 0
+    }
+   ],
+   "chainTxs": 4,
+   "gasUsed": 462811,
+   "maxGasPriceWei": 1000150470
+  },
+  {
+   "scenario": "S16 probes on the f7a2acf rules: ids, from, registry form, unknown accepts, the decline oracle",
+   "a2aRoundTrips": 1,
+   "documentFetches": 32,
+   "injectedByRunner": 19,
+   "messages": [
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 1041,
+     "envelopeBytes": 1473
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 1121,
+     "envelopeBytes": 1517
+    }
+   ],
+   "cliRuns": [],
+   "chainTxs": 0,
+   "gasUsed": 0,
+   "maxGasPriceWei": 0
+  },
+  {
+   "scenario": "S17 supersession: counters to the buyer with and without its agent",
+   "a2aRoundTrips": 2,
+   "documentFetches": 8,
+   "injectedByRunner": 0,
+   "messages": [
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 1041,
+     "envelopeBytes": 1473
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 1121,
+     "envelopeBytes": 1517
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 871,
+     "envelopeBytes": 1297
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 1036,
+     "envelopeBytes": 1429
+    }
+   ],
+   "cliRuns": [],
+   "chainTxs": 0,
+   "gasUsed": 0,
+   "maxGasPriceWei": 0
+  },
+  {
+   "scenario": "S18 an agentless seller ties orders to deals: two equal deals, one forced extra order",
+   "a2aRoundTrips": 2,
+   "documentFetches": 11,
+   "injectedByRunner": 0,
+   "messages": [
+    {
+     "type": "ravenport.offer",
+     "from": "bidder",
+     "to": "buyer",
+     "bytes": 875,
+     "envelopeBytes": 1301
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "buyer",
+     "to": "bidder",
+     "bytes": 422,
+     "envelopeBytes": 782
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "bidder",
+     "to": "buyer",
+     "bytes": 875,
+     "envelopeBytes": 1301
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "buyer",
+     "to": "bidder",
+     "bytes": 422,
+     "envelopeBytes": 782
+    }
+   ],
+   "cliRuns": [
+    {
+     "by": "buyer",
+     "cmd": "client create",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client register",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client create",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client register",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client create",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "client register",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "buyer",
+     "cmd": "status",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "bidder",
+     "cmd": "contractor accept",
+     "fault": null,
+     "exit": 0
+    },
+    {
+     "by": "bidder",
+     "cmd": "contractor accept",
+     "fault": null,
+     "exit": 0
+    }
+   ],
+   "chainTxs": 9,
+   "gasUsed": 1063431,
+   "maxGasPriceWei": 1000088594
+  }
+ ],
+ "messageBytes": {
+  "ravenport.offer": {
+   "n": 34,
+   "min": 871,
+   "median": 1042.0,
+   "max": 1124
+  },
+  "ravenport.accept": {
+   "n": 20,
+   "min": 422,
+   "median": 422.0,
+   "max": 422
+  },
+  "ravenport.registered": {
+   "n": 13,
+   "min": 288,
+   "median": 373,
+   "max": 374
+  },
+  "ravenport.decline": {
+   "n": 4,
+   "min": 464,
+   "median": 471.5,
+   "max": 473
+  }
+ },
+ "cliExitCodes": {
+  "client create -> 0": 18,
+  "client create -> 86": 1,
+  "client register -> 0": 18,
+  "client register -> 3": 1,
+  "contractor accept -> 0": 12,
+  "contractor bind -> 0": 8,
+  "contractor bind -> 86": 1,
+  "owner sign-binding -> 0": 9,
+  "resume -> 0": 2,
+  "status -> 0": 38
+ }
+}

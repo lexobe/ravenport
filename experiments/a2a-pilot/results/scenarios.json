@@ -1,0 +1,1855 @@
+[
+ {
+  "scenario": "S01 service svc-eth in ETH, buyer with agent, seller agent bound by its owner's signature",
+  "check": "seller accepts the buyer's svc-eth offer",
+  "pass": true,
+  "observed": {
+   "reply": {
+    "type": "ravenport.accept",
+    "id": "0x71723372ba7aa4b00c5a28899f9559f6fab15137a0c1304f5dc8dda116e9bce2",
+    "replyTo": "0x8da5ffb409e20486f59816ace6bb983626f6e3f61d65637fc21c138231095ffa",
+    "from": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "1"
+    },
+    "dealSig": "0x474b54538e41cee661dba587f85df07a82527394770d852560d3c577e7b66e137079767d990f1fdbdba35faa8e7e27d9b1aedd02aaf35a2a6a162bf1a189a2861b"
+   },
+   "deal": true,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S01 service svc-eth in ETH, buyer with agent, seller agent bound by its owner's signature",
+  "check": "offer names both agents",
+  "pass": true,
+  "observed": {
+   "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+   "token": "0x0000000000000000000000000000000000000000",
+   "price": "1000000000000000",
+   "dueSec": 3600,
+   "revSec": 3600,
+   "disSec": 600,
+   "client": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+   "clientAgent": {
+    "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+    "agentId": "0"
+   },
+   "contractorAgent": {
+    "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+    "agentId": "1"
+   }
+  }
+ },
+ {
+  "scenario": "S01 service svc-eth in ETH, buyer with agent, seller agent bound by its owner's signature",
+  "check": "buyer placed an order",
+  "pass": true,
+  "observed": {
+   "orderId": "1",
+   "notified": true,
+   "reply": null,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S01 service svc-eth in ETH, buyer with agent, seller agent bound by its owner's signature",
+  "check": "seller bound its agent and accepted",
+  "pass": true,
+  "observed": {
+   "state": "Executing",
+   "registration": {
+    "listingDigest": "0xaa51e7fcb0280ba5588a668c71a819b4dc6e883cefce4dee915b8204aaa0391e",
+    "clientRegistry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+    "contractorBound": true,
+    "clientAgentId": 0
+   }
+  }
+ },
+ {
+  "scenario": "S01 service svc-eth in ETH, buyer with agent, seller agent bound by its owner's signature",
+  "check": "AgentBound role 0 is the buyer's agent 0, consented by its wallet",
+  "pass": true,
+  "observed": {
+   "event": "AgentBound",
+   "address": "0x5fc8d32690cc91d4c39d9d3abcbd16989f875707",
+   "block": 14,
+   "logIndex": 1,
+   "tx": "0xdb89eb0c0c6dad6b503dc49fe3e1dcf6f799a5aa620780d66c9fe717eb82ca59",
+   "orderId": 1,
+   "identityRegistry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+   "agentId": 0,
+   "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+   "role": 0,
+   "agentOwner": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "wallet": "0x90f79bf6eb2c4f870365e785982e1f101e93b906"
+  }
+ },
+ {
+  "scenario": "S01 service svc-eth in ETH, buyer with agent, seller agent bound by its owner's signature",
+  "check": "AgentBound role 1 is the seller's agent 1, owner differs from the wallet (AgentBinding signature)",
+  "pass": true,
+  "observed": {
+   "event": "AgentBound",
+   "address": "0x5fc8d32690cc91d4c39d9d3abcbd16989f875707",
+   "block": 15,
+   "logIndex": 0,
+   "tx": "0xed4545442fda206d9f9e99f312b400e4b95c568838cad70a27a5e3f92b827eca",
+   "orderId": 1,
+   "identityRegistry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+   "agentId": 1,
+   "nesp": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+   "role": 1,
+   "agentOwner": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "wallet": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc"
+  }
+ },
+ {
+  "scenario": "S01 service svc-eth in ETH, buyer with agent, seller agent bound by its owner's signature",
+  "check": "escrow equals the price",
+  "pass": true,
+  "observed": 1000000000000000
+ },
+ {
+  "scenario": "S02 service in ERC-20, buyer without agent: svc-erc20 (0 windows) makes no deal, svc-erc20-timed settles",
+  "check": "no deal on svc-erc20 from the buyer's side (negotiation \u00a73.2: windows MUST be > 0)",
+  "pass": true,
+  "observed": {
+   "deal": null,
+   "reply": null,
+   "error": "refusing to sign: terms: dueSec, revSec and disSec MUST be greater than 0",
+   "terms": null
+  }
+ },
+ {
+  "scenario": "S02 service in ERC-20, buyer without agent: svc-erc20 (0 windows) makes no deal, svc-erc20-timed settles",
+  "check": "built a signed agentless offer to model a 0-window one on",
+  "pass": true,
+  "observed": null
+ },
+ {
+  "scenario": "S02 service in ERC-20, buyer without agent: svc-erc20 (0 windows) makes no deal, svc-erc20-timed settles",
+  "check": "seller treats a validly signed svc-erc20 offer with 0 windows as not received: no accept, no decline",
+  "pass": true,
+  "observed": {
+   "answer": "nothing",
+   "sellerState": null
+  }
+ },
+ {
+  "scenario": "S02 service in ERC-20, buyer without agent: svc-erc20 (0 windows) makes no deal, svc-erc20-timed settles",
+  "check": "seller accepts the buyer's svc-erc20-timed offer",
+  "pass": true,
+  "observed": {
+   "reply": {
+    "type": "ravenport.accept",
+    "id": "0xaf01c72f5da69fac1d28e126fee4b06fb5eabbab990e055e7dd2ed05ee4f9f33",
+    "replyTo": "0x2008b2f073522a5c62052318799140f7524df98ba78a3fc557dc8d40a7cfc990",
+    "from": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "1"
+    },
+    "dealSig": "0x51e50523ff8fe18488322eace94d4dbe43c49c89d540bc8b4d1689e91351cea80f598e53e1a9aedadb0790a248b50d92d92ed6d5953bd29e6e820a50626c43f11b"
+   },
+   "deal": true,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S02 service in ERC-20, buyer without agent: svc-erc20 (0 windows) makes no deal, svc-erc20-timed settles",
+  "check": "offer has clientAgent null, from null and token = the ERC-20",
+  "pass": true,
+  "observed": {
+   "from": null,
+   "terms": {
+    "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "token": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+    "price": "5000000000000000000",
+    "dueSec": 7200,
+    "revSec": 7200,
+    "disSec": 1200,
+    "client": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+    "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+    "clientAgent": null,
+    "contractorAgent": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "1"
+    }
+   }
+  }
+ },
+ {
+  "scenario": "S02 service in ERC-20, buyer without agent: svc-erc20 (0 windows) makes no deal, svc-erc20-timed settles",
+  "check": "buyer placed an order",
+  "pass": true,
+  "observed": {
+   "orderId": "2",
+   "notified": true,
+   "reply": null,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S02 service in ERC-20, buyer without agent: svc-erc20 (0 windows) makes no deal, svc-erc20-timed settles",
+  "check": "seller bound its agent and accepted",
+  "pass": true,
+  "observed": {
+   "state": "Executing",
+   "registration": {
+    "listingDigest": "0xe8925a1b687cde87e877eec3f9a9523934692dee4d7efe7661f9759e94f1224b",
+    "clientRegistry": "0x0000000000000000000000000000000000000000",
+    "contractorBound": true,
+    "clientAgentId": 0
+   }
+  }
+ },
+ {
+  "scenario": "S02 service in ERC-20, buyer without agent: svc-erc20 (0 windows) makes no deal, svc-erc20-timed settles",
+  "check": "order in the ERC-20 with the deal's windows 7200/7200/1200, no client agent registered",
+  "pass": true,
+  "observed": {
+   "order": {
+    "tokenAddr": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+    "escrow": 5000000000000000000,
+    "dueSec": 7200,
+    "revSec": 7200,
+    "disSec": 1200
+   },
+   "registration": {
+    "listingDigest": "0xe8925a1b687cde87e877eec3f9a9523934692dee4d7efe7661f9759e94f1224b",
+    "clientRegistry": "0x0000000000000000000000000000000000000000",
+    "contractorBound": true,
+    "clientAgentId": 0
+   }
+  }
+ },
+ {
+  "scenario": "S03 demand demand-eth: seller bids above budget, buyer counters, seller accepts the counter",
+  "check": "buyer counters the bid at its budget",
+  "pass": true,
+  "observed": {
+   "reply": {
+    "type": "ravenport.offer",
+    "id": "0x3900c07f908aa042f2ef139175293ef8373bc06aff61a0f8e43d23ea7bfaa16f",
+    "from": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "0"
+    },
+    "replyTo": "0x9d06daf39744764ed2c300133361058dc1fc1ce6d55e1e051b4a69ef762b97c1",
+    "listing": {
+     "kind": 1,
+     "uri": "http://127.0.0.1:33689/listings/demand-eth.json",
+     "contentHash": "0xfffbfe6e17d3a24c4cfdcf0a73dafa17e20e671f24a5a17858570f7092b2319b"
+    },
+    "terms": {
+     "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+     "token": "0x0000000000000000000000000000000000000000",
+     "price": "3000000000000000",
+     "dueSec": 3600,
+     "revSec": 3600,
+     "disSec": 600,
+     "client": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+     "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+     "clientAgent": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "contractorAgent": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "1"
+     }
+    },
+    "expiresAt": 1796726633,
+    "dealSig": "0x83b59eee4ae30d20f71d98c172f43ca0f38a3094a21596a04b0e06b172ef88ec0ca340ff0487205b58abe09b998f27f666ef14f23086c11b6f2ced229f9fb3dd1c"
+   },
+   "error": null
+  }
+ },
+ {
+  "scenario": "S03 demand demand-eth: seller bids above budget, buyer counters, seller accepts the counter",
+  "check": "seller accepts the counter in a request; the buyer's answer has no decline, both see a deal",
+  "pass": true,
+  "observed": {
+   "seller": {
+    "ok": true,
+    "accept": {
+     "type": "ravenport.accept",
+     "id": "0xcc636a1e0e21bc08c4932c9f3400b4d525ffbe0421c47f737a9f9632d7f29c6a",
+     "replyTo": "0x3900c07f908aa042f2ef139175293ef8373bc06aff61a0f8e43d23ea7bfaa16f",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "1"
+     },
+     "dealSig": "0x3ac7bda5dc18bda96cc4bd5c0128b3e34e4cc6fe0ec4f71536043e492394afac51ccff7d7538017d0188a472ac538f9c7f2f6cd35cffda8ce7c5e2532a3799b61c"
+    },
+    "reply": null,
+    "deal": true,
+    "_status": 200
+   },
+   "buyerState": "deal"
+  }
+ },
+ {
+  "scenario": "S03 demand demand-eth: seller bids above budget, buyer counters, seller accepts the counter",
+  "check": "buyer placed an order",
+  "pass": true,
+  "observed": {
+   "orderId": "3",
+   "notified": true,
+   "reply": null,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S03 demand demand-eth: seller bids above budget, buyer counters, seller accepts the counter",
+  "check": "seller bound its agent and accepted",
+  "pass": true,
+  "observed": {
+   "state": "Executing",
+   "registration": {
+    "listingDigest": "0xab9904baaca5f13d535db559c6fc5c4c426479815b5a2c30435cfe5156019da8",
+    "clientRegistry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+    "contractorBound": true,
+    "clientAgentId": 0
+   }
+  }
+ },
+ {
+  "scenario": "S03 demand demand-eth: seller bids above budget, buyer counters, seller accepts the counter",
+  "check": "demand order: buyer agent bound at registration, seller agent bound before acceptance",
+  "pass": true,
+  "observed": {
+   "0": "block 23 AgentBound#3 role=0 agent=0 owner=0x90f79bf6eb2c4f870365e785982e1f101e93b906 wallet=0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "1": "block 24 AgentBound#3 role=1 agent=1 owner=0x70997970c51812dc3a010c7d01b50e0d17dc79c8 wallet=0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc"
+  }
+ },
+ {
+  "scenario": "S04 demand demand-eth: bidder without agent or endpoint, finds the order on chain",
+  "check": "buyer accepts the agentless bid in its answer",
+  "pass": true,
+  "observed": {
+   "reply": {
+    "type": "ravenport.accept",
+    "id": "0x22fb1fbf82524f1ca68af62b1e38ac1cee11e8bef78dc8dcfc2d0d8fb4211faa",
+    "from": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "0"
+    },
+    "replyTo": "0x8dede30aba8ec8ee45cd058c89ee7de72dfc50db1c7bb75c684686623c283447",
+    "dealSig": "0xcfd2c45371b999a07327f9684dbc85efdaff1a85bcb7beaf9471b0f2f9a27fae773b2e8336d832fe3639c21b660f381bce11f1b540c786cb6d11b1554579da5e1b"
+   },
+   "deal": true,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S04 demand demand-eth: bidder without agent or endpoint, finds the order on chain",
+  "check": "buyer placed an order",
+  "pass": true,
+  "observed": {
+   "orderId": "4",
+   "notified": false,
+   "reply": null,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S04 demand demand-eth: bidder without agent or endpoint, finds the order on chain",
+  "check": "bidder finds the order by scanning and accepts it without a binding",
+  "pass": true,
+  "observed": {
+   "scan": {
+    "ok": true,
+    "orders": [
+     {
+      "orderId": "4",
+      "accepted": true,
+      "reasons": [],
+      "offerId": "0x8dede30aba8ec8ee45cd058c89ee7de72dfc50db1c7bb75c684686623c283447"
+     }
+    ],
+    "_status": 200
+   },
+   "state": "Executing"
+  }
+ },
+ {
+  "scenario": "S05 service svc-eth: buyer offers low, seller counters, buyer accepts the counter",
+  "check": "seller counters at the listing price",
+  "pass": true,
+  "observed": {
+   "reply": {
+    "type": "ravenport.offer",
+    "id": "0x0b0d7c542877264f384687039c6c29b36d165fd0b3209f9566e5a53787f963ad",
+    "from": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "1"
+    },
+    "listing": {
+     "kind": 0,
+     "uri": "http://127.0.0.1:59837/listings/svc-eth.json",
+     "contentHash": "0x8f05998f0858fef2ec65fee5e7af32c2c7aff75c47a3e95dab6ac189ef603583"
+    },
+    "terms": {
+     "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+     "token": "0x0000000000000000000000000000000000000000",
+     "price": "1000000000000000",
+     "dueSec": 3600,
+     "revSec": 3600,
+     "disSec": 600,
+     "client": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+     "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+     "clientAgent": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "contractorAgent": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "1"
+     }
+    },
+    "expiresAt": 1796726125,
+    "dealSig": "0x862af59d15d807ef0c5126dfb11bc487c703f8dca70c47bfd44530cc23a568656da31654e10b1b886ae536ad3b4904fe41000e3ab2543e52ec5609ef3a7a2c5c1b",
+    "replyTo": "0xbb64c222f6242fdf39dfd26269c474d924a91a2bde4b1c6e19099a65245b1d5f"
+   },
+   "error": null
+  }
+ },
+ {
+  "scenario": "S05 service svc-eth: buyer offers low, seller counters, buyer accepts the counter",
+  "check": "buyer accepts the counter; the seller's answer has no decline; both see a deal",
+  "pass": true,
+  "observed": {
+   "buyer": {
+    "ok": true,
+    "accept": {
+     "type": "ravenport.accept",
+     "id": "0x9826f31b5fdd2ecc7de6736766e727888d5bb1f69c7c5dba8b7a3ec332ecb90b",
+     "from": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "replyTo": "0x0b0d7c542877264f384687039c6c29b36d165fd0b3209f9566e5a53787f963ad",
+     "dealSig": "0x12171f9115a66cf312b4e5bcbb0aa5dacfa942b4f68ed99a6bb13fd826ee4cca736cbdc348adc6f064df57b42faf7569714e066b6051afc17d473ed21df05b041c"
+    },
+    "reply": null,
+    "deal": true,
+    "_status": 200
+   },
+   "seller": "deal"
+  }
+ },
+ {
+  "scenario": "S05 service svc-eth: buyer offers low, seller counters, buyer accepts the counter",
+  "check": "buyer placed an order",
+  "pass": true,
+  "observed": {
+   "orderId": "5",
+   "notified": true,
+   "reply": null,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S05 service svc-eth: buyer offers low, seller counters, buyer accepts the counter",
+  "check": "seller bound its agent and accepted",
+  "pass": true,
+  "observed": {
+   "state": "Executing",
+   "registration": {
+    "listingDigest": "0xaa51e7fcb0280ba5588a668c71a819b4dc6e883cefce4dee915b8204aaa0391e",
+    "clientRegistry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+    "contractorBound": true,
+    "clientAgentId": 0
+   }
+  }
+ },
+ {
+  "scenario": "S06 signed declines: of an offer, of a late accept, of a counter; a forged decline is ignored",
+  "check": "seller declines a low offer with a signed decline; both mark it declined",
+  "pass": true,
+  "observed": {
+   "reply": {
+    "type": "ravenport.decline",
+    "id": "0xcdc65814d4158a2146827eea188d2fec4291481166850c3e2c8924607c6d822a",
+    "replyTo": "0x06909abe1897c0fc8c94e30200c2218a6e1a88a37f1729d803b8657f04e89dcb",
+    "from": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "1"
+    },
+    "sig": "0x70dd6e7c093309c676542d68bbb960bc8bed32214e9dff467aa9252cb44c984f4212f6dc1c85268761509a702195547e6c72d7e39c739c99689c5424d5e0698c1b",
+    "reason": "price 500000000000000 < 1000000000000000"
+   },
+   "buyer": "declined",
+   "seller": "declined"
+  }
+ },
+ {
+  "scenario": "S06 signed declines: of an offer, of a late accept, of a counter; a forged decline is ignored",
+  "check": "seller counters with a 2 s expiry",
+  "pass": true,
+  "observed": {
+   "type": "ravenport.offer",
+   "id": "0x260533a561083d12ddaffd1cdaad31f3f2416ead816efbb9925acb6dce7f200c",
+   "from": {
+    "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+    "agentId": "1"
+   },
+   "listing": {
+    "kind": 0,
+    "uri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "contentHash": "0x8f05998f0858fef2ec65fee5e7af32c2c7aff75c47a3e95dab6ac189ef603583"
+   },
+   "terms": {
+    "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "token": "0x0000000000000000000000000000000000000000",
+    "price": "1000000000000000",
+    "dueSec": 3600,
+    "revSec": 3600,
+    "disSec": 600,
+    "client": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+    "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+    "clientAgent": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "0"
+    },
+    "contractorAgent": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "1"
+    }
+   },
+   "expiresAt": 1796726086,
+   "dealSig": "0xd45a797ec3f4136d138ffb5fc905357043e325ec61d3f636062e3c6704d255431697daf222222e3117dff6d25af04581a439e7c635761e696c958383405220fd1b",
+   "replyTo": "0x579963797d37b10c8d444417c1f2688cb0ac24d9073ad42a2c7c581a9776c296"
+  }
+ },
+ {
+  "scenario": "S06 signed declines: of an offer, of a late accept, of a counter; a forged decline is ignored",
+  "check": "a late accept gets a signed decline naming the accept; no deal on either side",
+  "pass": true,
+  "observed": {
+   "reply": {
+    "type": "ravenport.decline",
+    "id": "0xca3a79b47a201d75bc2e1141b34d130326e7ec6762ea5d02425681c480cd7e83",
+    "replyTo": "0x74fbf2fe3c254d048ff744683588a071a1a526707f45694fefbec822f8cdff3a",
+    "from": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "1"
+    },
+    "sig": "0x8af9bfe989c2934c5d1037fbc97de710d286213a708b6da2ae43cc7d259ec4bf0c90b3b40ce38b18b1c6c65855e5a7570a8a66f27c2a6c658b3ad7ef643b17d71b",
+    "reason": "accept not received: the offer is expired"
+   },
+   "buyerDeal": false,
+   "seller": "expired"
+  }
+ },
+ {
+  "scenario": "S06 signed declines: of an offer, of a late accept, of a counter; a forged decline is ignored",
+  "check": "seller counters",
+  "pass": true,
+  "observed": {
+   "type": "ravenport.offer",
+   "id": "0xd7d3184c00560d4b4a652f06bfd2e260bcd2147374801deb8cd753cb7adf2bfc",
+   "from": {
+    "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+    "agentId": "1"
+   },
+   "listing": {
+    "kind": 0,
+    "uri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "contentHash": "0x8f05998f0858fef2ec65fee5e7af32c2c7aff75c47a3e95dab6ac189ef603583"
+   },
+   "terms": {
+    "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "token": "0x0000000000000000000000000000000000000000",
+    "price": "1000000000000000",
+    "dueSec": 3600,
+    "revSec": 3600,
+    "disSec": 600,
+    "client": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+    "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+    "clientAgent": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "0"
+    },
+    "contractorAgent": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "1"
+    }
+   },
+   "expiresAt": 1796726148,
+   "dealSig": "0xbb0ae75fbc706eed530344e1666661357a63fbdae97d1b9fcafef038a62f6f302cf61e9a351146ca5c82f3dedf204af3b4d2241b6d648a4e736a4b7ecfd6d1e21c",
+   "replyTo": "0x6f171e3df95f145fe16e7623137d824bac5b4b0322b70bdf58e041502a52e42d"
+  }
+ },
+ {
+  "scenario": "S06 signed declines: of an offer, of a late accept, of a counter; a forged decline is ignored",
+  "check": "buyer's signed decline of the counter is honoured by the seller",
+  "pass": true,
+  "observed": {
+   "decline": {
+    "type": "ravenport.decline",
+    "id": "0xa54f766f71f49ef751dff9ec99dfd64907e6dc823b9f4ef5c7691f8152b3160b",
+    "from": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "0"
+    },
+    "replyTo": "0xd7d3184c00560d4b4a652f06bfd2e260bcd2147374801deb8cd753cb7adf2bfc",
+    "sig": "0x3f92d6872fcf23e120d660e34968470461c087f15153927d85ab480e0b0b15cf516a63a18465aa409019f110eac85c87649b771d8649e0f54dab0558d371e19d1b",
+    "reason": "pilot: buyer declines the counter"
+   },
+   "seller": "declined"
+  }
+ },
+ {
+  "scenario": "S06 signed declines: of an offer, of a late accept, of a counter; a forged decline is ignored",
+  "check": "accepting the declined counter gets a decline of the accept",
+  "pass": true,
+  "observed": {
+   "reply": {
+    "type": "ravenport.decline",
+    "id": "0x9ee1ef705e230825e5c6d780ad4a10ac41c06f8a11ca11a3f9603f247d386d3e",
+    "replyTo": "0x04df635e0b1f634779ab5e9ca0bcf4711ccc1b45f83931b396cb18607043580d",
+    "from": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "1"
+    },
+    "sig": "0x57f5dcf57c3ba205a15cd73278e1bb3c8cd55288f37deb101211a624ca8da81c7f7cf06b582b780e2d0a4651f643aa265143fb1275a8aac2b6829b7e8e48684e1b",
+    "reason": "accept not received: the offer is declined"
+   },
+   "deal": false
+  }
+ },
+ {
+  "scenario": "S06 signed declines: of an offer, of a late accept, of a counter; a forged decline is ignored",
+  "check": "seller counters",
+  "pass": true,
+  "observed": {
+   "type": "ravenport.offer",
+   "id": "0xa31d83378da5ce11a5840c0a78a39a8b415c461f88c5282c3c4aee31f1831b3a",
+   "from": {
+    "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+    "agentId": "1"
+   },
+   "listing": {
+    "kind": 0,
+    "uri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "contentHash": "0x8f05998f0858fef2ec65fee5e7af32c2c7aff75c47a3e95dab6ac189ef603583"
+   },
+   "terms": {
+    "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "token": "0x0000000000000000000000000000000000000000",
+    "price": "1000000000000000",
+    "dueSec": 3600,
+    "revSec": 3600,
+    "disSec": 600,
+    "client": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+    "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+    "clientAgent": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "0"
+    },
+    "contractorAgent": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "1"
+    }
+   },
+   "expiresAt": 1796726148,
+   "dealSig": "0x708f35f941b86d16ab9fb4fb782e42b7a5628b958addef185c0d7fdf261e8ff962b038cfe26a89848358aca7a9b4c6e2dde92e86db6811c40336d9e66808dea51b",
+   "replyTo": "0x987a54ee8f82582eb217ea4e7d4f587644d4462128ee86c95da2253d85f3c605"
+  }
+ },
+ {
+  "scenario": "S06 signed declines: of an offer, of a late accept, of a counter; a forged decline is ignored",
+  "check": "a decline signed by the wrong key leaves the counter valid",
+  "pass": true,
+  "observed": {
+   "answer": [],
+   "seller": "valid"
+  }
+ },
+ {
+  "scenario": "S06 signed declines: of an offer, of a late accept, of a counter; a forged decline is ignored",
+  "check": "a decline by the right signer but with replyType 1 (an accept) leaves the counter valid (negotiation \u00a74)",
+  "pass": true,
+  "observed": {
+   "answer": [],
+   "seller": "valid"
+  }
+ },
+ {
+  "scenario": "S06 signed declines: of an offer, of a late accept, of a counter; a forged decline is ignored",
+  "check": "the buyer then accepts the counter: a deal on both sides",
+  "pass": true,
+  "observed": {
+   "reply": null,
+   "seller": "deal"
+  }
+ },
+ {
+  "scenario": "S07 replayed message ids",
+  "check": "found the S05 offer request on the wire",
+  "pass": true,
+  "observed": "0xbb64c222f6242fdf39dfd26269c474d924a91a2bde4b1c6e19099a65245b1d5f"
+ },
+ {
+  "scenario": "S07 replayed message ids",
+  "check": "a replayed offer is treated as not received: no accept, no counter, no decline",
+  "pass": true,
+  "observed": []
+ },
+ {
+  "scenario": "S07 replayed message ids",
+  "check": "found the S05 accept request on the wire",
+  "pass": true,
+  "observed": "0x9826f31b5fdd2ecc7de6736766e727888d5bb1f69c7c5dba8b7a3ec332ecb90b"
+ },
+ {
+  "scenario": "S07 replayed message ids",
+  "check": "a replayed accept that made a deal gets no decline",
+  "pass": true,
+  "observed": []
+ },
+ {
+  "scenario": "S07 replayed message ids",
+  "check": "found the S06 late accept request on the wire",
+  "pass": true,
+  "observed": "0x74fbf2fe3c254d048ff744683588a071a1a526707f45694fefbec822f8cdff3a"
+ },
+ {
+  "scenario": "S07 replayed message ids",
+  "check": "a replayed accept that was declined gets the same decline again",
+  "pass": true,
+  "observed": [
+   {
+    "type": "ravenport.decline",
+    "id": "0xca3a79b47a201d75bc2e1141b34d130326e7ec6762ea5d02425681c480cd7e83",
+    "replyTo": "0x74fbf2fe3c254d048ff744683588a071a1a526707f45694fefbec822f8cdff3a",
+    "from": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "1"
+    },
+    "sig": "0x8af9bfe989c2934c5d1037fbc97de710d286213a708b6da2ae43cc7d259ec4bf0c90b3b40ce38b18b1c6c65855e5a7570a8a66f27c2a6c658b3ad7ef643b17d71b",
+    "reason": "accept not received: the offer is expired"
+   }
+  ]
+ },
+ {
+  "scenario": "S07 replayed message ids",
+  "check": "seller counters a fresh low offer",
+  "pass": true,
+  "observed": {
+   "type": "ravenport.offer",
+   "id": "0x8770fd233468dfcc42ca4cf4bdfe7f845c258971b98e0bbc9a716d61e163eefd",
+   "from": {
+    "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+    "agentId": "1"
+   },
+   "listing": {
+    "kind": 0,
+    "uri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "contentHash": "0x8f05998f0858fef2ec65fee5e7af32c2c7aff75c47a3e95dab6ac189ef603583"
+   },
+   "terms": {
+    "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "token": "0x0000000000000000000000000000000000000000",
+    "price": "1000000000000000",
+    "dueSec": 3600,
+    "revSec": 3600,
+    "disSec": 600,
+    "client": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+    "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+    "clientAgent": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "0"
+    },
+    "contractorAgent": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "1"
+    }
+   },
+   "expiresAt": 1796726149,
+   "dealSig": "0x8d4c2cb940349fc0c5d5352f742c641d9132142fef270c1f98d2fb8957af342b6c77264e4c4fa5c6923785b7005332ebbbb0d5de3dceb94b11b890b1522b2d171c",
+   "replyTo": "0xa2c3225bb1e9ca94c76d9cde4748c5c66c2d91bc9100cbef2ba2f12a9feffc8d"
+  }
+ },
+ {
+  "scenario": "S07 replayed message ids",
+  "check": "an accept reusing an earlier offer's id gets no decline and makes no deal",
+  "pass": true,
+  "observed": {
+   "answer": [],
+   "seller": "valid"
+  }
+ },
+ {
+  "scenario": "S07 replayed message ids",
+  "check": "no replay created a deal on the seller",
+  "pass": true,
+  "observed": [
+   5,
+   5
+  ]
+ },
+ {
+  "scenario": "S08 escrow: a stranger's 1-wei top-up before the check; half the price topped up later",
+  "check": "seller accepts the buyer's svc-eth offer",
+  "pass": true,
+  "observed": {
+   "reply": {
+    "type": "ravenport.accept",
+    "id": "0x328267f1ba8dcf73f61bf48eb0e60903abbeaa06933dda50b7cb5145daa26037",
+    "replyTo": "0x7b09c029af479bc28c1539ec01e84992d2b7f069b98557c03f8d828b98ecfe4c",
+    "from": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "1"
+    },
+    "dealSig": "0x22edb36cab5cd9ea8d8eae009b6b8160a7866d69f5f66aa09dd72f5229cda52354cf0e5c82654062e2304c6ad424ba97fdd13578ef95316e7585cd7c0009b0801c"
+   },
+   "deal": true,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S08 escrow: a stranger's 1-wei top-up before the check; half the price topped up later",
+  "check": "buyer placed an order (notify)",
+  "pass": true,
+  "observed": {
+   "orderId": "6",
+   "notified": false,
+   "reply": null,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S08 escrow: a stranger's 1-wei top-up before the check; half the price topped up later",
+  "check": "buyer notifies the registered order",
+  "pass": true,
+  "observed": {
+   "ok": true,
+   "notified": true,
+   "reply": null,
+   "_status": 200
+  }
+ },
+ {
+  "scenario": "S08 escrow: a stranger's 1-wei top-up before the check; half the price topped up later",
+  "check": "seller accepts escrow = price + 1 wei from a stranger",
+  "pass": true,
+  "observed": {
+   "state": "Executing",
+   "registration": {
+    "listingDigest": "0xaa51e7fcb0280ba5588a668c71a819b4dc6e883cefce4dee915b8204aaa0391e",
+    "clientRegistry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+    "contractorBound": true,
+    "clientAgentId": 0
+   }
+  }
+ },
+ {
+  "scenario": "S08 escrow: a stranger's 1-wei top-up before the check; half the price topped up later",
+  "check": "escrow is price + 1",
+  "pass": true,
+  "observed": 1000000000000001
+ },
+ {
+  "scenario": "S08 escrow: a stranger's 1-wei top-up before the check; half the price topped up later",
+  "check": "seller accepts the buyer's svc-eth offer (second deal)",
+  "pass": true,
+  "observed": {
+   "reply": {
+    "type": "ravenport.accept",
+    "id": "0xd88eb24e8bed2389a30856584188c44e98475705eba2135b719735146a2e75e4",
+    "replyTo": "0x225f3cce832f6c633884cda027d52e69faa7913c695df5d427fbffb41aad6e45",
+    "from": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "1"
+    },
+    "dealSig": "0x5cd121b65ac8c319db4608a7417db3918fab6a93e7c9ebc6175fb5ede0f2aea34b9e4ebdddda5700668f57ae37cd9d1c5fea26dcad1a98f59626fd28b481d74e1c"
+   },
+   "deal": true,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S08 escrow: a stranger's 1-wei top-up before the check; half the price topped up later",
+  "check": "buyer placed an order (amount)",
+  "pass": true,
+  "observed": {
+   "orderId": "7",
+   "notified": true,
+   "reply": null,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S08 escrow: a stranger's 1-wei top-up before the check; half the price topped up later",
+  "check": "seller does not accept while escrow is half the price",
+  "pass": true,
+  "observed": {
+   "state": "Initialized",
+   "escrow": "500000000000000",
+   "token": "0x0000000000000000000000000000000000000000",
+   "windows": [
+    3600,
+    3600,
+    600
+   ],
+   "feeRecipient": "0x0000000000000000000000000000000000000000",
+   "registered": true,
+   "contractorBound": false
+  }
+ },
+ {
+  "scenario": "S08 escrow: a stranger's 1-wei top-up before the check; half the price topped up later",
+  "check": "after a stranger tops it up, check accepts",
+  "pass": true,
+  "observed": {
+   "check": {
+    "ok": true,
+    "accepted": true,
+    "reasons": [],
+    "offerId": "0x225f3cce832f6c633884cda027d52e69faa7913c695df5d427fbffb41aad6e45",
+    "_status": 200
+   },
+   "state": "Executing"
+  }
+ },
+ {
+  "scenario": "S09 two matching orders for one deal: only the first is bound and accepted",
+  "check": "seller accepts the buyer's svc-eth offer",
+  "pass": true,
+  "observed": {
+   "reply": {
+    "type": "ravenport.accept",
+    "id": "0x8d7d3a3903917e15e9a71599fd9dedbcba2dddd157d302a291760053ec10432e",
+    "replyTo": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+    "from": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "1"
+    },
+    "dealSig": "0xfb4bab52ffdb64129a330fe001ce0c0ab8b9039a9a3cc1c497061a8246ca59e65901d6419721cfb41d5a86c2983385df00fd5bdd4244faffba918a37b86f68961b"
+   },
+   "deal": true,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S09 two matching orders for one deal: only the first is bound and accepted",
+  "check": "buyer placed an order (notify)",
+  "pass": true,
+  "observed": {
+   "orderId": "8",
+   "notified": false,
+   "reply": null,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S09 two matching orders for one deal: only the first is bound and accepted",
+  "check": "buyer refuses a second order for one deal by itself",
+  "pass": true,
+  "observed": {
+   "ok": false,
+   "error": "this deal already has order(s) [8]: one deal, one order",
+   "_status": 200
+  }
+ },
+ {
+  "scenario": "S09 two matching orders for one deal: only the first is bound and accepted",
+  "check": "buyer placed an order (notify, force)",
+  "pass": true,
+  "observed": {
+   "orderId": "9",
+   "notified": false,
+   "reply": null,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S09 two matching orders for one deal: only the first is bound and accepted",
+  "check": "both orders are registered with the same listing",
+  "pass": true,
+  "observed": [
+   {
+    "listingDigest": "0xaa51e7fcb0280ba5588a668c71a819b4dc6e883cefce4dee915b8204aaa0391e",
+    "clientRegistry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+    "contractorBound": false,
+    "clientAgentId": 0
+   },
+   {
+    "listingDigest": "0xaa51e7fcb0280ba5588a668c71a819b4dc6e883cefce4dee915b8204aaa0391e",
+    "clientRegistry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+    "contractorBound": false,
+    "clientAgentId": 0
+   }
+  ]
+ },
+ {
+  "scenario": "S09 two matching orders for one deal: only the first is bound and accepted",
+  "check": "seller binds and accepts the first order",
+  "pass": true,
+  "observed": {
+   "state": "Executing",
+   "registration": {
+    "listingDigest": "0xaa51e7fcb0280ba5588a668c71a819b4dc6e883cefce4dee915b8204aaa0391e",
+    "clientRegistry": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+    "contractorBound": true,
+    "clientAgentId": 0
+   }
+  }
+ },
+ {
+  "scenario": "S09 two matching orders for one deal: only the first is bound and accepted",
+  "check": "the second order's notification is delivered",
+  "pass": true,
+  "observed": {
+   "ok": true,
+   "notified": true,
+   "reply": null,
+   "_status": 200
+  }
+ },
+ {
+  "scenario": "S09 two matching orders for one deal: only the first is bound and accepted",
+  "check": "seller refuses: a second order for a deal that already has one",
+  "pass": true,
+  "observed": {
+   "state": "Initialized",
+   "contractorBound": false,
+   "check": {
+    "ok": true,
+    "accepted": false,
+    "reasons": [
+     "one-order: the deal already has order 31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:8"
+    ],
+    "offerId": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+    "_status": 200
+   }
+  }
+ },
+ {
+  "scenario": "S09 two matching orders for one deal: only the first is bound and accepted",
+  "check": "buyer cancels the second order (compensation)",
+  "pass": true,
+  "observed": {
+   "ok": true,
+   "txHash": "0x65a894af51d032b3ea8a42a5d028997a74b95434df5e5b3ce98e3f657b1f3a62",
+   "state": "Cancelled",
+   "_status": 200
+  }
+ },
+ {
+  "scenario": "S12 buyer cancels after registration, before the seller checks",
+  "check": "seller accepts the buyer's svc-eth offer",
+  "pass": true,
+  "observed": {
+   "reply": {
+    "type": "ravenport.accept",
+    "id": "0xd9ad20eb181ef51a8c1230e3d378480ef286295c917c124fe73f2d6611d69af9",
+    "replyTo": "0x341996145df13bccb222ec99d1d616502f378d6fa0611d8fe34b484c173a3904",
+    "from": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "1"
+    },
+    "dealSig": "0x877a1bfc7e1f0c14f8be926fa8de24b74719a44abb1e4dccb2435277f41e7bfa2d1c222588cdeed2d17a7f09231a143646297b57bafd0de3e88fb7ce1f133f6a1c"
+   },
+   "deal": true,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S12 buyer cancels after registration, before the seller checks",
+  "check": "buyer placed an order (notify)",
+  "pass": true,
+  "observed": {
+   "orderId": "10",
+   "notified": false,
+   "reply": null,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S12 buyer cancels after registration, before the seller checks",
+  "check": "order cancelled on NESP (getOrder state)",
+  "pass": true,
+  "observed": {
+   "ok": true,
+   "txHash": "0x4f7223e9889a5d806f24e2771ce264166d72c3ab55bf1764ff375e8770f957a1",
+   "state": "Cancelled",
+   "_status": 200
+  }
+ },
+ {
+  "scenario": "S12 buyer cancels after registration, before the seller checks",
+  "check": "seller refuses: order is no longer Initialized",
+  "pass": true,
+  "observed": {
+   "state": "Cancelled",
+   "contractorBound": false,
+   "check": {
+    "ok": true,
+    "accepted": false,
+    "reasons": [
+     "state: order is Cancelled, not Initialized",
+     "escrow: escrow 0 < price 1000000000000000"
+    ],
+    "offerId": "0xa31d83378da5ce11a5840c0a78a39a8b415c461f88c5282c3c4aee31f1831b3a",
+    "_status": 200
+   }
+  }
+ },
+ {
+  "scenario": "S12 buyer cancels after registration, before the seller checks",
+  "check": "CLI status calls it cancelled before acceptance after registration",
+  "pass": true,
+  "observed": "Cancelled on NESP before acceptance after registration. This is real history: no acceptance or performance happened."
+ },
+ {
+  "scenario": "S13 registration with a different listing than agreed",
+  "check": "seller accepts the buyer's svc-eth offer",
+  "pass": true,
+  "observed": {
+   "reply": {
+    "type": "ravenport.accept",
+    "id": "0x2bef065bb729a40339725c8b7cc753c69f7e7744d8c62e4213b2ec43c969fabd",
+    "replyTo": "0xe5e286c90bf3528d7b3cb2db867ff41c7b3e4f270c94ad45e136514b64842bd5",
+    "from": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "1"
+    },
+    "dealSig": "0xceb727bee0ecc8b037a628f11fb6f7949c9515e0a7c19a3aa63b5e8ffe37fc1039c5092c02274e8f3589f80c8a0da15f35b7e9b3b38578e1e594d8321a3854311c"
+   },
+   "deal": true,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S13 registration with a different listing than agreed",
+  "check": "found svc-erc20-timed in the seller's registration file",
+  "pass": true,
+  "observed": {
+   "kind": 0,
+   "uri": "http://127.0.0.1:59837/listings/svc-erc20-timed.json",
+   "contentHash": "0xf05ca6c9fd37e3236c8fae31da5494a03154c7951041c3aeac8133a73c896a93"
+  }
+ },
+ {
+  "scenario": "S13 registration with a different listing than agreed",
+  "check": "buyer placed an order (listing)",
+  "pass": true,
+  "observed": {
+   "orderId": "11",
+   "notified": true,
+   "reply": null,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S13 registration with a different listing than agreed",
+  "check": "seller refuses: registered listing is not the deal's",
+  "pass": true,
+  "observed": {
+   "state": "Initialized",
+   "contractorBound": false,
+   "check": {
+    "ok": true,
+    "accepted": false,
+    "reasons": [
+     "listing: registered listingDigest 0xe8925a1b687cde87e877eec3f9a9523934692dee4d7efe7661f9759e94f1224b, the deal's listing has 0xaa51e7fcb0280ba5588a668c71a819b4dc6e883cefce4dee915b8204aaa0391e"
+    ],
+    "offerId": "0xe5e286c90bf3528d7b3cb2db867ff41c7b3e4f270c94ad45e136514b64842bd5",
+    "_status": 200
+   }
+  }
+ },
+ {
+  "scenario": "S14 windows or fee not matching the deal",
+  "check": "seller accepts the buyer's svc-eth offer",
+  "pass": true,
+  "observed": {
+   "reply": {
+    "type": "ravenport.accept",
+    "id": "0x88a2e834aa50787af9b5c3854fb3e712680ae818c5660d39554fe3a504b72563",
+    "replyTo": "0xb54dcd1a59203adee735f067ce384bb54055827e77cc9810bc622d2ff0345557",
+    "from": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "1"
+    },
+    "dealSig": "0x6a8c0f3715770ea795404c5b34f3ae9dadb4c39bb9b7e644fccf866a09302ea071a8c5a8ec25bd70ce68f2a86a08033b4f4f2f789b2635d6c3f50d2c80e31b7c1c"
+   },
+   "deal": true,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S14 windows or fee not matching the deal",
+  "check": "buyer placed an order (dueSec)",
+  "pass": true,
+  "observed": {
+   "orderId": "12",
+   "notified": true,
+   "reply": null,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S14 windows or fee not matching the deal",
+  "check": "seller refuses: dueSec 7200 is not the deal's 3600",
+  "pass": true,
+  "observed": {
+   "state": "Initialized",
+   "contractorBound": false,
+   "check": {
+    "ok": true,
+    "accepted": false,
+    "reasons": [
+     "windows: order windows (7200, 3600, 600), deal (3600, 3600, 600)"
+    ],
+    "offerId": "0xb54dcd1a59203adee735f067ce384bb54055827e77cc9810bc622d2ff0345557",
+    "_status": 200
+   }
+  }
+ },
+ {
+  "scenario": "S14 windows or fee not matching the deal",
+  "check": "seller accepts the buyer's svc-eth offer (for the fee order)",
+  "pass": true,
+  "observed": {
+   "reply": {
+    "type": "ravenport.accept",
+    "id": "0x91d31e13d2388e37af5dbca64793c7b617333003bdc94e812c1aae60024e1f00",
+    "replyTo": "0x37d2372d186efac1d467af4061cf3566041c75ed27b34a84b2d44e90b1b02ed9",
+    "from": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "1"
+    },
+    "dealSig": "0x238aa642958f617aeee4283405799cc738af295f3b856ae981e9272018ddf4e237fae10f8817eb403e386e73199fd75b11d260e8e890f854b019b870f1b7f8931b"
+   },
+   "deal": true,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S14 windows or fee not matching the deal",
+  "check": "the runner created a fee order with the buyer's wallet (feeRecipient = stranger, feeBps 0)",
+  "pass": true,
+  "observed": {
+   "state": "Initialized",
+   "escrow": "1000000000000000",
+   "token": "0x0000000000000000000000000000000000000000",
+   "windows": [
+    3600,
+    3600,
+    600
+   ],
+   "feeRecipient": "0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc",
+   "registered": false,
+   "contractorBound": false
+  }
+ },
+ {
+  "scenario": "S14 windows or fee not matching the deal",
+  "check": "CLI refuses to register a fee order (closed, exit 3)",
+  "pass": true,
+  "observed": {
+   "exit": 3,
+   "out": "led, and the escrow goes back to the client in full (SPEC \u00a77.4); cancel order 13 on NESP under its rules. The order stays on record as it happened.\norder 13: Created on NESP but not registered on Ravenport. Funds and order state stay with NESP; nothing is rolled back. The client can still register.\n"
+  }
+ },
+ {
+  "scenario": "S14 windows or fee not matching the deal",
+  "check": "found a registered notification to copy the envelope from",
+  "pass": true,
+  "observed": null
+ },
+ {
+  "scenario": "S14 windows or fee not matching the deal",
+  "check": "forged notification delivered",
+  "pass": true,
+  "observed": []
+ },
+ {
+  "scenario": "S14 windows or fee not matching the deal",
+  "check": "seller refuses: order is not registered (it carries a fee recipient)",
+  "pass": true,
+  "observed": {
+   "state": "Initialized",
+   "contractorBound": false,
+   "check": {
+    "ok": true,
+    "accepted": false,
+    "reasons": [
+     "registered: not registered on the official Ravenport proxy",
+     "fee: feeRecipient 0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc, feeBps 0"
+    ],
+    "offerId": "0x37d2372d186efac1d467af4061cf3566041c75ed27b34a84b2d44e90b1b02ed9",
+    "_status": 200
+   }
+  }
+ },
+ {
+  "scenario": "S15 windows that fail the overflow self-check (svc-long)",
+  "check": "seller accepts the buyer's svc-long offer",
+  "pass": true,
+  "observed": {
+   "reply": {
+    "type": "ravenport.accept",
+    "id": "0xe85475525a1d1529773fe3b1c8e5f381b2863113f4856631e081789b654d36a2",
+    "replyTo": "0xabc0a5dd73b7552b534013eebe34773b07856af8c5ccfa444c95da312519fc01",
+    "from": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "1"
+    },
+    "dealSig": "0x43f96e28533ec76300170a6e9d368bb0037e377fa2e526194dbdca5c61765500039c96338d0f829a2e2e761a457df915163d3a35edfc545ae92cb726c8acd7831b"
+   },
+   "deal": true,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S15 windows that fail the overflow self-check (svc-long)",
+  "check": "observed: whether the buyer creates an order its seller must refuse (spec puts the check on the seller)",
+  "pass": true,
+  "observed": {
+   "orderId": null,
+   "error": "windows sum to 422212465065984: latest block time plus that exceeds 2^48-1, so the seller MUST refuse the order (SPEC \u00a76.3) and a dispute would lock the escrow (SPEC \u00a79)"
+  }
+ },
+ {
+  "scenario": "S15 windows that fail the overflow self-check (svc-long)",
+  "check": "buyer placed an order (force)",
+  "pass": true,
+  "observed": {
+   "orderId": "14",
+   "notified": true,
+   "reply": null,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S15 windows that fail the overflow self-check (svc-long)",
+  "check": "the order's windows overflow uint48 from the latest block",
+  "pass": true,
+  "observed": {
+   "sum": 422214261792194,
+   "max": 281474976710655
+  }
+ },
+ {
+  "scenario": "S15 windows that fail the overflow self-check (svc-long)",
+  "check": "seller refuses: latest timestamp + windows > 2^48 - 1",
+  "pass": true,
+  "observed": {
+   "state": "Initialized",
+   "contractorBound": false,
+   "check": {
+    "ok": true,
+    "accepted": false,
+    "reasons": [
+     "overflow: latest block time 1796726210 + dueSec + revSec + disSec 422212465065984 exceeds 2^48-1 (SPEC \u00a76.3)"
+    ],
+    "offerId": "0xabc0a5dd73b7552b534013eebe34773b07856af8c5ccfa444c95da312519fc01",
+    "_status": 200
+   }
+  }
+ },
+ {
+  "scenario": "S10 buyer crashes after broadcasting create, before registering; restarts and resumes",
+  "check": "seller accepts the buyer's svc-eth offer",
+  "pass": true,
+  "observed": {
+   "reply": {
+    "type": "ravenport.accept",
+    "id": "0x729adc64b2c41f1d0f7dd427f3e7fad4c88400a57e5f88f03239742eac43db7a",
+    "replyTo": "0x1fed47f434840974758dbd1a253f9753866c17b556b88dd9442100260f234a5c",
+    "from": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "1"
+    },
+    "dealSig": "0xd5ca134981dd6f9d00ca6dc49a0c3ab30d8ce51f04d6bc66b47b7fea99520ab03cdcd986b7c470f2c33ec731c9fdad393b156b066dd074ba793f2a27b6ca4df51b"
+   },
+   "deal": true,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S10 buyer crashes after broadcasting create, before registering; restarts and resumes",
+  "check": "buyer process died with code 86 during place",
+  "pass": true,
+  "observed": {
+   "exit": 86,
+   "answer": {
+    "ok": false,
+    "error": "no answer: RemoteDisconnected('Remote end closed connection without response')"
+   }
+  }
+ },
+ {
+  "scenario": "S10 buyer crashes after broadcasting create, before registering; restarts and resumes",
+  "check": "the create transaction landed: one order, not registered",
+  "pass": true,
+  "observed": [
+   "block 64 OrderCreated#15 windows=3600/3600/600 feeRecipient=0x0000000000000000000000000000000000000000"
+  ]
+ },
+ {
+  "scenario": "S10 buyer crashes after broadcasting create, before registering; restarts and resumes",
+  "check": "CLI status calls it created but not registered",
+  "pass": true,
+  "observed": "Created on NESP but not registered on Ravenport. Funds and order state stay with NESP; nothing is rolled back. The client can still register."
+ },
+ {
+  "scenario": "S10 buyer crashes after broadcasting create, before registering; restarts and resumes",
+  "check": "buyer resume answers",
+  "pass": true,
+  "observed": {
+   "ok": true,
+   "done": [
+    {
+     "what": "cli resume",
+     "exit": 0,
+     "detail": "order 12: Cancelled on NESP before acceptance after registration. This is real history: no acceptance or performance happened. | == client/oe5e286c90bf3-1 | create: done: order 11 created (block 0x95825a968cc896884a055f6389af8b96be73a66326ba07575a591094a8f7c42e) | order 11: Cancelled on NESP before acceptance after registration. This is real history: no acceptance or performance happened."
+    },
+    {
+     "what": "place",
+     "offerId": "0x1fed47f434840974758dbd1a253f9753866c17b556b88dd9442100260f234a5c",
+     "intent": "o1fed47f43484-1",
+     "orderId": "15",
+     "notified": true,
+     "reply": null,
+     "phase": "registered"
+    }
+   ],
+   "_status": 200
+  }
+ },
+ {
+  "scenario": "S10 buyer crashes after broadcasting create, before registering; restarts and resumes",
+  "check": "after resume the order is registered and accepted, with no second order",
+  "pass": true,
+  "observed": {
+   "state": "Executing",
+   "created": 1
+  }
+ },
+ {
+  "scenario": "S11 seller crashes after broadcasting bind, before accepting; restarts and resumes",
+  "check": "seller accepts the buyer's svc-eth offer",
+  "pass": true,
+  "observed": {
+   "reply": {
+    "type": "ravenport.accept",
+    "id": "0x2dd294bfb7debfc32f1aec7936caa497e9e0e521a3a77c27a23555d5ea957f89",
+    "replyTo": "0xf6f3eb8f5e32baf61eb7907ed29ba2b07cd81dd88f49e9d4ad56d6366d411b20",
+    "from": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "1"
+    },
+    "dealSig": "0x884a44a3d39cf918b333f024d8f3afb0616f32cf1979ff1b91b3b43d39af09335276657b3ed63c5d4121ed82d545ec8ee4ea220b1244cdaa39395dc58a2d8b6f1b"
+   },
+   "deal": true,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S11 seller crashes after broadcasting bind, before accepting; restarts and resumes",
+  "check": "seller process died with code 86 while processing the order",
+  "pass": true,
+  "observed": {
+   "exit": 86,
+   "buyerPlace": {
+    "orderId": "16",
+    "notified": true,
+    "error": null
+   }
+  }
+ },
+ {
+  "scenario": "S11 seller crashes after broadcasting bind, before accepting; restarts and resumes",
+  "check": "buyer survived the seller's crash",
+  "pass": true,
+  "observed": {
+   "ok": true,
+   "orderId": "16",
+   "notified": true,
+   "reply": null,
+   "_status": 200
+  }
+ },
+ {
+  "scenario": "S11 seller crashes after broadcasting bind, before accepting; restarts and resumes",
+  "check": "the bind landed and the order is not accepted",
+  "pass": true,
+  "observed": {
+   "state": "Initialized",
+   "escrow": "1000000000000000",
+   "token": "0x0000000000000000000000000000000000000000",
+   "windows": [
+    3600,
+    3600,
+    600
+   ],
+   "feeRecipient": "0x0000000000000000000000000000000000000000",
+   "registered": true,
+   "contractorBound": true
+  }
+ },
+ {
+  "scenario": "S11 seller crashes after broadcasting bind, before accepting; restarts and resumes",
+  "check": "seller resume answers",
+  "pass": true,
+  "observed": {
+   "ok": true,
+   "done": [
+    {
+     "cli": "resume",
+     "exit": 0,
+     "output": " Accepted after registration: a market order. Its lifecycle continues on NESP (Executing).\n== contractor/order-31337-0xe7f1725e7734ce288f8367e1bb143e90bb3f0512-6\norder 6: Accepted after registration: a market order. Its lifecycle continues on NESP (Executing).\n== contractor/order-31337-0xe7f1725e7734ce288f8367e1bb143e90bb3f0512-7\norder 7: Accepted after registration: a market order. Its lifecycle continues on NESP (Executing).\n== contractor/order-31337-0xe7f1725e7734ce288f8367e1bb143e90bb3f0512-8\norder 8: Accepted after registration: a market order. Its lifecycle continues on NESP (Executing)."
+    },
+    {
+     "orderId": "16",
+     "status": "accepted",
+     "accepted": true,
+     "reasons": [],
+     "offerId": "0xf6f3eb8f5e32baf61eb7907ed29ba2b07cd81dd88f49e9d4ad56d6366d411b20"
+    }
+   ],
+   "_status": 200
+  }
+ },
+ {
+  "scenario": "S11 seller crashes after broadcasting bind, before accepting; restarts and resumes",
+  "check": "after resume the order is accepted, bound once",
+  "pass": true,
+  "observed": {
+   "state": "Executing",
+   "neededScan": false
+  }
+ },
+ {
+  "scenario": "S16 probes on the f7a2acf rules: ids, from, registry form, unknown accepts, the decline oracle",
+  "check": "found a seller bid to model bids on",
+  "pass": true,
+  "observed": null
+ },
+ {
+  "scenario": "S16 probes on the f7a2acf rules: ids, from, registry form, unknown accepts, the decline oracle",
+  "check": "P1 a forged copy sent first does not take the id: both accept the real message (negotiation \u00a75 item 2)",
+  "pass": true,
+  "observed": {
+   "seller": "nothing",
+   "buyer": "nothing"
+  }
+ },
+ {
+  "scenario": "S16 probes on the f7a2acf rules: ids, from, registry form, unknown accepts, the decline oracle",
+  "check": "P2 from null while the sender's side names an agent is a format error: no answer (negotiation \u00a73.1)",
+  "pass": true,
+  "observed": {
+   "seller": "nothing",
+   "buyer": "nothing"
+  }
+ },
+ {
+  "scenario": "S16 probes on the f7a2acf rules: ids, from, registry form, unknown accepts, the decline oracle",
+  "check": "P3 a checksummed agentRegistry is a format error: no answer (negotiation \u00a73.1, SPEC \u00a72.1)",
+  "pass": true,
+  "observed": {
+   "seller": "nothing",
+   "buyer": "nothing"
+  }
+ },
+ {
+  "scenario": "S16 probes on the f7a2acf rules: ids, from, registry form, unknown accepts, the decline oracle",
+  "check": "P4 an accept naming an offer the receiver never sent gets no decline (negotiation \u00a75)",
+  "pass": true,
+  "observed": {
+   "seller": "nothing",
+   "buyer": "nothing"
+  }
+ },
+ {
+  "scenario": "S16 probes on the f7a2acf rules: ids, from, registry form, unknown accepts, the decline oracle",
+  "check": "P5a a forged accept reusing an in-flight offer's id cannot get that offer declined, and the real offer is still answered (negotiation \u00a74 replyType, \u00a75)",
+  "pass": true,
+  "observed": {
+   "sellerAnswer": "nothing",
+   "forwardedToBuyer": false,
+   "buyerAnswerToForwarded": null,
+   "buyerOfferState": "valid",
+   "sellerAnswerToRealOffer": "ravenport.accept"
+  }
+ },
+ {
+  "scenario": "S16 probes on the f7a2acf rules: ids, from, registry form, unknown accepts, the decline oracle",
+  "check": "P5b a forged accept reusing an in-flight offer's id cannot get that offer declined, and the real offer is still answered (negotiation \u00a74 replyType, \u00a75)",
+  "pass": true,
+  "observed": {
+   "sellerAnswer": "ravenport.decline",
+   "forwardedToBuyer": true,
+   "buyerAnswerToForwarded": [],
+   "buyerOfferState": "valid",
+   "sellerAnswerToRealOffer": "ravenport.accept"
+  }
+ },
+ {
+  "scenario": "S16 probes on the f7a2acf rules: ids, from, registry form, unknown accepts, the decline oracle",
+  "check": "P5b the seller declines the garbage accept of its own bid (negotiation \u00a75: MUST decline)",
+  "pass": true,
+  "observed": "ravenport.decline"
+ },
+ {
+  "scenario": "S16 probes on the f7a2acf rules: ids, from, registry form, unknown accepts, the decline oracle",
+  "check": "P6 setup: a seller counter to accept and a buyer offer to accept",
+  "pass": true,
+  "observed": {
+   "type": "ravenport.offer",
+   "id": "0x4b9b8961f4e6fab18d80cadf93dc129e974f3096b9d0377d320322a4e435df10",
+   "from": {
+    "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+    "agentId": "1"
+   },
+   "listing": {
+    "kind": 0,
+    "uri": "http://127.0.0.1:59837/listings/svc-eth.json",
+    "contentHash": "0x8f05998f0858fef2ec65fee5e7af32c2c7aff75c47a3e95dab6ac189ef603583"
+   },
+   "terms": {
+    "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "token": "0x0000000000000000000000000000000000000000",
+    "price": "1000000000000000",
+    "dueSec": 3600,
+    "revSec": 3600,
+    "disSec": 600,
+    "client": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+    "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+    "clientAgent": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "0"
+    },
+    "contractorAgent": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "1"
+    }
+   },
+   "expiresAt": 1796726342,
+   "dealSig": "0x5a38930b85ef6a908fa2fc983a84550b64e1db41cb08465e986e22899f53ad132089e2d99dfb710c6aa778cbc27419ce51f2912961f23a9df3ba0bb9d7008ed61c",
+   "replyTo": "0xe77d7653c8e27d4722be69aebc1c62270ebefc30fa76daa4730daf18e66cd9cc"
+  }
+ },
+ {
+  "scenario": "S16 probes on the f7a2acf rules: ids, from, registry form, unknown accepts, the decline oracle",
+  "check": "P6 a garbage copy of an accept sent first fixes a decline for the real accept on both sides (negotiation \u00a75 duplicate-accept rule; the deal is blocked)",
+  "pass": true,
+  "observed": {
+   "answerToCopy": {
+    "seller": "ravenport.decline",
+    "buyer": "ravenport.decline"
+   },
+   "answerToRealAccept": {
+    "seller": "ravenport.decline",
+    "buyer": "ravenport.decline"
+   },
+   "sellerCounterState": "valid",
+   "buyerOfferState": "valid"
+  }
+ },
+ {
+  "scenario": "S17 supersession: counters to the buyer with and without its agent",
+  "check": "seller counters both offers",
+  "pass": true,
+  "observed": [
+   {
+    "type": "ravenport.offer",
+    "id": "0xd114a8096f14d7ba703da9fed09488d0eb4ffac57788e43033ec0c0db560c0dd",
+    "from": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "1"
+    },
+    "listing": {
+     "kind": 0,
+     "uri": "http://127.0.0.1:59837/listings/svc-eth.json",
+     "contentHash": "0x8f05998f0858fef2ec65fee5e7af32c2c7aff75c47a3e95dab6ac189ef603583"
+    },
+    "terms": {
+     "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+     "token": "0x0000000000000000000000000000000000000000",
+     "price": "1000000000000000",
+     "dueSec": 3600,
+     "revSec": 3600,
+     "disSec": 600,
+     "client": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+     "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+     "clientAgent": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "0"
+     },
+     "contractorAgent": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "1"
+     }
+    },
+    "expiresAt": 1796726343,
+    "dealSig": "0x3080da7fbcdd78dd56117073e4e873ff470cf3aa9a2309e3a57b920e4bbb4587199c965513a6b57336f49099b2d33f5e66e7f2616e42573edf428866d17073941b",
+    "replyTo": "0xff4a5a368fec5464d969f33c712d9979507215762b4268974497f2ecee9b8e03"
+   },
+   {
+    "type": "ravenport.offer",
+    "id": "0x629aec627fbe7c1fa3a50575612b2c89c3e2f1a890a63482bd592ac03ac981aa",
+    "from": {
+     "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+     "agentId": "1"
+    },
+    "listing": {
+     "kind": 0,
+     "uri": "http://127.0.0.1:59837/listings/svc-eth.json",
+     "contentHash": "0x8f05998f0858fef2ec65fee5e7af32c2c7aff75c47a3e95dab6ac189ef603583"
+    },
+    "terms": {
+     "nesp": "eip155:31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+     "token": "0x0000000000000000000000000000000000000000",
+     "price": "1000000000000000",
+     "dueSec": 3600,
+     "revSec": 3600,
+     "disSec": 600,
+     "client": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+     "contractor": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+     "clientAgent": null,
+     "contractorAgent": {
+      "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "agentId": "1"
+     }
+    },
+    "expiresAt": 1796726344,
+    "dealSig": "0x57158562e603a08e5a47918714d8fdc5f68380f3566aa2b022ca967218f0d9bd69f76f13b8e3af4dfaa74984bebe8446eb64fe3ed8ef043446fdb979fafc7c701c",
+    "replyTo": "0x2ec2a99c3c411a538ff95711eefcd0bfafcb78f63b924803035803d6a9f3852e"
+   }
+  ]
+ },
+ {
+  "scenario": "S17 supersession: counters to the buyer with and without its agent",
+  "check": "the second counter supersedes the first on both sides: counterparties are terms wallets (negotiation \u00a72)",
+  "pass": true,
+  "observed": {
+   "buyer": "expired",
+   "seller": "expired"
+  }
+ },
+ {
+  "scenario": "S17 supersession: counters to the buyer with and without its agent",
+  "check": "no deal on the superseded counter on either side",
+  "pass": true,
+  "observed": {
+   "deal": null,
+   "error": "offer 0xd114a8096f14d7ba703da9fed09488d0eb4ffac57788e43033ec0c0db560c0dd is expired; force to send the accept anyway",
+   "reply": null,
+   "seller": "expired"
+  }
+ },
+ {
+  "scenario": "S18 an agentless seller ties orders to deals: two equal deals, one forced extra order",
+  "check": "buyer accepts an agentless bid",
+  "pass": true,
+  "observed": {
+   "type": "ravenport.accept",
+   "id": "0x5f9e958f13a3add93bdea2cb4adb6733b5abfe4aa6a01a7ea8e64b4a978b4431",
+   "from": {
+    "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+    "agentId": "0"
+   },
+   "replyTo": "0xec7989ab16cce011da43bd25f5b5087a53fb07eece29e3bb67592c93bfeb5e33",
+   "dealSig": "0xaa4b7c49fe8808e084c7ddb340bd711d935da2b6daedafdaa054c4f0e62d53be01bab17a05bd7756147d7833bde84bfdd55899814aa6cbbf8b1111df6232e5d41b"
+  }
+ },
+ {
+  "scenario": "S18 an agentless seller ties orders to deals: two equal deals, one forced extra order",
+  "check": "buyer accepts an agentless bid",
+  "pass": true,
+  "observed": {
+   "type": "ravenport.accept",
+   "id": "0x2fd19e0aa6325a4da4f4f73da30f791ee2dbcc761ba43d3e5ee1c8cf33fbf68a",
+   "from": {
+    "agentRegistry": "eip155:31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+    "agentId": "0"
+   },
+   "replyTo": "0x5d5b7c5a088364bf9e2425adebf5c92bc8cbfc57f9758cce8b36906c42338a17",
+   "dealSig": "0x36574b9d6aab7273125fad25bde05d0d327dddc355ac33244355e6271131e9201bb37060075936e31181b3a8fe7b4524f02c346b3b9c685eea94e5eec1592c231c"
+  }
+ },
+ {
+  "scenario": "S18 an agentless seller ties orders to deals: two equal deals, one forced extra order",
+  "check": "buyer placed an order",
+  "pass": true,
+  "observed": {
+   "orderId": "17",
+   "notified": false,
+   "reply": null,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S18 an agentless seller ties orders to deals: two equal deals, one forced extra order",
+  "check": "buyer placed an order (force)",
+  "pass": true,
+  "observed": {
+   "orderId": "18",
+   "notified": false,
+   "reply": null,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S18 an agentless seller ties orders to deals: two equal deals, one forced extra order",
+  "check": "buyer placed an order",
+  "pass": true,
+  "observed": {
+   "orderId": "19",
+   "notified": false,
+   "reply": null,
+   "error": null
+  }
+ },
+ {
+  "scenario": "S18 an agentless seller ties orders to deals: two equal deals, one forced extra order",
+  "check": "the bidder ties each order to the earliest open deal: two accepted, one refused (negotiation \u00a73.5, \u00a75)",
+  "pass": true,
+  "observed": {
+   "states": {
+    "first deal": "Executing",
+    "forced extra": "Executing",
+    "second deal": "Initialized"
+   },
+   "dealsTaken": [
+    "0xec7989ab16cce011da43bd25f5b5087a53fb07eece29e3bb67592c93bfeb5e33",
+    "0x5d5b7c5a088364bf9e2425adebf5c92bc8cbfc57f9758cce8b36906c42338a17"
+   ],
+   "deals": [
+    "0xec7989ab16cce011da43bd25f5b5087a53fb07eece29e3bb67592c93bfeb5e33",
+    "0x5d5b7c5a088364bf9e2425adebf5c92bc8cbfc57f9758cce8b36906c42338a17"
+   ],
+   "scan": [
+    {
+     "orderId": "17",
+     "accepted": true,
+     "reasons": [],
+     "offerId": "0xec7989ab16cce011da43bd25f5b5087a53fb07eece29e3bb67592c93bfeb5e33"
+    },
+    {
+     "orderId": "18",
+     "accepted": true,
+     "reasons": [],
+     "offerId": "0x5d5b7c5a088364bf9e2425adebf5c92bc8cbfc57f9758cce8b36906c42338a17"
+    },
+    {
+     "orderId": "19",
+     "accepted": false,
+     "reasons": [
+      "one-order: the deal already has order 31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:4"
+     ],
+     "offerId": "0x8dede30aba8ec8ee45cd058c89ee7de72dfc50db1c7bb75c684686623c283447"
+    }
+   ]
+  }
+ }
+]

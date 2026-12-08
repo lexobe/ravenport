@@ -1,0 +1,1509 @@
+{
+ "summary": {
+  "digests": "38/38 equal on party traffic, 12/14 on messages the runner injected",
+  "signers": "58/58 party signatures by the expected signer",
+  "offerViews": "26/26 offers seen the same by both sides",
+  "orderViews": "14/15 orders tied to the same offer by both sides"
+ },
+ "digests": [
+  {
+   "type": "ravenport.offer",
+   "id": "0x8da5ffb409e20486f59816ace6bb983626f6e3f61d65637fc21c138231095ffa",
+   "injected": false,
+   "runner": "0xef8c4ea47638d34751138ed686e7154c1471db9f2a4ba703a387c042c13045dc",
+   "buyer": "0xef8c4ea47638d34751138ed686e7154c1471db9f2a4ba703a387c042c13045dc",
+   "seller": "0xef8c4ea47638d34751138ed686e7154c1471db9f2a4ba703a387c042c13045dc",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xb83e547fb39a1cadfc90943ddb781f01e28641106d74ed14e72eb4156740cca3",
+   "injected": true,
+   "runner": "0xecd22ad90a36a79a8610193eab52f066d23385c7a30092f3cb855f1659edd586",
+   "buyer": "0xecd22ad90a36a79a8610193eab52f066d23385c7a30092f3cb855f1659edd586",
+   "seller": "0xecd22ad90a36a79a8610193eab52f066d23385c7a30092f3cb855f1659edd586",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x2008b2f073522a5c62052318799140f7524df98ba78a3fc557dc8d40a7cfc990",
+   "injected": false,
+   "runner": "0x6e63b46300882ae60a4bfdf209324b6363a8b904f098e8868417b7b7cbbad021",
+   "buyer": "0x6e63b46300882ae60a4bfdf209324b6363a8b904f098e8868417b7b7cbbad021",
+   "seller": "0x6e63b46300882ae60a4bfdf209324b6363a8b904f098e8868417b7b7cbbad021",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x9d06daf39744764ed2c300133361058dc1fc1ce6d55e1e051b4a69ef762b97c1",
+   "injected": false,
+   "runner": "0x53b1433661187aff9aae0ca46e31a10026acb74386f64cc6567e3e1b717ca601",
+   "buyer": "0x53b1433661187aff9aae0ca46e31a10026acb74386f64cc6567e3e1b717ca601",
+   "seller": "0x53b1433661187aff9aae0ca46e31a10026acb74386f64cc6567e3e1b717ca601",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x3900c07f908aa042f2ef139175293ef8373bc06aff61a0f8e43d23ea7bfaa16f",
+   "injected": false,
+   "runner": "0x611dd936f08ed7542700688381c4ba164d427da88a5988beaa502f10d351a0b4",
+   "buyer": "0x611dd936f08ed7542700688381c4ba164d427da88a5988beaa502f10d351a0b4",
+   "seller": "0x611dd936f08ed7542700688381c4ba164d427da88a5988beaa502f10d351a0b4",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x8dede30aba8ec8ee45cd058c89ee7de72dfc50db1c7bb75c684686623c283447",
+   "injected": false,
+   "runner": "0x0685a547960e2b480a8baa9ed867ddb0f0a0ad16261f7892781c112cd8b5d2c6",
+   "buyer": "0x0685a547960e2b480a8baa9ed867ddb0f0a0ad16261f7892781c112cd8b5d2c6",
+   "seller": "0x0685a547960e2b480a8baa9ed867ddb0f0a0ad16261f7892781c112cd8b5d2c6",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xbb64c222f6242fdf39dfd26269c474d924a91a2bde4b1c6e19099a65245b1d5f",
+   "injected": false,
+   "runner": "0x2822011a004e131d8be4eaccd4d6399c5391be35db3a67e5647a28c17a16092e",
+   "buyer": "0x2822011a004e131d8be4eaccd4d6399c5391be35db3a67e5647a28c17a16092e",
+   "seller": "0x2822011a004e131d8be4eaccd4d6399c5391be35db3a67e5647a28c17a16092e",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x0b0d7c542877264f384687039c6c29b36d165fd0b3209f9566e5a53787f963ad",
+   "injected": false,
+   "runner": "0x78920b3bd49905ea266b6d54424e35ac1d97dba32bc807322306f227cb4eb09d",
+   "buyer": "0x78920b3bd49905ea266b6d54424e35ac1d97dba32bc807322306f227cb4eb09d",
+   "seller": "0x78920b3bd49905ea266b6d54424e35ac1d97dba32bc807322306f227cb4eb09d",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x06909abe1897c0fc8c94e30200c2218a6e1a88a37f1729d803b8657f04e89dcb",
+   "injected": false,
+   "runner": "0xd9935876d16204818a41a40b2a9f5adf0179b4e0fbaf08622f0b96b961796c54",
+   "buyer": "0xd9935876d16204818a41a40b2a9f5adf0179b4e0fbaf08622f0b96b961796c54",
+   "seller": "0xd9935876d16204818a41a40b2a9f5adf0179b4e0fbaf08622f0b96b961796c54",
+   "equal": true
+  },
+  {
+   "type": "ravenport.decline",
+   "id": "0xcdc65814d4158a2146827eea188d2fec4291481166850c3e2c8924607c6d822a",
+   "injected": false,
+   "runner": "0xa302b7a971e0f2a5bb792c07c050bb6bff8f78644511bb72b8a9cbe7ab7e5d2f",
+   "replyType": 0,
+   "buyer": "0xa302b7a971e0f2a5bb792c07c050bb6bff8f78644511bb72b8a9cbe7ab7e5d2f",
+   "seller": "0xa302b7a971e0f2a5bb792c07c050bb6bff8f78644511bb72b8a9cbe7ab7e5d2f",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x579963797d37b10c8d444417c1f2688cb0ac24d9073ad42a2c7c581a9776c296",
+   "injected": false,
+   "runner": "0x6a5271f95ead2088d077f34f16013a0cd7dc54158ec0a61c89bdbe794b337d64",
+   "buyer": "0x6a5271f95ead2088d077f34f16013a0cd7dc54158ec0a61c89bdbe794b337d64",
+   "seller": "0x6a5271f95ead2088d077f34f16013a0cd7dc54158ec0a61c89bdbe794b337d64",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x260533a561083d12ddaffd1cdaad31f3f2416ead816efbb9925acb6dce7f200c",
+   "injected": false,
+   "runner": "0xa335dc38c58ba10e2e8a1003f9169ff02eea02d3346fca8f3b8cb038cc2a6e46",
+   "buyer": "0xa335dc38c58ba10e2e8a1003f9169ff02eea02d3346fca8f3b8cb038cc2a6e46",
+   "seller": "0xa335dc38c58ba10e2e8a1003f9169ff02eea02d3346fca8f3b8cb038cc2a6e46",
+   "equal": true
+  },
+  {
+   "type": "ravenport.decline",
+   "id": "0xca3a79b47a201d75bc2e1141b34d130326e7ec6762ea5d02425681c480cd7e83",
+   "injected": false,
+   "runner": "0x3feefbe308990e08be7ceecf8f53b099408f63e916285fbb345262712840a332",
+   "replyType": 1,
+   "buyer": "0x3feefbe308990e08be7ceecf8f53b099408f63e916285fbb345262712840a332",
+   "seller": "0x3feefbe308990e08be7ceecf8f53b099408f63e916285fbb345262712840a332",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x6f171e3df95f145fe16e7623137d824bac5b4b0322b70bdf58e041502a52e42d",
+   "injected": false,
+   "runner": "0x944ead2a28112b4b60dafba799d57ee9f431fd9a2911fd772979115e881fd35f",
+   "buyer": "0x944ead2a28112b4b60dafba799d57ee9f431fd9a2911fd772979115e881fd35f",
+   "seller": "0x944ead2a28112b4b60dafba799d57ee9f431fd9a2911fd772979115e881fd35f",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xd7d3184c00560d4b4a652f06bfd2e260bcd2147374801deb8cd753cb7adf2bfc",
+   "injected": false,
+   "runner": "0xed30a1223cf1aef5c101d3153a403809c789626e1933feb9ff367ca7fa61c956",
+   "buyer": "0xed30a1223cf1aef5c101d3153a403809c789626e1933feb9ff367ca7fa61c956",
+   "seller": "0xed30a1223cf1aef5c101d3153a403809c789626e1933feb9ff367ca7fa61c956",
+   "equal": true
+  },
+  {
+   "type": "ravenport.decline",
+   "id": "0xa54f766f71f49ef751dff9ec99dfd64907e6dc823b9f4ef5c7691f8152b3160b",
+   "injected": false,
+   "runner": "0x1b26f1f7a0fad175b07a2b9913630a007fc3d2d13d5db705a7bf9537d0cd42bf",
+   "replyType": 0,
+   "buyer": "0x1b26f1f7a0fad175b07a2b9913630a007fc3d2d13d5db705a7bf9537d0cd42bf",
+   "seller": "0x1b26f1f7a0fad175b07a2b9913630a007fc3d2d13d5db705a7bf9537d0cd42bf",
+   "equal": true
+  },
+  {
+   "type": "ravenport.decline",
+   "id": "0x9ee1ef705e230825e5c6d780ad4a10ac41c06f8a11ca11a3f9603f247d386d3e",
+   "injected": false,
+   "runner": "0xb13eca15c360f085b32d59c07de8917e903d8841ff5a846ee219afb51c0fa2ca",
+   "replyType": 1,
+   "buyer": "0xb13eca15c360f085b32d59c07de8917e903d8841ff5a846ee219afb51c0fa2ca",
+   "seller": "0xb13eca15c360f085b32d59c07de8917e903d8841ff5a846ee219afb51c0fa2ca",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x987a54ee8f82582eb217ea4e7d4f587644d4462128ee86c95da2253d85f3c605",
+   "injected": false,
+   "runner": "0x98e086b13bb8d14155deefd6e321b1b26e60470dfad6fb861f25177ada2cbc34",
+   "buyer": "0x98e086b13bb8d14155deefd6e321b1b26e60470dfad6fb861f25177ada2cbc34",
+   "seller": "0x98e086b13bb8d14155deefd6e321b1b26e60470dfad6fb861f25177ada2cbc34",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xa31d83378da5ce11a5840c0a78a39a8b415c461f88c5282c3c4aee31f1831b3a",
+   "injected": false,
+   "runner": "0x5b04836b1c10a218032f72f218134a73c20cd51e384400b70d57ca84246a2c28",
+   "buyer": "0x5b04836b1c10a218032f72f218134a73c20cd51e384400b70d57ca84246a2c28",
+   "seller": "0x5b04836b1c10a218032f72f218134a73c20cd51e384400b70d57ca84246a2c28",
+   "equal": true
+  },
+  {
+   "type": "ravenport.decline",
+   "id": "0x7c60eb3362050503ecd7ebdd5142804e28e2f0f15d5ae9eade79df3a01ab84ac",
+   "injected": true,
+   "runner": "0x791b72b9ce66d3a25a411b059e0d4eb30d59b73122b0b5477264fc05868906d4",
+   "replyType": 0,
+   "buyer": "0x791b72b9ce66d3a25a411b059e0d4eb30d59b73122b0b5477264fc05868906d4",
+   "seller": "0x791b72b9ce66d3a25a411b059e0d4eb30d59b73122b0b5477264fc05868906d4",
+   "equal": true
+  },
+  {
+   "type": "ravenport.decline",
+   "id": "0x2d23b6d1908e0a5946bacfb3fd73c258d00533b9d2bc2495f87e33b7605cd045",
+   "injected": true,
+   "runner": "0x791b72b9ce66d3a25a411b059e0d4eb30d59b73122b0b5477264fc05868906d4",
+   "replyType": 0,
+   "buyer": "0x791b72b9ce66d3a25a411b059e0d4eb30d59b73122b0b5477264fc05868906d4",
+   "seller": "0x791b72b9ce66d3a25a411b059e0d4eb30d59b73122b0b5477264fc05868906d4",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xa2c3225bb1e9ca94c76d9cde4748c5c66c2d91bc9100cbef2ba2f12a9feffc8d",
+   "injected": false,
+   "runner": "0xf86a733efa331bd1e40d2b9b93b05a72c85b08989d1ae745b13bd1dcbdad8309",
+   "buyer": "0xf86a733efa331bd1e40d2b9b93b05a72c85b08989d1ae745b13bd1dcbdad8309",
+   "seller": "0xf86a733efa331bd1e40d2b9b93b05a72c85b08989d1ae745b13bd1dcbdad8309",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x8770fd233468dfcc42ca4cf4bdfe7f845c258971b98e0bbc9a716d61e163eefd",
+   "injected": false,
+   "runner": "0xbbc9d6942274b3b608a90f29acc05547c54dd87d7eefd5ef3072572dac8205d2",
+   "buyer": "0xbbc9d6942274b3b608a90f29acc05547c54dd87d7eefd5ef3072572dac8205d2",
+   "seller": "0xbbc9d6942274b3b608a90f29acc05547c54dd87d7eefd5ef3072572dac8205d2",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x7b09c029af479bc28c1539ec01e84992d2b7f069b98557c03f8d828b98ecfe4c",
+   "injected": false,
+   "runner": "0x5f7534695e7a961354fcc8fbfd167c0a9f89d5eaad1fa751d73683a4035a18ac",
+   "buyer": "0x5f7534695e7a961354fcc8fbfd167c0a9f89d5eaad1fa751d73683a4035a18ac",
+   "seller": "0x5f7534695e7a961354fcc8fbfd167c0a9f89d5eaad1fa751d73683a4035a18ac",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x225f3cce832f6c633884cda027d52e69faa7913c695df5d427fbffb41aad6e45",
+   "injected": false,
+   "runner": "0xddc1fa5861384b8189d814cfaa351c602b2a882b3f54403b45269c52de3a4335",
+   "buyer": "0xddc1fa5861384b8189d814cfaa351c602b2a882b3f54403b45269c52de3a4335",
+   "seller": "0xddc1fa5861384b8189d814cfaa351c602b2a882b3f54403b45269c52de3a4335",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+   "injected": false,
+   "runner": "0x119938bd298ed579db4234eb0abf7665cd6f1ffe825c1e242e405de8720584bb",
+   "buyer": "0x119938bd298ed579db4234eb0abf7665cd6f1ffe825c1e242e405de8720584bb",
+   "seller": "0x119938bd298ed579db4234eb0abf7665cd6f1ffe825c1e242e405de8720584bb",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x341996145df13bccb222ec99d1d616502f378d6fa0611d8fe34b484c173a3904",
+   "injected": false,
+   "runner": "0x40caa3a7ba8bc7a614703fafeec2d81240fb361be0cb48fa225b2200b9aeaab4",
+   "buyer": "0x40caa3a7ba8bc7a614703fafeec2d81240fb361be0cb48fa225b2200b9aeaab4",
+   "seller": "0x40caa3a7ba8bc7a614703fafeec2d81240fb361be0cb48fa225b2200b9aeaab4",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xe5e286c90bf3528d7b3cb2db867ff41c7b3e4f270c94ad45e136514b64842bd5",
+   "injected": false,
+   "runner": "0xf05e071321ce8bdbfcbfa952d98a49a1fc7a8ebd904d118d9dd76e04ba362e49",
+   "buyer": "0xf05e071321ce8bdbfcbfa952d98a49a1fc7a8ebd904d118d9dd76e04ba362e49",
+   "seller": "0xf05e071321ce8bdbfcbfa952d98a49a1fc7a8ebd904d118d9dd76e04ba362e49",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xb54dcd1a59203adee735f067ce384bb54055827e77cc9810bc622d2ff0345557",
+   "injected": false,
+   "runner": "0x09638ad940d4b45edb79e3ec2f5007478c22d3c5fe4ecb5bc5f2626baed90a4b",
+   "buyer": "0x09638ad940d4b45edb79e3ec2f5007478c22d3c5fe4ecb5bc5f2626baed90a4b",
+   "seller": "0x09638ad940d4b45edb79e3ec2f5007478c22d3c5fe4ecb5bc5f2626baed90a4b",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x37d2372d186efac1d467af4061cf3566041c75ed27b34a84b2d44e90b1b02ed9",
+   "injected": false,
+   "runner": "0xf8b21d2248c2a3e75a9aae0bc7b36633c71fe16e6d836e026357a9833a9b44e4",
+   "buyer": "0xf8b21d2248c2a3e75a9aae0bc7b36633c71fe16e6d836e026357a9833a9b44e4",
+   "seller": "0xf8b21d2248c2a3e75a9aae0bc7b36633c71fe16e6d836e026357a9833a9b44e4",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xabc0a5dd73b7552b534013eebe34773b07856af8c5ccfa444c95da312519fc01",
+   "injected": false,
+   "runner": "0x4cff022e588bcb7e94e1fcdd856b9b8ed158253d774354d5ad8e08226feec66e",
+   "buyer": "0x4cff022e588bcb7e94e1fcdd856b9b8ed158253d774354d5ad8e08226feec66e",
+   "seller": "0x4cff022e588bcb7e94e1fcdd856b9b8ed158253d774354d5ad8e08226feec66e",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x1fed47f434840974758dbd1a253f9753866c17b556b88dd9442100260f234a5c",
+   "injected": false,
+   "runner": "0xa70edbcfbf34f5e9ced1e38c012c5d1bf7cd705e4835258ea12fa45aa306b107",
+   "buyer": "0xa70edbcfbf34f5e9ced1e38c012c5d1bf7cd705e4835258ea12fa45aa306b107",
+   "seller": "0xa70edbcfbf34f5e9ced1e38c012c5d1bf7cd705e4835258ea12fa45aa306b107",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xf6f3eb8f5e32baf61eb7907ed29ba2b07cd81dd88f49e9d4ad56d6366d411b20",
+   "injected": false,
+   "runner": "0x459a4f4b577f4d6828853c3a25fa6469bc6970546c2944dcab842b74c18fb6d3",
+   "buyer": "0x459a4f4b577f4d6828853c3a25fa6469bc6970546c2944dcab842b74c18fb6d3",
+   "seller": "0x459a4f4b577f4d6828853c3a25fa6469bc6970546c2944dcab842b74c18fb6d3",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x4040561a6bd1f7c5abcf71be6f24f2f6be7b97553c5da63d08337cc7433f0085",
+   "injected": true,
+   "runner": "0x4586ad94a2e4f1f63596db43638c57e4e6d48dc1eb2d2589a60dde02c55d1249",
+   "buyer": "0x4586ad94a2e4f1f63596db43638c57e4e6d48dc1eb2d2589a60dde02c55d1249",
+   "seller": "0x4586ad94a2e4f1f63596db43638c57e4e6d48dc1eb2d2589a60dde02c55d1249",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x4040561a6bd1f7c5abcf71be6f24f2f6be7b97553c5da63d08337cc7433f0085",
+   "injected": true,
+   "runner": "0xc8a21f0433e62d32d601c26df4e7a98b0644d07b3c23b553e56f0423dcb5b5a9",
+   "buyer": "0xc8a21f0433e62d32d601c26df4e7a98b0644d07b3c23b553e56f0423dcb5b5a9",
+   "seller": "0xc8a21f0433e62d32d601c26df4e7a98b0644d07b3c23b553e56f0423dcb5b5a9",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xf1ab2b4c77c090c235bccad816a84c34a94b9161e76a450bc504f1db1a48412a",
+   "injected": true,
+   "runner": "0x16094283cfd20620273a25dfd8888199c1d02017e50b10e38ae29e7c7273674e",
+   "buyer": "0x16094283cfd20620273a25dfd8888199c1d02017e50b10e38ae29e7c7273674e",
+   "seller": "0x16094283cfd20620273a25dfd8888199c1d02017e50b10e38ae29e7c7273674e",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xf1ab2b4c77c090c235bccad816a84c34a94b9161e76a450bc504f1db1a48412a",
+   "injected": true,
+   "runner": "0x7daa637b54c9b2127793eb7fd7f8ab44751593fb3513505c9edb215471577b67",
+   "buyer": "0x7daa637b54c9b2127793eb7fd7f8ab44751593fb3513505c9edb215471577b67",
+   "seller": "0x7daa637b54c9b2127793eb7fd7f8ab44751593fb3513505c9edb215471577b67",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x7fce295dbce9e07a9edf6f70e6744ca5912c5b62f564e6ff543219d1b3da5c1a",
+   "injected": true,
+   "runner": "0x180de4075bca6bdf1a15ca79a7f258666bc876bd203278808c4ea33a00799947",
+   "buyer": "0x180de4075bca6bdf1a15ca79a7f258666bc876bd203278808c4ea33a00799947",
+   "seller": "0x180de4075bca6bdf1a15ca79a7f258666bc876bd203278808c4ea33a00799947",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xd6e2d3c199f98daa6a3a23249e2e38db8cf5983c632869dd816053c9042f76a1",
+   "injected": true,
+   "runner": "0xb41b8f5d88373e812fbae286b1ae958dbcbb5489c7a00e69e56dfa38a1867b0c",
+   "buyer": "0xb41b8f5d88373e812fbae286b1ae958dbcbb5489c7a00e69e56dfa38a1867b0c",
+   "seller": "0xb41b8f5d88373e812fbae286b1ae958dbcbb5489c7a00e69e56dfa38a1867b0c",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xbd8b2a544fbc2b48fb309c41903e2b75cd6cc9a8be6c829129519fbf3b239088",
+   "injected": true,
+   "runner": "0x2c108cef536970e6bc510e44c9d747468fef49698d7c1ce250cf47a30d13bfb4",
+   "buyer": "error: format: 'eip155:31337:0x5FbDB2315678afecb367f032d93F642f64180aa3': not the canonical eip155:{chainId}:{address}",
+   "seller": "error: FormatError: from.agentRegistry: not in canonical form (SPEC \u00a72.1: lowercase address), got 'eip155:31337:0x5FbDB2315678afecb367f032d93F642f64180aa3'",
+   "equal": false
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x024eb4971a03012a039709892e9cc62f9d8590e37d94143702319b039fdd6654",
+   "injected": true,
+   "runner": "0xce9b779e6bba4f13f692ba500666a77db98c9f4f9d568f94e7cfb087b78335d7",
+   "buyer": "error: format: 'eip155:31337:0x5FbDB2315678afecb367f032d93F642f64180aa3': not the canonical eip155:{chainId}:{address}",
+   "seller": "error: FormatError: from.agentRegistry: not in canonical form (SPEC \u00a72.1: lowercase address), got 'eip155:31337:0x5FbDB2315678afecb367f032d93F642f64180aa3'",
+   "equal": false
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x64978ab5810e805785207a1d316337094e00572fd9b3cb4ed7d794b3460cde90",
+   "injected": true,
+   "runner": "0xd31c7b106de2fc1348517826cf5772916f99c8d941a9d798a305e9cac675a400",
+   "buyer": "0xd31c7b106de2fc1348517826cf5772916f99c8d941a9d798a305e9cac675a400",
+   "seller": "0xd31c7b106de2fc1348517826cf5772916f99c8d941a9d798a305e9cac675a400",
+   "equal": true
+  },
+  {
+   "type": "ravenport.decline",
+   "id": "0xa2d6842a4cda9823f36cb80bfea6295bb24645d6086a8f6678d27d216c6b3883",
+   "injected": true,
+   "runner": "0x6d34e328f4d5b696ef43c1b0fd948929068ac70035ae2baf6f955d2409593598",
+   "replyType": 0,
+   "buyer": "0x6d34e328f4d5b696ef43c1b0fd948929068ac70035ae2baf6f955d2409593598",
+   "seller": "0x6d34e328f4d5b696ef43c1b0fd948929068ac70035ae2baf6f955d2409593598",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x04444d2d3b1e6dbbfff4957aa4bb86e3a3afd6c6e7850381820bf57185d66373",
+   "injected": true,
+   "runner": "0x65f0e51f06f46f9c979c83249c15fd19810612261865d2edcec5cbf0e191d875",
+   "buyer": "0x65f0e51f06f46f9c979c83249c15fd19810612261865d2edcec5cbf0e191d875",
+   "seller": "0x65f0e51f06f46f9c979c83249c15fd19810612261865d2edcec5cbf0e191d875",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xe77d7653c8e27d4722be69aebc1c62270ebefc30fa76daa4730daf18e66cd9cc",
+   "injected": false,
+   "runner": "0xa2a82274f72f090ce1f2e0e6d1b77f9b196bc0a921e981c2ac6dff147d41fa71",
+   "buyer": "0xa2a82274f72f090ce1f2e0e6d1b77f9b196bc0a921e981c2ac6dff147d41fa71",
+   "seller": "0xa2a82274f72f090ce1f2e0e6d1b77f9b196bc0a921e981c2ac6dff147d41fa71",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x4b9b8961f4e6fab18d80cadf93dc129e974f3096b9d0377d320322a4e435df10",
+   "injected": false,
+   "runner": "0x9124da1e9422cd66d63f8f68dee6953c7026ce29f6aa2749bd1f3ed6cfd6b781",
+   "buyer": "0x9124da1e9422cd66d63f8f68dee6953c7026ce29f6aa2749bd1f3ed6cfd6b781",
+   "seller": "0x9124da1e9422cd66d63f8f68dee6953c7026ce29f6aa2749bd1f3ed6cfd6b781",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xff4a5a368fec5464d969f33c712d9979507215762b4268974497f2ecee9b8e03",
+   "injected": false,
+   "runner": "0x989aa30ff9fead2835b92e69d84b55287f2a7a89af4a9cdcd98dfe99de42efb2",
+   "buyer": "0x989aa30ff9fead2835b92e69d84b55287f2a7a89af4a9cdcd98dfe99de42efb2",
+   "seller": "0x989aa30ff9fead2835b92e69d84b55287f2a7a89af4a9cdcd98dfe99de42efb2",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xd114a8096f14d7ba703da9fed09488d0eb4ffac57788e43033ec0c0db560c0dd",
+   "injected": false,
+   "runner": "0xd4e123869ae1d0f8a51c2daed324d56355f7bb00f54f75912272fca2793f9bc2",
+   "buyer": "0xd4e123869ae1d0f8a51c2daed324d56355f7bb00f54f75912272fca2793f9bc2",
+   "seller": "0xd4e123869ae1d0f8a51c2daed324d56355f7bb00f54f75912272fca2793f9bc2",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x2ec2a99c3c411a538ff95711eefcd0bfafcb78f63b924803035803d6a9f3852e",
+   "injected": false,
+   "runner": "0xc5c7e4affc7d127e8551c503e996dcb5f5392d6a2572fdd4faed0ee8694be4a7",
+   "buyer": "0xc5c7e4affc7d127e8551c503e996dcb5f5392d6a2572fdd4faed0ee8694be4a7",
+   "seller": "0xc5c7e4affc7d127e8551c503e996dcb5f5392d6a2572fdd4faed0ee8694be4a7",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x629aec627fbe7c1fa3a50575612b2c89c3e2f1a890a63482bd592ac03ac981aa",
+   "injected": false,
+   "runner": "0xbfcf6b219bcce3a3664270ef053beb5f0388fa886a5290e592c113cfee4cfcfd",
+   "buyer": "0xbfcf6b219bcce3a3664270ef053beb5f0388fa886a5290e592c113cfee4cfcfd",
+   "seller": "0xbfcf6b219bcce3a3664270ef053beb5f0388fa886a5290e592c113cfee4cfcfd",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xec7989ab16cce011da43bd25f5b5087a53fb07eece29e3bb67592c93bfeb5e33",
+   "injected": false,
+   "runner": "0x3ab81c52143e20ed9e43562f0fa92c4f181050c60435fdc5615feee4a563dc16",
+   "buyer": "0x3ab81c52143e20ed9e43562f0fa92c4f181050c60435fdc5615feee4a563dc16",
+   "seller": "0x3ab81c52143e20ed9e43562f0fa92c4f181050c60435fdc5615feee4a563dc16",
+   "equal": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x5d5b7c5a088364bf9e2425adebf5c92bc8cbfc57f9758cce8b36906c42338a17",
+   "injected": false,
+   "runner": "0x4d5a540b3290a7eda19566541b81acc9d43edda92c177458b37803dbc01a5bd1",
+   "buyer": "0x4d5a540b3290a7eda19566541b81acc9d43edda92c177458b37803dbc01a5bd1",
+   "seller": "0x4d5a540b3290a7eda19566541b81acc9d43edda92c177458b37803dbc01a5bd1",
+   "equal": true
+  }
+ ],
+ "signers": [
+  {
+   "type": "ravenport.offer",
+   "id": "0x8da5ffb409e20486f59816ace6bb983626f6e3f61d65637fc21c138231095ffa",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0x71723372ba7aa4b00c5a28899f9559f6fab15137a0c1304f5dc8dda116e9bce2",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xb83e547fb39a1cadfc90943ddb781f01e28641106d74ed14e72eb4156740cca3",
+   "injected": true,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x2008b2f073522a5c62052318799140f7524df98ba78a3fc557dc8d40a7cfc990",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0xaf01c72f5da69fac1d28e126fee4b06fb5eabbab990e055e7dd2ed05ee4f9f33",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x9d06daf39744764ed2c300133361058dc1fc1ce6d55e1e051b4a69ef762b97c1",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x3900c07f908aa042f2ef139175293ef8373bc06aff61a0f8e43d23ea7bfaa16f",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0xcc636a1e0e21bc08c4932c9f3400b4d525ffbe0421c47f737a9f9632d7f29c6a",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x8dede30aba8ec8ee45cd058c89ee7de72dfc50db1c7bb75c684686623c283447",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+   "recovered": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+   "ok": true
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0x22fb1fbf82524f1ca68af62b1e38ac1cee11e8bef78dc8dcfc2d0d8fb4211faa",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xbb64c222f6242fdf39dfd26269c474d924a91a2bde4b1c6e19099a65245b1d5f",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x0b0d7c542877264f384687039c6c29b36d165fd0b3209f9566e5a53787f963ad",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0x9826f31b5fdd2ecc7de6736766e727888d5bb1f69c7c5dba8b7a3ec332ecb90b",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x06909abe1897c0fc8c94e30200c2218a6e1a88a37f1729d803b8657f04e89dcb",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.decline",
+   "id": "0xcdc65814d4158a2146827eea188d2fec4291481166850c3e2c8924607c6d822a",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x579963797d37b10c8d444417c1f2688cb0ac24d9073ad42a2c7c581a9776c296",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x260533a561083d12ddaffd1cdaad31f3f2416ead816efbb9925acb6dce7f200c",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0x74fbf2fe3c254d048ff744683588a071a1a526707f45694fefbec822f8cdff3a",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.decline",
+   "id": "0xca3a79b47a201d75bc2e1141b34d130326e7ec6762ea5d02425681c480cd7e83",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x6f171e3df95f145fe16e7623137d824bac5b4b0322b70bdf58e041502a52e42d",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xd7d3184c00560d4b4a652f06bfd2e260bcd2147374801deb8cd753cb7adf2bfc",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.decline",
+   "id": "0xa54f766f71f49ef751dff9ec99dfd64907e6dc823b9f4ef5c7691f8152b3160b",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0x04df635e0b1f634779ab5e9ca0bcf4711ccc1b45f83931b396cb18607043580d",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.decline",
+   "id": "0x9ee1ef705e230825e5c6d780ad4a10ac41c06f8a11ca11a3f9603f247d386d3e",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x987a54ee8f82582eb217ea4e7d4f587644d4462128ee86c95da2253d85f3c605",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xa31d83378da5ce11a5840c0a78a39a8b415c461f88c5282c3c4aee31f1831b3a",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.decline",
+   "id": "0x7c60eb3362050503ecd7ebdd5142804e28e2f0f15d5ae9eade79df3a01ab84ac",
+   "injected": true,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x1fc5699b84273c0545b08f73d2d144df52d70a9a",
+   "ok": false
+  },
+  {
+   "type": "ravenport.decline",
+   "id": "0x2d23b6d1908e0a5946bacfb3fd73c258d00533b9d2bc2495f87e33b7605cd045",
+   "injected": true,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0xc8205fe2c58e001856cdce4f777633d2635f93a8",
+   "ok": false
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0x0bb9fd688cdc8b5a214f094fa0350781066f09a18156266bb4d513c06a59c089",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xa2c3225bb1e9ca94c76d9cde4748c5c66c2d91bc9100cbef2ba2f12a9feffc8d",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x8770fd233468dfcc42ca4cf4bdfe7f845c258971b98e0bbc9a716d61e163eefd",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0xbb64c222f6242fdf39dfd26269c474d924a91a2bde4b1c6e19099a65245b1d5f",
+   "injected": true,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "error: ValueError('v 17 is invalid, must be one of: 0, 1, 27, 28, 35+')",
+   "ok": false
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x7b09c029af479bc28c1539ec01e84992d2b7f069b98557c03f8d828b98ecfe4c",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0x328267f1ba8dcf73f61bf48eb0e60903abbeaa06933dda50b7cb5145daa26037",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x225f3cce832f6c633884cda027d52e69faa7913c695df5d427fbffb41aad6e45",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0xd88eb24e8bed2389a30856584188c44e98475705eba2135b719735146a2e75e4",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0x8d7d3a3903917e15e9a71599fd9dedbcba2dddd157d302a291760053ec10432e",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x341996145df13bccb222ec99d1d616502f378d6fa0611d8fe34b484c173a3904",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0xd9ad20eb181ef51a8c1230e3d378480ef286295c917c124fe73f2d6611d69af9",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xe5e286c90bf3528d7b3cb2db867ff41c7b3e4f270c94ad45e136514b64842bd5",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0x2bef065bb729a40339725c8b7cc753c69f7e7744d8c62e4213b2ec43c969fabd",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xb54dcd1a59203adee735f067ce384bb54055827e77cc9810bc622d2ff0345557",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0x88a2e834aa50787af9b5c3854fb3e712680ae818c5660d39554fe3a504b72563",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x37d2372d186efac1d467af4061cf3566041c75ed27b34a84b2d44e90b1b02ed9",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0x91d31e13d2388e37af5dbca64793c7b617333003bdc94e812c1aae60024e1f00",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xabc0a5dd73b7552b534013eebe34773b07856af8c5ccfa444c95da312519fc01",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0xe85475525a1d1529773fe3b1c8e5f381b2863113f4856631e081789b654d36a2",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x1fed47f434840974758dbd1a253f9753866c17b556b88dd9442100260f234a5c",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0x729adc64b2c41f1d0f7dd427f3e7fad4c88400a57e5f88f03239742eac43db7a",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xf6f3eb8f5e32baf61eb7907ed29ba2b07cd81dd88f49e9d4ad56d6366d411b20",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0x2dd294bfb7debfc32f1aec7936caa497e9e0e521a3a77c27a23555d5ea957f89",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x4040561a6bd1f7c5abcf71be6f24f2f6be7b97553c5da63d08337cc7433f0085",
+   "injected": true,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x5f4caf6c5816b17c26bb836876737fbf60e74830",
+   "ok": false
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x4040561a6bd1f7c5abcf71be6f24f2f6be7b97553c5da63d08337cc7433f0085",
+   "injected": true,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0x85f979e07855cede81a2f891b1d71c161407ba7df21283aa9ca777077c848f3b",
+   "injected": true,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xf1ab2b4c77c090c235bccad816a84c34a94b9161e76a450bc504f1db1a48412a",
+   "injected": true,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0xff54747a394f4ec7ab7e7b7494484fded14be5f2",
+   "ok": false
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xf1ab2b4c77c090c235bccad816a84c34a94b9161e76a450bc504f1db1a48412a",
+   "injected": true,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0x4498c81909da91972d19aa462bd8ab0379464b21bc08ce276cf2d0e3ae70af0c",
+   "injected": true,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x7fce295dbce9e07a9edf6f70e6744ca5912c5b62f564e6ff543219d1b3da5c1a",
+   "injected": true,
+   "side": null,
+   "expected": null,
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": false
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xd6e2d3c199f98daa6a3a23249e2e38db8cf5983c632869dd816053c9042f76a1",
+   "injected": true,
+   "side": null,
+   "expected": null,
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": false
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xbd8b2a544fbc2b48fb309c41903e2b75cd6cc9a8be6c829129519fbf3b239088",
+   "injected": true,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x1e764fd1068de294db51e04061de3d948e863b58",
+   "ok": false
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x024eb4971a03012a039709892e9cc62f9d8590e37d94143702319b039fdd6654",
+   "injected": true,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x1b03bc718669f6d78f873c5f82eaed3e7cb99c48",
+   "ok": false
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x64978ab5810e805785207a1d316337094e00572fd9b3cb4ed7d794b3460cde90",
+   "injected": true,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0x418ca07aa450482f0db8c0725c1a0fd25a2408eb0d9034f55cb28e01d4f58abf",
+   "injected": true,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0x04444d2d3b1e6dbbfff4957aa4bb86e3a3afd6c6e7850381820bf57185d66373",
+   "injected": true,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "error: ValueError('v 17 is invalid, must be one of: 0, 1, 27, 28, 35+')",
+   "ok": false
+  },
+  {
+   "type": "ravenport.decline",
+   "id": "0xa2d6842a4cda9823f36cb80bfea6295bb24645d6086a8f6678d27d216c6b3883",
+   "injected": true,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x2ba2fbeb0eaf520946e33bb9ba21c2cfb828adde",
+   "ok": false
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x04444d2d3b1e6dbbfff4957aa4bb86e3a3afd6c6e7850381820bf57185d66373",
+   "injected": true,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0xd8ca8a8fecd6ab93b44dc0d2f766dc7d0a90eb39f68dab903afa7c5cc071af44",
+   "injected": true,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xe77d7653c8e27d4722be69aebc1c62270ebefc30fa76daa4730daf18e66cd9cc",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x4b9b8961f4e6fab18d80cadf93dc129e974f3096b9d0377d320322a4e435df10",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0x6008d7a13e8926035e2040c94979aa31d210f151b3d7fbd9e875ed951d6942ea",
+   "injected": true,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "error: ValueError('v 17 is invalid, must be one of: 0, 1, 27, 28, 35+')",
+   "ok": false
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0x6008d7a13e8926035e2040c94979aa31d210f151b3d7fbd9e875ed951d6942ea",
+   "injected": true,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xff4a5a368fec5464d969f33c712d9979507215762b4268974497f2ecee9b8e03",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xd114a8096f14d7ba703da9fed09488d0eb4ffac57788e43033ec0c0db560c0dd",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x2ec2a99c3c411a538ff95711eefcd0bfafcb78f63b924803035803d6a9f3852e",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x629aec627fbe7c1fa3a50575612b2c89c3e2f1a890a63482bd592ac03ac981aa",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "recovered": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0xec7989ab16cce011da43bd25f5b5087a53fb07eece29e3bb67592c93bfeb5e33",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+   "recovered": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+   "ok": true
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0x5f9e958f13a3add93bdea2cb4adb6733b5abfe4aa6a01a7ea8e64b4a978b4431",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  },
+  {
+   "type": "ravenport.offer",
+   "id": "0x5d5b7c5a088364bf9e2425adebf5c92bc8cbfc57f9758cce8b36906c42338a17",
+   "injected": false,
+   "side": "contractor",
+   "expected": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+   "recovered": "0x15d34aaf54267db7d7c367839aaf71a00a2c6a65",
+   "ok": true
+  },
+  {
+   "type": "ravenport.accept",
+   "id": "0x2fd19e0aa6325a4da4f4f73da30f791ee2dbcc761ba43d3e5ee1c8cf33fbf68a",
+   "injected": false,
+   "side": "client",
+   "expected": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "recovered": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+   "ok": true
+  }
+ ],
+ "offerViews": [
+  {
+   "offer": "0x06909abe1897c0fc8c94e30200c2218a6e1a88a37f1729d803b8657f04e89dcb",
+   "between": "buyer/seller",
+   "buyer": "declined",
+   "seller": "declined",
+   "agree": true
+  },
+  {
+   "offer": "0x0b0d7c542877264f384687039c6c29b36d165fd0b3209f9566e5a53787f963ad",
+   "between": "buyer/seller",
+   "buyer": "deal",
+   "seller": "deal",
+   "agree": true
+  },
+  {
+   "offer": "0x1fed47f434840974758dbd1a253f9753866c17b556b88dd9442100260f234a5c",
+   "between": "buyer/seller",
+   "buyer": "deal",
+   "seller": "deal",
+   "agree": true
+  },
+  {
+   "offer": "0x2008b2f073522a5c62052318799140f7524df98ba78a3fc557dc8d40a7cfc990",
+   "between": "buyer/seller",
+   "buyer": "deal",
+   "seller": "deal",
+   "agree": true
+  },
+  {
+   "offer": "0x225f3cce832f6c633884cda027d52e69faa7913c695df5d427fbffb41aad6e45",
+   "between": "buyer/seller",
+   "buyer": "deal",
+   "seller": "deal",
+   "agree": true
+  },
+  {
+   "offer": "0x260533a561083d12ddaffd1cdaad31f3f2416ead816efbb9925acb6dce7f200c",
+   "between": "buyer/seller",
+   "buyer": "expired",
+   "seller": "expired",
+   "agree": true
+  },
+  {
+   "offer": "0x341996145df13bccb222ec99d1d616502f378d6fa0611d8fe34b484c173a3904",
+   "between": "buyer/seller",
+   "buyer": "deal",
+   "seller": "deal",
+   "agree": true
+  },
+  {
+   "offer": "0x37d2372d186efac1d467af4061cf3566041c75ed27b34a84b2d44e90b1b02ed9",
+   "between": "buyer/seller",
+   "buyer": "deal",
+   "seller": "deal",
+   "agree": true
+  },
+  {
+   "offer": "0x3900c07f908aa042f2ef139175293ef8373bc06aff61a0f8e43d23ea7bfaa16f",
+   "between": "buyer/seller",
+   "buyer": "deal",
+   "seller": "deal",
+   "agree": true
+  },
+  {
+   "offer": "0x3dde973e95885bdcc7f6c65d62a8cb3fa43b9ae4e549501fde553d26c810b6a5",
+   "between": "buyer/seller",
+   "buyer": "deal",
+   "seller": "deal",
+   "agree": true
+  },
+  {
+   "offer": "0x579963797d37b10c8d444417c1f2688cb0ac24d9073ad42a2c7c581a9776c296",
+   "between": "buyer/seller",
+   "buyer": "expired",
+   "seller": "expired",
+   "agree": true
+  },
+  {
+   "offer": "0x6f171e3df95f145fe16e7623137d824bac5b4b0322b70bdf58e041502a52e42d",
+   "between": "buyer/seller",
+   "buyer": "expired",
+   "seller": "expired",
+   "agree": true
+  },
+  {
+   "offer": "0x7b09c029af479bc28c1539ec01e84992d2b7f069b98557c03f8d828b98ecfe4c",
+   "between": "buyer/seller",
+   "buyer": "deal",
+   "seller": "deal",
+   "agree": true
+  },
+  {
+   "offer": "0x8770fd233468dfcc42ca4cf4bdfe7f845c258971b98e0bbc9a716d61e163eefd",
+   "between": "buyer/seller",
+   "buyer": "expired",
+   "seller": "expired",
+   "agree": true
+  },
+  {
+   "offer": "0x8da5ffb409e20486f59816ace6bb983626f6e3f61d65637fc21c138231095ffa",
+   "between": "buyer/seller",
+   "buyer": "deal",
+   "seller": "deal",
+   "agree": true
+  },
+  {
+   "offer": "0x987a54ee8f82582eb217ea4e7d4f587644d4462128ee86c95da2253d85f3c605",
+   "between": "buyer/seller",
+   "buyer": "expired",
+   "seller": "expired",
+   "agree": true
+  },
+  {
+   "offer": "0x9d06daf39744764ed2c300133361058dc1fc1ce6d55e1e051b4a69ef762b97c1",
+   "between": "buyer/seller",
+   "buyer": "valid",
+   "seller": "valid",
+   "agree": true
+  },
+  {
+   "offer": "0xa2c3225bb1e9ca94c76d9cde4748c5c66c2d91bc9100cbef2ba2f12a9feffc8d",
+   "between": "buyer/seller",
+   "buyer": "expired",
+   "seller": "expired",
+   "agree": true
+  },
+  {
+   "offer": "0xa31d83378da5ce11a5840c0a78a39a8b415c461f88c5282c3c4aee31f1831b3a",
+   "between": "buyer/seller",
+   "buyer": "deal",
+   "seller": "deal",
+   "agree": true
+  },
+  {
+   "offer": "0xabc0a5dd73b7552b534013eebe34773b07856af8c5ccfa444c95da312519fc01",
+   "between": "buyer/seller",
+   "buyer": "deal",
+   "seller": "deal",
+   "agree": true
+  },
+  {
+   "offer": "0xb54dcd1a59203adee735f067ce384bb54055827e77cc9810bc622d2ff0345557",
+   "between": "buyer/seller",
+   "buyer": "deal",
+   "seller": "deal",
+   "agree": true
+  },
+  {
+   "offer": "0xbb64c222f6242fdf39dfd26269c474d924a91a2bde4b1c6e19099a65245b1d5f",
+   "between": "buyer/seller",
+   "buyer": "expired",
+   "seller": "expired",
+   "agree": true
+  },
+  {
+   "offer": "0xd7d3184c00560d4b4a652f06bfd2e260bcd2147374801deb8cd753cb7adf2bfc",
+   "between": "buyer/seller",
+   "buyer": "declined",
+   "seller": "declined",
+   "agree": true
+  },
+  {
+   "offer": "0xe5e286c90bf3528d7b3cb2db867ff41c7b3e4f270c94ad45e136514b64842bd5",
+   "between": "buyer/seller",
+   "buyer": "deal",
+   "seller": "deal",
+   "agree": true
+  },
+  {
+   "offer": "0xf6f3eb8f5e32baf61eb7907ed29ba2b07cd81dd88f49e9d4ad56d6366d411b20",
+   "between": "buyer/seller",
+   "buyer": "deal",
+   "seller": "deal",
+   "agree": true
+  },
+  {
+   "offer": "0x8dede30aba8ec8ee45cd058c89ee7de72dfc50db1c7bb75c684686623c283447",
+   "between": "buyer/bidder",
+   "buyer": "deal",
+   "bidder": "deal",
+   "agree": true
+  }
+ ],
+ "orderViews": [
+  {
+   "orderId": "1",
+   "buyerStatus": "executing",
+   "sellerStatus": "accepted",
+   "sameOffer": true,
+   "sellerReasons": []
+  },
+  {
+   "orderId": "10",
+   "buyerStatus": "cancelled",
+   "sellerStatus": "refused",
+   "sameOffer": false,
+   "sellerReasons": [
+    "state: order is Cancelled, not Initialized",
+    "escrow: escrow 0 < price 1000000000000000"
+   ]
+  },
+  {
+   "orderId": "11",
+   "buyerStatus": "cancelled",
+   "sellerStatus": "refused",
+   "sameOffer": true,
+   "sellerReasons": [
+    "listing: registered listingDigest 0xe8925a1b687cde87e877eec3f9a9523934692dee4d7efe7661f9759e94f1224b, the deal's listing has 0xaa51e7fcb0280ba5588a668c71a819b4dc6e883cefce4dee915b8204aaa0391e"
+   ]
+  },
+  {
+   "orderId": "12",
+   "buyerStatus": "cancelled",
+   "sellerStatus": "refused",
+   "sameOffer": true,
+   "sellerReasons": [
+    "windows: order windows (7200, 3600, 600), deal (3600, 3600, 600)"
+   ]
+  },
+  {
+   "orderId": "14",
+   "buyerStatus": "cancelled",
+   "sellerStatus": "refused",
+   "sameOffer": true,
+   "sellerReasons": [
+    "overflow: latest block time 1796726210 + dueSec + revSec + disSec 422212465065984 exceeds 2^48-1 (SPEC \u00a76.3)"
+   ]
+  },
+  {
+   "orderId": "15",
+   "buyerStatus": "executing",
+   "sellerStatus": "accepted",
+   "sameOffer": true,
+   "sellerReasons": []
+  },
+  {
+   "orderId": "16",
+   "buyerStatus": "executing",
+   "sellerStatus": "accepted",
+   "sameOffer": true,
+   "sellerReasons": []
+  },
+  {
+   "orderId": "2",
+   "buyerStatus": "executing",
+   "sellerStatus": "accepted",
+   "sameOffer": true,
+   "sellerReasons": []
+  },
+  {
+   "orderId": "3",
+   "buyerStatus": "executing",
+   "sellerStatus": "accepted",
+   "sameOffer": true,
+   "sellerReasons": []
+  },
+  {
+   "orderId": "5",
+   "buyerStatus": "executing",
+   "sellerStatus": "accepted",
+   "sameOffer": true,
+   "sellerReasons": []
+  },
+  {
+   "orderId": "6",
+   "buyerStatus": "executing",
+   "sellerStatus": "accepted",
+   "sameOffer": true,
+   "sellerReasons": []
+  },
+  {
+   "orderId": "7",
+   "buyerStatus": "executing",
+   "sellerStatus": "accepted",
+   "sameOffer": true,
+   "sellerReasons": []
+  },
+  {
+   "orderId": "8",
+   "buyerStatus": "executing",
+   "sellerStatus": "accepted",
+   "sameOffer": true,
+   "sellerReasons": []
+  },
+  {
+   "orderId": "9",
+   "buyerStatus": "cancelled",
+   "sellerStatus": "refused",
+   "sameOffer": true,
+   "sellerReasons": [
+    "one-order: the deal already has order 31337:0xe7f1725e7734ce288f8367e1bb143e90bb3f0512:8"
+   ]
+  },
+  {
+   "orderId": "4",
+   "buyerStatus": "executing",
+   "bidderStatus": "accepted",
+   "sameOffer": true,
+   "bidderReasons": []
+  }
+ ]
+}
