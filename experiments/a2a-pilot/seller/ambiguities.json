@@ -180,8 +180,8 @@
     "question": "SPEC §9 does not expose the NESP defaults. How does a seller learn them?",
     "choice": "Terms windows MUST be > 0 (negotiation §3.2), so there is no default to learn. An offer with a 0 window fails the format check and is not received; this party never sends one. The windows check compares the three recorded windows with the deal's for plain equality. The NESP defaults are no longer read.",
     "alternatives": [
-      "hard-code 86400/86400/604800",
-      "read DEFAULT_*_SEC from the ABI (this party's choice before c162e25)"
+      "hard-code the default values of this NESP deployment",
+      "read NESP's default-window constants from the ABI (this party's choice before c162e25)"
     ],
     "couldDiffer": "possible",
     "where": "seller/codec.py p_terms; seller/orders.py _windows, _deal_windows, CHECKS windows",
