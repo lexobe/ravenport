@@ -5,24 +5,11 @@ import { Initializable } from "@openzeppelin/contracts-upgradeable/proxy/utils/I
 import { UUPSUpgradeable } from "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import { OwnableUpgradeable } from "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 import { EIP712Upgradeable } from "@openzeppelin/contracts-upgradeable/utils/cryptography/EIP712Upgradeable.sol";
-import { ReentrancyGuardTransient } from "@openzeppelin/contracts/utils/ReentrancyGuardTransient.sol";
-import { IERC20 } from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import { SafeERC20 } from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import { IERC721 } from "@openzeppelin/contracts/token/ERC721/IERC721.sol";
 import { SignatureChecker } from "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol";
 import { INESP } from "./INESP.sol";
 
-contract Ravenport is Initializable, UUPSUpgradeable, OwnableUpgradeable, EIP712Upgradeable, ReentrancyGuardTransient {
-    using SafeERC20 for IERC20;
-
-    struct OrderParams {
-        address contractor;
-        address tokenAddr;
-        uint48 dueSec;
-        uint48 revSec;
-        uint48 disSec;
-    }
-
+contract Ravenport is Initializable, UUPSUpgradeable, OwnableUpgradeable, EIP712Upgradeable {
     struct AgentSlot {
         address identityRegistry;
         uint256 agentId;
@@ -36,66 +23,82 @@ contract Ravenport is Initializable, UUPSUpgradeable, OwnableUpgradeable, EIP712
         bytes32 contentHash;
     }
 
-    struct AgentOrderAuth {
+    struct AgentBinding {
         uint8 role;
         address identityRegistry;
         uint256 agentId;
         address nesp;
-        address client;
-        address contractor;
-        address tokenAddr;
-        uint48 dueSec;
-        uint48 revSec;
-        uint48 disSec;
+        uint256 orderId;
+        address wallet;
         uint8 listingKind;
         string listingUri;
         bytes32 listingHash;
         bytes32 nonce;
     }
 
+    struct Registration {
+        bytes32 listingDigest;
+        address clientRegistry;
+        bool contractorBound;
+        uint256 clientAgentId;
+    }
+
     /// @custom:storage-location erc7201:ravenport.storage.Ravenport
     struct RavenportStorage {
         address nesp;
         mapping(address identityRegistry => mapping(uint256 agentId => mapping(bytes32 nonce => bool))) usedNonce;
+        mapping(address nesp => mapping(uint256 orderId => Registration)) registrations;
     }
 
     // keccak256(abi.encode(uint256(keccak256("ravenport.storage.Ravenport")) - 1)) & ~bytes32(uint256(0xff))
     bytes32 private constant STORAGE_LOCATION = 0x7dca00cf40f19622f905bacde35bde907ca43ef04c6c3a573e8e6c2d0828d300;
 
-    bytes32 public constant AGENT_ORDER_AUTH_TYPEHASH = keccak256(
-        "AgentOrderAuth(uint8 role,address identityRegistry,uint256 agentId,address nesp,address client,address contractor,address tokenAddr,uint48 dueSec,uint48 revSec,uint48 disSec,uint8 listingKind,string listingUri,bytes32 listingHash,bytes32 nonce)"
+    bytes32 public constant AGENT_BINDING_TYPEHASH = keccak256(
+        "AgentBinding(uint8 role,address identityRegistry,uint256 agentId,address nesp,uint256 orderId,address wallet,uint8 listingKind,string listingUri,bytes32 listingHash,bytes32 nonce)"
     );
     uint8 public constant ROLE_CLIENT = 0;
     uint8 public constant ROLE_CONTRACTOR = 1;
     uint8 public constant KIND_SERVICE = 0;
     uint8 public constant KIND_DEMAND = 1;
+    uint8 private constant NESP_INITIALIZED = 0;
 
-    event OrderPlaced(
+    event OrderRegistered(
         uint256 indexed orderId,
-        uint256 indexed clientAgentId,
-        uint256 indexed contractorAgentId,
-        address nesp,
-        address client,
-        address contractor,
-        address clientRegistry,
-        address contractorRegistry,
-        address clientOwner,
-        address contractorOwner,
+        address indexed nesp,
+        address indexed client,
         uint8 listingKind,
         string listingUri,
         bytes32 listingHash
     );
 
+    event AgentBound(
+        uint256 indexed orderId,
+        address indexed identityRegistry,
+        uint256 indexed agentId,
+        address nesp,
+        uint8 role,
+        address agentOwner,
+        address wallet
+    );
+
     event AuthRevoked(address indexed identityRegistry, uint256 indexed agentId, bytes32 nonce);
 
     error ErrBadListingKind();
+    error ErrUnsupportedNesp();
+    error ErrNotClient();
+    error ErrNotContractor();
+    error ErrNotInitialized();
+    error ErrFeeNotZero();
+    error ErrAlreadyRegistered();
+    error ErrNotRegistered();
+    error ErrListingMismatch();
+    error ErrAlreadyBound();
     error ErrListingOwnerMissing();
+    error ErrNoAgent();
     error ErrSameAgent();
     error ErrBadAuth();
     error ErrNonceUsed();
     error ErrNotAgentOwner();
-    error ErrValueMismatch();
-    error ErrTransferMismatch();
 
     constructor() {
         _disableInitializers();
@@ -106,32 +109,53 @@ contract Ravenport is Initializable, UUPSUpgradeable, OwnableUpgradeable, EIP712
         _getStorage().nesp = nesp_;
     }
 
-    function placeOrder(
-        OrderParams calldata order,
-        AgentSlot calldata clientAgent,
-        AgentSlot calldata contractorAgent,
-        ListingRef calldata listing,
-        uint256 amount
-    ) external payable nonReentrant returns (uint256 orderId) {
+    function registerOrder(address nesp_, uint256 orderId, AgentSlot calldata clientAgent, ListingRef calldata listing)
+        external
+    {
         if (listing.kind > KIND_DEMAND) revert ErrBadListingKind();
-        AgentSlot calldata listingOwner = listing.kind == KIND_SERVICE ? contractorAgent : clientAgent;
-        if (listingOwner.identityRegistry == address(0)) revert ErrListingOwnerMissing();
-        if (
-            clientAgent.identityRegistry == contractorAgent.identityRegistry
-                && clientAgent.agentId == contractorAgent.agentId
-        ) revert ErrSameAgent();
+        INESP.Order memory order = _readOrder(nesp_, orderId);
+        if (order.client != msg.sender) revert ErrNotClient();
+        if (order.state != NESP_INITIALIZED) revert ErrNotInitialized();
+        if (order.feeRecipient != address(0) || order.feeBps != 0) revert ErrFeeNotZero();
 
-        address nesp_ = _getStorage().nesp;
-        address clientOwner = _consumeAuth(ROLE_CLIENT, clientAgent, nesp_, order, listing);
-        address contractorOwner = _consumeAuth(ROLE_CONTRACTOR, contractorAgent, nesp_, order, listing);
+        Registration storage reg = _getStorage().registrations[nesp_][orderId];
+        if (reg.listingDigest != bytes32(0)) revert ErrAlreadyRegistered();
+        bool hasAgent = clientAgent.identityRegistry != address(0);
+        if (listing.kind == KIND_DEMAND && !hasAgent) revert ErrListingOwnerMissing();
 
-        orderId = _createOrder(nesp_, order, amount);
-        _emitOrderPlaced(
-            orderId, nesp_, order.contractor, clientAgent, contractorAgent, clientOwner, contractorOwner, listing
-        );
+        reg.listingDigest = _listingDigest(listing);
+        emit OrderRegistered(orderId, nesp_, msg.sender, listing.kind, listing.uri, listing.contentHash);
+        if (!hasAgent) return;
+
+        reg.clientRegistry = clientAgent.identityRegistry;
+        reg.clientAgentId = clientAgent.agentId;
+        _bind(ROLE_CLIENT, nesp_, orderId, clientAgent, listing);
     }
 
-    function revokeAuth(address identityRegistry, uint256 agentId, bytes32 nonce) external nonReentrant {
+    function bindContractor(
+        address nesp_,
+        uint256 orderId,
+        AgentSlot calldata contractorAgent,
+        ListingRef calldata listing
+    ) external {
+        if (contractorAgent.identityRegistry == address(0)) revert ErrNoAgent();
+        INESP.Order memory order = _readOrder(nesp_, orderId);
+        if (order.contractor != msg.sender) revert ErrNotContractor();
+        if (order.state != NESP_INITIALIZED) revert ErrNotInitialized();
+
+        Registration storage reg = _getStorage().registrations[nesp_][orderId];
+        if (reg.listingDigest == bytes32(0)) revert ErrNotRegistered();
+        if (reg.listingDigest != _listingDigest(listing)) revert ErrListingMismatch();
+        if (reg.contractorBound) revert ErrAlreadyBound();
+        if (reg.clientRegistry == contractorAgent.identityRegistry && reg.clientAgentId == contractorAgent.agentId) {
+            revert ErrSameAgent();
+        }
+
+        reg.contractorBound = true;
+        _bind(ROLE_CONTRACTOR, nesp_, orderId, contractorAgent, listing);
+    }
+
+    function revokeAuth(address identityRegistry, uint256 agentId, bytes32 nonce) external {
         if (IERC721(identityRegistry).ownerOf(agentId) != msg.sender) revert ErrNotAgentOwner();
         _useNonce(identityRegistry, agentId, nonce);
         emit AuthRevoked(identityRegistry, agentId, nonce);
@@ -145,119 +169,46 @@ contract Ravenport is Initializable, UUPSUpgradeable, OwnableUpgradeable, EIP712
         return _getStorage().usedNonce[identityRegistry][agentId][nonce];
     }
 
-    function authDigest(AgentOrderAuth calldata auth) external view returns (bytes32) {
-        return _digest(auth);
+    function registration(address nesp_, uint256 orderId) external view returns (Registration memory) {
+        return _getStorage().registrations[nesp_][orderId];
     }
 
-    function _consumeAuth(
-        uint8 role,
-        AgentSlot calldata slot,
-        address nesp_,
-        OrderParams calldata order,
-        ListingRef calldata listing
-    ) private returns (address agentOwner) {
-        if (slot.identityRegistry == address(0)) return address(0);
-
-        agentOwner = IERC721(slot.identityRegistry).ownerOf(slot.agentId);
-
-        AgentOrderAuth memory auth;
-        auth.role = role;
-        auth.identityRegistry = slot.identityRegistry;
-        auth.agentId = slot.agentId;
-        auth.nesp = nesp_;
-        auth.client = msg.sender;
-        auth.contractor = order.contractor;
-        auth.tokenAddr = order.tokenAddr;
-        auth.dueSec = order.dueSec;
-        auth.revSec = order.revSec;
-        auth.disSec = order.disSec;
-        auth.listingKind = listing.kind;
-        auth.listingUri = listing.uri;
-        auth.listingHash = listing.contentHash;
-        auth.nonce = slot.nonce;
-
-        if (!SignatureChecker.isValidSignatureNow(agentOwner, _digest(auth), slot.signature)) revert ErrBadAuth();
-        _useNonce(slot.identityRegistry, slot.agentId, slot.nonce);
+    function listingDigest(ListingRef calldata listing) external pure returns (bytes32) {
+        return _listingDigest(listing);
     }
 
-    function _emitOrderPlaced(
-        uint256 orderId,
-        address nesp_,
-        address contractor,
-        AgentSlot calldata clientAgent,
-        AgentSlot calldata contractorAgent,
-        address clientOwner,
-        address contractorOwner,
-        ListingRef calldata listing
-    ) private {
-        emit OrderPlaced(
-            orderId,
-            clientAgent.identityRegistry == address(0) ? 0 : clientAgent.agentId,
-            contractorAgent.identityRegistry == address(0) ? 0 : contractorAgent.agentId,
-            nesp_,
-            msg.sender,
-            contractor,
-            clientAgent.identityRegistry,
-            contractorAgent.identityRegistry,
-            clientOwner,
-            contractorOwner,
-            listing.kind,
-            listing.uri,
-            listing.contentHash
-        );
+    function bindingDigest(AgentBinding calldata binding) external view returns (bytes32) {
+        return _digest(binding);
     }
 
-    function _createOrder(address nesp_, OrderParams calldata order, uint256 amount) private returns (uint256) {
-        if (amount == 0) {
-            if (msg.value != 0) revert ErrValueMismatch();
-            return INESP(nesp_)
-                .createOrderFor(
-                    msg.sender,
-                    order.tokenAddr,
-                    order.contractor,
-                    order.dueSec,
-                    order.revSec,
-                    order.disSec,
-                    address(0),
-                    0
-                );
+    function _readOrder(address nesp_, uint256 orderId) private view returns (INESP.Order memory) {
+        if (nesp_ != _getStorage().nesp) revert ErrUnsupportedNesp();
+        return INESP(nesp_).getOrder(orderId);
+    }
+
+    function _bind(uint8 role, address nesp_, uint256 orderId, AgentSlot calldata slot, ListingRef calldata listing)
+        private
+    {
+        address agentOwner = IERC721(slot.identityRegistry).ownerOf(slot.agentId);
+        if (agentOwner != msg.sender) {
+            AgentBinding memory binding = AgentBinding({
+                role: role,
+                identityRegistry: slot.identityRegistry,
+                agentId: slot.agentId,
+                nesp: nesp_,
+                orderId: orderId,
+                wallet: msg.sender,
+                listingKind: listing.kind,
+                listingUri: listing.uri,
+                listingHash: listing.contentHash,
+                nonce: slot.nonce
+            });
+            if (!SignatureChecker.isValidSignatureNow(agentOwner, _digest(binding), slot.signature)) {
+                revert ErrBadAuth();
+            }
+            _useNonce(slot.identityRegistry, slot.agentId, slot.nonce);
         }
-
-        if (order.tokenAddr == address(0)) {
-            if (msg.value != amount) revert ErrValueMismatch();
-            return INESP(nesp_).createAndDepositFor{ value: amount }(
-                msg.sender,
-                address(0),
-                order.contractor,
-                order.dueSec,
-                order.revSec,
-                order.disSec,
-                address(0),
-                0,
-                amount
-            );
-        }
-
-        if (msg.value != 0) revert ErrValueMismatch();
-        IERC20 token = IERC20(order.tokenAddr);
-        uint256 balanceBefore = token.balanceOf(address(this));
-        token.safeTransferFrom(msg.sender, address(this), amount);
-        if (token.balanceOf(address(this)) != balanceBefore + amount) revert ErrTransferMismatch();
-        token.forceApprove(nesp_, amount);
-        uint256 orderId = INESP(nesp_)
-            .createAndDepositFor(
-                msg.sender,
-                address(token),
-                order.contractor,
-                order.dueSec,
-                order.revSec,
-                order.disSec,
-                address(0),
-                0,
-                amount
-            );
-        if (token.balanceOf(address(this)) != balanceBefore) revert ErrTransferMismatch();
-        return orderId;
+        emit AgentBound(orderId, slot.identityRegistry, slot.agentId, nesp_, role, agentOwner, msg.sender);
     }
 
     function _useNonce(address identityRegistry, uint256 agentId, bytes32 nonce) private {
@@ -266,29 +217,18 @@ contract Ravenport is Initializable, UUPSUpgradeable, OwnableUpgradeable, EIP712
         used[nonce] = true;
     }
 
-    function _digest(AgentOrderAuth memory auth) private view returns (bytes32) {
+    function _listingDigest(ListingRef calldata listing) private pure returns (bytes32) {
+        return keccak256(abi.encode(listing.kind, keccak256(bytes(listing.uri)), listing.contentHash));
+    }
+
+    function _digest(AgentBinding memory b) private view returns (bytes32) {
         return _hashTypedDataV4(
             keccak256(
                 bytes.concat(
                     abi.encode(
-                        AGENT_ORDER_AUTH_TYPEHASH,
-                        auth.role,
-                        auth.identityRegistry,
-                        auth.agentId,
-                        auth.nesp,
-                        auth.client,
-                        auth.contractor
+                        AGENT_BINDING_TYPEHASH, b.role, b.identityRegistry, b.agentId, b.nesp, b.orderId, b.wallet
                     ),
-                    abi.encode(
-                        auth.tokenAddr,
-                        auth.dueSec,
-                        auth.revSec,
-                        auth.disSec,
-                        auth.listingKind,
-                        keccak256(bytes(auth.listingUri)),
-                        auth.listingHash,
-                        auth.nonce
-                    )
+                    abi.encode(b.listingKind, keccak256(bytes(b.listingUri)), b.listingHash, b.nonce)
                 )
             )
         );
@@ -301,7 +241,7 @@ contract Ravenport is Initializable, UUPSUpgradeable, OwnableUpgradeable, EIP712
     }
 
     function _EIP712Version() internal pure override returns (string memory) {
-        return "1";
+        return "2";
     }
 
     function _getStorage() private pure returns (RavenportStorage storage $) {

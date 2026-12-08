@@ -1,0 +1,750 @@
+{
+ "summary": {
+  "yes": 3,
+  "no": 10,
+  "one-sided": 4,
+  "resolved": 13,
+  "differAndBroke": [],
+  "failedEvidence": [],
+  "ids": {
+   "seller": 35,
+   "buyer": 44
+  }
+ },
+ "topics": [
+  {
+   "topic": "supersession: who is the same sender and counterparty",
+   "differ": "resolved",
+   "how": "f7a2acf: both compare terms wallets, so a counter to the buyer's agent and one to its bare wallet supersede each other on both sides.",
+   "before": "The seller identified a party by its agent, the buyer by its wallet. S17 failed on the old base: the buyer saw the first counter expired, the seller valid, and the buyer refused an accept the seller would have honoured.",
+   "seller": [
+    {
+     "id": "supersede-identity",
+     "choice": "Sender and counterparty are the terms wallets (client, contractor), whether or not an agent is named, so an offer with the buyer's agent and one without it supersede each other. The listing part is in supersede-listing-identity.",
+     "resolvedBy": "f7a2acf"
+    }
+   ],
+   "buyer": [
+    {
+     "id": "supersession-identity",
+     "choice": "By the terms wallets: same sender = same wallet on the sender's side, same counterparty = same wallet on the other side; agents are ignored. A seller's counter to my agent and its later counter to my bare wallet on one listing supersede (self-test test_counters_to_my_agent_then_to_my_bare_wallet_supersede). The rest of the old entry moved to supersession-scope.",
+     "resolvedBy": "f7a2acf"
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 2
+  },
+  {
+   "topic": "supersession: what is the same listing, and does an unsent offer supersede",
+   "differ": "resolved",
+   "how": "bc57626: the same listing is equal kind, uri and contentHash, and only an offer actually sent supersedes.",
+   "before": "The seller compared (kind, uri); the buyer counted an offer built but not sent. On the 9331f7c parties, P9a: an offer on another contentHash expired the earlier offer at the seller, not at the buyer; P9b: after building an unsent offer the buyer held its sent offer expired and declined the seller's accept of it.",
+   "seller": [
+    {
+     "id": "supersede-listing-identity",
+     "choice": "The same listing is kind, uri and contentHash all equal (the whole ListingRef), so an offer on another version of a URI supersedes nothing. Only an offer actually sent supersedes (see offer-delivered).",
+     "resolvedBy": "bc57626"
+    }
+   ],
+   "buyer": [
+    {
+     "id": "supersession-scope",
+     "choice": "Same listing = equal kind, uri and contentHash. Only an offer that was sent supersedes (see offer-sent-moment): one built with send=false, or whose delivery failed, supersedes nothing, even if someone else delivers it later. A received offer supersedes the sender's earlier ones when it is received.",
+     "resolvedBy": "bc57626"
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 2
+  },
+  {
+   "topic": "which ids a message takes",
+   "differ": "resolved",
+   "how": "f7a2acf: only sent messages and messages that passed every check take an id, so a forged copy sent first does not block the real message. A repeated offer id gets silence on both sides.",
+   "before": "The buyer burned every id that arrived, the seller only accepted ones. Probe P1 split them on the old base (seller accepted the real message, buyer stayed silent).",
+   "seller": [
+    {
+     "id": "which-ids-are-used",
+     "choice": "Only messages this party sent and received messages that passed every check take an id, so a copy that fails a check first does not block the real one (f7a2acf). Every accept not treated as not received takes its id (bc57626, see deal-accept-id); an accept treated as not received is not recorded. When this party judges an accept, the accept's own id is not looked at (9331f7c).",
+     "resolvedBy": "bc57626"
+    },
+    {
+     "id": "replayed-offer-silence",
+     "choice": "No. A repeated offer id is treated as not received: the response has no Ravenport DataPart, only a TextPart saying why.",
+     "resolvedBy": null
+    }
+   ],
+   "buyer": [
+    {
+     "id": "seen-id-scope",
+     "choice": "Offers and declines (and, at the stand-in seller, registered) are checked against the taken ids; accepts never are. Ids are taken by every message I sent, every received offer or decline that passed all checks, and the accepts named in accept-id-taken; of any type, from anyone, persisted under stateDir (store seen). A message that fails a check takes no id, so a forged copy that arrives first does not block the real one.",
+     "resolvedBy": "9331f7c"
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 2
+  },
+  {
+   "topic": "accepts answered by the offer's state, whatever their id",
+   "differ": "resolved",
+   "how": "9331f7c: an accept that fails its checks is not received and fixes nothing; every other accept is answered from its offer's state (valid: deal; deal: the same deal, no decline; declined or expired: a decline with replyType 1), whatever its id. Both parties do so (probes P6, P7).",
+   "before": "Under f7a2acf's duplicate-accept rule both parties answered a repeated accept id from its first conclusion, so a garbage copy sent first fixed a decline for the real accept and blocked the deal (P6 on f7a2acf: both declined the real accept); a valid copy under a fresh id would have given the offerer a deal while the accepter believed it had none (P7).",
+   "seller": [
+    {
+     "id": "repeat-decline-bytes",
+     "choice": "Every valid accept of a declined or expired offer gets a decline with replyTo = that accept's id and replyType 1. An accept id already declined gets the identical stored decline again (same id, same sig); a different accept id gets a decline of its own. The answer is the same in kind for every valid accept, as §5 requires; reusing the bytes is this party's choice.",
+     "resolvedBy": "9331f7c"
+    }
+   ],
+   "buyer": [
+    {
+     "id": "repeat-accept-decline",
+     "choice": "Like any accept: from the offer's state alone, with no per-id record. A valid accept of a declined or expired offer gets a freshly built decline each time (new id, replyTo the accept's id, replyType 1); a valid accept of an offer already in deal gets no decline.",
+     "resolvedBy": "9331f7c"
+    },
+    {
+     "id": "accept-repeat-scope",
+     "choice": "No: nothing is kept per accept id. A malformed accept, one whose replyTo is no offer I sent, or one with an invalid dealSig is not received, gets no decline and changes nothing; the real accept sent after it under the same id makes the deal (self-test test_replays_and_reused_ids).",
+     "resolvedBy": "9331f7c"
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 4
+  },
+  {
+   "topic": "which accepted ids block a later offer with the same id",
+   "differ": "resolved",
+   "how": "bc57626: every accept not treated as not received takes its id (deal, same deal, or declined), so a later offer reusing it fails item 2. The buyer's deal record keeps the first of several valid accepts.",
+   "before": "The seller let only the accept that made the deal take its id. On the 9331f7c parties, P8: the seller countered an offer reusing the id of an accept it had answered with the same deal; the buyer stayed silent.",
+   "seller": [
+    {
+     "id": "deal-accept-id",
+     "choice": "Every accept that is not treated as not received takes its id (negotiation §5 item 2, bc57626): the one that makes the deal, a later valid accept of an offer already in deal, and one answered with a decline. It is recorded unless its id is already taken (then the answer is the same and nothing is recorded). A later offer, decline or notice with that id is not received. Accepts are still answered by the offer's state, whatever their id.",
+     "resolvedBy": "bc57626"
+    }
+   ],
+   "buyer": [
+    {
+     "id": "accept-id-taken",
+     "choice": "Every accept that is well-formed, replies to an offer I sent and carries a valid dealSig takes its id when still free: one that makes the deal, a later one answered with the same deal, and one answered with a decline. A later offer or decline with that id is not received. An accept treated as not received takes nothing. Accepts themselves are answered from the offer's state whatever their id.",
+     "resolvedBy": "bc57626"
+    },
+    {
+     "id": "deal-record-first-accept",
+     "choice": "The first one. Later valid accepts are logged (accept.same-deal) and change nothing.",
+     "resolvedBy": null
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 1
+  },
+  {
+   "topic": "negotiation §8's verification list against §5",
+   "differ": "resolved",
+   "how": "bc57626: §8 restates §5.",
+   "before": "§8 told implementations to reject accepts with a repeated id or of an expired offer, against 9331f7c's §5. The buyer followed §5; the seller had no entry.",
+   "seller": [],
+   "buyer": [
+    {
+     "id": "verification-list-vs-accept-rule",
+     "choice": "No: §8 restates §5. Accepts are answered from the offer's state whatever their id; an invalid accept gets no decline.",
+     "resolvedBy": "bc57626"
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 0
+  },
+  {
+   "topic": "an accept undone by a later decline",
+   "differ": "no",
+   "how": "Both drop the deal, return the offer to its own state and leave any order on chain as it is.",
+   "seller": [
+    {
+     "id": "offer-after-our-accept-is-declined",
+     "choice": "It goes back to valid (and so to expired once past expiresAt); the accept is marked declined. Any order already processed for it is left as it is on chain.",
+     "resolvedBy": null
+    }
+   ],
+   "buyer": [
+    {
+     "id": "late-decline-of-accept-in-response",
+     "choice": "The deal record is dropped and the offer returns to its own state; an order already placed is left as it is on chain and logged (cancel is the runner's or user's call).",
+     "resolvedBy": null
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 1
+  },
+  {
+   "topic": "`from` against the sender's side of the terms",
+   "differ": "resolved",
+   "how": "f7a2acf: `from` must equal the sender's agent in the terms, else the message is a format error.",
+   "before": "The seller rejected a mismatching `from`, the buyer never compared it. Probe P2 split them on the old base (seller silent, buyer accepted).",
+   "seller": [
+    {
+     "id": "from-must-match-terms",
+     "choice": "`from` must equal terms.clientAgent of the offer concerned (its own terms for an offer, the offer replied to for an accept, decline or notice); a mismatch is a format error (f7a2acf). The message is then not received. For an accept that now means no decline either (9331f7c).",
+     "resolvedBy": "9331f7c"
+    }
+   ],
+   "buyer": [
+    {
+     "id": "which-side-sent",
+     "choice": "Every message I receive comes from the side of the terms that is not me (contractor, since the buyer is always client); that side's signer checks dealSig and sig. `from` MUST equal that side's agent in the terms (an offer's own terms; for an accept, decline or registered, the terms of the offer it replies to). A mismatch is a format error: the message is not received and gets no reply (for an accept too, since 9331f7c).",
+     "resolvedBy": "f7a2acf"
+    },
+    {
+     "id": "from-of-my-messages",
+     "choice": "`from` always equals my side's agent in the terms of the offer concerned, so null in a no-agent negotiation (offer, accept, decline and registered alike).",
+     "resolvedBy": null
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 1
+  },
+  {
+   "topic": "non-canonical strings on receipt",
+   "differ": "resolved",
+   "how": "f7a2acf: an agentRegistry not in canonical form is a format error. Both still read hex fields and terms.nesp addresses in any case.",
+   "before": "The seller hashed a checksummed agentRegistry in canonical form and accepted, the buyer rejected it; the three digests (buyer, seller, runner) split three ways. Probe P3 failed on the old base.",
+   "seller": [
+    {
+     "id": "number-and-case-strictness",
+     "choice": "Integers in the wrong form are format errors. A message agentRegistry (from, terms.clientAgent, terms.contractorAgent) must be canonical: lowercase address, chainId without leading zeros, else format error. Other addresses, hashes and ids are read by value whatever their case. Registration files and listing documents keep the 8004 spelling and are converted before comparing (SPEC §2.1).",
+     "resolvedBy": "f7a2acf"
+    },
+    {
+     "id": "terms-nesp-case",
+     "choice": "No. terms.nesp is signed as (chainId, address), not as a string, and §3.1 names it among the values compared by value regardless of case, so its address may be any case. Its chainId must still have no leading zeros.",
+     "resolvedBy": null
+    }
+   ],
+   "buyer": [
+    {
+     "id": "hex-case-on-receipt",
+     "choice": "Accepted: every hex field is read in any case and normalised to lowercase. I always write lowercase.",
+     "resolvedBy": null
+    },
+    {
+     "id": "agent-registry-canonical",
+     "choice": "Format failure, the message is not received. The canonical string is what goes into the RavenportDeal digest, so I never hash a non-canonical string.",
+     "resolvedBy": "f7a2acf"
+    },
+    {
+     "id": "terms-nesp-case",
+     "choice": "No: its address is read in any case (it is signed as an address, so case cannot change the digest); its chainId must be decimal without leading zeros.",
+     "resolvedBy": null
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 1
+  },
+  {
+   "topic": "an offer on another NESP, or not naming the receiver",
+   "differ": "resolved",
+   "how": "bc57626: terms.nesp must equal the listing's settlement.nesp, else the offer is a format error: not received, no decline. The rest of the buyer's offer-not-addressed-to-me (its wallet not in the terms) is a choice only the buyer faces.",
+   "before": "The seller declined an offer on another NESP by policy; the buyer stayed silent. On the 9331f7c parties, P10: the seller sent a decline and recorded the offer, the buyer did neither.",
+   "seller": [
+    {
+     "id": "official-nesp",
+     "choice": "terms.nesp of a received offer must equal the settlement.nesp of the listing it names; otherwise it is a format error: not received, no decline, no record, no id (see listing-nesp-source). There is no policy decline for another NESP any more: this party's listings all settle on the supported NESP. ENV.contracts.ravenport is the official proxy and its nesp() the supported NESP: a bid on a demand on another NESP is refused before sending, and an order on another NESP fails the order's `nesp` check.",
+     "resolvedBy": "bc57626"
+    }
+   ],
+   "buyer": [
+    {
+     "id": "offer-not-addressed-to-me",
+     "choice": "Not received (logged, no decline, no id). Without my wallet in terms I cannot tell which side signed, so check 3 cannot run. The terms.nesp checks moved to terms-nesp-vs-listing.",
+     "resolvedBy": null
+    },
+    {
+     "id": "terms-nesp-vs-listing",
+     "choice": "Both are format errors: the offer is not received (no decline, no record, no id). terms.nesp and settlement.nesp are compared by value as (chainId, address), the address in any case. See listing-document-for-nesp-check for which document.",
+     "resolvedBy": "bc57626"
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 1
+  },
+  {
+   "topic": "which listing document terms.nesp is checked against",
+   "differ": "yes",
+   "how": "For its own listing each reads the document it publishes, whatever contentHash the offer names. For a counterparty's listing the seller uses the settlement.nesp of its own bid on exactly that ListingRef and fetches nothing; the buyer fetches the document at the uri when the counter arrives and treats an unreadable one as not received. They part only when a counterparty's listing changes its NESP between versions or cannot be fetched. Not exercised: every listing settles on one NESP and stayed reachable.",
+   "seller": [
+    {
+     "id": "listing-nesp-source",
+     "choice": "For this party's own listing, its published listing at that URI (and kind), whatever contentHash the offer names; a contentHash that differs is then a policy decline (listing version). For a counterparty's listing, the settlement.nesp this party copied into its own bid on exactly that ListingRef. An offer on a listing that is neither is not received (format: cannot be checked); the document is not fetched.",
+     "resolvedBy": null
+    }
+   ],
+   "buyer": [
+    {
+     "id": "listing-document-for-nesp-check",
+     "choice": "The document at listing.uri: my own published file when the uri is mine (a bid on my demand), else the document fetched from the uri when the offer arrives (a counter on a service listing). contentHash is not compared at that point (it is checked before creating, SPEC §6.3, and a bid on another version of my demand is declined as not my current listing). An unreadable document, or one without settlement.nesp, makes the offer not received.",
+     "resolvedBy": null
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 1
+  },
+  {
+   "topic": "when an offer counts as sent",
+   "differ": "yes",
+   "how": "Both count a counter as sent when it goes into their response, and a request's offer once the request is answered. The seller takes any HTTP response as an answer, the buyer only an A2A result, so an HTTP error or a JSON-RPC error makes the offer sent for the seller and unsent for the buyer. Not exercised: no delivery failed.",
+   "seller": [
+    {
+     "id": "offer-delivered",
+     "choice": "A bid supersedes once its request got any HTTP response back; if every attempt fails to connect, it is kept (state valid) and supersedes nothing. A counter supersedes when it is put into the response to the offer it answers, since this party cannot tell whether that response arrived.",
+     "resolvedBy": null
+    }
+   ],
+   "buyer": [
+    {
+     "id": "offer-sent-moment",
+     "choice": "When a request carrying it got an A2A response (a JSON-RPC result), or when I hand it back in my response to a request (a counter). A POST that failed or got no A2A result leaves it unsent.",
+     "resolvedBy": null
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 1
+  },
+  {
+   "topic": "offers against a listing, and 0 windows",
+   "differ": "no",
+   "how": "Both require the exact ListingRef, token and windows of the listing and decline a mismatch; only the price is negotiated. Neither signs terms with a 0 window: the buyer refuses to offer on svc-erc20, the seller stays silent on a 0-window offer and refuses to bid on a 0-window demand. Both decline an offer naming another contentHash of their listing (P9a).",
+   "seller": [
+    {
+     "id": "offer-matches-listing",
+     "choice": "It matches when the ListingRef equals the published one (same contentHash), token and all three windows equal the listing's settlement, terms.contractor is our wallet and terms.contractorAgent our agent. A mismatch is declined with the differing fields as reason; only a low price is countered. A counter copies the offer's terms (client, clientAgent, windows, taskHash), sets the listing price, replyTo the offer and expires counterExpiresIn seconds from now. terms.nesp is no longer part of the match: a wrong one is a format error (official-nesp).",
+     "resolvedBy": null
+    },
+    {
+     "id": "zero-window-listing-offer",
+     "choice": "A 0-window offer gets no reply and is not recorded (format, §5 item 1). An offer with windows > 0 on svc-erc20 is received, fails the match with the listing's windows (offer-matches-listing), and is declined with a reason naming the windows. It is never countered: a terms mismatch with the listing declines before price is judged.",
+     "resolvedBy": null
+    },
+    {
+     "id": "zero-window-demand-bid",
+     "choice": "Refuse to bid: the bid op fails with an error and nothing is sent. The party never puts windows of its own in their place.",
+     "resolvedBy": null
+    }
+   ],
+   "buyer": [
+    {
+     "id": "bid-terms-vs-demand",
+     "choice": "A bid must reference my current demand-eth ListingRef exactly, arrive before the demand's expiresAt, use the demand's token and windows and name my agent as clientAgent; otherwise it is declined with the reason. Price then decides accept, counter or decline.",
+     "resolvedBy": null
+    },
+    {
+     "id": "listing-check-scope",
+     "choice": "Before offering: the full listed-ness check (entry named Ravenport with endpoint = listingUri in the raw registration file's services, signer = current ownerOf, RavenportListing signature by §2.3, document keccak = contentHash, registrations back-reference after canonicalising, settlement.nesp = the official proxy's NESP). Before creating: re-fetch the document and check hash and back-reference only (the §6.3 MUST), not the entry signature again.",
+     "resolvedBy": null
+    },
+    {
+     "id": "accept-checks-on-counter",
+     "choice": "No: a received offer already passed the receive checks and names my wallet; the accept operation checks only that it is still valid (force skips even that). The listing document is checked again before creating.",
+     "resolvedBy": null
+    },
+    {
+     "id": "zero-window-listing-offer",
+     "choice": "Refuse with an error before signing; nothing is recorded or sent. Every offer and accept this party signs passes the §3.2 rules first (Party.signable), so no offer or accept with a 0 window can leave. A received offer with a 0 window fails the §3 format check and is not received (no decline).",
+     "resolvedBy": null
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 5
+  },
+  {
+   "topic": "which deal an order answers when no notice names it",
+   "differ": "resolved",
+   "how": "c162e25 and f7a2acf: the earliest open deal of identical terms by the seller's own deal time; when the candidates' taskHash differ the seller waits for the notice. The buyer always notifies when the seller has an endpoint and sends no taskHash.",
+   "before": "The seller took the newest matching deal; the buyer's stand-in any matching deal.",
+   "knownEffect": "By design the two sides may tie an unnotified order to different deals of identical terms: in S12 the buyer placed order 10 for its new deal without a notice and the seller tied it to an earlier open deal from S06 with the same terms (crosscheck.json orderViews). Not a defect.",
+   "seller": [
+    {
+     "id": "order-to-deal-without-notice",
+     "choice": "With a registered notice, the deal its replyTo names. Without one: the deal this order already claims; else, among this client's deals on the registered listing that no order has claimed and that match the order (no final check fails), the earliest by recorded deal time whose checks all pass (c162e25). If those matching deals do not all have the same taskHash, the order is left waiting with a `task:` reason until a notice names the deal (f7a2acf). A deal has an order once one is claimed for it; an order refused against a deal does not use it up.",
+     "resolvedBy": "f7a2acf"
+    },
+    {
+     "id": "earliest-deal-clock",
+     "choice": "This party's own recorded deal time (negotiation §3.5: \"先后按卖方自己记录的成交时间\"): when it sent the accept, or received a valid accept for its own offer (dealAt; a record without dealAt falls back to the time the offer was stored). Ties keep storage order.",
+     "resolvedBy": "f7a2acf"
+    },
+    {
+     "id": "task-hash-differs",
+     "choice": "The deals compared are this client's deals on the registered listing that no order has claimed and on which no final check fails (an escrow shortfall still counts as matching). A missing taskHash counts as 32 zero bytes, as it is signed. The seller only waits: the order is recorded as waiting with a `task:` reason and is mapped when a registered notice names a deal. It does not ask in natural language.",
+     "resolvedBy": null
+    }
+   ],
+   "buyer": [
+    {
+     "id": "order-to-deal-link",
+     "choice": "Stand-in seller: with a registered message, it judges the order against the named deal only. Without one (check or scan), it takes the deals that have no accepted order and match the order; if their taskHash values differ (an absent taskHash counts as zero, as in the digest) it maps nothing and waits for the notice, else it maps the earliest by its own deal time. The buyer always names the deal in registered.replyTo when the seller has an endpoint. First settled by c162e25; f7a2acf added the deal-time order and the taskHash rule (self-test test_unnotified_order_waits_when_identical_deals_differ_in_task_hash).",
+     "resolvedBy": "f7a2acf"
+    },
+    {
+     "id": "unnotified-order-mapping",
+     "choice": "No change in placing: the buyer records the deal it placed for, always notifies when the seller has an endpoint (the notice names the deal), and keeps refusing a second order for one deal unless forced. It does not reorder placements to follow the earliest-deal rule. Since f7a2acf the seller waits for the notice when the candidate deals' taskHash differ, so an unnotified mismatch can only concern offerId and expiresAt. The self-test shows both cases.",
+     "resolvedBy": null
+    },
+    {
+     "id": "task-hash",
+     "choice": "My offers carry none unless the offer op is given the optional field taskHash (a self-test extension beyond control-api.md; the runner never sends it). A counter copies the bid's taskHash.",
+     "resolvedBy": null
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 1
+  },
+  {
+   "topic": "one order per deal",
+   "differ": "no",
+   "how": "The seller claims a deal before its first bind or accept; the buyer refuses a second order for a deal unless forced, and the forced one is refused by the seller.",
+   "seller": [
+    {
+     "id": "one-order-claim",
+     "choice": "The deal is claimed by an order (persisted) before the first bind or accept is sent. The claim is released only when that bind or accept failed and the chain shows neither our binding nor the acceptance. Orders are processed one at a time, so two notices for one deal cannot race.",
+     "resolvedBy": null
+    }
+   ],
+   "buyer": [
+    {
+     "id": "one-deal-one-order-buyer",
+     "choice": "Yes: place refuses while the deal has any order (force overrides); each placement has its own CLI intent named after the deal, so a retry or a resume never creates a second order.",
+     "resolvedBy": null
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 2
+  },
+  {
+   "topic": "the registered notice",
+   "differ": "no",
+   "how": "The buyer notifies once per run with txHash from the CLI's status facts (3efe0d1); the seller reads the registration itself and relies on neither txHash nor a notice naming no deal of its own.",
+   "seller": [
+    {
+     "id": "notice-names-no-deal",
+     "choice": "A notice naming a deal of ours must carry `from` = that deal's terms.clientAgent, else it is a format error and ignored (its order is not checked from it). A notice naming no deal of ours takes no id, nothing can be checked against it, but its order is still checked, keyed on our configured chain and supported NESP, with the deal found as for an order without a notice. txHash is not used: registration(nesp, orderId) is read directly.",
+     "resolvedBy": null
+    }
+   ],
+   "buyer": [
+    {
+     "id": "notify-delivery",
+     "choice": "notified = a JSON-RPC result came back, with or without a Ravenport part. No answer leaves notified false; resume sends a new registered message (fresh id). A seller without an agent has no endpoint: no notification, it finds the order on chain.",
+     "resolvedBy": null
+    },
+    {
+     "id": "registered-tx-hash",
+     "choice": "From the CLI: `status --intent <intent> --json` gives facts.registeredTx, read after every register run, so a crash between register and notify still yields the hash.",
+     "resolvedBy": "3efe0d1"
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 3
+  },
+  {
+   "topic": "escrow at creation and the seller's wait",
+   "differ": "no",
+   "how": "The buyer deposits the full price with createAndDeposit; the seller waits on a short escrow and checks again later.",
+   "seller": [
+    {
+     "id": "escrow-wait",
+     "choice": "An order whose only failing checks are temporary (escrow below price, not registered yet) is recorded as waiting, not refused, and is checked again on check, scan and resume. Nothing polls EscrowDeposited.",
+     "resolvedBy": null
+    }
+   ],
+   "buyer": [
+    {
+     "id": "escrow-at-creation",
+     "choice": "The full deal price with createAndDeposit (an amount argument overrides; 0 means createOrder). ERC-20 approval is left to the CLI.",
+     "resolvedBy": null
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 3
+  },
+  {
+   "topic": "forfeit policy when nothing was agreed",
+   "differ": "no",
+   "how": "The buyer creates with 0 (recorded as 1); the seller accepts any policy.",
+   "seller": [
+    {
+     "id": "forfeit-policy",
+     "choice": "Nothing was agreed in this pilot, so any forfeitPolicy passes.",
+     "resolvedBy": null
+    }
+   ],
+   "buyer": [
+    {
+     "id": "forfeit-policy",
+     "choice": "0 (NESP's default, recorded as 1).",
+     "resolvedBy": null
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 0
+  },
+  {
+   "topic": "orders without a client agent",
+   "differ": "one-sided",
+   "how": "The seller accepts them when the deal's clientAgent is null too.",
+   "seller": [
+    {
+     "id": "client-agent-optional",
+     "choice": "No. The deal's clientAgent (possibly null) must equal the registered client agent (null = clientRegistry zero).",
+     "resolvedBy": null
+    }
+   ],
+   "buyer": [],
+   "brokeChecks": [],
+   "passedChecks": 1
+  },
+  {
+   "topic": "windows recorded by NESP and the overflow check",
+   "differ": "resolved",
+   "how": "c162e25 and f7a2acf: deal windows are above 0 and the seller's check uses the windows getOrder returns, so no party reads NESP's defaults. The buyer still refuses on its own to create an order that fails the overflow check, unless forced; the spec places the check on the seller only.",
+   "before": "Both read NESP's default-window constants, which are outside the public interface.",
+   "seller": [
+    {
+     "id": "nesp-default-windows",
+     "choice": "Terms windows MUST be > 0 (negotiation §3.2), so there is no default to learn. An offer with a 0 window fails the format check and is not received; this party never sends one. The windows check compares the three recorded windows with the deal's for plain equality. The NESP defaults are no longer read.",
+     "resolvedBy": "c162e25"
+    },
+    {
+     "id": "overflow-recorded-zero-window",
+     "choice": "The self-check sums the three windows getOrder returns, as read (SPEC §6.3: \"时间窗取 getOrder 读出的、NESP 订单中记录的值\"). No NESP default is looked up.",
+     "resolvedBy": "f7a2acf"
+    }
+   ],
+   "buyer": [
+    {
+     "id": "overflow-check-by-buyer",
+     "choice": "No: place refuses when latest block time plus the deal's three windows exceeds 2^48-1 (see overflow-zero-window for the sum); force creates it anyway. Negotiation itself is not blocked. f7a2acf still binds only the seller here.",
+     "resolvedBy": null
+    },
+    {
+     "id": "overflow-zero-window",
+     "choice": "It sums the deal's three windows, all above 0 by the terms rules; it reads nothing from NESP beyond SPEC §9. A place-time window override is not counted: the order then differs from the deal and the seller refuses it anyway. The stand-in seller sums the windows getOrder returns.",
+     "resolvedBy": "f7a2acf"
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 3
+  },
+  {
+   "topic": "proof that a binding is the seller's own",
+   "differ": "one-sided",
+   "how": "Only the seller checks its binding before accepting; it also passes --agent to the CLI (3efe0d1).",
+   "seller": [
+    {
+     "id": "own-binding-proof",
+     "choice": "A role-1 AgentBound from the official proxy whose nesp, identityRegistry, agentId and wallet are ours. Its position against OrderRegistered (SPEC §7.3) is not checked.",
+     "resolvedBy": null
+    }
+   ],
+   "buyer": [],
+   "brokeChecks": [],
+   "passedChecks": 1
+  },
+  {
+   "topic": "registration files and discovery",
+   "differ": "no",
+   "how": "Both require type …#registration-v1 and ignore `active`; each reads the other's file as the control contract writes it.",
+   "seller": [
+    {
+     "id": "demand-discovery",
+     "choice": "The first demands[] entry named Ravenport that verifies (owner signature, contentHash, registrations back) and has not passed expiresAt. The registration file must have type …#registration-v1; `active` and its own registrations are not required.",
+     "resolvedBy": null
+    }
+   ],
+   "buyer": [
+    {
+     "id": "registration-file-shape",
+     "choice": "type must end with '#registration-v1'; active is ignored; among several entries for the URI the first whose signature verifies is used.",
+     "resolvedBy": null
+    },
+    {
+     "id": "a2a-endpoint-discovery",
+     "choice": "The first services entry named 'A2A' gives the Agent Card URL; the card's `url` is the message/send endpoint. A counterparty without an agent in terms has no endpoint.",
+     "resolvedBy": null
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 2
+  },
+  {
+   "topic": "DataParts per A2A Message",
+   "differ": "resolved",
+   "how": "bc57626: an A2A Message carries at most one Ravenport message; with several, none is received.",
+   "before": "The seller processed every Ravenport DataPart, the buyer only the first. On the 9331f7c parties, P11: the seller countered both offers of one Message, the buyer the first; each offer a party had processed then got silence when sent alone.",
+   "seller": [
+    {
+     "id": "datapart-recognition",
+     "choice": "An A2A Message may carry at most one Ravenport message. With two or more, each is logged as not received: no answer, no record, no id. This applies to requests and to the result Message of a response. With exactly one, it is handled as before. A Ravenport message is a part marked kind data or mediaType application/json whose data has a type starting `ravenport.` (see ravenport-message-count). This party sends one message per Message.",
+     "resolvedBy": "bc57626"
+    }
+   ],
+   "buyer": [
+    {
+     "id": "datapart-form",
+     "choice": "I write kind \"data\" (A2A 0.3.0) and read either form. A Message with two or more Ravenport messages: none of them is received (no answer, no record, no id), in a request and in a response alike; with exactly one, it is handled as usual. See one-message-count for what counts.",
+     "resolvedBy": "bc57626"
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 1
+  },
+  {
+   "topic": "what counts as a Ravenport message in one A2A Message",
+   "differ": "yes",
+   "how": "The seller counts every DataPart whose data.type starts with ravenport., unknown types included; the buyer counts only the four types of negotiation §3. A Message carrying a valid offer and a DataPart of an unknown ravenport.* type delivers nothing to the seller and the offer to the buyer. Not exercised.",
+   "seller": [
+    {
+     "id": "ravenport-message-count",
+     "choice": "Any DataPart (kind data or mediaType application/json) whose data has a `type` starting `ravenport.` counts, including unknown ravenport.* types and malformed ones. TextParts and other DataParts do not.",
+     "resolvedBy": null
+    }
+   ],
+   "buyer": [
+    {
+     "id": "one-message-count",
+     "choice": "A DataPart in either form whose data is a JSON object with type ravenport.offer, ravenport.accept, ravenport.decline or ravenport.registered, well-formed or not. Other DataParts and TextParts do not count.",
+     "resolvedBy": null
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 0
+  },
+  {
+   "topic": "accepts of an unknown offer and declines of an unknown target",
+   "differ": "resolved",
+   "how": "f7a2acf: no decline for an accept whose replyTo is not an offer of the receiver's, and a decline is signed over replyType, so a decline obtained for an accept does not decline an offer with that id.",
+   "before": "The seller declined such accepts with its own signer, the buyer stayed silent (probe P4). The seller's choice was a signing oracle (probe P5): a garbage accept reusing an in-flight offer's id got a signed decline that declined the real offer at its sender.",
+   "seller": [
+    {
+     "id": "decline-signer-without-offer",
+     "choice": "No decline is sent: an accept whose replyTo is not an offer this party sent gets no answer, and is not remembered, so a repeat gets no answer either. Every decline this party signs has its offer.",
+     "resolvedBy": "f7a2acf"
+    }
+   ],
+   "buyer": [
+    {
+     "id": "decline-unknown-accept",
+     "choice": "Every accept that is malformed (including a `from` that is not the acceptor's terms agent), whose replyTo is no offer I sent, or whose dealSig is invalid: it is not received, and nothing is recorded but a log line.",
+     "resolvedBy": "9331f7c"
+    },
+    {
+     "id": "decline-type-of-unknown-target",
+     "choice": "No: without the target there is no replyType and no terms for the signer, so it is not received and takes no id.",
+     "resolvedBy": null
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 5
+  },
+  {
+   "topic": "an accept that gets no response",
+   "differ": "no",
+   "how": "Both resend the identical bytes (seller up to three times, buyer once), then report no deal. Not exercised.",
+   "seller": [
+    {
+     "id": "accept-without-response",
+     "choice": "Up to three sends of the identical request bytes; with no response at all the deal is reported as false and the accept kept with verdict unknown.",
+     "resolvedBy": null
+    }
+   ],
+   "buyer": [
+    {
+     "id": "accept-without-response",
+     "choice": "Resend the identical request bytes once. If there is still no response, the outcome is 'unanswered', deal is false and the offer stays in its state; place refuses it unless forced.",
+     "resolvedBy": null
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 0
+  },
+  {
+   "topic": "messages to or from a party without an endpoint",
+   "differ": "no",
+   "how": "Replies to an agentless party travel only in responses; the buyer answers bids at once in the response and gives its counters 600 s, the seller stores a counter that arrives as a request.",
+   "seller": [
+    {
+     "id": "offer-on-demand-by-request",
+     "choice": "Store it and answer with no Ravenport message; the accept or decline control op decides later.",
+     "resolvedBy": null
+    }
+   ],
+   "buyer": [
+    {
+     "id": "offerer-without-endpoint",
+     "choice": "accept is refused (it can only travel in a response); decline is recorded locally and returns reply null, undelivered.",
+     "resolvedBy": null
+    },
+    {
+     "id": "counter-expiry",
+     "choice": "600 seconds.",
+     "resolvedBy": null
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 3
+  },
+  {
+   "topic": "the state of an offer the receiver declined",
+   "differ": "no",
+   "how": "Both record it as declined.",
+   "seller": [
+    {
+     "id": "declined-from-receiver-view",
+     "choice": "declined.",
+     "resolvedBy": null
+    }
+   ],
+   "buyer": [
+    {
+     "id": "declined-state-of-received-offer",
+     "choice": "'declined'; it is not accepted afterwards unless forced.",
+     "resolvedBy": null
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 2
+  },
+  {
+   "topic": "choices only the buyer makes",
+   "differ": "one-sided",
+   "how": "A contextId per offer, not checked on receipt; order status computed from the chain when read.",
+   "seller": [],
+   "buyer": [
+    {
+     "id": "context-id",
+     "choice": "A new contextId for each offer I start; a reply reuses the request's; accept, decline and registered for an offer reuse the contextId stored with that offer. Not checked on receipt.",
+     "resolvedBy": null
+    },
+    {
+     "id": "order-status-not-stored",
+     "choice": "status is computed when the record is read, from getOrder and registration: created, registered, bound, or the NESP state name (executing, cancelled, ...). The stored phase and notified flag are the buyer's own progress, shown separately.",
+     "resolvedBy": null
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 0
+  },
+  {
+   "topic": "the digest control op on a 0-window offer",
+   "differ": "one-sided",
+   "how": "A harness operation, not protocol: the seller computes the digest even for 0 windows.",
+   "seller": [
+    {
+     "id": "digest-of-zero-window-offer",
+     "choice": "It computes the digest. The op only cross-checks the two EIP-712 encoders and never receives the offer, so the windows > 0 rule is not applied there; every other format rule is.",
+     "resolvedBy": null
+    }
+   ],
+   "buyer": [],
+   "brokeChecks": [],
+   "passedChecks": 0
+  }
+ ]
+}
