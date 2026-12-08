@@ -13,7 +13,7 @@ from dataclasses import dataclass
 
 import transport
 
-from .chain import STATES, Bound, Chain, NespOrder, Registration
+from .chain import STATES, Bound, NespOrder, Registration
 from .codec import UINT48_MAX, ZERO_ADDR, Offer
 from .negotiation import Negotiation
 from .store import order_key
@@ -32,7 +32,6 @@ class Facts:
     reg: Registration
     contractor_bounds: tuple[Bound, ...]
     accepted: bool
-    defaults: tuple[int, int, int]
     now: int
     supported_nesp: str
     me: str
@@ -46,14 +45,12 @@ class Deal:
 
 
 def _windows(f: Facts) -> tuple[int, int, int]:
-    """The order's windows as NESP will use them: a recorded 0 means the deployment default."""
-    o = f.order
-    return tuple(v or d for v, d in zip((o.due, o.rev, o.dis), f.defaults))
+    """The windows getOrder records. Deal windows are > 0 (negotiation §3.2), so they compare as plain values."""
+    return f.order.due, f.order.rev, f.order.dis
 
 
-def _deal_windows(f: Facts, d: Deal) -> tuple[int, int, int]:
-    t = d.offer.terms
-    return tuple(v or dflt for v, dflt in zip((t.due, t.rev, t.dis), f.defaults))
+def _deal_windows(d: Deal) -> tuple[int, int, int]:
+    return d.offer.terms.due, d.offer.terms.rev, d.offer.terms.dis
 
 
 def _client_agent(f: Facts, d: Deal) -> str | None:
@@ -92,8 +89,8 @@ CHECKS = [
     ("state", FINAL, False, lambda f, d: None if f.order.state == 0 else f"order is {STATES[f.order.state]}, not Initialized"),
     ("fee", FINAL, False, lambda f, d: None if f.order.fee_recipient == ZERO_ADDR and f.order.fee_bps == 0 else
      f"feeRecipient {f.order.fee_recipient}, feeBps {f.order.fee_bps}"),
-    ("windows", FINAL, False, lambda f, d: None if _windows(f) == _deal_windows(f, d) else
-     f"order windows {_windows(f)}, deal {_deal_windows(f, d)} (0 read as the NESP default)"),
+    ("windows", FINAL, False, lambda f, d: None if _windows(f) == _deal_windows(d) else
+     f"order windows {_windows(f)}, deal {_deal_windows(d)}"),
     ("overflow", FINAL, False, lambda f, d: None if f.now + sum(_windows(f)) <= UINT48_MAX else
      f"latest block time {f.now} + dueSec + revSec + disSec {sum(_windows(f))} exceeds 2^48-1 (SPEC §6.3)"),
     ("client-agent", FINAL, True, _client_agent),
@@ -134,7 +131,7 @@ class Orders:
         bounds = tuple(b for b in self.chain.agent_bounds(self.ravenport, nesp, oid) if b.role == ROLE_CONTRACTOR)
         return Facts(key, int(chain_id), nesp, oid, self.chain.order(nesp, oid),
                      self.chain.registration(self.ravenport, nesp, oid), bounds, self.chain.accepted(nesp, oid),
-                     self.chain.nesp_defaults(nesp), self.chain.timestamp(), self.chain.supported_nesp(self.ravenport),
+                     self.chain.timestamp(), self.chain.supported_nesp(self.ravenport),
                      self.me.wallet)
 
     def deals(self) -> list[Deal]:
@@ -144,18 +141,18 @@ class Orders:
                 o = self.neg.offer(rec)
                 if o.terms.contractor == self.me.wallet:
                     out.append(Deal(rid, o, rec.get("orderKey")))
-        return sorted(out, key=lambda d: self.store.msgs[d.offer_id]["t"])
+        return sorted(out, key=lambda d: self.store.msgs[d.offer_id].get("dealAt") or self.store.msgs[d.offer_id]["t"])
 
     def resolve(self, rec: dict, f: Facts) -> Deal | None:
-        """The deal an order answers: the one its registered notice named, else the newest of this client's deals
-        on the registered listing whose checks pass (or, failing that, the first candidate, to report why)."""
+        """The deal an order answers: the one its registered notice named; else (negotiation §3.5) the earliest
+        concluded of this client's deals on the registered listing that has no order yet and whose checks pass,
+        or, if none passes, the first candidate, to report why."""
         deals = self.deals()
         named = [d for d in deals if d.offer_id == rec.get("noticeOfferId")]
         if named:
             return named[0]
-        cands = [d for d in reversed(deals) if d.offer.terms.client == f.order.client
+        cands = [d for d in deals if d.offer.terms.client == f.order.client
                  and (not f.reg.registered or d.offer.listing.digest() == f.reg.listing_digest)]
-        # nothing on chain names the deal: this order's own claim first, then the newest unclaimed deal
         cands.sort(key=lambda d: (d.claimed_by not in (None, f.key), d.claimed_by != f.key))
         for d in cands:
             if evaluate(f, d)[0] == "go":
@@ -264,7 +261,7 @@ class Orders:
             self.store.log("order-bound", deal.offer_id, f"{key}: AgentBound role 1 for {agent.cli()}")
         if agent is not None:
             self._set(key, status="bound")
-        code, out = self.cli(["contractor", "accept", *order_args] + ([] if agent else ["--no-agent"]),
+        code, out = self.cli(["contractor", "accept", *order_args] + (["--agent", agent.cli()] if agent else ["--no-agent"]),
                              self._wallet_env(), crash)
         after = self.facts(key)
         if after.accepted and after.order.state != 0:

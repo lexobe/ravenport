@@ -41,6 +41,9 @@ def with_(path: str, value):
     ("terms.price", "+1"),                       # no sign
     ("from.agentId", 0),                         # agentId is a string in messages
     ("terms.dueSec", "3600"),                    # other integers are JSON integers
+    ("terms.dueSec", 0),                         # windows MUST be greater than 0 (c162e25)
+    ("terms.revSec", 0),
+    ("terms.disSec", 0),
     ("terms.contractorAgent", None),             # a service needs the contractor's agent
     ("terms.clientAgent", {"agentRegistry": REG, "agentId": "1"}),  # the two agents must differ
     ("terms.clientAgent", {"agentRegistry": "eip155:1:0x5fbdb2315678afecb367f032d93f642f64180aa3", "agentId": "0"}),
@@ -63,3 +66,10 @@ def test_addresses_compare_by_value_and_hash_canonically():
 def test_listing_digest_is_the_contract_formula():
     ref = ListingRef(0, "u", "0x" + "cd" * 32)
     assert ref.digest() == hx(keccak(encode(["uint8", "bytes32", "bytes32"], [0, keccak(b"u"), bytes.fromhex("cd" * 32)])))
+
+
+def test_zero_windows_still_have_a_digest_for_the_digest_op():
+    zero = with_("terms.dueSec", 0)
+    with pytest.raises(FormatError):
+        parse_message(zero)
+    assert len(deal_digest(parse_message(zero, zero_windows_ok=True))) == 32

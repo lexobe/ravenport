@@ -1,7 +1,7 @@
 """Our own JSON-RPC reads (and, for the stand-in buyer and tests, plain transactions).
 
 Ravenport calls and events come from the contract spec; NESP calls and events from SPEC §9. Anything else on
-NESP (its default windows, cancelOrder, depositEscrow) is looked up by name in the ABI at ENV.nespArtifact at run
+NESP (cancelOrder, depositEscrow, used by the stand-in buyer) is looked up by name in the ABI at ENV.nespArtifact at run
 time, so its signature never appears in this code.
 """
 
@@ -135,16 +135,9 @@ class Chain:
         entry = next(e for e in self._abi if e.get("type") == "function" and e.get("name") == name)
         return f"{name}({','.join(i['type'] for i in entry['inputs'])})"
 
-    def abi_view_uint(self, to: str, name: str) -> int:
-        return decode(["uint256"], self.call(to, selector(self.abi_signature(name))))[0]
-
     def abi_calldata(self, name: str, *args) -> bytes:
         entry = next(e for e in self._abi if e.get("type") == "function" and e.get("name") == name)
         return selector(self.abi_signature(name)) + encode([i["type"] for i in entry["inputs"]], list(args))
-
-    def nesp_defaults(self, nesp: str) -> tuple[int, int, int]:
-        """The windows NESP records when 0 is passed. Not in SPEC §9: read by ABI name."""
-        return tuple(self.abi_view_uint(nesp, f"DEFAULT_{w}_SEC") for w in ("DUE", "REV", "DIS"))
 
     # --- SPEC §9 / contract spec reads ---
 
@@ -214,9 +207,11 @@ class Chain:
 
     def send(self, key: str, to: str, data: bytes, value: int = 0) -> dict:
         frm = Account.from_key(key).address
-        tx = {"chainId": self.chain_id, "nonce": int(self.rpc("eth_getTransactionCount", frm, "pending"), 16),
-              "to": checksum(to), "data": data, "value": value,
-              "gasPrice": int(self.rpc("eth_gasPrice"), 16) * 2}
+        tip = int(self.rpc("eth_maxPriorityFeePerGas"), 16)
+        base = int(self.rpc("eth_getBlockByNumber", "latest", False)["baseFeePerGas"], 16)
+        tx = {"type": 2, "chainId": self.chain_id, "nonce": int(self.rpc("eth_getTransactionCount", frm, "pending"), 16),
+              "to": checksum(to), "data": data, "value": value, "maxFeePerGas": 2 * base + tip,
+              "maxPriorityFeePerGas": tip}
         tx["gas"] = int(self.rpc("eth_estimateGas", {"from": frm, "to": tx["to"], "data": hx(data), "value": hex(value)}), 16) * 2
         signed = Account.sign_transaction(tx, key)
         h = self.rpc("eth_sendRawTransaction", hx(bytes(signed.raw_transaction)))

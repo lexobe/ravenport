@@ -73,16 +73,6 @@ def env():
     yield json.loads((DIR / "env.json").read_text())
 
 
-@pytest.fixture(autouse=True)
-def flush_fee_history(request):
-    """The CLI signs at 2 x eth_gasPrice and anvil suggests the next price from recent tips, so the price doubles
-    with every CLI transaction until wallets run dry. Empty blocks reset the suggestion between tests."""
-    if "env" in request.fixturenames:
-        env = request.getfixturevalue("env")
-        transport.request("POST", env["rpcUrl"], json.dumps({"jsonrpc": "2.0", "id": 1, "method": "anvil_mine",
-                                                              "params": ["0x40"]}).encode(), sender="test")
-
-
 @pytest.fixture(scope="session")
 def seller(env):
     p = Proc(DIR / "env.json", env, "seller")

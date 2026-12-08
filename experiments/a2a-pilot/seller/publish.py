@@ -56,11 +56,14 @@ def make_listing(base_url: str, agent: AgentRef, kind: int, name: str, descripti
 
 
 def seller_listings(env: dict, agent: AgentRef) -> list[MyListing]:
-    """The three fixed service listings of control-api.md."""
+    """The fixed service listings of control-api.md."""
     nesp = NespRef(env["chainId"], env["contracts"]["nesp"].lower())
     eth, base, long = "0x" + "00" * 20, env["parties"]["seller"]["baseUrl"], 140737488355328
     rows = [("svc-eth", 10**15, eth, (3600, 3600, 600), "A small job paid in ETH."),
-            ("svc-erc20", 5 * 10**18, env["contracts"]["token"], (0, 0, 0), "A job paid in the pilot ERC-20, NESP default windows."),
+            ("svc-erc20", 5 * 10**18, env["contracts"]["token"], (0, 0, 0),
+             "A job paid in the pilot ERC-20. Its windows are 0, and negotiated windows must be greater than 0, "
+             "so no deal can match it."),
+            ("svc-erc20-timed", 5 * 10**18, env["contracts"]["token"], (7200, 7200, 1200), "A job paid in the pilot ERC-20."),
             ("svc-long", 10**15, eth, (long, long, long), "A job with very long windows.")]
     return [make_listing(base, agent, KIND_SERVICE, n, d, p, nesp, t, w) for n, p, t, w, d in rows]
 

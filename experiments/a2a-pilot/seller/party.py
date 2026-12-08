@@ -105,7 +105,7 @@ class Party:
     def op_digest(self, a: dict) -> dict:
         if "offer" in a:
             o = {"type": "ravenport.offer", "from": None, "dealSig": "0x", **a["offer"]}
-            return {"digest": "0x" + deal_digest(parse_message(o)).hex()}
+            return {"digest": "0x" + deal_digest(parse_message(o, zero_windows_ok=True)).hex()}
         if "decline" in a:
             return {"digest": "0x" + decline_digest(p_hex(a["decline"].get("replyTo"), 32, "replyTo")).hex()}
         raise ValueError("give offer or decline")

@@ -3,7 +3,7 @@
 Shape:
   msgs[id]    every Ravenport message sent, or received and not treated as not received (an accept treated as not
               received is kept too: negotiation §5 answers a repeated accept id from the first conclusion).
-              {type, sentByMe, msg, t, ...}; offers add {status, endpoint, contextId, acceptId, orderKey},
+              {type, sentByMe, msg, t, ...}; offers add {status, endpoint, contextId, acceptId, dealAt, orderKey},
               accepts add {verdict, declineId}.
   orders[key] key "chainId:nesp:orderId"; {chainId, nesp, orderId, offerId, noticeOfferId, status, reasons,
               binding}; noticeOfferId is the deal a registered notice named, offerId the deal last judged.

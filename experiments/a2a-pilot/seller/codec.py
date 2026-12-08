@@ -72,10 +72,10 @@ def p_uint_str(v, what: str, bound: int = UINT256_MAX) -> int:
     return int(v)
 
 
-def p_int(v, what: str, bound: int) -> int:
+def p_int(v, what: str, bound: int, low: int = 0) -> int:
     """negotiation §3.1: the other integers are JSON integers."""
-    if type(v) is not int or v < 0 or v > bound:
-        raise FormatError(f"{what}: expected a JSON integer in [0, {bound}], got {v!r}")
+    if type(v) is not int or v < low or v > bound:
+        raise FormatError(f"{what}: expected a JSON integer in [{low}, {bound}], got {v!r}")
     return v
 
 
@@ -182,7 +182,9 @@ class Terms:
                 "contractorAgent": self.contractor_agent.json() if self.contractor_agent else None}
 
 
-def p_terms(v, listing_kind: int) -> Terms:
+def p_terms(v, listing_kind: int, zero_windows_ok: bool = False) -> Terms:
+    """negotiation §3.2. Windows MUST be greater than 0; `zero_windows_ok` only serves the digest control op,
+    since §4 defines a digest for any offer object."""
     if not isinstance(v, dict):
         raise FormatError("terms: expected an object")
     for k in ("nesp", "token", "price", "dueSec", "revSec", "disSec", "client", "contractor", "clientAgent",
@@ -190,9 +192,10 @@ def p_terms(v, listing_kind: int) -> Terms:
         if k not in v:
             raise FormatError(f"terms.{k}: missing (negotiation §3.2: every terms field MUST be filled)")
     chain_id, nesp = p_caip(v["nesp"], "terms.nesp")
+    min_window = 0 if zero_windows_ok else 1
     t = Terms(NespRef(chain_id, nesp), p_addr(v["token"], "terms.token"), p_uint_str(v["price"], "terms.price"),
-              p_int(v["dueSec"], "terms.dueSec", UINT48_MAX), p_int(v["revSec"], "terms.revSec", UINT48_MAX),
-              p_int(v["disSec"], "terms.disSec", UINT48_MAX), p_addr(v["client"], "terms.client"),
+              p_int(v["dueSec"], "terms.dueSec", UINT48_MAX, min_window), p_int(v["revSec"], "terms.revSec", UINT48_MAX, min_window),
+              p_int(v["disSec"], "terms.disSec", UINT48_MAX, min_window), p_addr(v["client"], "terms.client"),
               p_addr(v["contractor"], "terms.contractor"), p_agent(v["clientAgent"], "terms.clientAgent"),
               p_agent(v["contractorAgent"], "terms.contractorAgent"))
     owner_agent = t.contractor_agent if listing_kind == KIND_SERVICE else t.client_agent
@@ -281,7 +284,7 @@ def message_id(v) -> str | None:
         return None
 
 
-def parse_message(v) -> Message:
+def parse_message(v, zero_windows_ok: bool = False) -> Message:
     """negotiation §3: one message object. Unknown fields are ignored (§3.1)."""
     if not isinstance(v, dict):
         raise FormatError("message: expected an object")
@@ -296,7 +299,7 @@ def parse_message(v) -> Message:
         reply_to = None if v.get("replyTo") is None else p_hex(v["replyTo"], 32, "replyTo")
         listing = p_listing(v.get("listing"))
         task = None if v.get("taskHash") is None else p_hex(v["taskHash"], 32, "taskHash")
-        return Offer(mid, reply_to, sender, listing, p_terms(v.get("terms"), listing.kind), task,
+        return Offer(mid, reply_to, sender, listing, p_terms(v.get("terms"), listing.kind, zero_windows_ok), task,
                      p_int(v.get("expiresAt"), "expiresAt", UINT64_MAX), p_bytes(v.get("dealSig"), "dealSig"))
     reply_to = p_hex(v.get("replyTo"), 32, "replyTo")
     if kind == "ravenport.accept":

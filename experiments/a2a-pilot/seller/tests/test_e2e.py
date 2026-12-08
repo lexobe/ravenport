@@ -48,13 +48,21 @@ def test_01_service_eth_with_agent(env, seller, buyer, ctx):
 
 
 def test_02_service_erc20_without_agent(env, seller, buyer, ctx):
-    offer_id = deal_at_price(buyer, ctx, "svc-erc20", 5 * 10**18, with_agent=False)
+    offer_id = deal_at_price(buyer, ctx, "svc-erc20-timed", 5 * 10**18, with_agent=False)
     oid = buyer.place(offer_id, ctx["endpoint"])
     o = seller.wait_order(oid)
     assert o["status"] == "accepted", o
     order = buyer.chain.order(buyer.nesp, oid)
-    assert order.token == env["contracts"]["token"].lower() and (order.due, order.rev, order.dis) == (86400, 86400, 604800)
+    assert order.token == env["contracts"]["token"].lower() and (order.due, order.rev, order.dis) == (7200, 7200, 1200)
     assert buyer.chain.registration(env["contracts"]["ravenport"], buyer.nesp, oid).client_registry == "0x" + "00" * 20
+
+
+def test_02b_no_deal_on_zero_window_listing(seller, buyer, ctx):
+    r = buyer.offer(ctx["agent"], ctx["svc"]("svc-erc20"), 5 * 10**18, with_agent=False)  # terms copy windows 0
+    assert r["reply"] is None and not r["deal"]
+    assert r["offer"]["id"] not in {x["id"] for x in seller.ctl("state")["offers"]}         # not received
+    r = buyer.offer(ctx["agent"], ctx["svc"]("svc-erc20"), 5 * 10**18, with_agent=False, due=7200, rev=7200, dis=1200)
+    assert r["reply"]["type"] == "ravenport.decline" and "windows" in r["reply"]["reason"], r["reply"]
 
 
 def test_03_bid_on_demand_counter_then_accept(env, seller, buyer, ctx):
@@ -139,18 +147,33 @@ def test_07_replays(seller, buyer, ctx):
 
 
 def test_08_escrow_top_ups(env, seller, buyer, ctx):
-    offer_id = deal_at_price(buyer, ctx)
+    # no client agent and a price of their own: no leftover deal of earlier tests can match these orders
+    price = ETH_PRICE + 1
+    offer_id = deal_at_price(buyer, ctx, price=price, with_agent=False)
     oid = buyer.place(offer_id, ctx["endpoint"], notify=False)
     buyer.top_up(oid, 1, env["stranger"]["key"])
     c = seller.ctl("check", {"orderId": str(oid)})
     assert c["accepted"] and c["offerId"] == offer_id, c
 
-    offer_id = deal_at_price(buyer, ctx)
-    oid = buyer.place(offer_id, ctx["endpoint"], amount=ETH_PRICE // 2)
+    price = ETH_PRICE + 2
+    offer_id = deal_at_price(buyer, ctx, price=price, with_agent=False)
+    oid = buyer.place(offer_id, ctx["endpoint"], amount=price // 2)
     o = seller.wait_order(oid)
     assert o["status"] == "waiting" and any(r.startswith("escrow:") for r in o["reasons"]), o
-    buyer.top_up(oid, ETH_PRICE - ETH_PRICE // 2, env["stranger"]["key"])
+    buyer.top_up(oid, price - price // 2, env["stranger"]["key"])
     assert seller.ctl("check", {"orderId": str(oid)})["accepted"]
+
+
+def test_08b_order_without_notice_maps_to_earliest_deal(seller, buyer, ctx):
+    """negotiation §3.5 (c162e25): identical deals with no order yet; the order goes to the earliest."""
+    price = ETH_PRICE + 3
+    first, second = (deal_at_price(buyer, ctx, price=price, with_agent=False) for _ in range(2))
+    oid = buyer.place(second, ctx["endpoint"], notify=False)
+    c = seller.ctl("check", {"orderId": str(oid)})
+    assert c["accepted"] and c["offerId"] == first, c
+    oid = buyer.place(first, ctx["endpoint"], notify=False)
+    c = seller.ctl("check", {"orderId": str(oid)})
+    assert c["accepted"] and c["offerId"] == second, c
 
 
 def test_09_two_orders_for_one_deal(seller, buyer, ctx):

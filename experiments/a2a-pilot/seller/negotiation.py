@@ -186,7 +186,7 @@ class Negotiation:
         if decision == "accept":
             acc = self.make_accept(o)
             with self.store.lock:
-                rec.update(status="deal", acceptId=acc.id)
+                rec.update(status="deal", acceptId=acc.id, dealAt=time.time())
                 self._keep(acc.json(), True, verdict="deal")
             return acc.json()
         if decision == "counter":
@@ -243,7 +243,7 @@ class Negotiation:
         if why is None:
             with self.store.lock:
                 rec = self.store.msgs[a.reply_to]
-                rec.update(status="deal", acceptId=a.id)
+                rec.update(status="deal", acceptId=a.id, dealAt=time.time())
                 self._keep(raw, False, verdict="deal")
             self.store.log("deal", a.reply_to, f"accept {a.id}")
             return True, None, ""
@@ -292,7 +292,7 @@ class Negotiation:
             else:
                 target["verdict"] = "declined"
                 if offer_rec.get("acceptId") == target["msg"]["id"]:
-                    offer_rec.update(status="valid", acceptId=None)
+                    offer_rec.update(status="valid", acceptId=None, dealAt=None)
                 note = f"our accept {d.reply_to} was treated as not received: no deal"
             self.store.save()
         self.store.log("decline-received", d.id, note + (f" ({d.reason})" if d.reason else ""))
@@ -407,6 +407,8 @@ class Negotiation:
         if not live:
             raise ValueError(f"no verified live demand listing: {bad or 'none listed'}")
         lst = live[0]
+        if 0 in (lst.due, lst.rev, lst.dis):
+            raise ValueError(f"demand windows {(lst.due, lst.rev, lst.dis)}: an offer's windows MUST be > 0 (negotiation §3.2)")
         if lst.nesp.chain_id != self.chain.chain_id or lst.nesp.address != self.supported_nesp:
             raise ValueError(f"demand settles on {lst.nesp}, not the NESP the official Ravenport supports")
         url = discovery.endpoint(self.chain, agent, self.me.role)
@@ -462,7 +464,7 @@ class Negotiation:
         with self.store.lock:
             if sent["verdict"] == "unknown":
                 sent["verdict"] = "deal"
-                rec.update(status="deal", acceptId=acc.id)
+                rec.update(status="deal", acceptId=acc.id, dealAt=time.time())
                 self.store.save()
         deal = sent["verdict"] == "deal"
         self.store.log("deal" if deal else "no-deal", o.id, f"accept {acc.id}")
