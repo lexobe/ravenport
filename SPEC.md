@@ -316,7 +316,7 @@ RavenportListing {
 - 接单之后无法再增加登记或绑定（合约规范 §5）。在买方登记之前就已接单的订单，永远不在事实图中。
 - 每条 `OrderRegistered` 和 `AgentBound` MUST 标上发出时生效的 Ravenport 实现地址，即按（区块号，日志序号）排序，同一代理在该事件之前最近一次实现变更给出的地址。实现变更只认两种来源，读取方 MUST 从代理部署的区块读起：
   - 代理部署的交易中由代理发出的 `Upgraded`，给出第一个实现；
-  - 此后 §8 列出的官方时间锁发出的 `CallExecuted`，其 `target` 为该代理，`data` 以 `upgradeToAndCall(address,bytes)` 的选择器 `0x4f1ef286` 开头，新实现取 `data` 中的第一个参数。
+  - 此后 §8 为该代理列出的官方时间锁发出的 `CallExecuted`，其 `target` 为该代理，`data` 以 `upgradeToAndCall(address,bytes)` 的选择器 `0x4f1ef286` 开头，新实现取 `data` 中的第一个参数。变更的位置不是这条 `CallExecuted`，而是同一笔交易中排在它之前、由该代理发出、实现地址与之相同的最后一条 `Upgraded`；没有这样的 `Upgraded` 时，这次调用不改变实现地址。这样，新实现在升级调用的初始化中发出的事件也标为新实现。
 - 代理在其他时候发出的 `Upgraded` 不改变实现地址：恶意实现可以发出 `Upgraded` 而不真正升级，只有时间锁执行的调用才说明升级确实发生。
 - 挂单核对要读链下文档，结论与事实图分开输出：
   - 取得 `keccak256` 等于 `listingHash` 的原文后，结论只取决于这份字节：文档的 `registrations` 包含挂单所属一方绑定的 agent（服务对应卖方，需求对应买方，按 §2.1 比较）即为相符，否则为不符；
@@ -331,6 +331,7 @@ RavenportListing {
   1. 卖方 agent 的绑定（§2.2）。只有 NESP 订单的卖方钱包能调用 `bindContractor`，还要有该 agent owner 本人的调用或签名。没有这一步，订单不连到卖方 agent。
   2. NESP 的 `acceptOrder`。只有卖方本人能调用；订单只有接单后才可能进入争议，只有争议超时才会被没收。未接单的订单只能取消，托管款全额退回买方。
 - 剩余风险：
+  - 读取方不认的实现被时间锁升级走时，可以在 `upgradeToAndCall` 中发出 `Upgraded` 却不写入实现槽，此后仍由它运行，而日志显示升级已经完成（§7.3）。只读日志无法识别这一点；读取方要确认，须读取代理在该区块的 ERC-1967 实现槽。
   - 一个真实的买方，可以在卖方接单后花费全部托管款把订单拖到没收，而他自己的 agent 也会留下没收记录。这在无仲裁设计中无法消除。
   - 卖方可以接单后发起争议并不再回应，让买方的托管款被没收，自己只付 gas。`DisputeRaised.by` 记录争议由谁发起，是区分这种情况的事实。
   - 买方可以发起争议，以没收相要挟，换卖方签一份付给卖方 0 的协商结算。卖方若签，买方只付 gas。
@@ -340,6 +341,7 @@ RavenportListing {
   - 地址和窄于 256 位的整数，无论在 topic 还是数据中，所在字的高位为零；
   - 字符串的偏移指向头部之后，字符串连同补齐到 32 字节的零填充整体落在数据之内，填充为零。偏移不必是规范编码给出的值，数据末尾多余的字节忽略；
   - `OrderRegistered.listingKind` 为 0 或 1，`AgentBound.role` 为 0 或 1，`AgentBound.identityRegistry` 不是零地址。
+- 这些规则同样适用于 §7.3 用来认实现变更的 `Upgraded` 和 `CallExecuted`。`data` 不足 36 字节，或第一个参数所在字的高位不为零的 `CallExecuted`，不改变实现地址。
 - 按合约规范发出的 `OrderRegistered` 和 `AgentBound` 总满足这些条件。
 - 公开性：每张经 Ravenport 登记的订单，都会把钱包、agent、owner、托管额和对手方公开且永久地关联起来，无法撤回。客户端 SHOULD 在用户首次登记或绑定 agent 前告知这一点。
 
@@ -366,7 +368,7 @@ RavenportListing {
 ## 8. 部署与经济
 
 - 首期部署在 Base（`eip155:8453`），以后支持多链。
-- 每条链上同一时刻有一个官方 Ravenport 代理，支持一个 NESP 部署。部署后在本节列出：官方代理地址（含先后启用的各个代理）、每个代理先后支持的 NESP 部署，以及作为代理 owner 的官方时间锁地址（§7.3 据此认实现变更）。
+- 每条链上同一时刻有一个官方 Ravenport 代理，支持一个 NESP 部署。部署后在本节列出：官方代理地址（含先后启用的各个代理）、每个代理先后支持的 NESP 部署，以及每个代理先后的官方时间锁，即它的 owner（§7.3 据此认实现变更）。
 - 参考索引器默认认可的 8004 Identity Registry 是 ERC-8004 官方在 Base 主网的部署 `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`。读取方可以增减。截至 Base 区块 67112655：
   - 它是 UUPS 代理，实现合约为 `0x7274e874CA62410a93Bd8bf61c69d8045E399c02`（IdentityRegistryUpgradeable 2.0.0）；
   - `owner()` 是外部账户 `0x547289319C3e6aedB179C0b8e8aF0B5ACd062603`，没有时间锁，一笔交易即可换掉实现。同一把密钥也升级过 8004 的声誉（Reputation）和验证（Validation）注册表；
