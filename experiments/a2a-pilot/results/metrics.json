@@ -226,7 +226,7 @@
     }
    ],
    "chainTxs": 4,
-   "gasUsed": 462903,
+   "gasUsed": 462915,
    "maxGasPriceWei": 1066588318
   },
   {
@@ -290,7 +290,7 @@
    ],
    "chainTxs": 3,
    "gasUsed": 354064,
-   "maxGasPriceWei": 1039205193
+   "maxGasPriceWei": 1039205197
   },
   {
    "scenario": "S05 service svc-eth: buyer offers low, seller counters, buyer accepts the counter",
@@ -366,8 +366,8 @@
     }
    ],
    "chainTxs": 4,
-   "gasUsed": 462811,
-   "maxGasPriceWei": 1026353067
+   "gasUsed": 462799,
+   "maxGasPriceWei": 1026353069
   },
   {
    "scenario": "S06 signed declines: of an offer, of a late accept, of a counter; a forged decline is ignored",
@@ -414,8 +414,8 @@
      "type": "ravenport.decline",
      "from": "seller",
      "to": "buyer",
-     "bytes": 472,
-     "envelopeBytes": 884
+     "bytes": 451,
+     "envelopeBytes": 863
     },
     {
      "type": "ravenport.offer",
@@ -449,8 +449,8 @@
      "type": "ravenport.decline",
      "from": "seller",
      "to": "buyer",
-     "bytes": 473,
-     "envelopeBytes": 886
+     "bytes": 452,
+     "envelopeBytes": 865
     },
     {
      "type": "ravenport.offer",
@@ -648,8 +648,8 @@
     }
    ],
    "chainTxs": 10,
-   "gasUsed": 1003488,
-   "maxGasPriceWei": 1015515879
+   "gasUsed": 1003476,
+   "maxGasPriceWei": 1015515877
   },
   {
    "scenario": "S09 two matching orders for one deal: only the first is bound and accepted",
@@ -1186,10 +1186,10 @@
    "maxGasPriceWei": 1000150470
   },
   {
-   "scenario": "S16 probes on the f7a2acf rules: ids, from, registry form, unknown accepts, the decline oracle",
-   "a2aRoundTrips": 1,
-   "documentFetches": 32,
-   "injectedByRunner": 19,
+   "scenario": "S16 probes on the f7a2acf and 9331f7c rules: ids, from, registry form, accepts, the decline oracle",
+   "a2aRoundTrips": 5,
+   "documentFetches": 42,
+   "injectedByRunner": 20,
    "messages": [
     {
      "type": "ravenport.offer",
@@ -1204,6 +1204,48 @@
      "to": "buyer",
      "bytes": 1121,
      "envelopeBytes": 1517
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 1041,
+     "envelopeBytes": 1473
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 1121,
+     "envelopeBytes": 1517
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 1045,
+     "envelopeBytes": 1477
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 1124,
+     "envelopeBytes": 1520
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 422,
+     "envelopeBytes": 820
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 422,
+     "envelopeBytes": 820
     }
    ],
    "cliRuns": [],
@@ -1379,13 +1421,13 @@
  ],
  "messageBytes": {
   "ravenport.offer": {
-   "n": 34,
+   "n": 38,
    "min": 871,
    "median": 1042.0,
    "max": 1124
   },
   "ravenport.accept": {
-   "n": 20,
+   "n": 22,
    "min": 422,
    "median": 422.0,
    "max": 422
@@ -1398,9 +1440,9 @@
   },
   "ravenport.decline": {
    "n": 4,
-   "min": 464,
-   "median": 471.5,
-   "max": 473
+   "min": 451,
+   "median": 458.0,
+   "max": 471
   }
  },
  "cliExitCodes": {

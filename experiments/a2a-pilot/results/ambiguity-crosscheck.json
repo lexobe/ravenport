@@ -1,14 +1,14 @@
 {
  "summary": {
-  "yes": 3,
-  "no": 11,
-  "one-sided": 4,
-  "resolved": 7,
+  "yes": 4,
+  "no": 10,
+  "one-sided": 5,
+  "resolved": 8,
   "differAndBroke": [],
   "failedEvidence": [],
   "ids": {
-   "seller": 31,
-   "buyer": 37
+   "seller": 32,
+   "buyer": 40
   }
  },
  "topics": [
@@ -63,8 +63,8 @@
    "seller": [
     {
      "id": "which-ids-are-used",
-     "choice": "Only messages this party sent and messages that passed every receive check take an id (negotiation §5 item 2). An accept treated as not received is kept apart (party.json `rejected`) only so a repeated accept id is answered from the first conclusion; it does not take the id from an offer, decline or notice. A forged copy that fails a check first therefore does not block the real message.",
-     "resolvedBy": "f7a2acf"
+     "choice": "Offers, declines and notices: only messages this party sent and messages that passed every receive check take an id, so a copy that fails a check first does not block the real one (f7a2acf). Accepts: the id of a received accept is not looked at (negotiation §5, 9331f7c); an accept treated as not received is not recorded at all. Whether a deal-making accept takes its id is deal-accept-id.",
+     "resolvedBy": "9331f7c"
     },
     {
      "id": "replayed-offer-silence",
@@ -75,38 +75,80 @@
    "buyer": [
     {
      "id": "seen-id-scope",
-     "choice": "An id is taken by every message I sent and by every received message that passed all checks, of any type, from anyone, persisted under stateDir (store seen). A received message that fails any check takes no id, so a forged copy that arrives first does not block the real one. Accepts of my offers also keep their first conclusion for the repeat rule (store acceptsIn, see accept-repeat-scope).",
-     "resolvedBy": "f7a2acf"
+     "choice": "Offers and declines (and, at the stand-in seller, registered) are checked against the taken ids; accepts never are. Ids are taken by every message I sent, every received offer or decline that passed all checks, and the accepts named in accept-id-taken; of any type, from anyone, persisted under stateDir (store seen). A message that fails a check takes no id, so a forged copy that arrives first does not block the real one.",
+     "resolvedBy": "9331f7c"
     }
    ],
    "brokeChecks": [],
    "passedChecks": 2
   },
   {
-   "topic": "repeated accept ids",
-   "differ": "no",
-   "how": "Both resend the stored decline unchanged and answer a repeated accept from its first conclusion. Because the rule also covers an accept that failed its checks, a garbage copy of an accept sent first fixes a decline for the real accept on both sides (probe P6): the deal is blocked. That is the spec as written, reported as an open problem.",
+   "topic": "accepts answered by the offer's state, whatever their id",
+   "differ": "resolved",
+   "how": "9331f7c: an accept that fails its checks is not received and fixes nothing; every other accept is answered from its offer's state (valid: deal; deal: the same deal, no decline; declined or expired: a decline with replyType 1), whatever its id. Both parties do so (probes P6, P7).",
+   "before": "Under f7a2acf's duplicate-accept rule both parties answered a repeated accept id from its first conclusion, so a garbage copy sent first fixed a decline for the real accept and blocked the deal (P6 on f7a2acf: both declined the real accept); a valid copy under a fresh id would have given the offerer a deal while the accepter believed it had none (P7).",
    "seller": [
     {
      "id": "repeat-decline-bytes",
-     "choice": "Resend the identical stored decline (same id, same sig), so a repeated request gets a byte-identical Ravenport answer.",
-     "resolvedBy": null
+     "choice": "Every valid accept of a declined or expired offer gets a decline with replyTo = that accept's id and replyType 1. An accept id already declined gets the identical stored decline again (same id, same sig); a different accept id gets a decline of its own. The answer is the same in kind for every valid accept, as §5 requires; reusing the bytes is this party's choice.",
+     "resolvedBy": "9331f7c"
     }
    ],
    "buyer": [
     {
      "id": "repeat-accept-decline",
-     "choice": "The identical stored decline is sent again (same id). A receiver that already processed it treats the repeat as a duplicate id; one that missed it processes it.",
-     "resolvedBy": null
+     "choice": "Like any accept: from the offer's state alone, with no per-id record. A valid accept of a declined or expired offer gets a freshly built decline each time (new id, replyTo the accept's id, replyType 1); a valid accept of an offer already in deal gets no decline.",
+     "resolvedBy": "9331f7c"
     },
     {
      "id": "accept-repeat-scope",
-     "choice": "Only accepts whose replyTo is an offer I sent (I am then the offerer the rule speaks of): a deal, or a decline. Any other accept takes no id and keeps nothing, so a later accept with the same id that does reply to my offer is checked in full. A forged accept of my offer that arrives first does fix the answer to the real one (a decline): the rule says so.",
+     "choice": "No: nothing is kept per accept id. A malformed accept, one whose replyTo is no offer I sent, or one with an invalid dealSig is not received, gets no decline and changes nothing; the real accept sent after it under the same id makes the deal (self-test test_replays_and_reused_ids).",
+     "resolvedBy": "9331f7c"
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 4
+  },
+  {
+   "topic": "which accepted ids block a later offer with the same id",
+   "differ": "yes",
+   "how": "9331f7c says an accept's id does not matter for accepts but not whether an accept takes its id for later offers (§5 item 2). The seller lets only the accept that made the deal take its id; the buyer lets every validly signed accept of its offer take one (deal, same deal, or declined). A later offer reusing the id of a declined or repeated accept is received by the seller and not by the buyer. Not exercised. The buyer's deal record keeps the first of several valid accepts.",
+   "seller": [
+    {
+     "id": "deal-accept-id",
+     "choice": "Yes. The accept that moved the offer to deal is recorded and takes its id, unless the id is already taken (then it is not recorded and the deal still stands). Valid accepts of an offer already in deal, and accepts answered with a decline, are not recorded and take no id.",
+     "resolvedBy": null
+    }
+   ],
+   "buyer": [
+    {
+     "id": "accept-id-taken",
+     "choice": "Yes, and so does every accept my counterparty signed for an offer of mine (a deal, the same deal again, or one I answer with a decline): its id is taken when still free. It never affects another accept, whose id is not looked at.",
+     "resolvedBy": null
+    },
+    {
+     "id": "deal-record-first-accept",
+     "choice": "The first one. Later valid accepts are logged (accept.same-deal) and change nothing.",
      "resolvedBy": null
     }
    ],
    "brokeChecks": [],
-   "passedChecks": 3
+   "passedChecks": 0
+  },
+  {
+   "topic": "negotiation §8's verification list against §5",
+   "differ": "one-sided",
+   "how": "§8 still tells implementations to reject accepts with a repeated id or of an expired offer, which 9331f7c's §5 no longer does (the id does not matter; an expired offer's accept gets a decline). The buyer follows §5 and reads §8's 拒绝 as refusing to act. A spec inconsistency to reconcile.",
+   "seller": [],
+   "buyer": [
+    {
+     "id": "verification-list-vs-accept-rule",
+     "choice": "§5. An accept with a repeated id is answered from the offer's state; a malformed or badly signed accept is ignored (not received, no decline); an accept of an expired offer gets a decline. I read §8's 拒绝 as 'refuse to act on', not 'send ravenport.decline'.",
+     "resolvedBy": null
+    }
+   ],
+   "brokeChecks": [],
+   "passedChecks": 0
   },
   {
    "topic": "an accept undone by a later decline",
@@ -137,14 +179,14 @@
    "seller": [
     {
      "id": "from-must-match-terms",
-     "choice": "`from` must equal terms.clientAgent of the offer concerned (its own terms for an offer, the offer replied to for an accept, decline or notice); a mismatch is a format error, checked before the id. The offer or notice is then not received; an accept of our offer gets the not-received decline.",
-     "resolvedBy": "f7a2acf"
+     "choice": "`from` must equal terms.clientAgent of the offer concerned (its own terms for an offer, the offer replied to for an accept, decline or notice); a mismatch is a format error (f7a2acf). The message is then not received. For an accept that now means no decline either (9331f7c).",
+     "resolvedBy": "9331f7c"
     }
    ],
    "buyer": [
     {
      "id": "which-side-sent",
-     "choice": "Every message I receive comes from the side of the terms that is not me (contractor, since the buyer is always client); that side's signer checks dealSig and sig. `from` MUST equal that side's agent in the terms (an offer's own terms; for an accept, decline or registered, the terms of the offer it replies to). A mismatch is a format error: the message is not received, and an accept of my offer gets a decline.",
+     "choice": "Every message I receive comes from the side of the terms that is not me (contractor, since the buyer is always client); that side's signer checks dealSig and sig. `from` MUST equal that side's agent in the terms (an offer's own terms; for an accept, decline or registered, the terms of the offer it replies to). A mismatch is a format error: the message is not received and gets no reply (for an accept too, since 9331f7c).",
      "resolvedBy": "f7a2acf"
     },
     {
@@ -265,6 +307,7 @@
    "differ": "resolved",
    "how": "c162e25 and f7a2acf: the earliest open deal of identical terms by the seller's own deal time; when the candidates' taskHash differ the seller waits for the notice. The buyer always notifies when the seller has an endpoint and sends no taskHash.",
    "before": "The seller took the newest matching deal; the buyer's stand-in any matching deal.",
+   "knownEffect": "By design the two sides may tie an unnotified order to different deals of identical terms: in S12 the buyer placed order 10 for its new deal without a notice and the seller tied it to an earlier open deal from S06 with the same terms (crosscheck.json orderViews). Not a defect.",
    "seller": [
     {
      "id": "order-to-deal-without-notice",
@@ -515,8 +558,8 @@
    "buyer": [
     {
      "id": "decline-unknown-accept",
-     "choice": "I decline only when the accept's replyTo parses and names an offer I sent. An accept of an unknown offer, or one with no readable replyTo, gets no decline.",
-     "resolvedBy": "f7a2acf"
+     "choice": "Every accept that is malformed (including a `from` that is not the acceptor's terms agent), whose replyTo is no offer I sent, or whose dealSig is invalid: it is not received, and nothing is recorded but a log line.",
+     "resolvedBy": "9331f7c"
     },
     {
      "id": "decline-type-of-unknown-target",
