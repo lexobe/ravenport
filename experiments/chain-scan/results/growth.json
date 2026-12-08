@@ -1,0 +1,210 @@
+{
+ "deploy_block": 41663783,
+ "points": [
+  {
+   "block": 41663783,
+   "timestamp": 1770116913,
+   "agents_minted": 0
+  },
+  {
+   "block": 42300004,
+   "timestamp": 1771389355,
+   "agents_minted": 18060
+  },
+  {
+   "block": 42936226,
+   "timestamp": 1772661799,
+   "agents_minted": 25039
+  },
+  {
+   "block": 43572448,
+   "timestamp": 1773934243,
+   "agents_minted": 34513
+  },
+  {
+   "block": 44208670,
+   "timestamp": 1775206687,
+   "agents_minted": 38540
+  },
+  {
+   "block": 44844892,
+   "timestamp": 1776479131,
+   "agents_minted": 45100
+  },
+  {
+   "block": 45481113,
+   "timestamp": 1777751573,
+   "agents_minted": 46455
+  },
+  {
+   "block": 46117335,
+   "timestamp": 1779024017,
+   "agents_minted": 51318
+  },
+  {
+   "block": 46753557,
+   "timestamp": 1780296461,
+   "agents_minted": 54053
+  },
+  {
+   "block": 47389779,
+   "timestamp": 1781568905,
+   "agents_minted": 55584
+  },
+  {
+   "block": 48026001,
+   "timestamp": 1782841349,
+   "agents_minted": 57794
+  },
+  {
+   "block": 48662222,
+   "timestamp": 1784113791,
+   "agents_minted": 59052
+  },
+  {
+   "block": 49298444,
+   "timestamp": 1785386235,
+   "agents_minted": 60163
+  },
+  {
+   "block": 49934666,
+   "timestamp": 1786658679,
+   "agents_minted": 63498
+  },
+  {
+   "block": 50570888,
+   "timestamp": 1787931123,
+   "agents_minted": 73315
+  },
+  {
+   "block": 51207110,
+   "timestamp": 1789203567,
+   "agents_minted": 86129
+  },
+  {
+   "block": 51843331,
+   "timestamp": 1790476009,
+   "agents_minted": 95876
+  },
+  {
+   "block": 52479553,
+   "timestamp": 1791748453,
+   "agents_minted": 99872
+  },
+  {
+   "block": 53115775,
+   "timestamp": 1793020897,
+   "agents_minted": 1134975
+  },
+  {
+   "block": 53751997,
+   "timestamp": 1793940775,
+   "agents_minted": 1165170
+  },
+  {
+   "block": 54388219,
+   "timestamp": 1794068019,
+   "agents_minted": 1170032
+  },
+  {
+   "block": 55024440,
+   "timestamp": 1794195263,
+   "agents_minted": 1174037
+  },
+  {
+   "block": 55660662,
+   "timestamp": 1794322508,
+   "agents_minted": 1177627
+  },
+  {
+   "block": 56296884,
+   "timestamp": 1794449752,
+   "agents_minted": 1178616
+  },
+  {
+   "block": 56933106,
+   "timestamp": 1794576996,
+   "agents_minted": 1179411
+  },
+  {
+   "block": 57569328,
+   "timestamp": 1794704241,
+   "agents_minted": 1186232
+  },
+  {
+   "block": 58205549,
+   "timestamp": 1794831485,
+   "agents_minted": 1201583
+  },
+  {
+   "block": 58841771,
+   "timestamp": 1794958729,
+   "agents_minted": 1207814
+  },
+  {
+   "block": 59477993,
+   "timestamp": 1795085974,
+   "agents_minted": 1213793
+  },
+  {
+   "block": 60114215,
+   "timestamp": 1795213218,
+   "agents_minted": 1218888
+  },
+  {
+   "block": 60750437,
+   "timestamp": 1795340463,
+   "agents_minted": 1223442
+  },
+  {
+   "block": 61386658,
+   "timestamp": 1795467707,
+   "agents_minted": 1227962
+  },
+  {
+   "block": 62022880,
+   "timestamp": 1795594951,
+   "agents_minted": 1229552
+  },
+  {
+   "block": 62659102,
+   "timestamp": 1795722196,
+   "agents_minted": 1230097
+  },
+  {
+   "block": 63295324,
+   "timestamp": 1795849440,
+   "agents_minted": 1231480
+  },
+  {
+   "block": 63931546,
+   "timestamp": 1795976684,
+   "agents_minted": 1231817
+  },
+  {
+   "block": 64567767,
+   "timestamp": 1796103929,
+   "agents_minted": 1232089
+  },
+  {
+   "block": 65203989,
+   "timestamp": 1796231173,
+   "agents_minted": 1233026
+  },
+  {
+   "block": 65840211,
+   "timestamp": 1796358417,
+   "agents_minted": 1233502
+  },
+  {
+   "block": 66476433,
+   "timestamp": 1796485662,
+   "agents_minted": 1233956
+  },
+  {
+   "block": 67112655,
+   "timestamp": 1796612906,
+   "agents_minted": 1234378
+  }
+ ]
+}

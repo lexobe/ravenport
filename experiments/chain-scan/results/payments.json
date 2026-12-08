@@ -1,0 +1,316 @@
+{
+ "agents_index": {
+  "agent_wallets_set": 47646,
+  "owners": 1171015
+ },
+ "heuristics_def": {
+  "micro_repeat": ">= 10 payments on the pair with median <= 10000 units (0.01 USDC)",
+  "payee_funded_payer": "payee sent USDC to payer in window (circular funding)",
+  "round_trip": "both A->B and B->A in window",
+  "same_8004_owner": "payer and payee resolve to the same 8004 owner (address is an owner, or an agentWallet mapped to its owner) at PIN_BLOCK",
+  "self_payment": "payer == payee",
+  "shared_funder_fanin": ">= 3 payers of one payee received USDC from one common address (not the payee) in window"
+ },
+ "lookback": {
+  "blocks": 6000000,
+  "from_ts": 1795412906
+ },
+ "pin_block": 67112655,
+ "sources": {
+  "acp_node_v2_sdk_lookback": {
+   "amount_usdc_units": {
+    "max": 1800000,
+    "min": 0,
+    "n": 98,
+    "p10": 9000,
+    "p50": 9500,
+    "p90": 45000,
+    "p99": 1800000,
+    "sum": 5253000
+   },
+   "heuristics": {
+    "micro_repeat": {
+     "pairs": 3,
+     "payments": 39,
+     "volume_share": 0.0842
+    },
+    "payee_funded_payer": {
+     "pairs": 0,
+     "payments": 0,
+     "volume_share": 0.0
+    },
+    "round_trip": {
+     "pairs": 0,
+     "payments": 0,
+     "volume_share": 0.0
+    },
+    "same_8004_owner": {
+     "pairs": 0,
+     "payments": 0,
+     "volume_share": 0.0
+    },
+    "self_payment": {
+     "pairs": 0,
+     "payments": 0,
+     "volume_share": 0.0
+    },
+    "shared_funder_fanin": {
+     "pairs": 0,
+     "payments": 0,
+     "volume_share": 0.0
+    }
+   },
+   "linked_to_8004": {
+    "payee_is_8004_owner_or_wallet": 1,
+    "payer_is_8004_owner_or_wallet": 0
+   },
+   "meta": {
+    "acp_node_v1_cfg": {
+     "last_block": 63032555,
+     "logs_in_lookback": 8
+    },
+    "acp_node_v2_cfg": {
+     "last_block": null,
+     "logs_in_lookback": 0
+    },
+    "acp_node_v2_sdk": {
+     "last_block": 66984999,
+     "logs_in_lookback": 872
+    },
+    "jobs_created": 165,
+    "lookback_blocks": 6000000,
+    "span": "whole lookback (ACP is too sparse for the window); funder heuristics still use the window"
+   },
+   "payments": 98,
+   "payments_per_pair": {
+    "max": 18,
+    "min": 1,
+    "n": 20,
+    "p10": 1,
+    "p50": 3,
+    "p90": 11,
+    "p99": 18,
+    "sum": 98
+   },
+   "top10_pairs_volume_share": 0.9563,
+   "unique_pairs": 20,
+   "unique_payees": 18,
+   "unique_payers": 18,
+   "usdc_payments": 98
+  },
+  "eip3009": {
+   "amount_usdc_units": {
+    "max": 40261000000,
+    "min": 0,
+    "n": 62124,
+    "p10": 2065,
+    "p50": 18500,
+    "p90": 20000,
+    "p99": 10500000,
+    "sum": 185731280743
+   },
+   "heuristics": {
+    "micro_repeat": {
+     "pairs": 219,
+     "payments": 21384,
+     "volume_share": 0.0012
+    },
+    "payee_funded_payer": {
+     "pairs": 77,
+     "payments": 12775,
+     "volume_share": 0.0358
+    },
+    "round_trip": {
+     "pairs": 12,
+     "payments": 76,
+     "volume_share": 0.0054
+    },
+    "same_8004_owner": {
+     "pairs": 0,
+     "payments": 0,
+     "volume_share": 0.0
+    },
+    "self_payment": {
+     "pairs": 8,
+     "payments": 21,
+     "volume_share": 0.0
+    },
+    "shared_funder_fanin": {
+     "pairs": 197,
+     "payments": 6608,
+     "volume_share": 0.1471
+    }
+   },
+   "linked_to_8004": {
+    "payee_is_8004_owner_or_wallet": 344,
+    "payer_is_8004_owner_or_wallet": 99
+   },
+   "meta": {
+    "authorization_used": 62124,
+    "unmatched": 0
+   },
+   "payments": 62124,
+   "payments_per_pair": {
+    "max": 12104,
+    "min": 1,
+    "n": 3058,
+    "p10": 1,
+    "p50": 2,
+    "p90": 10,
+    "p99": 183,
+    "sum": 62124
+   },
+   "top10_pairs_volume_share": 0.6698,
+   "unique_pairs": 3058,
+   "unique_payees": 935,
+   "unique_payers": 2088,
+   "usdc_payments": 62124
+  },
+  "x402_batch": {
+   "amount_usdc_units": {
+    "max": 72500,
+    "min": 240,
+    "n": 6099,
+    "p10": 1440,
+    "p50": 2640,
+    "p90": 6720,
+    "p99": 24720,
+    "sum": 28240930
+   },
+   "heuristics": {
+    "micro_repeat": {
+     "pairs": 16,
+     "payments": 5588,
+     "volume_share": 0.6888
+    },
+    "payee_funded_payer": {
+     "pairs": 0,
+     "payments": 0,
+     "volume_share": 0.0
+    },
+    "round_trip": {
+     "pairs": 0,
+     "payments": 0,
+     "volume_share": 0.0
+    },
+    "same_8004_owner": {
+     "pairs": 0,
+     "payments": 0,
+     "volume_share": 0.0
+    },
+    "self_payment": {
+     "pairs": 0,
+     "payments": 0,
+     "volume_share": 0.0
+    },
+    "shared_funder_fanin": {
+     "pairs": 0,
+     "payments": 0,
+     "volume_share": 0.0
+    }
+   },
+   "linked_to_8004": {
+    "payee_is_8004_owner_or_wallet": 0,
+    "payer_is_8004_owner_or_wallet": 0
+   },
+   "meta": {
+    "channel_scan_from_block": 61112656,
+    "channels": 109,
+    "claims_unmapped": 235,
+    "deploy_block": 46033952
+   },
+   "payments": 6100,
+   "payments_per_pair": {
+    "max": 355,
+    "min": 1,
+    "n": 25,
+    "p10": 1,
+    "p50": 353,
+    "p90": 355,
+    "p99": 355,
+    "sum": 6099
+   },
+   "top10_pairs_volume_share": 0.7945,
+   "unique_pairs": 25,
+   "unique_payees": 7,
+   "unique_payers": 20,
+   "usdc_payments": 6099
+  },
+  "x402_p2p": {
+   "amount_usdc_units": {
+    "max": 11352,
+    "min": 1,
+    "n": 80,
+    "p10": 1000,
+    "p50": 1000,
+    "p90": 2474,
+    "p99": 11352,
+    "sum": 104688
+   },
+   "heuristics": {
+    "micro_repeat": {
+     "pairs": 4,
+     "payments": 73,
+     "volume_share": 0.9427
+    },
+    "payee_funded_payer": {
+     "pairs": 1,
+     "payments": 6,
+     "volume_share": 0.0573
+    },
+    "round_trip": {
+     "pairs": 0,
+     "payments": 0,
+     "volume_share": 0.0
+    },
+    "same_8004_owner": {
+     "pairs": 0,
+     "payments": 0,
+     "volume_share": 0.0
+    },
+    "self_payment": {
+     "pairs": 0,
+     "payments": 0,
+     "volume_share": 0.0
+    },
+    "shared_funder_fanin": {
+     "pairs": 0,
+     "payments": 0,
+     "volume_share": 0.0
+    }
+   },
+   "linked_to_8004": {
+    "payee_is_8004_owner_or_wallet": 0,
+    "payer_is_8004_owner_or_wallet": 0
+   },
+   "meta": {
+    "exact": 2,
+    "upto": 549
+   },
+   "payments": 551,
+   "payments_per_pair": {
+    "max": 21,
+    "min": 1,
+    "n": 6,
+    "p10": 1,
+    "p50": 20,
+    "p90": 21,
+    "p99": 21,
+    "sum": 80
+   },
+   "top10_pairs_volume_share": 1.0,
+   "unique_pairs": 6,
+   "unique_payees": 4,
+   "unique_payers": 6,
+   "usdc_payments": 80
+  }
+ },
+ "window": {
+  "block_time_s": 0.2,
+  "from_block": 67004656,
+  "from_ts": 1796591306,
+  "hours": 6.0,
+  "to_block": 67112655,
+  "to_ts": 1796612906
+ }
+}

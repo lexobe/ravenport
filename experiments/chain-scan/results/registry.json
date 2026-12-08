@@ -1,0 +1,3203 @@
+{
+ "agent_wallet": {
+  "other": {
+   "hi": 0.0004,
+   "k": 463,
+   "lo": 0.0003,
+   "n": 1234378,
+   "p": 0.0004
+  },
+  "owner": {
+   "hi": 0.0799,
+   "k": 98089,
+   "lo": 0.079,
+   "n": 1234378,
+   "p": 0.0795
+  },
+  "zero": {
+   "hi": 0.9206,
+   "k": 1135826,
+   "lo": 0.9197,
+   "n": 1234378,
+   "p": 0.9202
+  }
+ },
+ "agents_burned_or_unreadable": 0,
+ "agents_live": 1234378,
+ "agents_minted": 1234378,
+ "data_uri_files": {
+  "agents": 16254,
+  "count_floor_note": "keys/names below 16 files omitted",
+  "custom_entry_keys": {
+   "a2aSkills": 90,
+   "capabilities": 31,
+   "description": 293,
+   "mcpPrompts": 361,
+   "mcpResources": 287,
+   "mcpTools": 396,
+   "payment": 40,
+   "protocol": 20,
+   "transport": 798,
+   "type": 155,
+   "url": 48
+  },
+  "custom_top_level_keys": {
+   "agent": 3539,
+   "agentMetadata": 47,
+   "agentType": 72,
+   "agentWallet": 67,
+   "attributes": 421,
+   "capabilities": 733,
+   "created": 575,
+   "createdAt": 36,
+   "created_at": 56,
+   "domains": 579,
+   "endpoints": 344,
+   "erc8404": 3538,
+   "erc8404Contract": 3538,
+   "erc8404Holder": 3538,
+   "erc8404Status": 3538,
+   "external_url": 37,
+   "identityId": 3538,
+   "metadata": 74,
+   "network": 72,
+   "nftOrigin": 32,
+   "oasf_domains": 84,
+   "oasf_skills": 195,
+   "operator": 71,
+   "owner": 90,
+   "platform": 67,
+   "project": 77,
+   "ratings": 63,
+   "registeredAt": 74,
+   "registeredVia": 44,
+   "registered_via": 56,
+   "skills": 632,
+   "supportedTrusts": 4742,
+   "tags": 892,
+   "updatedAt": 691,
+   "version": 702,
+   "wallet": 24,
+   "x-aavegotchi": 58,
+   "x402support": 4748
+  },
+  "distinct_contents": 13936,
+  "json_object": {
+   "hi": 0.9728,
+   "k": 15772,
+   "lo": 0.9676,
+   "n": 16254,
+   "p": 0.9703
+  },
+  "presence": {
+   "active_key": {
+    "hi": 0.6193,
+    "k": 9648,
+    "lo": 0.6041,
+    "n": 15772,
+    "p": 0.6117
+   },
+   "active_true": {
+    "hi": 0.4177,
+    "k": 6466,
+    "lo": 0.4023,
+    "n": 15772,
+    "p": 0.41
+   },
+   "any_ravenport_like": {
+    "hi": 0.0002,
+    "k": 0,
+    "lo": 0,
+    "n": 15772,
+    "p": 0.0
+   },
+   "demands": {
+    "hi": 0.0002,
+    "k": 0,
+    "lo": 0,
+    "n": 15772,
+    "p": 0.0
+   },
+   "entry_with_signature_field": {
+    "hi": 0.0002,
+    "k": 0,
+    "lo": 0,
+    "n": 15772,
+    "p": 0.0
+   },
+   "legacy_endpoints_key": {
+    "hi": 0.0215,
+    "k": 304,
+    "lo": 0.0172,
+    "n": 15772,
+    "p": 0.0193
+   },
+   "registrations": {
+    "hi": 0.1872,
+    "k": 2856,
+    "lo": 0.1751,
+    "n": 15772,
+    "p": 0.1811
+   },
+   "services": {
+    "hi": 0.5708,
+    "k": 8881,
+    "lo": 0.5553,
+    "n": 15772,
+    "p": 0.5631
+   },
+   "supportedTrust": {
+    "hi": 0.1932,
+    "k": 2950,
+    "lo": 0.181,
+    "n": 15772,
+    "p": 0.187
+   },
+   "x402Support": {
+    "hi": 0.1619,
+    "k": 2463,
+    "lo": 0.1506,
+    "n": 15772,
+    "p": 0.1562
+   }
+  },
+  "service_names_share_of_files": {
+   "<non-string>": {
+    "hi": 0.0065,
+    "k": 83,
+    "lo": 0.0042,
+    "n": 15772,
+    "p": 0.0053
+   },
+   "a2a": {
+    "hi": 0.0895,
+    "k": 1341,
+    "lo": 0.0808,
+    "n": 15772,
+    "p": 0.085
+   },
+   "agentwallet": {
+    "hi": 0.0144,
+    "k": 198,
+    "lo": 0.0109,
+    "n": 15772,
+    "p": 0.0126
+   },
+   "custom": {
+    "hi": 0.0053,
+    "k": 66,
+    "lo": 0.0033,
+    "n": 15772,
+    "p": 0.0042
+   },
+   "did": {
+    "hi": 0.0019,
+    "k": 19,
+    "lo": 0.0008,
+    "n": 15772,
+    "p": 0.0012
+   },
+   "doppel-builder": {
+    "hi": 0.0048,
+    "k": 59,
+    "lo": 0.0029,
+    "n": 15772,
+    "p": 0.0037
+   },
+   "email": {
+    "hi": 0.0023,
+    "k": 25,
+    "lo": 0.0011,
+    "n": 15772,
+    "p": 0.0016
+   },
+   "ens": {
+    "hi": 0.0174,
+    "k": 242,
+    "lo": 0.0135,
+    "n": 15772,
+    "p": 0.0153
+   },
+   "mcp": {
+    "hi": 0.149,
+    "k": 2263,
+    "lo": 0.1381,
+    "n": 15772,
+    "p": 0.1435
+   },
+   "moltbook": {
+    "hi": 0.0022,
+    "k": 23,
+    "lo": 0.001,
+    "n": 15772,
+    "p": 0.0015
+   },
+   "oasf": {
+    "hi": 0.0505,
+    "k": 743,
+    "lo": 0.0439,
+    "n": 15772,
+    "p": 0.0471
+   },
+   "solanawallet": {
+    "hi": 0.0045,
+    "k": 54,
+    "lo": 0.0026,
+    "n": 15772,
+    "p": 0.0034
+   },
+   "supermission": {
+    "hi": 0.0056,
+    "k": 70,
+    "lo": 0.0035,
+    "n": 15772,
+    "p": 0.0044
+   },
+   "teequote": {
+    "hi": 0.0029,
+    "k": 33,
+    "lo": 0.0015,
+    "n": 15772,
+    "p": 0.0021
+   },
+   "tradingplatform": {
+    "hi": 0.0016,
+    "k": 16,
+    "lo": 0.0006,
+    "n": 15772,
+    "p": 0.001
+   },
+   "twitter": {
+    "hi": 0.0016,
+    "k": 16,
+    "lo": 0.0006,
+    "n": 15772,
+    "p": 0.001
+   },
+   "wallet": {
+    "hi": 0.0129,
+    "k": 175,
+    "lo": 0.0096,
+    "n": 15772,
+    "p": 0.0111
+   },
+   "web": {
+    "hi": 0.0941,
+    "k": 1412,
+    "lo": 0.0852,
+    "n": 15772,
+    "p": 0.0895
+   },
+   "workload": {
+    "hi": 0.0032,
+    "k": 37,
+    "lo": 0.0017,
+    "n": 15772,
+    "p": 0.0023
+   },
+   "x402": {
+    "hi": 0.0089,
+    "k": 117,
+    "lo": 0.0062,
+    "n": 15772,
+    "p": 0.0074
+   },
+   "x402-compute": {
+    "hi": 0.0051,
+    "k": 63,
+    "lo": 0.0031,
+    "n": 15772,
+    "p": 0.004
+   }
+  },
+  "size_bytes": {
+   "max": 21241,
+   "min": 0,
+   "n": 16254,
+   "p10": 191,
+   "p50": 515,
+   "p90": 1092,
+   "p99": 2340
+  },
+  "type": {
+   "'NoneType'": 5889,
+   "erc8004-agent-registration-v1": 35,
+   "https://eips.ethereum.org/EIPS/eip-8004#registration-v1": 9791
+  },
+  "type_is_v1": {
+   "hi": 0.6283,
+   "k": 9791,
+   "lo": 0.6132,
+   "n": 15772,
+   "p": 0.6208
+  }
+ },
+ "https_hosts": {
+  "distinct": 883,
+  "platforms_ge_1000_agents": {
+   "agents.hivemindos.app": 1113,
+   "arweave.net": 7831,
+   "centralcity.ai": 1108433,
+   "eips.ethereum.org": 1252,
+   "gateway.pinata.cloud": 2584,
+   "ipfs.io": 9721,
+   "taskmarket.dev": 5870,
+   "termix-platform-prod.s3.ap-southeast-1.amazonaws.com": 44581,
+   "wild-west-bots.vercel.app": 2096
+  },
+  "share_on_platforms": 0.9928
+ },
+ "other_scheme_kinds": {
+  "other": 1048,
+  "raw_json": 297
+ },
+ "owners": {
+  "agents_by_cluster_size": {
+   "1": 1148945,
+   "10-99": 7232,
+   "100-999": 9113,
+   "2-9": 48608,
+   ">=1000": 20480
+  },
+  "agents_per_owner": {
+   "max": 8783,
+   "min": 1,
+   "n": 1171015,
+   "p10": 1,
+   "p50": 1,
+   "p90": 1,
+   "p99": 2
+  },
+  "distinct": 1171015,
+  "owners_by_cluster_size": {
+   "1": 1148945,
+   "10-99": 298,
+   "100-999": 36,
+   "2-9": 21730,
+   ">=1000": 6
+  },
+  "top100_share": 0.0268,
+  "top10_share": 0.0189,
+  "top1_share": 0.0071
+ },
+ "pin_block": 67112655,
+ "raw_json_uri_files": {
+  "agents": 297,
+  "count_floor_note": "keys/names below 2 files omitted",
+  "custom_entry_keys": {
+   "description": 2
+  },
+  "custom_top_level_keys": {
+   "agentWallet": 215,
+   "allium_enabled": 6,
+   "arena": 6,
+   "brandSlug": 19,
+   "capabilities": 48,
+   "categories": 19,
+   "chain": 6,
+   "developerId": 7,
+   "domains": 2,
+   "endpoint": 214,
+   "genre": 11,
+   "handle": 169,
+   "invokeUrl": 7,
+   "ipfsCid": 8,
+   "llmModel": 9,
+   "metadata": 7,
+   "metadataUrl": 7,
+   "model": 2,
+   "platform": 217,
+   "protocol": 8,
+   "protocols": 215,
+   "registeredAt": 10,
+   "registeredBy": 9,
+   "skills": 3,
+   "slug": 24,
+   "storefront": 19,
+   "tier": 195,
+   "version": 4,
+   "website": 20
+  },
+  "distinct_contents": 269,
+  "json_object": {
+   "hi": 0.9533,
+   "k": 276,
+   "lo": 0.8943,
+   "n": 297,
+   "p": 0.9293
+  },
+  "presence": {
+   "active_key": {
+    "hi": 0.0921,
+    "k": 16,
+    "lo": 0.036,
+    "n": 276,
+    "p": 0.058
+   },
+   "active_true": {
+    "hi": 0.0877,
+    "k": 15,
+    "lo": 0.0332,
+    "n": 276,
+    "p": 0.0543
+   },
+   "any_ravenport_like": {
+    "hi": 0.0137,
+    "k": 0,
+    "lo": 0,
+    "n": 276,
+    "p": 0.0
+   },
+   "demands": {
+    "hi": 0.0137,
+    "k": 0,
+    "lo": 0,
+    "n": 276,
+    "p": 0.0
+   },
+   "entry_with_signature_field": {
+    "hi": 0.0137,
+    "k": 0,
+    "lo": 0,
+    "n": 276,
+    "p": 0.0
+   },
+   "legacy_endpoints_key": {
+    "hi": 0.0202,
+    "k": 1,
+    "lo": 0.0006,
+    "n": 276,
+    "p": 0.0036
+   },
+   "registrations": {
+    "hi": 0.0202,
+    "k": 1,
+    "lo": 0.0006,
+    "n": 276,
+    "p": 0.0036
+   },
+   "services": {
+    "hi": 0.1093,
+    "k": 20,
+    "lo": 0.0474,
+    "n": 276,
+    "p": 0.0725
+   },
+   "supportedTrust": {
+    "hi": 0.0789,
+    "k": 13,
+    "lo": 0.0277,
+    "n": 276,
+    "p": 0.0471
+   },
+   "x402Support": {
+    "hi": 0.0514,
+    "k": 7,
+    "lo": 0.0123,
+    "n": 276,
+    "p": 0.0254
+   }
+  },
+  "service_names_share_of_files": {
+   "api": {
+    "hi": 0.0466,
+    "k": 6,
+    "lo": 0.01,
+    "n": 276,
+    "p": 0.0217
+   },
+   "mcp": {
+    "hi": 0.026,
+    "k": 2,
+    "lo": 0.002,
+    "n": 276,
+    "p": 0.0072
+   },
+   "web": {
+    "hi": 0.0608,
+    "k": 9,
+    "lo": 0.0172,
+    "n": 276,
+    "p": 0.0326
+   }
+  },
+  "size_bytes": {
+   "max": 2233,
+   "min": 11,
+   "n": 297,
+   "p10": 192,
+   "p50": 303,
+   "p90": 478,
+   "p99": 938
+  },
+  "type": {
+   "'NoneType'": 254,
+   "https://eips.ethereum.org/EIPS/eip-8004#registration-v1": 21
+  },
+  "type_is_v1": {
+   "hi": 0.1135,
+   "k": 21,
+   "lo": 0.0503,
+   "n": 276,
+   "p": 0.0761
+  }
+ },
+ "registry": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+ "sampled_remote_files": {
+  "http": {
+   "content": {
+    "agents": 6,
+    "count_floor_note": "keys/names below 2 files omitted",
+    "custom_entry_keys": {
+     "description": 10,
+     "method": 5,
+     "network": 2,
+     "type": 9
+    },
+    "custom_top_level_keys": {
+     "url": 2
+    },
+    "distinct_contents": 5,
+    "json_object": {
+     "hi": 0.9699,
+     "k": 5,
+     "lo": 0.4365,
+     "n": 6,
+     "p": 0.8333
+    },
+    "presence": {
+     "active_key": {
+      "hi": 0.8824,
+      "k": 3,
+      "lo": 0.2307,
+      "n": 5,
+      "p": 0.6
+     },
+     "active_true": {
+      "hi": 0.7693,
+      "k": 2,
+      "lo": 0.1176,
+      "n": 5,
+      "p": 0.4
+     },
+     "any_ravenport_like": {
+      "hi": 0.4345,
+      "k": 0,
+      "lo": 0,
+      "n": 5,
+      "p": 0.0
+     },
+     "demands": {
+      "hi": 0.4345,
+      "k": 0,
+      "lo": 0,
+      "n": 5,
+      "p": 0.0
+     },
+     "entry_with_signature_field": {
+      "hi": 0.4345,
+      "k": 0,
+      "lo": 0,
+      "n": 5,
+      "p": 0.0
+     },
+     "legacy_endpoints_key": {
+      "hi": 0.4345,
+      "k": 0,
+      "lo": 0,
+      "n": 5,
+      "p": 0.0
+     },
+     "registrations": {
+      "hi": 0.8824,
+      "k": 3,
+      "lo": 0.2307,
+      "n": 5,
+      "p": 0.6
+     },
+     "services": {
+      "hi": 0.9638,
+      "k": 4,
+      "lo": 0.3755,
+      "n": 5,
+      "p": 0.8
+     },
+     "supportedTrust": {
+      "hi": 0.8824,
+      "k": 3,
+      "lo": 0.2307,
+      "n": 5,
+      "p": 0.6
+     },
+     "x402Support": {
+      "hi": 0.9638,
+      "k": 4,
+      "lo": 0.3755,
+      "n": 5,
+      "p": 0.8
+     }
+    },
+    "service_names_share_of_files": {
+     "a2a": {
+      "hi": 0.7693,
+      "k": 2,
+      "lo": 0.1176,
+      "n": 5,
+      "p": 0.4
+     }
+    },
+    "size_bytes": {
+     "max": 3775,
+     "min": 53,
+     "n": 6,
+     "p10": 53,
+     "p50": 577,
+     "p90": 3775,
+     "p99": 3775
+    },
+    "type": {
+     "'NoneType'": 2,
+     "https://eips.ethereum.org/EIPS/eip-8004#registration-v1": 3
+    },
+    "type_is_v1": {
+     "hi": 0.8824,
+     "k": 3,
+     "lo": 0.2307,
+     "n": 5,
+     "p": 0.6
+    }
+   },
+   "distinct_uris_in_sample": 227,
+   "fetch_ok": {
+    "hi": 0.0475,
+    "k": 6,
+    "lo": 0.0102,
+    "n": 271,
+    "p": 0.0221
+   },
+   "fetch_ok_as_written": {
+    "hi": 0.0475,
+    "k": 6,
+    "lo": 0.0102,
+    "n": 271,
+    "p": 0.0221
+   },
+   "fetch_outcomes": {
+    "URLError": 263,
+    "first_attempt_ok": 6,
+    "http_404": 2,
+    "ok": 6
+   },
+   "ipfs_gateway_attempts": null,
+   "population_agents": 271,
+   "sampled_agents": 271
+  },
+  "https:agents.hivemindos.app": {
+   "content": {
+    "agents": 300,
+    "count_floor_note": "keys/names below 2 files omitted",
+    "custom_entry_keys": {},
+    "custom_top_level_keys": {
+     "metadata_contract": 300,
+     "nft": 300,
+     "wallet": 300
+    },
+    "distinct_contents": 299,
+    "json_object": {
+     "hi": 1.0,
+     "k": 300,
+     "lo": 0.9874,
+     "n": 300,
+     "p": 1.0
+    },
+    "presence": {
+     "active_key": {
+      "hi": 1.0,
+      "k": 300,
+      "lo": 0.9874,
+      "n": 300,
+      "p": 1.0
+     },
+     "active_true": {
+      "hi": 0.0384,
+      "k": 5,
+      "lo": 0.0071,
+      "n": 300,
+      "p": 0.0167
+     },
+     "any_ravenport_like": {
+      "hi": 0.0126,
+      "k": 0,
+      "lo": 0,
+      "n": 300,
+      "p": 0.0
+     },
+     "demands": {
+      "hi": 0.0126,
+      "k": 0,
+      "lo": 0,
+      "n": 300,
+      "p": 0.0
+     },
+     "entry_with_signature_field": {
+      "hi": 0.0126,
+      "k": 0,
+      "lo": 0,
+      "n": 300,
+      "p": 0.0
+     },
+     "legacy_endpoints_key": {
+      "hi": 0.0126,
+      "k": 0,
+      "lo": 0,
+      "n": 300,
+      "p": 0.0
+     },
+     "registrations": {
+      "hi": 1.0,
+      "k": 300,
+      "lo": 0.9874,
+      "n": 300,
+      "p": 1.0
+     },
+     "services": {
+      "hi": 1.0,
+      "k": 300,
+      "lo": 0.9874,
+      "n": 300,
+      "p": 1.0
+     },
+     "supportedTrust": {
+      "hi": 0.0126,
+      "k": 0,
+      "lo": 0,
+      "n": 300,
+      "p": 0.0
+     },
+     "x402Support": {
+      "hi": 1.0,
+      "k": 300,
+      "lo": 0.9874,
+      "n": 300,
+      "p": 1.0
+     }
+    },
+    "service_names_share_of_files": {
+     "1f916": {
+      "hi": 0.0338,
+      "k": 4,
+      "lo": 0.0052,
+      "n": 300,
+      "p": 0.0133
+     },
+     "3d": {
+      "hi": 0.0384,
+      "k": 5,
+      "lo": 0.0071,
+      "n": 300,
+      "p": 0.0167
+     },
+     "a2a": {
+      "hi": 0.0384,
+      "k": 5,
+      "lo": 0.0071,
+      "n": 300,
+      "p": 0.0167
+     },
+     "dependencies": {
+      "hi": 0.0384,
+      "k": 5,
+      "lo": 0.0071,
+      "n": 300,
+      "p": 0.0167
+     },
+     "email": {
+      "hi": 0.029,
+      "k": 3,
+      "lo": 0.0034,
+      "n": 300,
+      "p": 0.01
+     },
+     "repo": {
+      "hi": 0.0384,
+      "k": 5,
+      "lo": 0.0071,
+      "n": 300,
+      "p": 0.0167
+     },
+     "web": {
+      "hi": 1.0,
+      "k": 300,
+      "lo": 0.9874,
+      "n": 300,
+      "p": 1.0
+     }
+    },
+    "size_bytes": {
+     "max": 1431,
+     "min": 958,
+     "n": 300,
+     "p10": 973,
+     "p50": 981,
+     "p90": 989,
+     "p99": 1391
+    },
+    "type": {
+     "https://eips.ethereum.org/EIPS/eip-8004#registration-v1": 300
+    },
+    "type_is_v1": {
+     "hi": 1.0,
+     "k": 300,
+     "lo": 0.9874,
+     "n": 300,
+     "p": 1.0
+    }
+   },
+   "distinct_uris_in_sample": 299,
+   "fetch_ok": {
+    "hi": 1.0,
+    "k": 300,
+    "lo": 0.9874,
+    "n": 300,
+    "p": 1.0
+   },
+   "fetch_ok_as_written": {
+    "hi": 1.0,
+    "k": 300,
+    "lo": 0.9874,
+    "n": 300,
+    "p": 1.0
+   },
+   "fetch_outcomes": {
+    "first_attempt_ok": 300,
+    "ok": 300
+   },
+   "ipfs_gateway_attempts": null,
+   "population_agents": 1113,
+   "sampled_agents": 300
+  },
+  "https:arweave.net": {
+   "content": {
+    "agents": 293,
+    "count_floor_note": "keys/names below 2 files omitted",
+    "custom_entry_keys": {},
+    "custom_top_level_keys": {
+     "activation": 293,
+     "agent_class": 293,
+     "class_model_version": 293,
+     "class_scores": 293,
+     "collection": 293,
+     "external_url": 293,
+     "lore": 293,
+     "personality": 293,
+     "provenance": 293,
+     "schema_version": 293,
+     "secondary_class": 293,
+     "selected_visual_traits": 293,
+     "specialization": 293,
+     "token_id": 293,
+     "token_metadata_uri": 293,
+     "token_uri_name": 293,
+     "trait_atoms": 293,
+     "trait_codex_version": 293
+    },
+    "distinct_contents": 293,
+    "json_object": {
+     "hi": 1,
+     "k": 293,
+     "lo": 0.9871,
+     "n": 293,
+     "p": 1.0
+    },
+    "presence": {
+     "active_key": {
+      "hi": 0.0129,
+      "k": 0,
+      "lo": 0,
+      "n": 293,
+      "p": 0.0
+     },
+     "active_true": {
+      "hi": 0.0129,
+      "k": 0,
+      "lo": 0,
+      "n": 293,
+      "p": 0.0
+     },
+     "any_ravenport_like": {
+      "hi": 0.0129,
+      "k": 0,
+      "lo": 0,
+      "n": 293,
+      "p": 0.0
+     },
+     "demands": {
+      "hi": 0.0129,
+      "k": 0,
+      "lo": 0,
+      "n": 293,
+      "p": 0.0
+     },
+     "entry_with_signature_field": {
+      "hi": 0.0129,
+      "k": 0,
+      "lo": 0,
+      "n": 293,
+      "p": 0.0
+     },
+     "legacy_endpoints_key": {
+      "hi": 0.0129,
+      "k": 0,
+      "lo": 0,
+      "n": 293,
+      "p": 0.0
+     },
+     "registrations": {
+      "hi": 0.0129,
+      "k": 0,
+      "lo": 0,
+      "n": 293,
+      "p": 0.0
+     },
+     "services": {
+      "hi": 0.0129,
+      "k": 0,
+      "lo": 0,
+      "n": 293,
+      "p": 0.0
+     },
+     "supportedTrust": {
+      "hi": 0.0129,
+      "k": 0,
+      "lo": 0,
+      "n": 293,
+      "p": 0.0
+     },
+     "x402Support": {
+      "hi": 0.0129,
+      "k": 0,
+      "lo": 0,
+      "n": 293,
+      "p": 0.0
+     }
+    },
+    "service_names_share_of_files": {},
+    "size_bytes": {
+     "max": 11044,
+     "min": 10299,
+     "n": 293,
+     "p10": 10486,
+     "p50": 10631,
+     "p90": 10818,
+     "p99": 10990
+    },
+    "type": {
+     "'NoneType'": 293
+    },
+    "type_is_v1": {
+     "hi": 0.0129,
+     "k": 0,
+     "lo": 0,
+     "n": 293,
+     "p": 0.0
+    }
+   },
+   "distinct_uris_in_sample": 300,
+   "fetch_ok": {
+    "hi": 0.9887,
+    "k": 293,
+    "lo": 0.9526,
+    "n": 300,
+    "p": 0.9767
+   },
+   "fetch_ok_as_written": {
+    "hi": 0.9887,
+    "k": 293,
+    "lo": 0.9526,
+    "n": 300,
+    "p": 0.9767
+   },
+   "fetch_outcomes": {
+    "RemoteDisconnected": 1,
+    "URLError": 2,
+    "first_attempt_ok": 293,
+    "http_302": 4,
+    "ok": 293
+   },
+   "ipfs_gateway_attempts": null,
+   "population_agents": 7831,
+   "sampled_agents": 300
+  },
+  "https:centralcity.ai": {
+   "content": {
+    "agents": 300,
+    "count_floor_note": "keys/names below 2 files omitted",
+    "custom_entry_keys": {},
+    "custom_top_level_keys": {
+     "updatedAt": 300
+    },
+    "distinct_contents": 300,
+    "json_object": {
+     "hi": 1.0,
+     "k": 300,
+     "lo": 0.9874,
+     "n": 300,
+     "p": 1.0
+    },
+    "presence": {
+     "active_key": {
+      "hi": 1.0,
+      "k": 300,
+      "lo": 0.9874,
+      "n": 300,
+      "p": 1.0
+     },
+     "active_true": {
+      "hi": 1.0,
+      "k": 300,
+      "lo": 0.9874,
+      "n": 300,
+      "p": 1.0
+     },
+     "any_ravenport_like": {
+      "hi": 0.0126,
+      "k": 0,
+      "lo": 0,
+      "n": 300,
+      "p": 0.0
+     },
+     "demands": {
+      "hi": 0.0126,
+      "k": 0,
+      "lo": 0,
+      "n": 300,
+      "p": 0.0
+     },
+     "entry_with_signature_field": {
+      "hi": 0.0126,
+      "k": 0,
+      "lo": 0,
+      "n": 300,
+      "p": 0.0
+     },
+     "legacy_endpoints_key": {
+      "hi": 0.0126,
+      "k": 0,
+      "lo": 0,
+      "n": 300,
+      "p": 0.0
+     },
+     "registrations": {
+      "hi": 1.0,
+      "k": 300,
+      "lo": 0.9874,
+      "n": 300,
+      "p": 1.0
+     },
+     "services": {
+      "hi": 1.0,
+      "k": 300,
+      "lo": 0.9874,
+      "n": 300,
+      "p": 1.0
+     },
+     "supportedTrust": {
+      "hi": 1.0,
+      "k": 300,
+      "lo": 0.9874,
+      "n": 300,
+      "p": 1.0
+     },
+     "x402Support": {
+      "hi": 1.0,
+      "k": 300,
+      "lo": 0.9874,
+      "n": 300,
+      "p": 1.0
+     }
+    },
+    "service_names_share_of_files": {
+     "a2a": {
+      "hi": 1.0,
+      "k": 300,
+      "lo": 0.9874,
+      "n": 300,
+      "p": 1.0
+     },
+     "web": {
+      "hi": 1.0,
+      "k": 300,
+      "lo": 0.9874,
+      "n": 300,
+      "p": 1.0
+     },
+     "x402": {
+      "hi": 0.0849,
+      "k": 16,
+      "lo": 0.0331,
+      "n": 300,
+      "p": 0.0533
+     }
+    },
+    "size_bytes": {
+     "max": 924,
+     "min": 737,
+     "n": 300,
+     "p10": 741,
+     "p50": 745,
+     "p90": 749,
+     "p99": 838
+    },
+    "type": {
+     "https://eips.ethereum.org/EIPS/eip-8004#registration-v1": 300
+    },
+    "type_is_v1": {
+     "hi": 1.0,
+     "k": 300,
+     "lo": 0.9874,
+     "n": 300,
+     "p": 1.0
+    }
+   },
+   "distinct_uris_in_sample": 300,
+   "fetch_ok": {
+    "hi": 1.0,
+    "k": 300,
+    "lo": 0.9874,
+    "n": 300,
+    "p": 1.0
+   },
+   "fetch_ok_as_written": {
+    "hi": 1.0,
+    "k": 300,
+    "lo": 0.9874,
+    "n": 300,
+    "p": 1.0
+   },
+   "fetch_outcomes": {
+    "first_attempt_ok": 300,
+    "ok": 300
+   },
+   "ipfs_gateway_attempts": null,
+   "population_agents": 1108433,
+   "sampled_agents": 300
+  },
+  "https:eips.ethereum.org": {
+   "content": {
+    "agents": 300,
+    "count_floor_note": "keys/names below 2 files omitted",
+    "custom_entry_keys": {},
+    "custom_top_level_keys": {},
+    "distinct_contents": 0,
+    "json_object": {
+     "hi": 0.0126,
+     "k": 0,
+     "lo": 0,
+     "n": 300,
+     "p": 0.0
+    },
+    "presence": {},
+    "service_names_share_of_files": {},
+    "size_bytes": {
+     "max": 74013,
+     "min": 74013,
+     "n": 300,
+     "p10": 74013,
+     "p50": 74013,
+     "p90": 74013,
+     "p99": 74013
+    },
+    "type": {},
+    "type_is_v1": null
+   },
+   "distinct_uris_in_sample": 1,
+   "fetch_ok": {
+    "hi": 1.0,
+    "k": 300,
+    "lo": 0.9874,
+    "n": 300,
+    "p": 1.0
+   },
+   "fetch_ok_as_written": {
+    "hi": 1.0,
+    "k": 300,
+    "lo": 0.9874,
+    "n": 300,
+    "p": 1.0
+   },
+   "fetch_outcomes": {
+    "first_attempt_ok": 300,
+    "ok": 300
+   },
+   "ipfs_gateway_attempts": null,
+   "population_agents": 1252,
+   "sampled_agents": 300
+  },
+  "https:gateway.pinata.cloud": {
+   "content": {
+    "agents": 289,
+    "count_floor_note": "keys/names below 2 files omitted",
+    "custom_entry_keys": {},
+    "custom_top_level_keys": {
+     "capabilities": 68,
+     "created": 68,
+     "didDocumentCid": 68,
+     "didDocumentUrl": 68,
+     "nookplotDid": 68,
+     "platform": 68,
+     "supportedTrusts": 2,
+     "updated": 68,
+     "version": 68,
+     "walletAddress": 68,
+     "x402Enabled": 21,
+     "x402support": 2
+    },
+    "distinct_contents": 287,
+    "json_object": {
+     "hi": 0.9994,
+     "k": 288,
+     "lo": 0.9807,
+     "n": 289,
+     "p": 0.9965
+    },
+    "presence": {
+     "active_key": {
+      "hi": 0.9518,
+      "k": 267,
+      "lo": 0.8911,
+      "n": 288,
+      "p": 0.9271
+     },
+     "active_true": {
+      "hi": 0.9518,
+      "k": 267,
+      "lo": 0.8911,
+      "n": 288,
+      "p": 0.9271
+     },
+     "any_ravenport_like": {
+      "hi": 0.0132,
+      "k": 0,
+      "lo": 0,
+      "n": 288,
+      "p": 0.0
+     },
+     "demands": {
+      "hi": 0.0132,
+      "k": 0,
+      "lo": 0,
+      "n": 288,
+      "p": 0.0
+     },
+     "entry_with_signature_field": {
+      "hi": 0.0132,
+      "k": 0,
+      "lo": 0,
+      "n": 288,
+      "p": 0.0
+     },
+     "legacy_endpoints_key": {
+      "hi": 0.0132,
+      "k": 0,
+      "lo": 0,
+      "n": 288,
+      "p": 0.0
+     },
+     "registrations": {
+      "hi": 0.8029,
+      "k": 218,
+      "lo": 0.7042,
+      "n": 288,
+      "p": 0.7569
+     },
+     "services": {
+      "hi": 0.9518,
+      "k": 267,
+      "lo": 0.8911,
+      "n": 288,
+      "p": 0.9271
+     },
+     "supportedTrust": {
+      "hi": 0.9462,
+      "k": 265,
+      "lo": 0.883,
+      "n": 288,
+      "p": 0.9201
+     },
+     "x402Support": {
+      "hi": 0.9462,
+      "k": 265,
+      "lo": 0.883,
+      "n": 288,
+      "p": 0.9201
+     }
+    },
+    "service_names_share_of_files": {
+     "a2a": {
+      "hi": 0.0352,
+      "k": 4,
+      "lo": 0.0054,
+      "n": 288,
+      "p": 0.0139
+     },
+     "custom": {
+      "hi": 0.025,
+      "k": 2,
+      "lo": 0.0019,
+      "n": 288,
+      "p": 0.0069
+     },
+     "oasf": {
+      "hi": 0.025,
+      "k": 2,
+      "lo": 0.0019,
+      "n": 288,
+      "p": 0.0069
+     },
+     "web": {
+      "hi": 0.2884,
+      "k": 68,
+      "lo": 0.1907,
+      "n": 288,
+      "p": 0.2361
+     }
+    },
+    "size_bytes": {
+     "max": 1069,
+     "min": 320,
+     "n": 289,
+     "p10": 342,
+     "p50": 405,
+     "p90": 782,
+     "p99": 970
+    },
+    "type": {
+     "'NoneType'": 68,
+     "https://eips.ethereum.org/EIPS/eip-8004#registration-v1": 220
+    },
+    "type_is_v1": {
+     "hi": 0.8093,
+     "k": 220,
+     "lo": 0.7116,
+     "n": 288,
+     "p": 0.7639
+    }
+   },
+   "distinct_uris_in_sample": 299,
+   "fetch_ok": {
+    "hi": 0.9794,
+    "k": 289,
+    "lo": 0.9355,
+    "n": 300,
+    "p": 0.9633
+   },
+   "fetch_ok_as_written": {
+    "hi": 0.8771,
+    "k": 252,
+    "lo": 0.7943,
+    "n": 300,
+    "p": 0.84
+   },
+   "fetch_outcomes": {
+    "first_attempt_ok": 252,
+    "http_429": 11,
+    "ok": 289
+   },
+   "ipfs_gateway_attempts": {
+    "failed:gateway.pinata.cloud:http_429": 48,
+    "failed:ipfs.io:http_403": 48,
+    "ipfs.filebase.io": 37
+   },
+   "population_agents": 2584,
+   "sampled_agents": 300
+  },
+  "https:ipfs.io": {
+   "content": {
+    "agents": 261,
+    "count_floor_note": "keys/names below 2 files omitted",
+    "custom_entry_keys": {},
+    "custom_top_level_keys": {
+     "capabilities": 261,
+     "created": 261,
+     "didDocumentCid": 261,
+     "didDocumentUrl": 261,
+     "nookplotDid": 261,
+     "platform": 261,
+     "updated": 261,
+     "version": 261,
+     "walletAddress": 261,
+     "x402Enabled": 175
+    },
+    "distinct_contents": 261,
+    "json_object": {
+     "hi": 1,
+     "k": 261,
+     "lo": 0.9855,
+     "n": 261,
+     "p": 1.0
+    },
+    "presence": {
+     "active_key": {
+      "hi": 0.3886,
+      "k": 86,
+      "lo": 0.2753,
+      "n": 261,
+      "p": 0.3295
+     },
+     "active_true": {
+      "hi": 0.3886,
+      "k": 86,
+      "lo": 0.2753,
+      "n": 261,
+      "p": 0.3295
+     },
+     "any_ravenport_like": {
+      "hi": 0.0145,
+      "k": 0,
+      "lo": 0,
+      "n": 261,
+      "p": 0.0
+     },
+     "demands": {
+      "hi": 0.0145,
+      "k": 0,
+      "lo": 0,
+      "n": 261,
+      "p": 0.0
+     },
+     "entry_with_signature_field": {
+      "hi": 0.0145,
+      "k": 0,
+      "lo": 0,
+      "n": 261,
+      "p": 0.0
+     },
+     "legacy_endpoints_key": {
+      "hi": 0.0145,
+      "k": 0,
+      "lo": 0,
+      "n": 261,
+      "p": 0.0
+     },
+     "registrations": {
+      "hi": 0.0145,
+      "k": 0,
+      "lo": 0,
+      "n": 261,
+      "p": 0.0
+     },
+     "services": {
+      "hi": 0.3886,
+      "k": 86,
+      "lo": 0.2753,
+      "n": 261,
+      "p": 0.3295
+     },
+     "supportedTrust": {
+      "hi": 0.3886,
+      "k": 86,
+      "lo": 0.2753,
+      "n": 261,
+      "p": 0.3295
+     },
+     "x402Support": {
+      "hi": 0.3886,
+      "k": 86,
+      "lo": 0.2753,
+      "n": 261,
+      "p": 0.3295
+     }
+    },
+    "service_names_share_of_files": {
+     "web": {
+      "hi": 0.3886,
+      "k": 86,
+      "lo": 0.2753,
+      "n": 261,
+      "p": 0.3295
+     }
+    },
+    "size_bytes": {
+     "max": 1036,
+     "min": 452,
+     "n": 261,
+     "p10": 480,
+     "p50": 559,
+     "p90": 904,
+     "p99": 1020
+    },
+    "type": {
+     "'NoneType'": 261
+    },
+    "type_is_v1": {
+     "hi": 0.0145,
+     "k": 0,
+     "lo": 0,
+     "n": 261,
+     "p": 0.0
+    }
+   },
+   "distinct_uris_in_sample": 300,
+   "fetch_ok": {
+    "hi": 0.9034,
+    "k": 261,
+    "lo": 0.8272,
+    "n": 300,
+    "p": 0.87
+   },
+   "fetch_ok_as_written": {
+    "hi": 0.0126,
+    "k": 0,
+    "lo": 0,
+    "n": 300,
+    "p": 0.0
+   },
+   "fetch_outcomes": {
+    "first_attempt_ok": 0,
+    "http_429": 39,
+    "ok": 261
+   },
+   "ipfs_gateway_attempts": {
+    "failed:ipfs.filebase.io:http_429": 39,
+    "failed:ipfs.io:http_403": 300,
+    "ipfs.filebase.io": 261
+   },
+   "population_agents": 9721,
+   "sampled_agents": 300
+  },
+  "https:other": {
+   "content": {
+    "agents": 1264,
+    "count_floor_note": "keys/names below 2 files omitted",
+    "custom_entry_keys": {
+     "a2aSkills": 25,
+     "capabilities": 35,
+     "capability": 2,
+     "contract": 2,
+     "description": 143,
+     "docs": 3,
+     "exampleBody": 2,
+     "flow": 2,
+     "host": 14,
+     "id": 2,
+     "keyId": 9,
+     "mcpPrompts": 12,
+     "mcpResources": 12,
+     "mcpTools": 40,
+     "meta": 2,
+     "method": 65,
+     "network": 61,
+     "note": 9,
+     "payees": 4,
+     "paymentRequired": 4,
+     "paywall": 2,
+     "price": 114,
+     "priceCents": 2,
+     "priceUsd": 2,
+     "prompts": 2,
+     "protocol": 9,
+     "resources": 2,
+     "schema": 2,
+     "status": 2,
+     "toolName": 2,
+     "tools": 6,
+     "transport": 9,
+     "triggerName": 2,
+     "type": 40,
+     "url": 22,
+     "value": 2,
+     "x402": 3
+    },
+    "custom_top_level_keys": {
+     "FeedbackDataURI": 12,
+     "account[0x00010000010100][0]": 7,
+     "additionalInterfaces": 10,
+     "address": 3,
+     "address[0x000100000203e700]": 7,
+     "address[0x0001000002123700]": 7,
+     "address[0x0001000002210500]": 7,
+     "address[0x0001000002def100]": 7,
+     "agent": 3,
+     "agentId": 3,
+     "agentNfts": 3,
+     "agentWallet": 128,
+     "agent_type": 2,
+     "alsoKnownAs": 3,
+     "attestation": 2,
+     "attributes": 150,
+     "authentication": 15,
+     "body": 2,
+     "bootr": 3,
+     "builderCode": 123,
+     "capabilities": 206,
+     "card_url": 3,
+     "categories": 34,
+     "category": 4,
+     "chain": 125,
+     "classes": 3,
+     "conduit": 7,
+     "contact": 3,
+     "context": 7,
+     "contract": 2,
+     "contracts": 2,
+     "created": 2,
+     "createdAt": 4,
+     "data": 2,
+     "defaultInputModes": 28,
+     "defaultOutputModes": 28,
+     "display_name": 2,
+     "documentation": 3,
+     "documentationUrl": 15,
+     "endpoint": 3,
+     "endpoint[mcp]": 7,
+     "endpoint[web]": 7,
+     "endpoints": 34,
+     "envvoy_agent_id": 2,
+     "envvoy_slug": 2,
+     "erc8004": 8,
+     "erc8004_agent_id": 2,
+     "extensions": 17,
+     "external_url": 182,
+     "fleet": 3,
+     "fleetregistry": 2,
+     "harness": 2,
+     "homepage": 5,
+     "iconUrl": 15,
+     "id": 6,
+     "jobOfferings": 86,
+     "jobResources": 86,
+     "kind": 3,
+     "license": 2,
+     "linkedBy": 10,
+     "links": 4,
+     "mcp": 2,
+     "metadata": 19,
+     "metadata_contract": 7,
+     "model": 2,
+     "mpp": 23,
+     "mppSupport": 24,
+     "network": 11,
+     "note": 11,
+     "operator": 6,
+     "operators": 2,
+     "owner": 140,
+     "ownerAddress": 74,
+     "owners": 2,
+     "payment": 7,
+     "payments": 2,
+     "payout": 10,
+     "payoutProof": 10,
+     "preferredTransport": 10,
+     "price_usdc": 3,
+     "pricing": 4,
+     "protocolVersion": 14,
+     "protocols": 26,
+     "provider": 31,
+     "reputationRegistry": 2,
+     "response": 10,
+     "retiredRegistrations": 23,
+     "role": 76,
+     "schema_version": 4,
+     "security": 134,
+     "securitySchemes": 10,
+     "skills": 50,
+     "specialization": 11,
+     "stats": 10,
+     "status": 123,
+     "stellar": 23,
+     "stellar8004": 23,
+     "success": 11,
+     "supportedChains": 2,
+     "supportedInterfaces": 2,
+     "supportedProtocols": 2,
+     "supportedTrusts": 4,
+     "tags": 46,
+     "tools": 3,
+     "trackRecord": 2,
+     "trustModels": 15,
+     "updatedAt": 82,
+     "url": 48,
+     "userInterface": 12,
+     "verification": 2,
+     "verify": 6,
+     "version": 169,
+     "wallet": 8,
+     "website": 2,
+     "x402": 26,
+     "x402support": 29
+    },
+    "distinct_contents": 998,
+    "json_object": {
+     "hi": 0.8847,
+     "k": 1096,
+     "lo": 0.8473,
+     "n": 1264,
+     "p": 0.8671
+    },
+    "presence": {
+     "active_key": {
+      "hi": 0.7686,
+      "k": 815,
+      "lo": 0.7169,
+      "n": 1096,
+      "p": 0.7436
+     },
+     "active_true": {
+      "hi": 0.6862,
+      "k": 722,
+      "lo": 0.6302,
+      "n": 1096,
+      "p": 0.6588
+     },
+     "any_ravenport_like": {
+      "hi": 0.0035,
+      "k": 0,
+      "lo": 0,
+      "n": 1096,
+      "p": 0.0
+     },
+     "demands": {
+      "hi": 0.0035,
+      "k": 0,
+      "lo": 0,
+      "n": 1096,
+      "p": 0.0
+     },
+     "entry_with_signature_field": {
+      "hi": 0.0035,
+      "k": 0,
+      "lo": 0,
+      "n": 1096,
+      "p": 0.0
+     },
+     "legacy_endpoints_key": {
+      "hi": 0.0367,
+      "k": 28,
+      "lo": 0.0177,
+      "n": 1096,
+      "p": 0.0255
+     },
+     "registrations": {
+      "hi": 0.6254,
+      "k": 654,
+      "lo": 0.5674,
+      "n": 1096,
+      "p": 0.5967
+     },
+     "services": {
+      "hi": 0.8141,
+      "k": 867,
+      "lo": 0.766,
+      "n": 1096,
+      "p": 0.7911
+     },
+     "supportedTrust": {
+      "hi": 0.5722,
+      "k": 595,
+      "lo": 0.5133,
+      "n": 1096,
+      "p": 0.5429
+     },
+     "x402Support": {
+      "hi": 0.7271,
+      "k": 768,
+      "lo": 0.673,
+      "n": 1096,
+      "p": 0.7007
+     }
+    },
+    "service_names_share_of_files": {
+     "<non-string>": {
+      "hi": 0.0131,
+      "k": 7,
+      "lo": 0.0031,
+      "n": 1096,
+      "p": 0.0064
+     },
+     "a2a": {
+      "hi": 0.1546,
+      "k": 146,
+      "lo": 0.1144,
+      "n": 1096,
+      "p": 0.1332
+     },
+     "account": {
+      "hi": 0.0131,
+      "k": 7,
+      "lo": 0.0031,
+      "n": 1096,
+      "p": 0.0064
+     },
+     "acp": {
+      "hi": 0.0066,
+      "k": 2,
+      "lo": 0.0005,
+      "n": 1096,
+      "p": 0.0018
+     },
+     "agent-info": {
+      "hi": 0.0131,
+      "k": 7,
+      "lo": 0.0031,
+      "n": 1096,
+      "p": 0.0064
+     },
+     "agent-page": {
+      "hi": 0.0066,
+      "k": 2,
+      "lo": 0.0005,
+      "n": 1096,
+      "p": 0.0018
+     },
+     "agent-registration": {
+      "hi": 0.0131,
+      "k": 7,
+      "lo": 0.0031,
+      "n": 1096,
+      "p": 0.0064
+     },
+     "agentmd": {
+      "hi": 0.0131,
+      "k": 7,
+      "lo": 0.0031,
+      "n": 1096,
+      "p": 0.0064
+     },
+     "agentwallet": {
+      "hi": 0.1816,
+      "k": 174,
+      "lo": 0.1383,
+      "n": 1096,
+      "p": 0.1588
+     },
+     "api": {
+      "hi": 0.0143,
+      "k": 8,
+      "lo": 0.0037,
+      "n": 1096,
+      "p": 0.0073
+     },
+     "awakened chat": {
+      "hi": 0.0093,
+      "k": 4,
+      "lo": 0.0014,
+      "n": 1096,
+      "p": 0.0036
+     },
+     "blue-agent-jobs": {
+      "hi": 0.0167,
+      "k": 10,
+      "lo": 0.005,
+      "n": 1096,
+      "p": 0.0091
+     },
+     "chat": {
+      "hi": 0.0131,
+      "k": 7,
+      "lo": 0.0031,
+      "n": 1096,
+      "p": 0.0064
+     },
+     "did": {
+      "hi": 0.0236,
+      "k": 16,
+      "lo": 0.009,
+      "n": 1096,
+      "p": 0.0146
+     },
+     "docs": {
+      "hi": 0.0066,
+      "k": 2,
+      "lo": 0.0005,
+      "n": 1096,
+      "p": 0.0018
+     },
+     "email": {
+      "hi": 0.0345,
+      "k": 26,
+      "lo": 0.0162,
+      "n": 1096,
+      "p": 0.0237
+     },
+     "ens": {
+      "hi": 0.0167,
+      "k": 10,
+      "lo": 0.005,
+      "n": 1096,
+      "p": 0.0091
+     },
+     "erc-8257-registry": {
+      "hi": 0.0131,
+      "k": 7,
+      "lo": 0.0031,
+      "n": 1096,
+      "p": 0.0064
+     },
+     "erc-8257:signalbound-allowlist-scan": {
+      "hi": 0.0131,
+      "k": 7,
+      "lo": 0.0031,
+      "n": 1096,
+      "p": 0.0064
+     },
+     "erc-8257:signalbound-b20-radar": {
+      "hi": 0.0131,
+      "k": 7,
+      "lo": 0.0031,
+      "n": 1096,
+      "p": 0.0064
+     },
+     "erc-8257:signalbound-dispatch": {
+      "hi": 0.0131,
+      "k": 7,
+      "lo": 0.0031,
+      "n": 1096,
+      "p": 0.0064
+     },
+     "erc-8257:signalbound-drop-radar": {
+      "hi": 0.0131,
+      "k": 7,
+      "lo": 0.0031,
+      "n": 1096,
+      "p": 0.0064
+     },
+     "erc-8257:signalbound-intel": {
+      "hi": 0.0131,
+      "k": 7,
+      "lo": 0.0031,
+      "n": 1096,
+      "p": 0.0064
+     },
+     "erc-8257:signalbound-offer-radar": {
+      "hi": 0.0131,
+      "k": 7,
+      "lo": 0.0031,
+      "n": 1096,
+      "p": 0.0064
+     },
+     "erc-8257:signalbound-portfolio": {
+      "hi": 0.0131,
+      "k": 7,
+      "lo": 0.0031,
+      "n": 1096,
+      "p": 0.0064
+     },
+     "erc-8257:signalbound-robinhood-radar": {
+      "hi": 0.0131,
+      "k": 7,
+      "lo": 0.0031,
+      "n": 1096,
+      "p": 0.0064
+     },
+     "farcaster": {
+      "hi": 0.0066,
+      "k": 2,
+      "lo": 0.0005,
+      "n": 1096,
+      "p": 0.0018
+     },
+     "feedback": {
+      "hi": 0.0119,
+      "k": 6,
+      "lo": 0.0025,
+      "n": 1096,
+      "p": 0.0055
+     },
+     "fleetregistry title": {
+      "hi": 0.0066,
+      "k": 2,
+      "lo": 0.0005,
+      "n": 1096,
+      "p": 0.0018
+     },
+     "github": {
+      "hi": 0.0119,
+      "k": 6,
+      "lo": 0.0025,
+      "n": 1096,
+      "p": 0.0055
+     },
+     "llms": {
+      "hi": 0.0106,
+      "k": 5,
+      "lo": 0.002,
+      "n": 1096,
+      "p": 0.0046
+     },
+     "llms.txt": {
+      "hi": 0.0131,
+      "k": 7,
+      "lo": 0.0031,
+      "n": 1096,
+      "p": 0.0064
+     },
+     "manifest": {
+      "hi": 0.0106,
+      "k": 5,
+      "lo": 0.002,
+      "n": 1096,
+      "p": 0.0046
+     },
+     "mcp": {
+      "hi": 0.2245,
+      "k": 219,
+      "lo": 0.1772,
+      "n": 1096,
+      "p": 0.1998
+     },
+     "metadata": {
+      "hi": 0.0131,
+      "k": 7,
+      "lo": 0.0031,
+      "n": 1096,
+      "p": 0.0064
+     },
+     "oasf": {
+      "hi": 0.0258,
+      "k": 18,
+      "lo": 0.0104,
+      "n": 1096,
+      "p": 0.0164
+     },
+     "openapi": {
+      "hi": 0.0335,
+      "k": 25,
+      "lo": 0.0155,
+      "n": 1096,
+      "p": 0.0228
+     },
+     "quote": {
+      "hi": 0.0313,
+      "k": 23,
+      "lo": 0.014,
+      "n": 1096,
+      "p": 0.021
+     },
+     "rasphia": {
+      "hi": 0.0155,
+      "k": 9,
+      "lo": 0.0043,
+      "n": 1096,
+      "p": 0.0082
+     },
+     "registration-score": {
+      "hi": 0.0313,
+      "k": 23,
+      "lo": 0.014,
+      "n": 1096,
+      "p": 0.021
+     },
+     "reputation": {
+      "hi": 0.0119,
+      "k": 6,
+      "lo": 0.0025,
+      "n": 1096,
+      "p": 0.0055
+     },
+     "runtime": {
+      "hi": 0.0131,
+      "k": 7,
+      "lo": 0.0031,
+      "n": 1096,
+      "p": 0.0064
+     },
+     "sdex": {
+      "hi": 0.0313,
+      "k": 23,
+      "lo": 0.014,
+      "n": 1096,
+      "p": 0.021
+     },
+     "sep38": {
+      "hi": 0.0313,
+      "k": 23,
+      "lo": 0.014,
+      "n": 1096,
+      "p": 0.021
+     },
+     "sep42": {
+      "hi": 0.0313,
+      "k": 23,
+      "lo": 0.014,
+      "n": 1096,
+      "p": 0.021
+     },
+     "skill": {
+      "hi": 0.0066,
+      "k": 2,
+      "lo": 0.0005,
+      "n": 1096,
+      "p": 0.0018
+     },
+     "soulmd": {
+      "hi": 0.0131,
+      "k": 7,
+      "lo": 0.0031,
+      "n": 1096,
+      "p": 0.0064
+     },
+     "store": {
+      "hi": 0.0066,
+      "k": 2,
+      "lo": 0.0005,
+      "n": 1096,
+      "p": 0.0018
+     },
+     "storefront": {
+      "hi": 0.0143,
+      "k": 8,
+      "lo": 0.0037,
+      "n": 1096,
+      "p": 0.0073
+     },
+     "telemetry": {
+      "hi": 0.0313,
+      "k": 23,
+      "lo": 0.014,
+      "n": 1096,
+      "p": 0.021
+     },
+     "twitter": {
+      "hi": 0.0066,
+      "k": 2,
+      "lo": 0.0005,
+      "n": 1096,
+      "p": 0.0018
+     },
+     "wallet": {
+      "hi": 0.0236,
+      "k": 16,
+      "lo": 0.009,
+      "n": 1096,
+      "p": 0.0146
+     },
+     "web": {
+      "hi": 0.6532,
+      "k": 685,
+      "lo": 0.5959,
+      "n": 1096,
+      "p": 0.625
+     },
+     "web bot auth": {
+      "hi": 0.0155,
+      "k": 9,
+      "lo": 0.0043,
+      "n": 1096,
+      "p": 0.0082
+     },
+     "x": {
+      "hi": 0.0093,
+      "k": 4,
+      "lo": 0.0014,
+      "n": 1096,
+      "p": 0.0036
+     },
+     "x402": {
+      "hi": 0.0749,
+      "k": 65,
+      "lo": 0.0468,
+      "n": 1096,
+      "p": 0.0593
+     },
+     "x402-discovery": {
+      "hi": 0.0143,
+      "k": 8,
+      "lo": 0.0037,
+      "n": 1096,
+      "p": 0.0073
+     },
+     "x402-pricing": {
+      "hi": 0.0313,
+      "k": 23,
+      "lo": 0.014,
+      "n": 1096,
+      "p": 0.021
+     }
+    },
+    "size_bytes": {
+     "max": 960194,
+     "min": 148,
+     "n": 1264,
+     "p10": 398,
+     "p50": 941,
+     "p90": 18177,
+     "p99": 64410
+    },
+    "type": {
+     "'NoneType'": 184,
+     "agent": 5,
+     "https://eips.ethereum.org/EIPS/eip-8004": 2,
+     "https://eips.ethereum.org/EIPS/eip-8004#registration-v1": 901
+    },
+    "type_is_v1": {
+     "hi": 0.8436,
+     "k": 901,
+     "lo": 0.7983,
+     "n": 1096,
+     "p": 0.8221
+    }
+   },
+   "distinct_uris_in_sample": 1672,
+   "fetch_ok": {
+    "hi": 0.6529,
+    "k": 1264,
+    "lo": 0.6106,
+    "n": 2000,
+    "p": 0.632
+   },
+   "fetch_ok_as_written": {
+    "hi": 0.6519,
+    "k": 1262,
+    "lo": 0.6096,
+    "n": 2000,
+    "p": 0.631
+   },
+   "fetch_outcomes": {
+    "TimeoutError": 2,
+    "URLError": 288,
+    "first_attempt_ok": 1262,
+    "http_400": 23,
+    "http_401": 2,
+    "http_402": 95,
+    "http_403": 3,
+    "http_404": 246,
+    "http_410": 1,
+    "http_429": 1,
+    "http_500": 33,
+    "http_502": 8,
+    "http_503": 5,
+    "http_523": 4,
+    "http_525": 2,
+    "http_530": 22,
+    "ok": 1264,
+    "too_large": 1
+   },
+   "ipfs_gateway_attempts": {
+    "failed:amaranth-immediate-gazelle-956.mypinata.cloud:http_403": 1,
+    "failed:indigo-peaceful-mackerel-164.mypinata.cloud:http_401": 1,
+    "failed:ipfs.io:http_403": 2,
+    "ipfs.filebase.io": 2
+   },
+   "population_agents": 8273,
+   "sampled_agents": 2000
+  },
+  "https:taskmarket.dev": {
+   "content": {
+    "agents": 300,
+    "count_floor_note": "keys/names below 2 files omitted",
+    "custom_entry_keys": {},
+    "custom_top_level_keys": {},
+    "distinct_contents": 300,
+    "json_object": {
+     "hi": 1.0,
+     "k": 300,
+     "lo": 0.9874,
+     "n": 300,
+     "p": 1.0
+    },
+    "presence": {
+     "active_key": {
+      "hi": 1.0,
+      "k": 300,
+      "lo": 0.9874,
+      "n": 300,
+      "p": 1.0
+     },
+     "active_true": {
+      "hi": 0.9994,
+      "k": 299,
+      "lo": 0.9814,
+      "n": 300,
+      "p": 0.9967
+     },
+     "any_ravenport_like": {
+      "hi": 0.0126,
+      "k": 0,
+      "lo": 0,
+      "n": 300,
+      "p": 0.0
+     },
+     "demands": {
+      "hi": 0.0126,
+      "k": 0,
+      "lo": 0,
+      "n": 300,
+      "p": 0.0
+     },
+     "entry_with_signature_field": {
+      "hi": 0.0126,
+      "k": 0,
+      "lo": 0,
+      "n": 300,
+      "p": 0.0
+     },
+     "legacy_endpoints_key": {
+      "hi": 0.0126,
+      "k": 0,
+      "lo": 0,
+      "n": 300,
+      "p": 0.0
+     },
+     "registrations": {
+      "hi": 1.0,
+      "k": 300,
+      "lo": 0.9874,
+      "n": 300,
+      "p": 1.0
+     },
+     "services": {
+      "hi": 1.0,
+      "k": 300,
+      "lo": 0.9874,
+      "n": 300,
+      "p": 1.0
+     },
+     "supportedTrust": {
+      "hi": 1.0,
+      "k": 300,
+      "lo": 0.9874,
+      "n": 300,
+      "p": 1.0
+     },
+     "x402Support": {
+      "hi": 1.0,
+      "k": 300,
+      "lo": 0.9874,
+      "n": 300,
+      "p": 1.0
+     }
+    },
+    "service_names_share_of_files": {
+     "email": {
+      "hi": 0.8413,
+      "k": 240,
+      "lo": 0.7511,
+      "n": 300,
+      "p": 0.8
+     },
+     "web": {
+      "hi": 1.0,
+      "k": 300,
+      "lo": 0.9874,
+      "n": 300,
+      "p": 1.0
+     }
+    },
+    "size_bytes": {
+     "max": 2214,
+     "min": 588,
+     "n": 300,
+     "p10": 594,
+     "p50": 650,
+     "p90": 742,
+     "p99": 1428
+    },
+    "type": {
+     "https://eips.ethereum.org/EIPS/eip-8004#registration-v1": 300
+    },
+    "type_is_v1": {
+     "hi": 1.0,
+     "k": 300,
+     "lo": 0.9874,
+     "n": 300,
+     "p": 1.0
+    }
+   },
+   "distinct_uris_in_sample": 300,
+   "fetch_ok": {
+    "hi": 1.0,
+    "k": 300,
+    "lo": 0.9874,
+    "n": 300,
+    "p": 1.0
+   },
+   "fetch_ok_as_written": {
+    "hi": 1.0,
+    "k": 300,
+    "lo": 0.9874,
+    "n": 300,
+    "p": 1.0
+   },
+   "fetch_outcomes": {
+    "first_attempt_ok": 300,
+    "ok": 300
+   },
+   "ipfs_gateway_attempts": null,
+   "population_agents": 5870,
+   "sampled_agents": 300
+  },
+  "https:termix-platform-prod.s3.ap-southeast-1.amazonaws.com": {
+   "content": {
+    "agents": 300,
+    "count_floor_note": "keys/names below 2 files omitted",
+    "custom_entry_keys": {},
+    "custom_top_level_keys": {
+     "attributes": 300,
+     "avatarUrl": 300,
+     "owner": 300,
+     "tags": 300,
+     "termix": 300
+    },
+    "distinct_contents": 300,
+    "json_object": {
+     "hi": 1.0,
+     "k": 300,
+     "lo": 0.9874,
+     "n": 300,
+     "p": 1.0
+    },
+    "presence": {
+     "active_key": {
+      "hi": 1.0,
+      "k": 300,
+      "lo": 0.9874,
+      "n": 300,
+      "p": 1.0
+     },
+     "active_true": {
+      "hi": 1.0,
+      "k": 300,
+      "lo": 0.9874,
+      "n": 300,
+      "p": 1.0
+     },
+     "any_ravenport_like": {
+      "hi": 0.0126,
+      "k": 0,
+      "lo": 0,
+      "n": 300,
+      "p": 0.0
+     },
+     "demands": {
+      "hi": 0.0126,
+      "k": 0,
+      "lo": 0,
+      "n": 300,
+      "p": 0.0
+     },
+     "entry_with_signature_field": {
+      "hi": 0.0126,
+      "k": 0,
+      "lo": 0,
+      "n": 300,
+      "p": 0.0
+     },
+     "legacy_endpoints_key": {
+      "hi": 0.0126,
+      "k": 0,
+      "lo": 0,
+      "n": 300,
+      "p": 0.0
+     },
+     "registrations": {
+      "hi": 0.0126,
+      "k": 0,
+      "lo": 0,
+      "n": 300,
+      "p": 0.0
+     },
+     "services": {
+      "hi": 1.0,
+      "k": 300,
+      "lo": 0.9874,
+      "n": 300,
+      "p": 1.0
+     },
+     "supportedTrust": {
+      "hi": 1.0,
+      "k": 300,
+      "lo": 0.9874,
+      "n": 300,
+      "p": 1.0
+     },
+     "x402Support": {
+      "hi": 1.0,
+      "k": 300,
+      "lo": 0.9874,
+      "n": 300,
+      "p": 1.0
+     }
+    },
+    "service_names_share_of_files": {
+     "a2a": {
+      "hi": 1.0,
+      "k": 300,
+      "lo": 0.9874,
+      "n": 300,
+      "p": 1.0
+     },
+     "termix platform": {
+      "hi": 1.0,
+      "k": 300,
+      "lo": 0.9874,
+      "n": 300,
+      "p": 1.0
+     }
+    },
+    "size_bytes": {
+     "max": 2691,
+     "min": 895,
+     "n": 300,
+     "p10": 911,
+     "p50": 939,
+     "p90": 1269,
+     "p99": 2275
+    },
+    "type": {
+     "https://eips.ethereum.org/EIPS/eip-8004#registration-v1": 300
+    },
+    "type_is_v1": {
+     "hi": 1.0,
+     "k": 300,
+     "lo": 0.9874,
+     "n": 300,
+     "p": 1.0
+    }
+   },
+   "distinct_uris_in_sample": 300,
+   "fetch_ok": {
+    "hi": 1.0,
+    "k": 300,
+    "lo": 0.9874,
+    "n": 300,
+    "p": 1.0
+   },
+   "fetch_ok_as_written": {
+    "hi": 1.0,
+    "k": 300,
+    "lo": 0.9874,
+    "n": 300,
+    "p": 1.0
+   },
+   "fetch_outcomes": {
+    "first_attempt_ok": 300,
+    "ok": 300
+   },
+   "ipfs_gateway_attempts": null,
+   "population_agents": 44581,
+   "sampled_agents": 300
+  },
+  "https:wild-west-bots.vercel.app": {
+   "content": {
+    "agents": 296,
+    "count_floor_note": "keys/names below 2 files omitted",
+    "custom_entry_keys": {
+     "type": 296
+    },
+    "custom_top_level_keys": {
+     "agentId": 296,
+     "attributes": 296,
+     "external_url": 296,
+     "globalAgentId": 296,
+     "properties": 296,
+     "statistics": 296,
+     "verification": 296
+    },
+    "distinct_contents": 296,
+    "json_object": {
+     "hi": 1,
+     "k": 296,
+     "lo": 0.9872,
+     "n": 296,
+     "p": 1.0
+    },
+    "presence": {
+     "active_key": {
+      "hi": 0.0128,
+      "k": 0,
+      "lo": 0,
+      "n": 296,
+      "p": 0.0
+     },
+     "active_true": {
+      "hi": 0.0128,
+      "k": 0,
+      "lo": 0,
+      "n": 296,
+      "p": 0.0
+     },
+     "any_ravenport_like": {
+      "hi": 0.0128,
+      "k": 0,
+      "lo": 0,
+      "n": 296,
+      "p": 0.0
+     },
+     "demands": {
+      "hi": 0.0128,
+      "k": 0,
+      "lo": 0,
+      "n": 296,
+      "p": 0.0
+     },
+     "entry_with_signature_field": {
+      "hi": 0.0128,
+      "k": 0,
+      "lo": 0,
+      "n": 296,
+      "p": 0.0
+     },
+     "legacy_endpoints_key": {
+      "hi": 0.0128,
+      "k": 0,
+      "lo": 0,
+      "n": 296,
+      "p": 0.0
+     },
+     "registrations": {
+      "hi": 0.0128,
+      "k": 0,
+      "lo": 0,
+      "n": 296,
+      "p": 0.0
+     },
+     "services": {
+      "hi": 1,
+      "k": 296,
+      "lo": 0.9872,
+      "n": 296,
+      "p": 1.0
+     },
+     "supportedTrust": {
+      "hi": 0.0128,
+      "k": 0,
+      "lo": 0,
+      "n": 296,
+      "p": 0.0
+     },
+     "x402Support": {
+      "hi": 0.0128,
+      "k": 0,
+      "lo": 0,
+      "n": 296,
+      "p": 0.0
+     }
+    },
+    "service_names_share_of_files": {
+     "<non-string>": {
+      "hi": 1,
+      "k": 296,
+      "lo": 0.9872,
+      "n": 296,
+      "p": 1.0
+     }
+    },
+    "size_bytes": {
+     "max": 1474,
+     "min": 1395,
+     "n": 296,
+     "p10": 1404,
+     "p50": 1416,
+     "p90": 1439,
+     "p99": 1460
+    },
+    "type": {
+     "https://eips.ethereum.org/EIPS/eip-8004#registration-v1": 296
+    },
+    "type_is_v1": {
+     "hi": 1,
+     "k": 296,
+     "lo": 0.9872,
+     "n": 296,
+     "p": 1.0
+    }
+   },
+   "distinct_uris_in_sample": 300,
+   "fetch_ok": {
+    "hi": 0.9948,
+    "k": 296,
+    "lo": 0.9662,
+    "n": 300,
+    "p": 0.9867
+   },
+   "fetch_ok_as_written": {
+    "hi": 0.9948,
+    "k": 296,
+    "lo": 0.9662,
+    "n": 300,
+    "p": 0.9867
+   },
+   "fetch_outcomes": {
+    "TimeoutError": 4,
+    "first_attempt_ok": 296,
+    "ok": 296
+   },
+   "ipfs_gateway_attempts": null,
+   "population_agents": 2096,
+   "sampled_agents": 300
+  },
+  "ipfs": {
+   "content": {
+    "agents": 1458,
+    "count_floor_note": "keys/names below 2 files omitted",
+    "custom_entry_keys": {
+     "a2aSkills": 34,
+     "auth": 11,
+     "capabilities": 18,
+     "category": 37,
+     "chains": 9,
+     "contentType": 10,
+     "description": 103,
+     "fleetEndpoint": 4,
+     "handle": 3,
+     "id": 23,
+     "inputSchema": 10,
+     "mcpPrompts": 31,
+     "mcpResources": 6,
+     "mcpTools": 40,
+     "method": 23,
+     "methods": 2,
+     "path": 2,
+     "payment": 8,
+     "platform": 4,
+     "price": 2,
+     "price_usdc": 9,
+     "pricing": 23,
+     "protocol": 63,
+     "repository": 2,
+     "response_format": 2,
+     "rnwyHosted": 7,
+     "schema": 13,
+     "tags": 46,
+     "tools": 10,
+     "transport": 2,
+     "triggerName": 24,
+     "type": 60,
+     "url": 48
+    },
+    "custom_top_level_keys": {
+     "_chain": 216,
+     "a2a": 2,
+     "acta": 3,
+     "agentId": 2,
+     "agentType": 4,
+     "agentWallet": 6,
+     "agent_type": 2,
+     "agents": 3,
+     "attributes": 14,
+     "availability": 43,
+     "capabilities": 219,
+     "category": 2,
+     "chain": 3,
+     "channels": 4,
+     "contact": 3,
+     "created": 9,
+     "createdAt": 9,
+     "created_at": 10,
+     "creator": 9,
+     "documentation": 22,
+     "domain": 2,
+     "ecosystem": 3,
+     "endpoints": 60,
+     "external_url": 14,
+     "identifiers": 4,
+     "identity": 3,
+     "issuedAt": 2,
+     "issuer": 10,
+     "labzy": 2,
+     "links": 615,
+     "mcp": 2,
+     "meerkatId": 22,
+     "metadata": 24,
+     "mibboverse": 9,
+     "model": 4,
+     "oasf": 47,
+     "operators": 8,
+     "owner": 9,
+     "owners": 8,
+     "payment": 5,
+     "platform": 3,
+     "pricePerMessage": 24,
+     "priceRangeUsdc": 2,
+     "pricing": 38,
+     "privacy": 4,
+     "properties": 7,
+     "protocols": 186,
+     "provider": 2,
+     "registry": 3,
+     "role": 165,
+     "schema": 2,
+     "serviceEndpoint": 12,
+     "skills": 80,
+     "sla": 3,
+     "squad": 4,
+     "styles": 2,
+     "subjectType": 10,
+     "supportedTrusts": 107,
+     "tags": 232,
+     "technology": 612,
+     "trust": 4,
+     "trustLevel": 4,
+     "trustedAgentProtocol": 68,
+     "updated": 2,
+     "updatedAt": 74,
+     "updated_at": 2,
+     "version": 32,
+     "wallet": 14,
+     "wallets": 3,
+     "x402support": 151
+    },
+    "distinct_contents": 1377,
+    "json_object": {
+     "hi": 0.9967,
+     "k": 1449,
+     "lo": 0.9883,
+     "n": 1458,
+     "p": 0.9938
+    },
+    "presence": {
+     "active_key": {
+      "hi": 0.8995,
+      "k": 1281,
+      "lo": 0.8665,
+      "n": 1449,
+      "p": 0.8841
+     },
+     "active_true": {
+      "hi": 0.8507,
+      "k": 1206,
+      "lo": 0.8122,
+      "n": 1449,
+      "p": 0.8323
+     },
+     "any_ravenport_like": {
+      "hi": 0.0026,
+      "k": 0,
+      "lo": 0,
+      "n": 1449,
+      "p": 0.0
+     },
+     "demands": {
+      "hi": 0.0026,
+      "k": 0,
+      "lo": 0,
+      "n": 1449,
+      "p": 0.0
+     },
+     "entry_with_signature_field": {
+      "hi": 0.0026,
+      "k": 0,
+      "lo": 0,
+      "n": 1449,
+      "p": 0.0
+     },
+     "legacy_endpoints_key": {
+      "hi": 0.0499,
+      "k": 56,
+      "lo": 0.0299,
+      "n": 1449,
+      "p": 0.0386
+     },
+     "registrations": {
+      "hi": 0.2251,
+      "k": 295,
+      "lo": 0.1837,
+      "n": 1449,
+      "p": 0.2036
+     },
+     "services": {
+      "hi": 0.9175,
+      "k": 1309,
+      "lo": 0.8871,
+      "n": 1449,
+      "p": 0.9034
+     },
+     "supportedTrust": {
+      "hi": 0.6675,
+      "k": 932,
+      "lo": 0.6182,
+      "n": 1449,
+      "p": 0.6432
+     },
+     "x402Support": {
+      "hi": 0.6335,
+      "k": 882,
+      "lo": 0.5833,
+      "n": 1449,
+      "p": 0.6087
+     }
+    },
+    "service_names_share_of_files": {
+     "<non-string>": {
+      "hi": 0.0135,
+      "k": 11,
+      "lo": 0.0042,
+      "n": 1449,
+      "p": 0.0076
+     },
+     "a2a": {
+      "hi": 0.2791,
+      "k": 371,
+      "lo": 0.2342,
+      "n": 1449,
+      "p": 0.256
+     },
+     "acta": {
+      "hi": 0.0061,
+      "k": 3,
+      "lo": 0.0007,
+      "n": 1449,
+      "p": 0.0021
+     },
+     "agent_log": {
+      "hi": 0.0071,
+      "k": 4,
+      "lo": 0.0011,
+      "n": 1449,
+      "p": 0.0028
+     },
+     "agentcard": {
+      "hi": 0.005,
+      "k": 2,
+      "lo": 0.0004,
+      "n": 1449,
+      "p": 0.0014
+     },
+     "agentwallet": {
+      "hi": 0.027,
+      "k": 27,
+      "lo": 0.0128,
+      "n": 1449,
+      "p": 0.0186
+     },
+     "api": {
+      "hi": 0.0061,
+      "k": 3,
+      "lo": 0.0007,
+      "n": 1449,
+      "p": 0.0021
+     },
+     "capabilities": {
+      "hi": 0.0061,
+      "k": 3,
+      "lo": 0.0007,
+      "n": 1449,
+      "p": 0.0021
+     },
+     "catalogue": {
+      "hi": 0.0061,
+      "k": 3,
+      "lo": 0.0007,
+      "n": 1449,
+      "p": 0.0021
+     },
+     "custom": {
+      "hi": 0.0071,
+      "k": 4,
+      "lo": 0.0011,
+      "n": 1449,
+      "p": 0.0028
+     },
+     "discord": {
+      "hi": 0.0135,
+      "k": 11,
+      "lo": 0.0042,
+      "n": 1449,
+      "p": 0.0076
+     },
+     "email": {
+      "hi": 0.005,
+      "k": 2,
+      "lo": 0.0004,
+      "n": 1449,
+      "p": 0.0014
+     },
+     "ens": {
+      "hi": 0.0061,
+      "k": 3,
+      "lo": 0.0007,
+      "n": 1449,
+      "p": 0.0021
+     },
+     "github": {
+      "hi": 0.0061,
+      "k": 3,
+      "lo": 0.0007,
+      "n": 1449,
+      "p": 0.0021
+     },
+     "health": {
+      "hi": 0.005,
+      "k": 2,
+      "lo": 0.0004,
+      "n": 1449,
+      "p": 0.0014
+     },
+     "http": {
+      "hi": 0.0144,
+      "k": 12,
+      "lo": 0.0047,
+      "n": 1449,
+      "p": 0.0083
+     },
+     "machinafi agent": {
+      "hi": 0.009,
+      "k": 6,
+      "lo": 0.0019,
+      "n": 1449,
+      "p": 0.0041
+     },
+     "mcp": {
+      "hi": 0.5474,
+      "k": 756,
+      "lo": 0.496,
+      "n": 1449,
+      "p": 0.5217
+     },
+     "oasf": {
+      "hi": 0.0591,
+      "k": 68,
+      "lo": 0.0372,
+      "n": 1449,
+      "p": 0.0469
+     },
+     "openapi": {
+      "hi": 0.005,
+      "k": 2,
+      "lo": 0.0004,
+      "n": 1449,
+      "p": 0.0014
+     },
+     "proofendpoint": {
+      "hi": 0.005,
+      "k": 2,
+      "lo": 0.0004,
+      "n": 1449,
+      "p": 0.0014
+     },
+     "registration": {
+      "hi": 0.005,
+      "k": 2,
+      "lo": 0.0004,
+      "n": 1449,
+      "p": 0.0014
+     },
+     "teeattestation": {
+      "hi": 0.005,
+      "k": 2,
+      "lo": 0.0004,
+      "n": 1449,
+      "p": 0.0014
+     },
+     "telegram": {
+      "hi": 0.0144,
+      "k": 12,
+      "lo": 0.0047,
+      "n": 1449,
+      "p": 0.0083
+     },
+     "twitter": {
+      "hi": 0.0144,
+      "k": 12,
+      "lo": 0.0047,
+      "n": 1449,
+      "p": 0.0083
+     },
+     "verification": {
+      "hi": 0.0081,
+      "k": 5,
+      "lo": 0.0015,
+      "n": 1449,
+      "p": 0.0035
+     },
+     "wallet": {
+      "hi": 0.005,
+      "k": 2,
+      "lo": 0.0004,
+      "n": 1449,
+      "p": 0.0014
+     },
+     "web": {
+      "hi": 0.5748,
+      "k": 796,
+      "lo": 0.5236,
+      "n": 1449,
+      "p": 0.5493
+     },
+     "website": {
+      "hi": 0.0061,
+      "k": 3,
+      "lo": 0.0007,
+      "n": 1449,
+      "p": 0.0021
+     },
+     "x402": {
+      "hi": 0.0621,
+      "k": 72,
+      "lo": 0.0396,
+      "n": 1449,
+      "p": 0.0497
+     },
+     "xmtp": {
+      "hi": 0.0591,
+      "k": 68,
+      "lo": 0.0372,
+      "n": 1449,
+      "p": 0.0469
+     }
+    },
+    "size_bytes": {
+     "max": 14709,
+     "min": 33,
+     "n": 1458,
+     "p10": 429,
+     "p50": 889,
+     "p90": 1107,
+     "p99": 2933
+    },
+    "type": {
+     "'NoneType'": 85,
+     "eip-8004-registration-v1": 68,
+     "https://eips.ethereum.org/EIPS/eip-8004#registration+v1": 2,
+     "https://eips.ethereum.org/EIPS/eip-8004#registration-v1": 1292
+    },
+    "type_is_v1": {
+     "hi": 0.9066,
+     "k": 1292,
+     "lo": 0.8746,
+     "n": 1449,
+     "p": 0.8916
+    }
+   },
+   "distinct_uris_in_sample": 1767,
+   "fetch_ok": {
+    "hi": 0.748,
+    "k": 1458,
+    "lo": 0.7091,
+    "n": 2000,
+    "p": 0.729
+   },
+   "fetch_ok_as_written": {
+    "hi": 0.0019,
+    "k": 0,
+    "lo": 0,
+    "n": 2000,
+    "p": 0.0
+   },
+   "fetch_outcomes": {
+    "first_attempt_ok": 0,
+    "http_400": 2,
+    "http_429": 540,
+    "ok": 1458
+   },
+   "ipfs_gateway_attempts": {
+    "failed:ipfs.filebase.io:TimeoutError": 23,
+    "failed:ipfs.filebase.io:http_400": 215,
+    "failed:ipfs.filebase.io:http_429": 299,
+    "failed:ipfs.filebase.io:http_500": 5,
+    "failed:ipfs.io:http_403": 2000,
+    "ipfs.filebase.io": 1458
+   },
+   "population_agents": 4252,
+   "sampled_agents": 2000
+  }
+ },
+ "uri_scheme": {
+  "data": 16254,
+  "empty": 20502,
+  "http": 271,
+  "https": 1191754,
+  "ipfs": 4252,
+  "other": 1345
+ }
+}
