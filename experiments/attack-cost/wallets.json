@@ -1,0 +1,268 @@
+{
+ "schema": "ravenport-wallet-claims/1",
+ "contracts": {
+  "coinbaseSmartWalletFactory": {
+   "address": "0xBA5ED110eFDBa3D005bfC882d75358ACBbB85842",
+   "version": "1.1",
+   "source": "github.com/coinbase/smart-wallet README, Deployments"
+  },
+  "safeProxyFactory": {
+   "address": "0x4e1DCf7AD4e460CfD30791CCC4F9c8a4f820ec67",
+   "version": "1.4.1",
+   "source": "github.com/safe-global/safe-deployments src/assets/v1.4.1, codehash checked in chain-facts.json"
+  },
+  "safeL2Singleton": {
+   "address": "0x29fcB43b46531BcA003ddC8FCB67FFE91900C762",
+   "version": "1.4.1"
+  },
+  "safeFallbackHandler": {
+   "address": "0xfd0732Dc9E303f09fCEf3a7388Ad10A83459Ec99",
+   "version": "1.4.1"
+  },
+  "identityRegistry": {
+   "address": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+   "source": "SPEC §8; github.com/erc-8004/erc-8004-contracts README, Base Mainnet"
+  }
+ },
+ "claims": [
+  {
+   "id": "W1-csw-owns-and-authorizes",
+   "claim": "A Coinbase Smart Wallet v1.1 deployed by the real factory registers an agent in the real 8004 registry and authorizes placeOrder through ERC-1271; OrderPlaced records the wallet as contractorOwner",
+   "costScenarios": [
+    "wallet_csw_seller",
+    "wallet_eoa_seller"
+   ],
+   "verdict": "VERIFIED",
+   "observed": "placeOrder 269185 gas against 256589 for an EOA owner (+12596)",
+   "evidence": {
+    "test": "test/fork/wallets/SmartWalletOwners.t.sol:test_CoinbaseSmartWalletOwnsSellerAgent",
+    "command": "forge test --match-test test_CoinbaseSmartWalletOwnsSellerAgent --isolate"
+   },
+   "measured": [
+    {
+     "scenario": "wallet_csw_seller",
+     "byPayer": {
+      "user": {
+       "txs": 3,
+       "failedTxs": 0,
+       "l2Gas": 654622,
+       "feeUsd": 0.005811
+      }
+     },
+     "nonGas": {}
+    },
+    {
+     "scenario": "wallet_eoa_seller",
+     "byPayer": {
+      "user": {
+       "txs": 1,
+       "failedTxs": 0,
+       "l2Gas": 256589,
+       "feeUsd": 0.002284
+      }
+     },
+     "nonGas": {}
+    }
+   ]
+  },
+  {
+   "id": "W2-safe-owns-and-authorizes",
+   "claim": "A Safe v1.4.1 2-of-3 registers an agent through execTransaction and authorizes placeOrder through ERC-1271 with two owner signatures; one signature is rejected",
+   "costScenarios": [
+    "wallet_safe_seller",
+    "wallet_eoa_seller"
+   ],
+   "verdict": "VERIFIED",
+   "observed": "one signature: ErrBadAuth; two signatures: placeOrder 287227 gas (+30638 over an EOA owner)",
+   "evidence": {
+    "test": "test/fork/wallets/SmartWalletOwners.t.sol:test_SafeOwnsSellerAgent",
+    "command": "forge test --match-test test_SafeOwnsSellerAgent --isolate"
+   },
+   "measured": [
+    {
+     "scenario": "wallet_safe_seller",
+     "byPayer": {
+      "user": {
+       "txs": 4,
+       "failedTxs": 1,
+       "l2Gas": 919431,
+       "feeUsd": 0.008185
+      }
+     },
+     "nonGas": {}
+    },
+    {
+     "scenario": "wallet_eoa_seller",
+     "byPayer": {
+      "user": {
+       "txs": 1,
+       "failedTxs": 0,
+       "l2Gas": 256589,
+       "feeUsd": 0.002284
+      }
+     },
+     "nonGas": {}
+    }
+   ]
+  },
+  {
+   "id": "W3-smart-wallet-lifecycle",
+   "claim": "A Coinbase Smart Wallet buyer (its own agent and wallet) and a Safe seller (its own agent and contractor wallet) run place, accept, markReady, approveReceipt and withdraw through Ravenport and the real NESPCore",
+   "costScenarios": [
+    "wallet_smart_lifecycle"
+   ],
+   "verdict": "VERIFIED",
+   "observed": "order Settled; the Safe received the escrow; placeOrder through the wallet 352769 gas",
+   "evidence": {
+    "test": "test/fork/wallets/SmartWalletOwners.t.sol:test_SmartWalletsRunFullLifecycle",
+    "command": "forge test --match-test test_SmartWalletsRunFullLifecycle --isolate"
+   },
+   "measured": [
+    {
+     "scenario": "wallet_smart_lifecycle",
+     "byPayer": {
+      "user": {
+       "txs": 9,
+       "failedTxs": 0,
+       "l2Gas": 1628148,
+       "feeUsd": 0.01449
+      }
+     },
+     "nonGas": {}
+    }
+   ]
+  },
+  {
+   "id": "W4-counterfactual-csw-erc6492",
+   "claim": "Ravenport accepts an ERC-6492 signature from a counterfactual (undeployed) Coinbase Smart Wallet that owns an agent",
+   "costScenarios": [
+    "wallet_csw_counterfactual"
+   ],
+   "verdict": "NOT VERIFIED",
+   "observed": "wrapped and unwrapped signatures both revert ErrBadAuth while the wallet has no code; OZ SignatureChecker takes the ECDSA path for a codeless signer. After anyone calls the permissionless factory (193302 gas) the unwrapped signature works; a still-wrapped signature is rejected even then, so clients must strip the 6492 wrapper",
+   "evidence": {
+    "test": "test/fork/wallets/SmartWalletOwners.t.sol:test_CounterfactualCoinbaseWalletNeedsDeployFirst",
+    "command": "forge test --match-test test_CounterfactualCoinbaseWalletNeedsDeployFirst --isolate"
+   },
+   "measured": [
+    {
+     "scenario": "wallet_csw_counterfactual",
+     "byPayer": {
+      "user": {
+       "txs": 5,
+       "failedTxs": 3,
+       "l2Gas": 645276,
+       "feeUsd": 0.005798
+      }
+     },
+     "nonGas": {}
+    }
+   ]
+  },
+  {
+   "id": "W5-erc6492-variant",
+   "claim": "A test-only Ravenport variant that runs the 6492 factory call from an isolated deployer accepts the counterfactual wallet in one transaction",
+   "costScenarios": [
+    "wallet_csw_6492_variant",
+    "wallet_csw_counterfactual"
+   ],
+   "verdict": "VERIFIED",
+   "observed": "one transaction 440510 gas against 462487 for deploy then place (saves 21977 gas, one transaction's intrinsic cost); plain ERC-1271 path +364 gas over the current contract; wrapped signature on a deployed wallet +3734 gas",
+   "evidence": {
+    "test": "test/fork/wallets/SmartWalletOwners.t.sol:test_Erc6492VariantAcceptsCounterfactualWallet",
+    "command": "forge test --match-test test_Erc6492VariantAcceptsCounterfactualWallet --isolate"
+   },
+   "measured": [
+    {
+     "scenario": "wallet_csw_6492_variant",
+     "byPayer": {
+      "user": {
+       "txs": 3,
+       "failedTxs": 0,
+       "l2Gas": 983342,
+       "feeUsd": 0.00875
+      }
+     },
+     "nonGas": {}
+    },
+    {
+     "scenario": "wallet_csw_counterfactual",
+     "byPayer": {
+      "user": {
+       "txs": 5,
+       "failedTxs": 3,
+       "l2Gas": 645276,
+       "feeUsd": 0.005798
+      }
+     },
+     "nonGas": {}
+    }
+   ]
+  },
+  {
+   "id": "W6-naive-erc6492-is-unsafe",
+   "claim": "Calling the 6492 factory from the proxy itself exposes allowances users gave Ravenport",
+   "costScenarios": [
+    "wallet_6492_naive_exploit"
+   ],
+   "verdict": "VERIFIED",
+   "observed": "with a token that calls back the recipient, the naive variant moved the victim's whole 100-token allowance; the isolated deployer reverted; with USDC the follow-up ERC-1271 check failed and reverted the transfer",
+   "evidence": {
+    "test": "test/fork/wallets/SmartWalletOwners.t.sol:test_NaiveErc6492LetsHookTokenApprovalsBeSpent",
+    "command": "forge test --match-test test_NaiveErc6492LetsHookTokenApprovalsBeSpent --isolate"
+   },
+   "measured": [
+    {
+     "scenario": "wallet_6492_naive_exploit",
+     "byPayer": {
+      "user": {
+       "txs": 3,
+       "failedTxs": 2,
+       "l2Gas": 519323,
+       "feeUsd": 0.004651
+      }
+     },
+     "nonGas": {}
+    }
+   ]
+  },
+  {
+   "id": "W7-eip7702-owner",
+   "claim": "SPEC §2.2: an owner that is an external account is checked with ECDSA",
+   "costScenarios": [
+    "wallet_eip7702_owner"
+   ],
+   "verdict": "NOT VERIFIED",
+   "observed": "an EOA with an EIP-7702 delegation has code, so Ravenport checks it with ERC-1271 only: its plain ECDSA signature reverts ErrBadAuth when the delegate lacks isValidSignature, and passes (259943 gas) when the delegate accepts the account's own ECDSA signatures",
+   "evidence": {
+    "test": "test/fork/wallets/SmartWalletOwners.t.sol:test_Eip7702DelegatedOwnerIsCheckedWithErc1271",
+    "command": "forge test --match-test test_Eip7702DelegatedOwnerIsCheckedWithErc1271 --isolate"
+   },
+   "measured": [
+    {
+     "scenario": "wallet_eip7702_owner",
+     "byPayer": {
+      "user": {
+       "txs": 2,
+       "failedTxs": 1,
+       "l2Gas": 318994,
+       "feeUsd": 0.002855
+      }
+     },
+     "nonGas": {}
+    }
+   ]
+  }
+ ],
+ "recommendation": "Keep src/Ravenport.sol without ERC-6492. The measured gain of in-contract 6492 is one transaction's intrinsic gas (21977 gas) and it adds an external call chosen by the signer; if it is ever added, the factory call must run from a contract that holds no allowances (W5, W6). Specify instead that a counterfactual owner is deployed through its factory before placeOrder (anyone may pay; a smart-wallet buyer can batch it) and that clients strip the 6492 wrapper. State in §2.2 that an owner with code, including an EIP-7702 delegated EOA, is checked with ERC-1271 only.",
+ "pricingInputs": {
+  "forkBlock": 67112655,
+  "l2BaseFeeWei": 5001180,
+  "priorityFeeWei": 1000000,
+  "ethUsd": 1469.3,
+  "usdcUsd": 1.0,
+  "apr": 0.05,
+  "l1Fee": "GasPriceOracle 0x420000000000000000000000000000000000000F getL1Fee(unsigned EIP-1559 tx) at the fork block",
+  "command": "python3 experiments/attack-cost/price.py --eth-usd 1469.3 --usdc-usd 1.0 --priority-fee-wei 1000000 --apr 0.05"
+ }
+}

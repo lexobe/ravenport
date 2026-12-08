@@ -1,0 +1,24 @@
+scenario,attackerGasUsd,victimGasUsd,userGasUsd,attackerL2Gas,victimL2Gas,userL2Gas,attackerEscrowLostUsd,victimEscrowLostUsd,lockedUsd,lockedDays,lockedOpportunityCostUsd,attackerTotalUsd,claim
+frontrun_leaked_auth,0.001454,,0.002623,158781,,294385,0.00,0.00,0.00,0.000,0.000000,0.001454,a leaked AgentOrderAuth is bound to the buyer's wallet; front-running it reverts and burns no nonce
+gas_accounting,,,0.002561,,,287334,0.00,0.00,0.00,0.000,0.000000,0.000000,reference transactions for crosscheck-anvil.sh
+grief_buyer_forfeit,0.003470,0.000619,,388976,68767,,14.69,0.00,14.69,5.000,0.010064,14.696470,buyer disputes right after acceptance and stays silent; escrow is forfeited after disSec (5 days)
+grief_buyer_zero_escrow,0.002995,0.000358,,335140,39857,,0.00,0.00,0.00,0.000,0.000000,0.002995,"if the seller accepts a zero-escrow order, the buyer gets a forfeit on the seller's agent for gas only"
+grief_seller_forfeit,0.001224,0.002884,,136585,323295,,0.00,14.69,14.69,5.000,0.010064,0.001224,"seller accepts, disputes and stays silent; the buyer's escrow is forfeited and the seller risks only gas"
+honest_lifecycle_eth,,,0.004232,,,474001,0.00,0.00,14.69,1.049,0.002111,0.000000,"honest ETH order, both agents bound; accept after 10 min, ready after 1 day, approve after 1 h"
+honest_lifecycle_usdc,,,0.005540,,,621380,0.00,0.00,25.00,1.049,0.003591,0.000000,"honest USDC order with an exact approval; accept after 10 min, ready after 1 day, approve after 1 h"
+malicious_upgrade,0.002759,0.000302,0.000926,307421,33501,103578,0.00,100.00,0.00,0.000,0.000000,0.002759,after the 7-day delay a malicious implementation spends lingering approvals and forges events; NESP escrow is out of reach
+owner_key_compromise,0.003581,,,400741,,,0.00,0.00,0.00,0.000,0.000000,0.003581,"with the owner key an attacker records an accepted, disputed, forfeited order on the victim's agent for gas only"
+revoke_race_order_first,0.002284,0.000905,,256601,101055,,0.00,0.00,0.00,0.000,0.000000,0.002284,the order lands first: it exists in the fact graph but the seller cancels it before acceptance
+revoke_race_revoke_first,0.000571,0.000562,,62291,62950,,0.00,0.00,0.00,0.000,0.000000,0.000571,the revocation lands first: the order cannot be placed and the buyer pays for a failed transaction
+smear_without_acceptance,0.007737,,,865071,,,0.00,0.00,0.00,0.000,0.000000,0.007737,without the seller's acceptance no dispute or forfeit can be recorded; an unaccepted order can only be cancelled
+sybil_identity,0.001767,,,198828,,,0.00,0.00,0.00,0.000,0.000000,0.001767,one more 8004 identity from a fresh address funded by the attacker
+wallet_6492_naive_exploit,,,0.004651,,,519323,0.00,0.00,0.00,0.000,0.000000,0.000000,a 6492 factory call made from the proxy spends users' approvals to it when the token calls back
+wallet_csw_6492_variant,,,0.008750,,,983342,0.00,0.00,0.00,0.000,0.000000,0.000000,test-only Ravenport variant with an isolated 6492 deployer accepts a counterfactual Coinbase Smart Wallet
+wallet_csw_counterfactual,,,0.005798,,,645276,0.00,0.00,0.00,0.000,0.000000,0.000000,Ravenport rejects ERC-6492 signatures; deploying the wallet first and sending the inner signature works
+wallet_csw_seller,,,0.005811,,,654622,0.00,0.00,0.00,0.000,0.000000,0.000000,a Coinbase Smart Wallet v1.1 owns the seller agent and signs via ERC-1271
+wallet_eip7702_owner,,,0.002855,,,318994,0.00,0.00,0.00,0.000,0.000000,0.000000,an EIP-7702 delegated owner's ECDSA signature passes only if its delegate implements ERC-1271
+wallet_eoa_seller,,,0.002284,,,256589,0.00,0.00,0.00,0.000,0.000000,0.000000,an EOA-owned seller agent authorizes an order (baseline)
+wallet_safe_seller,,,0.008185,,,919431,0.00,0.00,0.00,0.000,0.000000,0.000000,a Safe v1.4.1 2-of-3 owns the seller agent and signs via ERC-1271
+wallet_smart_lifecycle,,,0.014490,,,1628148,0.00,0.00,0.00,0.000,0.000000,0.000000,Coinbase Smart Wallet buyer and Safe seller run a full order through Ravenport and NESP
+wash_disguised,0.004040,,,452124,,,0.00,0.00,14.69,0.000,0.000000,0.004040,"two owner keys of one person trade real escrow; the escrow returns, only gas is spent"
+wash_same_owner,0.003011,,,336986,,,0.00,0.00,0.00,0.000,0.000000,0.003011,one key owns both agents and settles a zero-escrow order; OrderPlaced shows clientOwner == contractorOwner

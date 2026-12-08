@@ -1,0 +1,1990 @@
+{
+ "inputs": {
+  "forkBlock": 67112655,
+  "l2BaseFeeWei": 5001180,
+  "priorityFeeWei": 1000000,
+  "ethUsd": 1469.3,
+  "usdcUsd": 1.0,
+  "apr": 0.05,
+  "l1Fee": "GasPriceOracle 0x420000000000000000000000000000000000000F getL1Fee(unsigned EIP-1559 tx) at the fork block",
+  "command": "python3 experiments/attack-cost/price.py --eth-usd 1469.3 --usdc-usd 1.0 --priority-fee-wei 1000000 --apr 0.05"
+ },
+ "scenarios": [
+  {
+   "scenario": "frontrun_leaked_auth",
+   "claim": "a leaked AgentOrderAuth is bound to the buyer's wallet; front-running it reverts and burns no nonce",
+   "evm": "prague",
+   "gasPriceWei": 6001180,
+   "byPayer": {
+    "attacker": {
+     "txs": 2,
+     "failedTxs": 2,
+     "l2Gas": 158781,
+     "feeWei": 989445371802,
+     "feeUsd": 0.0014537920847886784
+    },
+    "user": {
+     "txs": 1,
+     "failedTxs": 0,
+     "l2Gas": 294385,
+     "feeWei": 1785126572604,
+     "feeUsd": 0.002622886473127057
+    }
+   },
+   "nonGas": {
+    "attackerEscrowLostUsd": 0.0,
+    "victimEscrowLostUsd": 0.0,
+    "lockedUsd": 0.0,
+    "lockedDays": 0.0,
+    "lockedUsdDays": 0.0,
+    "lockedOpportunityCostUsd": 0.0,
+    "raw": {}
+   },
+   "steps": [
+    {
+     "step": "attacker: replay the buyer's pending calldata from another address",
+     "from": "0xC85aC80FD318D666A6dAd19e3f63BC16133bA61d",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": false,
+     "error": "0xb4a78f7d",
+     "l2Gas": 61314,
+     "l1FeeWei": 18432559666,
+     "payer": "attacker",
+     "l2FeeWei": 367956350520,
+     "feeWei": 386388910186,
+     "feeUsd": 0.0005677212257362898
+    },
+    {
+     "step": "attacker: reuse the leaked seller authorization with the attacker's own buyer agent",
+     "from": "0xD28E22a2e47c888743206bd4794fAf696044cB22",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": false,
+     "error": "0xb4a78f7d",
+     "l2Gas": 97467,
+     "l1FeeWei": 18139450556,
+     "payer": "attacker",
+     "l2FeeWei": 584917011060,
+     "feeWei": 603056461616,
+     "feeUsd": 0.0008860708590523888
+    },
+    {
+     "step": "user: buyer's own transaction still lands",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": true,
+     "error": "",
+     "l2Gas": 294385,
+     "l1FeeWei": 18469198304,
+     "payer": "user",
+     "l2FeeWei": 1766657374300,
+     "feeWei": 1785126572604,
+     "feeUsd": 0.002622886473127057
+    }
+   ]
+  },
+  {
+   "scenario": "gas_accounting",
+   "claim": "reference transactions for crosscheck-anvil.sh",
+   "evm": "prague",
+   "gasPriceWei": 6001180,
+   "byPayer": {
+    "user": {
+     "txs": 4,
+     "failedTxs": 0,
+     "l2Gas": 287334,
+     "feeWei": 1742798959145,
+     "feeUsd": 0.0025606945106717485
+    }
+   },
+   "nonGas": {
+    "attackerEscrowLostUsd": 0.0,
+    "victimEscrowLostUsd": 0.0,
+    "lockedUsd": 0.0,
+    "lockedDays": 0.0,
+    "lockedUsdDays": 0.0,
+    "lockedOpportunityCostUsd": 0.0,
+    "raw": {}
+   },
+   "steps": [
+    {
+     "step": "ETH transfer to a fresh address",
+     "from": "0x8e0a99a58e068123998dD28C4Fea7c6BF7Ad2FeF",
+     "to": "0x000000000000000000000000000000000000bEEF",
+     "ok": true,
+     "error": "",
+     "l2Gas": 21000,
+     "l1FeeWei": 4379992668,
+     "payer": "user",
+     "l2FeeWei": 126024780000,
+     "feeWei": 130404772668,
+     "feeUsd": 0.0001916037324810924
+    },
+    {
+     "step": "register an 8004 identity",
+     "from": "0x8e0a99a58e068123998dD28C4Fea7c6BF7Ad2FeF",
+     "to": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+     "ok": true,
+     "error": "",
+     "l2Gas": 177828,
+     "l1FeeWei": 5315927021,
+     "payer": "user",
+     "l2FeeWei": 1067177837040,
+     "feeWei": 1072493764061,
+     "feeUsd": 0.0015758150875348272
+    },
+    {
+     "step": "USDC approve",
+     "from": "0x8e0a99a58e068123998dD28C4Fea7c6BF7Ad2FeF",
+     "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "ok": true,
+     "error": "",
+     "l2Gas": 55221,
+     "l1FeeWei": 4379992668,
+     "payer": "user",
+     "l2FeeWei": 331391160780,
+     "feeWei": 335771153448,
+     "feeUsd": 0.0004933485557611464
+    },
+    {
+     "step": "USDC approve to zero (storage refund)",
+     "from": "0x8e0a99a58e068123998dD28C4Fea7c6BF7Ad2FeF",
+     "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "ok": true,
+     "error": "",
+     "l2Gas": 33285,
+     "l1FeeWei": 4379992668,
+     "payer": "user",
+     "l2FeeWei": 199749276300,
+     "feeWei": 204129268968,
+     "feeUsd": 0.00029992713489468236
+    }
+   ]
+  },
+  {
+   "scenario": "grief_buyer_forfeit",
+   "claim": "buyer disputes right after acceptance and stays silent; escrow is forfeited after disSec (5 days)",
+   "evm": "prague",
+   "gasPriceWei": 6001180,
+   "byPayer": {
+    "attacker": {
+     "txs": 3,
+     "failedTxs": 0,
+     "l2Gas": 388976,
+     "feeWei": 2361544175320,
+     "feeUsd": 0.003469816856797676
+    },
+    "victim": {
+     "txs": 2,
+     "failedTxs": 1,
+     "l2Gas": 68767,
+     "feeWei": 421443130396,
+     "feeUsd": 0.0006192263914908427
+    }
+   },
+   "nonGas": {
+    "attackerEscrowLostUsd": 14.693,
+    "victimEscrowLostUsd": 0.0,
+    "lockedUsd": 14.693,
+    "lockedDays": 5.0,
+    "lockedUsdDays": 73.465,
+    "lockedOpportunityCostUsd": 0.010063698630136987,
+    "raw": {
+     "attackerEscrowLostWei": 10000000000000000,
+     "lockedWei": 10000000000000000,
+     "lockedSeconds": 432000
+    }
+   },
+   "steps": [
+    {
+     "step": "attacker: buyer placeOrder (ETH)",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": true,
+     "error": "",
+     "l2Gas": 294385,
+     "l1FeeWei": 18469198304,
+     "payer": "attacker",
+     "l2FeeWei": 1766657374300,
+     "feeWei": 1785126572604,
+     "feeUsd": 0.002622886473127057
+    },
+    {
+     "step": "victim: seller acceptOrder",
+     "from": "0xDFa97bfe5d2b2E8169b194eAA78Fbb793346B174",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 39857,
+     "l1FeeWei": 4379992668,
+     "payer": "victim",
+     "l2FeeWei": 239189031260,
+     "feeWei": 243569023928,
+     "feeUsd": 0.0003578759668574104
+    },
+    {
+     "step": "attacker: buyer raiseDispute",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 38656,
+     "l1FeeWei": 4379992668,
+     "payer": "attacker",
+     "l2FeeWei": 231981614080,
+     "feeWei": 236361606748,
+     "feeUsd": 0.00034728610879483635
+    },
+    {
+     "step": "victim: seller tries cancelOrder during dispute",
+     "from": "0xDFa97bfe5d2b2E8169b194eAA78Fbb793346B174",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": false,
+     "error": "0x99cf727d",
+     "l2Gas": 28910,
+     "l1FeeWei": 4379992668,
+     "payer": "victim",
+     "l2FeeWei": 173494113800,
+     "feeWei": 177874106468,
+     "feeUsd": 0.0002613504246334324
+    },
+    {
+     "step": "attacker: timeoutForfeit (anyone may call)",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 55935,
+     "l1FeeWei": 4379992668,
+     "payer": "attacker",
+     "l2FeeWei": 335676003300,
+     "feeWei": 340055995968,
+     "feeUsd": 0.0004996442748757823
+    }
+   ]
+  },
+  {
+   "scenario": "grief_buyer_zero_escrow",
+   "claim": "if the seller accepts a zero-escrow order, the buyer gets a forfeit on the seller's agent for gas only",
+   "evm": "prague",
+   "gasPriceWei": 6001180,
+   "byPayer": {
+    "attacker": {
+     "txs": 3,
+     "failedTxs": 0,
+     "l2Gas": 335140,
+     "feeWei": 2038134901092,
+     "feeUsd": 0.0029946316101744754
+    },
+    "victim": {
+     "txs": 1,
+     "failedTxs": 0,
+     "l2Gas": 39857,
+     "feeWei": 243569023928,
+     "feeUsd": 0.0003578759668574104
+    }
+   },
+   "nonGas": {
+    "attackerEscrowLostUsd": 0.0,
+    "victimEscrowLostUsd": 0.0,
+    "lockedUsd": 0.0,
+    "lockedDays": 0.0,
+    "lockedUsdDays": 0.0,
+    "lockedOpportunityCostUsd": 0.0,
+    "raw": {}
+   },
+   "steps": [
+    {
+     "step": "attacker: buyer placeOrder with zero escrow",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": true,
+     "error": "",
+     "l2Gas": 261056,
+     "l1FeeWei": 18139450556,
+     "payer": "attacker",
+     "l2FeeWei": 1566644046080,
+     "feeWei": 1584783496636,
+     "feeUsd": 0.0023285223916072744
+    },
+    {
+     "step": "victim: seller accepts without checking escrow",
+     "from": "0xDFa97bfe5d2b2E8169b194eAA78Fbb793346B174",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 39857,
+     "l1FeeWei": 4379992668,
+     "payer": "victim",
+     "l2FeeWei": 239189031260,
+     "feeWei": 243569023928,
+     "feeUsd": 0.0003578759668574104
+    },
+    {
+     "step": "attacker: buyer raiseDispute",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 38656,
+     "l1FeeWei": 4379992668,
+     "payer": "attacker",
+     "l2FeeWei": 231981614080,
+     "feeWei": 236361606748,
+     "feeUsd": 0.00034728610879483635
+    },
+    {
+     "step": "attacker: timeoutForfeit",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 35428,
+     "l1FeeWei": 4379992668,
+     "payer": "attacker",
+     "l2FeeWei": 212609805040,
+     "feeWei": 216989797708,
+     "feeUsd": 0.00031882310977236436
+    }
+   ]
+  },
+  {
+   "scenario": "grief_seller_forfeit",
+   "claim": "seller accepts, disputes and stays silent; the buyer's escrow is forfeited and the seller risks only gas",
+   "evm": "prague",
+   "gasPriceWei": 6001180,
+   "byPayer": {
+    "attacker": {
+     "txs": 3,
+     "failedTxs": 0,
+     "l2Gas": 136585,
+     "feeWei": 832811148304,
+     "feeUsd": 0.0012236494202030673
+    },
+    "victim": {
+     "txs": 2,
+     "failedTxs": 1,
+     "l2Gas": 323295,
+     "feeWei": 1963000679072,
+     "feeUsd": 0.0028842368977604893
+    }
+   },
+   "nonGas": {
+    "attackerEscrowLostUsd": 0.0,
+    "victimEscrowLostUsd": 14.693,
+    "lockedUsd": 14.693,
+    "lockedDays": 5.0,
+    "lockedUsdDays": 73.465,
+    "lockedOpportunityCostUsd": 0.010063698630136987,
+    "raw": {
+     "victimEscrowLostWei": 10000000000000000,
+     "lockedWei": 10000000000000000,
+     "lockedSeconds": 432000
+    }
+   },
+   "steps": [
+    {
+     "step": "victim: buyer placeOrder (ETH)",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": true,
+     "error": "",
+     "l2Gas": 294385,
+     "l1FeeWei": 18469198304,
+     "payer": "victim",
+     "l2FeeWei": 1766657374300,
+     "feeWei": 1785126572604,
+     "feeUsd": 0.002622886473127057
+    },
+    {
+     "step": "attacker: seller acceptOrder",
+     "from": "0xDFa97bfe5d2b2E8169b194eAA78Fbb793346B174",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 39857,
+     "l1FeeWei": 4379992668,
+     "payer": "attacker",
+     "l2FeeWei": 239189031260,
+     "feeWei": 243569023928,
+     "feeUsd": 0.0003578759668574104
+    },
+    {
+     "step": "attacker: seller raiseDispute",
+     "from": "0xDFa97bfe5d2b2E8169b194eAA78Fbb793346B174",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 40793,
+     "l1FeeWei": 4379992668,
+     "payer": "attacker",
+     "l2FeeWei": 244806135740,
+     "feeWei": 249186128408,
+     "feeUsd": 0.0003661291784698744
+    },
+    {
+     "step": "victim: buyer tries cancelOrder during dispute",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": false,
+     "error": "0x99cf727d",
+     "l2Gas": 28910,
+     "l1FeeWei": 4379992668,
+     "payer": "victim",
+     "l2FeeWei": 173494113800,
+     "feeWei": 177874106468,
+     "feeUsd": 0.0002613504246334324
+    },
+    {
+     "step": "attacker: timeoutForfeit",
+     "from": "0xDFa97bfe5d2b2E8169b194eAA78Fbb793346B174",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 55935,
+     "l1FeeWei": 4379992668,
+     "payer": "attacker",
+     "l2FeeWei": 335676003300,
+     "feeWei": 340055995968,
+     "feeUsd": 0.0004996442748757823
+    }
+   ]
+  },
+  {
+   "scenario": "honest_lifecycle_eth",
+   "claim": "honest ETH order, both agents bound; accept after 10 min, ready after 1 day, approve after 1 h",
+   "evm": "prague",
+   "gasPriceWei": 6001180,
+   "byPayer": {
+    "user": {
+     "txs": 5,
+     "failedTxs": 0,
+     "l2Gas": 474001,
+     "feeWei": 2880554490156,
+     "feeUsd": 0.004232398712386211
+    }
+   },
+   "nonGas": {
+    "attackerEscrowLostUsd": 0.0,
+    "victimEscrowLostUsd": 0.0,
+    "lockedUsd": 14.693,
+    "lockedDays": 1.0486111111111112,
+    "lockedUsdDays": 15.407243055555556,
+    "lockedOpportunityCostUsd": 0.002110581240487063,
+    "raw": {
+     "lockedWei": 10000000000000000,
+     "lockedSeconds": 90600
+    }
+   },
+   "steps": [
+    {
+     "step": "user: buyer placeOrder (ETH, both agents)",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": true,
+     "error": "",
+     "l2Gas": 294385,
+     "l1FeeWei": 18469198304,
+     "payer": "user",
+     "l2FeeWei": 1766657374300,
+     "feeWei": 1785126572604,
+     "feeUsd": 0.002622886473127057
+    },
+    {
+     "step": "user: seller acceptOrder",
+     "from": "0xDFa97bfe5d2b2E8169b194eAA78Fbb793346B174",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 39857,
+     "l1FeeWei": 4379992668,
+     "payer": "user",
+     "l2FeeWei": 239189031260,
+     "feeWei": 243569023928,
+     "feeUsd": 0.0003578759668574104
+    },
+    {
+     "step": "user: seller markReady",
+     "from": "0xDFa97bfe5d2b2E8169b194eAA78Fbb793346B174",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 38223,
+     "l1FeeWei": 4379992668,
+     "payer": "user",
+     "l2FeeWei": 229383103140,
+     "feeWei": 233763095808,
+     "feeUsd": 0.00034346811667069436
+    },
+    {
+     "step": "user: buyer approveReceipt",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 68399,
+     "l1FeeWei": 4379992668,
+     "payer": "user",
+     "l2FeeWei": 410474710820,
+     "feeWei": 414854703488,
+     "feeUsd": 0.0006095460158349184
+    },
+    {
+     "step": "user: seller withdraw",
+     "from": "0xDFa97bfe5d2b2E8169b194eAA78Fbb793346B174",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 33137,
+     "l1FeeWei": 4379992668,
+     "payer": "user",
+     "l2FeeWei": 198861101660,
+     "feeWei": 203241094328,
+     "feeUsd": 0.0002986221398961304
+    }
+   ]
+  },
+  {
+   "scenario": "honest_lifecycle_usdc",
+   "claim": "honest USDC order with an exact approval; accept after 10 min, ready after 1 day, approve after 1 h",
+   "evm": "prague",
+   "gasPriceWei": 6001180,
+   "byPayer": {
+    "user": {
+     "txs": 6,
+     "failedTxs": 0,
+     "l2Gas": 621380,
+     "feeWei": 3770225078734,
+     "feeUsd": 0.005539591708183866
+    }
+   },
+   "nonGas": {
+    "attackerEscrowLostUsd": 0.0,
+    "victimEscrowLostUsd": 0.0,
+    "lockedUsd": 25.0,
+    "lockedDays": 1.0486111111111112,
+    "lockedUsdDays": 26.21527777777778,
+    "lockedOpportunityCostUsd": 0.0035911339421613392,
+    "raw": {
+     "lockedUsdcUnits": 25000000,
+     "lockedSeconds": 90600
+    }
+   },
+   "steps": [
+    {
+     "step": "user: buyer approve Ravenport for exactly the escrow",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "ok": true,
+     "error": "",
+     "l2Gas": 55449,
+     "l1FeeWei": 4379992668,
+     "payer": "user",
+     "l2FeeWei": 332759429820,
+     "feeWei": 337139422488,
+     "feeUsd": 0.0004953589534616184
+    },
+    {
+     "step": "user: buyer placeOrder (USDC, both agents)",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": true,
+     "error": "",
+     "l2Gas": 351046,
+     "l1FeeWei": 19311886994,
+     "payer": "user",
+     "l2FeeWei": 2106690234280,
+     "feeWei": 2126002121274,
+     "feeUsd": 0.003123734916787888
+    },
+    {
+     "step": "user: seller acceptOrder",
+     "from": "0xDFa97bfe5d2b2E8169b194eAA78Fbb793346B174",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 39857,
+     "l1FeeWei": 4379992668,
+     "payer": "user",
+     "l2FeeWei": 239189031260,
+     "feeWei": 243569023928,
+     "feeUsd": 0.0003578759668574104
+    },
+    {
+     "step": "user: seller markReady",
+     "from": "0xDFa97bfe5d2b2E8169b194eAA78Fbb793346B174",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 38223,
+     "l1FeeWei": 4379992668,
+     "payer": "user",
+     "l2FeeWei": 229383103140,
+     "feeWei": 233763095808,
+     "feeUsd": 0.00034346811667069436
+    },
+    {
+     "step": "user: buyer approveReceipt",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 68399,
+     "l1FeeWei": 4379992668,
+     "payer": "user",
+     "l2FeeWei": 410474710820,
+     "feeWei": 414854703488,
+     "feeUsd": 0.0006095460158349184
+    },
+    {
+     "step": "user: seller withdraw",
+     "from": "0xDFa97bfe5d2b2E8169b194eAA78Fbb793346B174",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 68406,
+     "l1FeeWei": 4379992668,
+     "payer": "user",
+     "l2FeeWei": 410516719080,
+     "feeWei": 414896711748,
+     "feeUsd": 0.0006096077385713363
+    }
+   ]
+  },
+  {
+   "scenario": "malicious_upgrade",
+   "claim": "after the 7-day delay a malicious implementation spends lingering approvals and forges events; NESP escrow is out of reach",
+   "evm": "prague",
+   "gasPriceWei": 6001180,
+   "byPayer": {
+    "attacker": {
+     "txs": 6,
+     "failedTxs": 1,
+     "l2Gas": 307421,
+     "feeWei": 1877590368959,
+     "feeUsd": 0.0027587435291114583
+    },
+    "user": {
+     "txs": 2,
+     "failedTxs": 0,
+     "l2Gas": 103578,
+     "feeWei": 630350207376,
+     "feeUsd": 0.0009261735596975567
+    },
+    "victim": {
+     "txs": 1,
+     "failedTxs": 0,
+     "l2Gas": 33501,
+     "feeWei": 205425523848,
+     "feeUsd": 0.00030183172218986636
+    }
+   },
+   "nonGas": {
+    "attackerEscrowLostUsd": 0.0,
+    "victimEscrowLostUsd": 100.0,
+    "lockedUsd": 0.0,
+    "lockedDays": 0.0,
+    "lockedUsdDays": 0.0,
+    "lockedOpportunityCostUsd": 0.0,
+    "raw": {
+     "victimLossUsdcUnits": 100000000,
+     "delaySeconds": 604800
+    }
+   },
+   "steps": [
+    {
+     "step": "attacker: timelock proposer schedules the upgrade",
+     "from": "0xa8fFCDc1a415a9Ce9074060b5F259b2164Cb8190",
+     "to": "0xffD4505B3452Dc22f8473616d50503bA9E1710Ac",
+     "ok": true,
+     "error": "",
+     "l2Gas": 55859,
+     "l1FeeWei": 5975422517,
+     "payer": "attacker",
+     "l2FeeWei": 335219913620,
+     "feeWei": 341195336137,
+     "feeUsd": 0.0005013183073860941
+    },
+    {
+     "step": "attacker: execute one second early",
+     "from": "0xa8fFCDc1a415a9Ce9074060b5F259b2164Cb8190",
+     "to": "0xffD4505B3452Dc22f8473616d50503bA9E1710Ac",
+     "ok": false,
+     "error": "0x5ead8eb5",
+     "l2Gas": 31358,
+     "l1FeeWei": 5718952047,
+     "payer": "attacker",
+     "l2FeeWei": 188185002440,
+     "feeWei": 193903954487,
+     "feeUsd": 0.00028490308032774904
+    },
+    {
+     "step": "victim: revoke the approval during the delay",
+     "from": "0xE71DB03365873A7E87b8C6c2Ab4d8E73Bd5A5a54",
+     "to": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     "ok": true,
+     "error": "",
+     "l2Gas": 33501,
+     "l1FeeWei": 4379992668,
+     "payer": "victim",
+     "l2FeeWei": 201045531180,
+     "feeWei": 205425523848,
+     "feeUsd": 0.00030183172218986636
+    },
+    {
+     "step": "attacker: execute after 7 days",
+     "from": "0xa8fFCDc1a415a9Ce9074060b5F259b2164Cb8190",
+     "to": "0xffD4505B3452Dc22f8473616d50503bA9E1710Ac",
+     "ok": true,
+     "error": "",
+     "l2Gas": 57500,
+     "l1FeeWei": 5718952047,
+     "payer": "attacker",
+     "l2FeeWei": 345067850000,
+     "feeWei": 350786802047,
+     "feeUsd": 0.0005154110482476571
+    },
+    {
+     "step": "attacker: spend a lingering approval",
+     "from": "0x305c9a0bbFE16810012d760239Ac3e426749B552",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": true,
+     "error": "",
+     "l2Gas": 71139,
+     "l1FeeWei": 5242649744,
+     "payer": "attacker",
+     "l2FeeWei": 426917944020,
+     "feeWei": 432160593764,
+     "feeUsd": 0.0006349735604174451
+    },
+    {
+     "step": "attacker: spend a revoked approval (moves nothing)",
+     "from": "0x305c9a0bbFE16810012d760239Ac3e426749B552",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": true,
+     "error": "",
+     "l2Gas": 55239,
+     "l1FeeWei": 5206011105,
+     "payer": "attacker",
+     "l2FeeWei": 331499182020,
+     "feeWei": 336705193125,
+     "feeUsd": 0.0004947209402585624
+    },
+    {
+     "step": "attacker: emit an OrderPlaced no agent signed",
+     "from": "0x305c9a0bbFE16810012d760239Ac3e426749B552",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": true,
+     "error": "",
+     "l2Gas": 36326,
+     "l1FeeWei": 4839624719,
+     "payer": "attacker",
+     "l2FeeWei": 217998864680,
+     "feeWei": 222838489399,
+     "feeUsd": 0.0003274165924739507
+    },
+    {
+     "step": "user: escrowed order still settles on NESP",
+     "from": "0xDFa97bfe5d2b2E8169b194eAA78Fbb793346B174",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 39857,
+     "l1FeeWei": 4379992668,
+     "payer": "user",
+     "l2FeeWei": 239189031260,
+     "feeWei": 243569023928,
+     "feeUsd": 0.0003578759668574104
+    },
+    {
+     "step": "user: buyer approveReceipt",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 63721,
+     "l1FeeWei": 4379992668,
+     "payer": "user",
+     "l2FeeWei": 382401190780,
+     "feeWei": 386781183448,
+     "feeUsd": 0.0005682975928401464
+    }
+   ]
+  },
+  {
+   "scenario": "owner_key_compromise",
+   "claim": "with the owner key an attacker records an accepted, disputed, forfeited order on the victim's agent for gas only",
+   "evm": "prague",
+   "gasPriceWei": 6001180,
+   "byPayer": {
+    "attacker": {
+     "txs": 5,
+     "failedTxs": 0,
+     "l2Gas": 400741,
+     "feeWei": 2436897761489,
+     "feeUsd": 0.0035805338809557874
+    }
+   },
+   "nonGas": {
+    "attackerEscrowLostUsd": 0.0,
+    "victimEscrowLostUsd": 0.0,
+    "lockedUsd": 0.0,
+    "lockedDays": 0.0,
+    "lockedUsdDays": 0.0,
+    "lockedOpportunityCostUsd": 0.0,
+    "raw": {}
+   },
+   "steps": [
+    {
+     "step": "attacker: placeOrder with the stolen key binding the victim's agent to the attacker's wallet",
+     "from": "0xb8ee2674D2780A6a39a1E0B52DC57d0c9c6c440a",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": true,
+     "error": "",
+     "l2Gas": 223284,
+     "l1FeeWei": 14219116218,
+     "payer": "attacker",
+     "l2FeeWei": 1339967475120,
+     "feeWei": 1354186591338,
+     "feeUsd": 0.0019897063586529233
+    },
+    {
+     "step": "attacker: acceptOrder",
+     "from": "0x41a50fe97494de841e4dE9BfB173B230d9bA5604",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 39857,
+     "l1FeeWei": 4379992668,
+     "payer": "attacker",
+     "l2FeeWei": 239189031260,
+     "feeWei": 243569023928,
+     "feeUsd": 0.0003578759668574104
+    },
+    {
+     "step": "attacker: raiseDispute",
+     "from": "0xb8ee2674D2780A6a39a1E0B52DC57d0c9c6c440a",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 38656,
+     "l1FeeWei": 4379992668,
+     "payer": "attacker",
+     "l2FeeWei": 231981614080,
+     "feeWei": 236361606748,
+     "feeUsd": 0.00034728610879483635
+    },
+    {
+     "step": "attacker: timeoutForfeit",
+     "from": "0xb8ee2674D2780A6a39a1E0B52DC57d0c9c6c440a",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 35428,
+     "l1FeeWei": 4379992668,
+     "payer": "attacker",
+     "l2FeeWei": 212609805040,
+     "feeWei": 216989797708,
+     "feeUsd": 0.00031882310977236436
+    },
+    {
+     "step": "attacker: transfer the agent NFT away",
+     "from": "0xDFa97bfe5d2b2E8169b194eAA78Fbb793346B174",
+     "to": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+     "ok": true,
+     "error": "",
+     "l2Gas": 63516,
+     "l1FeeWei": 4619792887,
+     "payer": "attacker",
+     "l2FeeWei": 381170948880,
+     "feeWei": 385790741767,
+     "feeUsd": 0.0005668423368782532
+    }
+   ]
+  },
+  {
+   "scenario": "revoke_race_order_first",
+   "claim": "the order lands first: it exists in the fact graph but the seller cancels it before acceptance",
+   "evm": "prague",
+   "gasPriceWei": 6001180,
+   "byPayer": {
+    "attacker": {
+     "txs": 1,
+     "failedTxs": 0,
+     "l2Gas": 256601,
+     "feeWei": 1554457653146,
+     "feeUsd": 0.0022839646297674173
+    },
+    "victim": {
+     "txs": 2,
+     "failedTxs": 1,
+     "l2Gas": 101055,
+     "feeWei": 615742139564,
+     "feeUsd": 0.0009047099256613852
+    }
+   },
+   "nonGas": {
+    "attackerEscrowLostUsd": 0.0,
+    "victimEscrowLostUsd": 0.0,
+    "lockedUsd": 0.0,
+    "lockedDays": 0.0,
+    "lockedUsdDays": 0.0,
+    "lockedOpportunityCostUsd": 0.0,
+    "raw": {}
+   },
+   "steps": [
+    {
+     "step": "attacker: buyer placeOrder lands first",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": true,
+     "error": "",
+     "l2Gas": 256601,
+     "l1FeeWei": 14548863966,
+     "payer": "attacker",
+     "l2FeeWei": 1539908789180,
+     "feeWei": 1554457653146,
+     "feeUsd": 0.0022839646297674173
+    },
+    {
+     "step": "victim: seller revokeAuth lands second",
+     "from": "0xDFa97bfe5d2b2E8169b194eAA78Fbb793346B174",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": false,
+     "error": "0xac67238c",
+     "l2Gas": 40766,
+     "l1FeeWei": 4912901996,
+     "payer": "victim",
+     "l2FeeWei": 244644103880,
+     "feeWei": 249557005876,
+     "feeUsd": 0.0003666741087336068
+    },
+    {
+     "step": "victim: seller cancelOrder, escrow refunded to buyer",
+     "from": "0xDFa97bfe5d2b2E8169b194eAA78Fbb793346B174",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 60289,
+     "l1FeeWei": 4379992668,
+     "payer": "victim",
+     "l2FeeWei": 361805141020,
+     "feeWei": 366185133688,
+     "feeUsd": 0.0005380358169277783
+    }
+   ]
+  },
+  {
+   "scenario": "revoke_race_revoke_first",
+   "claim": "the revocation lands first: the order cannot be placed and the buyer pays for a failed transaction",
+   "evm": "prague",
+   "gasPriceWei": 6001180,
+   "byPayer": {
+    "attacker": {
+     "txs": 1,
+     "failedTxs": 1,
+     "l2Gas": 62291,
+     "feeWei": 388331728708,
+     "feeUsd": 0.0005705758089906644
+    },
+    "victim": {
+     "txs": 1,
+     "failedTxs": 0,
+     "l2Gas": 62950,
+     "feeWei": 382687182996,
+     "feeUsd": 0.0005622822779760228
+    }
+   },
+   "nonGas": {
+    "attackerEscrowLostUsd": 0.0,
+    "victimEscrowLostUsd": 0.0,
+    "lockedUsd": 0.0,
+    "lockedDays": 0.0,
+    "lockedUsdDays": 0.0,
+    "lockedOpportunityCostUsd": 0.0,
+    "raw": {}
+   },
+   "steps": [
+    {
+     "step": "victim: seller revokeAuth",
+     "from": "0xDFa97bfe5d2b2E8169b194eAA78Fbb793346B174",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": true,
+     "error": "",
+     "l2Gas": 62950,
+     "l1FeeWei": 4912901996,
+     "payer": "victim",
+     "l2FeeWei": 377774281000,
+     "feeWei": 382687182996,
+     "feeUsd": 0.0005622822779760228
+    },
+    {
+     "step": "attacker: buyer placeOrder after the revocation",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": false,
+     "error": "0xac67238c",
+     "l2Gas": 62291,
+     "l1FeeWei": 14512225328,
+     "payer": "attacker",
+     "l2FeeWei": 373819503380,
+     "feeWei": 388331728708,
+     "feeUsd": 0.0005705758089906644
+    }
+   ]
+  },
+  {
+   "scenario": "smear_without_acceptance",
+   "claim": "without the seller's acceptance no dispute or forfeit can be recorded; an unaccepted order can only be cancelled",
+   "evm": "prague",
+   "gasPriceWei": 6001180,
+   "byPayer": {
+    "attacker": {
+     "txs": 9,
+     "failedTxs": 5,
+     "l2Gas": 865071,
+     "feeWei": 5266009768546,
+     "feeUsd": 0.007737348152924638
+    }
+   },
+   "nonGas": {
+    "attackerEscrowLostUsd": 0.0,
+    "victimEscrowLostUsd": 0.0,
+    "lockedUsd": 0.0,
+    "lockedDays": 0.0,
+    "lockedUsdDays": 0.0,
+    "lockedOpportunityCostUsd": 0.0,
+    "raw": {}
+   },
+   "steps": [
+    {
+     "step": "attacker: placeOrder naming the victim's agent with the attacker's own signature",
+     "from": "0xAaFD92ad3e10eBfFF90895046543479B6506C8ad",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": false,
+     "error": "0xb4a78f7d",
+     "l2Gas": 59741,
+     "l1FeeWei": 14512225328,
+     "payer": "attacker",
+     "l2FeeWei": 358516494380,
+     "feeWei": 373028719708,
+     "feeUsd": 0.0005480910978669643
+    },
+    {
+     "step": "attacker: placeOrder on the victim's service without the seller slot",
+     "from": "0xAaFD92ad3e10eBfFF90895046543479B6506C8ad",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": false,
+     "error": "0xc16c0c54",
+     "l2Gas": 32580,
+     "l1FeeWei": 9309538636,
+     "payer": "attacker",
+     "l2FeeWei": 195518444400,
+     "feeWei": 204827983036,
+     "feeUsd": 0.0003009537554747948
+    },
+    {
+     "step": "attacker: placeOrder with an authorization the victim gave during negotiation",
+     "from": "0xAaFD92ad3e10eBfFF90895046543479B6506C8ad",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": true,
+     "error": "",
+     "l2Gas": 256613,
+     "l1FeeWei": 14548863966,
+     "payer": "attacker",
+     "l2FeeWei": 1539980803340,
+     "feeWei": 1554529667306,
+     "feeUsd": 0.0022840704401727056
+    },
+    {
+     "step": "attacker: raiseDispute before acceptance",
+     "from": "0xAaFD92ad3e10eBfFF90895046543479B6506C8ad",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": false,
+     "error": "0x99cf727d",
+     "l2Gas": 29003,
+     "l1FeeWei": 4379992668,
+     "payer": "attacker",
+     "l2FeeWei": 174052223540,
+     "feeWei": 178432216208,
+     "feeUsd": 0.0002621704552744144
+    },
+    {
+     "step": "attacker: timeoutForfeit 30 days later",
+     "from": "0xAaFD92ad3e10eBfFF90895046543479B6506C8ad",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": false,
+     "error": "0x99cf727d",
+     "l2Gas": 28852,
+     "l1FeeWei": 4379992668,
+     "payer": "attacker",
+     "l2FeeWei": 173146045360,
+     "feeWei": 177526038028,
+     "feeUsd": 0.0002608390076745404
+    },
+    {
+     "step": "attacker: cancelOrder, escrow refunded",
+     "from": "0xAaFD92ad3e10eBfFF90895046543479B6506C8ad",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 58152,
+     "l1FeeWei": 4379992668,
+     "payer": "attacker",
+     "l2FeeWei": 348980619360,
+     "feeWei": 353360612028,
+     "feeUsd": 0.0005191927472527404
+    },
+    {
+     "step": "attacker: order directly on NESP naming the victim's wallet",
+     "from": "0xAaFD92ad3e10eBfFF90895046543479B6506C8ad",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 150333,
+     "l1FeeWei": 4379992668,
+     "payer": "attacker",
+     "l2FeeWei": 902175392940,
+     "feeWei": 906555385608,
+     "feeUsd": 0.0013320018280738343
+    },
+    {
+     "step": "attacker: raiseDispute on the direct NESP order",
+     "from": "0xAaFD92ad3e10eBfFF90895046543479B6506C8ad",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": false,
+     "error": "0x99cf727d",
+     "l2Gas": 29003,
+     "l1FeeWei": 4379992668,
+     "payer": "attacker",
+     "l2FeeWei": 174052223540,
+     "feeWei": 178432216208,
+     "feeUsd": 0.0002621704552744144
+    },
+    {
+     "step": "attacker: demand order naming the victim's wallet, seller slot empty",
+     "from": "0xAaFD92ad3e10eBfFF90895046543479B6506C8ad",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": true,
+     "error": "",
+     "l2Gas": 220794,
+     "l1FeeWei": 14292393496,
+     "payer": "attacker",
+     "l2FeeWei": 1325024536920,
+     "feeWei": 1339316930416,
+     "feeUsd": 0.0019678583658602287
+    }
+   ]
+  },
+  {
+   "scenario": "sybil_identity",
+   "claim": "one more 8004 identity from a fresh address funded by the attacker",
+   "evm": "prague",
+   "gasPriceWei": 6001180,
+   "byPayer": {
+    "attacker": {
+     "txs": 2,
+     "failedTxs": 0,
+     "l2Gas": 198828,
+     "feeWei": 1202898536729,
+     "feeUsd": 0.0017674188200159197
+    }
+   },
+   "nonGas": {
+    "attackerEscrowLostUsd": 0.0,
+    "victimEscrowLostUsd": 0.0,
+    "lockedUsd": 0.0,
+    "lockedDays": 0.0,
+    "lockedUsdDays": 0.0,
+    "lockedOpportunityCostUsd": 0.0,
+    "raw": {}
+   },
+   "steps": [
+    {
+     "step": "attacker: fund a fresh address",
+     "from": "0xA746C412e69c98FFE620216C00E5F3A9B8Cd8B6d",
+     "to": "0xD545eD412Fb02B2d3f6433C36DD04ee4774A849D",
+     "ok": true,
+     "error": "",
+     "l2Gas": 21000,
+     "l1FeeWei": 4379992668,
+     "payer": "attacker",
+     "l2FeeWei": 126024780000,
+     "feeWei": 130404772668,
+     "feeUsd": 0.0001916037324810924
+    },
+    {
+     "step": "attacker: register an 8004 identity",
+     "from": "0xD545eD412Fb02B2d3f6433C36DD04ee4774A849D",
+     "to": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+     "ok": true,
+     "error": "",
+     "l2Gas": 177828,
+     "l1FeeWei": 5315927021,
+     "payer": "attacker",
+     "l2FeeWei": 1067177837040,
+     "feeWei": 1072493764061,
+     "feeUsd": 0.0015758150875348272
+    }
+   ]
+  },
+  {
+   "scenario": "wallet_6492_naive_exploit",
+   "claim": "a 6492 factory call made from the proxy spends users' approvals to it when the token calls back",
+   "evm": "prague",
+   "gasPriceWei": 6001180,
+   "byPayer": {
+    "user": {
+     "txs": 3,
+     "failedTxs": 2,
+     "l2Gas": 519323,
+     "feeWei": 3165656550202,
+     "feeUsd": 0.004651299169211798
+    }
+   },
+   "nonGas": {
+    "attackerEscrowLostUsd": 0.0,
+    "victimEscrowLostUsd": 0.0,
+    "lockedUsd": 0.0,
+    "lockedDays": 0.0,
+    "lockedUsdDays": 0.0,
+    "lockedOpportunityCostUsd": 0.0,
+    "raw": {
+     "victimLossTokenUnits": 100000000000000000000
+    }
+   },
+   "steps": [
+    {
+     "step": "naive variant, plain ERC-20 (USDC) as 6492 factory",
+     "from": "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e",
+     "to": "0xc7183455a4C133Ae270771860664b6B7ec320bB1",
+     "ok": false,
+     "error": "0xb4a78f7d",
+     "l2Gas": 110411,
+     "l1FeeWei": 16270879984,
+     "payer": "user",
+     "l2FeeWei": 662596284980,
+     "feeWei": 678867164964,
+     "feeUsd": 0.000997459525481605
+    },
+    {
+     "step": "isolated variant, hook token as 6492 factory",
+     "from": "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e",
+     "to": "0xA4AD4f68d0b91CFD19687c881e50f3A00242828c",
+     "ok": false,
+     "error": "0xfb8f41b2",
+     "l2Gas": 68155,
+     "l1FeeWei": 16417434539,
+     "payer": "user",
+     "l2FeeWei": 409010422900,
+     "feeWei": 425427857439,
+     "feeUsd": 0.0006250811509351227
+    },
+    {
+     "step": "naive variant, hook token as 6492 factory",
+     "from": "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e",
+     "to": "0xc7183455a4C133Ae270771860664b6B7ec320bB1",
+     "ok": true,
+     "error": "",
+     "l2Gas": 340757,
+     "l1FeeWei": 16417434539,
+     "payer": "user",
+     "l2FeeWei": 2044944093260,
+     "feeWei": 2061361527799,
+     "feeUsd": 0.0030287584927950707
+    }
+   ]
+  },
+  {
+   "scenario": "wallet_csw_6492_variant",
+   "claim": "test-only Ravenport variant with an isolated 6492 deployer accepts a counterfactual Coinbase Smart Wallet",
+   "evm": "prague",
+   "gasPriceWei": 6001180,
+   "byPayer": {
+    "user": {
+     "txs": 3,
+     "failedTxs": 0,
+     "l2Gas": 983342,
+     "feeWei": 5955007838371,
+     "feeUsd": 0.00874969301691851
+    }
+   },
+   "nonGas": {
+    "attackerEscrowLostUsd": 0.0,
+    "victimEscrowLostUsd": 0.0,
+    "lockedUsd": 0.0,
+    "lockedDays": 0.0,
+    "lockedUsdDays": 0.0,
+    "lockedOpportunityCostUsd": 0.0,
+    "raw": {}
+   },
+   "steps": [
+    {
+     "step": "variant placeOrder with ERC-6492 signature, deploys wallet",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0xa0Cb889707d426A7A386870A03bc70d1b0697598",
+     "ok": true,
+     "error": "",
+     "l2Gas": 440510,
+     "l1FeeWei": 19238609716,
+     "payer": "user",
+     "l2FeeWei": 2643579801800,
+     "feeWei": 2662818411516,
+     "feeUsd": 0.0039124790920404585
+    },
+    {
+     "step": "variant placeOrder with ERC-6492 signature, wallet already deployed",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0xa0Cb889707d426A7A386870A03bc70d1b0697598",
+     "ok": true,
+     "error": "",
+     "l2Gas": 273283,
+     "l1FeeWei": 19238609716,
+     "payer": "user",
+     "l2FeeWei": 1640020473940,
+     "feeWei": 1659259083656,
+     "feeUsd": 0.0024379493716157603
+    },
+    {
+     "step": "variant placeOrder with plain ERC-1271 signature",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0xa0Cb889707d426A7A386870A03bc70d1b0697598",
+     "ok": true,
+     "error": "",
+     "l2Gas": 269549,
+     "l1FeeWei": 15318275379,
+     "payer": "user",
+     "l2FeeWei": 1617612067820,
+     "feeWei": 1632930343199,
+     "feeUsd": 0.0023992645532622905
+    }
+   ]
+  },
+  {
+   "scenario": "wallet_csw_counterfactual",
+   "claim": "Ravenport rejects ERC-6492 signatures; deploying the wallet first and sending the inner signature works",
+   "evm": "prague",
+   "gasPriceWei": 6001180,
+   "byPayer": {
+    "user": {
+     "txs": 5,
+     "failedTxs": 3,
+     "l2Gas": 645276,
+     "feeWei": 3945837911261,
+     "feeUsd": 0.005797619643015787
+    }
+   },
+   "nonGas": {
+    "attackerEscrowLostUsd": 0.0,
+    "victimEscrowLostUsd": 0.0,
+    "lockedUsd": 0.0,
+    "lockedDays": 0.0,
+    "lockedUsdDays": 0.0,
+    "lockedOpportunityCostUsd": 0.0,
+    "raw": {}
+   },
+   "steps": [
+    {
+     "step": "placeOrder with ERC-6492 signature, wallet not deployed",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": false,
+     "error": "0xb4a78f7d",
+     "l2Gas": 59639,
+     "l1FeeWei": 19201971078,
+     "payer": "user",
+     "l2FeeWei": 357904374020,
+     "feeWei": 377106345098,
+     "feeUsd": 0.0005540823528524914
+    },
+    {
+     "step": "placeOrder with unwrapped signature, wallet not deployed",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": false,
+     "error": "0xb4a78f7d",
+     "l2Gas": 56781,
+     "l1FeeWei": 15281636740,
+     "payer": "user",
+     "l2FeeWei": 340753001580,
+     "feeWei": 356034638320,
+     "feeUsd": 0.000523121694083576
+    },
+    {
+     "step": "anyone deploys the wallet through the factory",
+     "from": "0x011f44c68A9877B052C5DE168e499e05573F8dB8",
+     "to": "0xBA5ED110eFDBa3D005bfC882d75358ACBbB85842",
+     "ok": true,
+     "error": "",
+     "l2Gas": 193302,
+     "l1FeeWei": 4379992668,
+     "payer": "user",
+     "l2FeeWei": 1160040096360,
+     "feeWei": 1164420089028,
+     "feeUsd": 0.0017108824368088403
+    },
+    {
+     "step": "placeOrder with ERC-6492 signature, wallet deployed",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": false,
+     "error": "0xb4a78f7d",
+     "l2Gas": 66369,
+     "l1FeeWei": 19238609716,
+     "payer": "user",
+     "l2FeeWei": 398292315420,
+     "feeWei": 417530925136,
+     "feeUsd": 0.0006134781883023248
+    },
+    {
+     "step": "placeOrder with unwrapped signature, wallet deployed",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": true,
+     "error": "",
+     "l2Gas": 269185,
+     "l1FeeWei": 15318275379,
+     "payer": "user",
+     "l2FeeWei": 1615427638300,
+     "feeWei": 1630745913679,
+     "feeUsd": 0.0023960549709685546
+    }
+   ]
+  },
+  {
+   "scenario": "wallet_csw_seller",
+   "claim": "a Coinbase Smart Wallet v1.1 owns the seller agent and signs via ERC-1271",
+   "evm": "prague",
+   "gasPriceWei": 6001180,
+   "byPayer": {
+    "user": {
+     "txs": 3,
+     "failedTxs": 0,
+     "l2Gas": 654622,
+     "feeWei": 3955057471852,
+     "feeUsd": 0.005811165943392143
+    }
+   },
+   "nonGas": {
+    "attackerEscrowLostUsd": 0.0,
+    "victimEscrowLostUsd": 0.0,
+    "lockedUsd": 0.0,
+    "lockedDays": 0.0,
+    "lockedUsdDays": 0.0,
+    "lockedOpportunityCostUsd": 0.0,
+    "raw": {}
+   },
+   "steps": [
+    {
+     "step": "Coinbase Smart Wallet createAccount",
+     "from": "0x5D1769f9f8cd18Bf6727c8C88274dB3D715445E2",
+     "to": "0xBA5ED110eFDBa3D005bfC882d75358ACBbB85842",
+     "ok": true,
+     "error": "",
+     "l2Gas": 193302,
+     "l1FeeWei": 4379992668,
+     "payer": "user",
+     "l2FeeWei": 1160040096360,
+     "feeWei": 1164420089028,
+     "feeUsd": 0.0017108824368088403
+    },
+    {
+     "step": "register via Coinbase Smart Wallet",
+     "from": "0x5D1769f9f8cd18Bf6727c8C88274dB3D715445E2",
+     "to": "0x75b8B701d5ecB3B1CFBDc80bd7F3cbD9A9A73A3F",
+     "ok": true,
+     "error": "",
+     "l2Gas": 192135,
+     "l1FeeWei": 6854749845,
+     "payer": "user",
+     "l2FeeWei": 1153036719300,
+     "feeWei": 1159891469145,
+     "feeUsd": 0.0017042285356147484
+    },
+    {
+     "step": "placeOrder (seller owner = Coinbase Smart Wallet)",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": true,
+     "error": "",
+     "l2Gas": 269185,
+     "l1FeeWei": 15318275379,
+     "payer": "user",
+     "l2FeeWei": 1615427638300,
+     "feeWei": 1630745913679,
+     "feeUsd": 0.0023960549709685546
+    }
+   ]
+  },
+  {
+   "scenario": "wallet_eip7702_owner",
+   "claim": "an EIP-7702 delegated owner's ECDSA signature passes only if its delegate implements ERC-1271",
+   "evm": "prague",
+   "gasPriceWei": 6001180,
+   "byPayer": {
+    "user": {
+     "txs": 2,
+     "failedTxs": 1,
+     "l2Gas": 318994,
+     "feeWei": 1943401502214,
+     "feeUsd": 0.00285543982720303
+    }
+   },
+   "nonGas": {
+    "attackerEscrowLostUsd": 0.0,
+    "victimEscrowLostUsd": 0.0,
+    "lockedUsd": 0.0,
+    "lockedDays": 0.0,
+    "lockedUsdDays": 0.0,
+    "lockedOpportunityCostUsd": 0.0,
+    "raw": {}
+   },
+   "steps": [
+    {
+     "step": "placeOrder, owner delegated to a contract without ERC-1271",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": false,
+     "error": "0xb4a78f7d",
+     "l2Gas": 59051,
+     "l1FeeWei": 14512225328,
+     "payer": "user",
+     "l2FeeWei": 354375680180,
+     "feeWei": 368887905508,
+     "feeUsd": 0.0005420069995629044
+    },
+    {
+     "step": "placeOrder, owner delegated to a self-signing ERC-1271 delegate",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": true,
+     "error": "",
+     "l2Gas": 259943,
+     "l1FeeWei": 14548863966,
+     "payer": "user",
+     "l2FeeWei": 1559964732740,
+     "feeWei": 1574513596706,
+     "feeUsd": 0.0023134328276401255
+    }
+   ]
+  },
+  {
+   "scenario": "wallet_eoa_seller",
+   "claim": "an EOA-owned seller agent authorizes an order (baseline)",
+   "evm": "prague",
+   "gasPriceWei": 6001180,
+   "byPayer": {
+    "user": {
+     "txs": 1,
+     "failedTxs": 0,
+     "l2Gas": 256589,
+     "feeWei": 1554385638986,
+     "feeUsd": 0.0022838588193621295
+    }
+   },
+   "nonGas": {
+    "attackerEscrowLostUsd": 0.0,
+    "victimEscrowLostUsd": 0.0,
+    "lockedUsd": 0.0,
+    "lockedDays": 0.0,
+    "lockedUsdDays": 0.0,
+    "lockedOpportunityCostUsd": 0.0,
+    "raw": {}
+   },
+   "steps": [
+    {
+     "step": "placeOrder (seller owner = EOA)",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": true,
+     "error": "",
+     "l2Gas": 256589,
+     "l1FeeWei": 14548863966,
+     "payer": "user",
+     "l2FeeWei": 1539836775020,
+     "feeWei": 1554385638986,
+     "feeUsd": 0.0022838588193621295
+    }
+   ]
+  },
+  {
+   "scenario": "wallet_safe_seller",
+   "claim": "a Safe v1.4.1 2-of-3 owns the seller agent and signs via ERC-1271",
+   "evm": "prague",
+   "gasPriceWei": 6001180,
+   "byPayer": {
+    "user": {
+     "txs": 4,
+     "failedTxs": 1,
+     "l2Gas": 919431,
+     "feeWei": 5570883529587,
+     "feeUsd": 0.008185299170022179
+    }
+   },
+   "nonGas": {
+    "attackerEscrowLostUsd": 0.0,
+    "victimEscrowLostUsd": 0.0,
+    "lockedUsd": 0.0,
+    "lockedDays": 0.0,
+    "lockedUsdDays": 0.0,
+    "lockedOpportunityCostUsd": 0.0,
+    "raw": {}
+   },
+   "steps": [
+    {
+     "step": "Safe createProxyWithNonce",
+     "from": "0x91be4F17CC5a939084396A822B3D87D1D9e65a2b",
+     "to": "0x4e1DCf7AD4e460CfD30791CCC4F9c8a4f820ec67",
+     "ok": true,
+     "error": "",
+     "l2Gas": 305811,
+     "l1FeeWei": 9162984082,
+     "payer": "user",
+     "l2FeeWei": 1835226856980,
+     "feeWei": 1844389841062,
+     "feeUsd": 0.0027099619934723967
+    },
+    {
+     "step": "register via Safe",
+     "from": "0x91be4F17CC5a939084396A822B3D87D1D9e65a2b",
+     "to": "0xd7758134F33df690Aa252135b3F96a070DfEeE0E",
+     "ok": true,
+     "error": "",
+     "l2Gas": 249569,
+     "l1FeeWei": 12423822924,
+     "payer": "user",
+     "l2FeeWei": 1497708491420,
+     "feeWei": 1510132314344,
+     "feeUsd": 0.0022188374094656393
+    },
+    {
+     "step": "placeOrder with one of two required Safe signatures",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": false,
+     "error": "0xb4a78f7d",
+     "l2Gas": 76824,
+     "l1FeeWei": 14548863966,
+     "payer": "user",
+     "l2FeeWei": 461034652320,
+     "feeWei": 475583516286,
+     "feeUsd": 0.0006987748604790197
+    },
+    {
+     "step": "placeOrder (seller owner = Safe 2-of-3)",
+     "from": "0x0fF93eDfa7FB7Ad5E962E4C0EdB9207C03a0fe02",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": true,
+     "error": "",
+     "l2Gas": 287227,
+     "l1FeeWei": 17076930035,
+     "payer": "user",
+     "l2FeeWei": 1723700927860,
+     "feeWei": 1740777857895,
+     "feeUsd": 0.0025577249066051234
+    }
+   ]
+  },
+  {
+   "scenario": "wallet_smart_lifecycle",
+   "claim": "Coinbase Smart Wallet buyer and Safe seller run a full order through Ravenport and NESP",
+   "evm": "prague",
+   "gasPriceWei": 6001180,
+   "byPayer": {
+    "user": {
+     "txs": 9,
+     "failedTxs": 0,
+     "l2Gas": 1628148,
+     "feeWei": 9862086014909,
+     "feeUsd": 0.014490362981705794
+    }
+   },
+   "nonGas": {
+    "attackerEscrowLostUsd": 0.0,
+    "victimEscrowLostUsd": 0.0,
+    "lockedUsd": 0.0,
+    "lockedDays": 0.0,
+    "lockedUsdDays": 0.0,
+    "lockedOpportunityCostUsd": 0.0,
+    "raw": {}
+   },
+   "steps": [
+    {
+     "step": "Coinbase Smart Wallet createAccount",
+     "from": "0x5D1769f9f8cd18Bf6727c8C88274dB3D715445E2",
+     "to": "0xBA5ED110eFDBa3D005bfC882d75358ACBbB85842",
+     "ok": true,
+     "error": "",
+     "l2Gas": 193302,
+     "l1FeeWei": 4379992668,
+     "payer": "user",
+     "l2FeeWei": 1160040096360,
+     "feeWei": 1164420089028,
+     "feeUsd": 0.0017108824368088403
+    },
+    {
+     "step": "Safe createProxyWithNonce",
+     "from": "0x91be4F17CC5a939084396A822B3D87D1D9e65a2b",
+     "to": "0x4e1DCf7AD4e460CfD30791CCC4F9c8a4f820ec67",
+     "ok": true,
+     "error": "",
+     "l2Gas": 305811,
+     "l1FeeWei": 9162984082,
+     "payer": "user",
+     "l2FeeWei": 1835226856980,
+     "feeWei": 1844389841062,
+     "feeUsd": 0.0027099619934723967
+    },
+    {
+     "step": "register via Coinbase Smart Wallet",
+     "from": "0x5D1769f9f8cd18Bf6727c8C88274dB3D715445E2",
+     "to": "0x75b8B701d5ecB3B1CFBDc80bd7F3cbD9A9A73A3F",
+     "ok": true,
+     "error": "",
+     "l2Gas": 192135,
+     "l1FeeWei": 6854749845,
+     "payer": "user",
+     "l2FeeWei": 1153036719300,
+     "feeWei": 1159891469145,
+     "feeUsd": 0.0017042285356147484
+    },
+    {
+     "step": "register via Safe",
+     "from": "0x91be4F17CC5a939084396A822B3D87D1D9e65a2b",
+     "to": "0xd7758134F33df690Aa252135b3F96a070DfEeE0E",
+     "ok": true,
+     "error": "",
+     "l2Gas": 249569,
+     "l1FeeWei": 12423822924,
+     "payer": "user",
+     "l2FeeWei": 1497708491420,
+     "feeWei": 1510132314344,
+     "feeUsd": 0.0022188374094656393
+    },
+    {
+     "step": "placeOrder via Coinbase Smart Wallet",
+     "from": "0x5D1769f9f8cd18Bf6727c8C88274dB3D715445E2",
+     "to": "0x75b8B701d5ecB3B1CFBDc80bd7F3cbD9A9A73A3F",
+     "ok": true,
+     "error": "",
+     "l2Gas": 352769,
+     "l1FeeWei": 23818439550,
+     "payer": "user",
+     "l2FeeWei": 2117030267420,
+     "feeWei": 2140848706970,
+     "feeUsd": 0.003145549005151021
+    },
+    {
+     "step": "acceptOrder via Safe",
+     "from": "0x905CDE4283250cC1C61E0203AA4E270872ec0648",
+     "to": "0xd7758134F33df690Aa252135b3F96a070DfEeE0E",
+     "ok": true,
+     "error": "",
+     "l2Gas": 86816,
+     "l1FeeWei": 10115588687,
+     "payer": "user",
+     "l2FeeWei": 520998442880,
+     "feeWei": 531114031567,
+     "feeUsd": 0.0007803658465813931
+    },
+    {
+     "step": "markReady via Safe",
+     "from": "0x905CDE4283250cC1C61E0203AA4E270872ec0648",
+     "to": "0xd7758134F33df690Aa252135b3F96a070DfEeE0E",
+     "ok": true,
+     "error": "",
+     "l2Gas": 85182,
+     "l1FeeWei": 10115588687,
+     "payer": "user",
+     "l2FeeWei": 511192514760,
+     "feeWei": 521308103447,
+     "feeUsd": 0.0007659579963946771
+    },
+    {
+     "step": "approveReceipt via Coinbase Smart Wallet",
+     "from": "0x5D1769f9f8cd18Bf6727c8C88274dB3D715445E2",
+     "to": "0x75b8B701d5ecB3B1CFBDc80bd7F3cbD9A9A73A3F",
+     "ok": true,
+     "error": "",
+     "l2Gas": 80639,
+     "l1FeeWei": 4473238332,
+     "payer": "user",
+     "l2FeeWei": 483929154020,
+     "feeWei": 488402392352,
+     "feeUsd": 0.0007176096350827937
+    },
+    {
+     "step": "withdraw via Safe",
+     "from": "0x905CDE4283250cC1C61E0203AA4E270872ec0648",
+     "to": "0xd7758134F33df690Aa252135b3F96a070DfEeE0E",
+     "ok": true,
+     "error": "",
+     "l2Gas": 81925,
+     "l1FeeWei": 9932395494,
+     "payer": "user",
+     "l2FeeWei": 491646671500,
+     "feeWei": 501579066994,
+     "feeUsd": 0.0007369701231342841
+    }
+   ]
+  },
+  {
+   "scenario": "wash_disguised",
+   "claim": "two owner keys of one person trade real escrow; the escrow returns, only gas is spent",
+   "evm": "prague",
+   "gasPriceWei": 6001180,
+   "byPayer": {
+    "attacker": {
+     "txs": 5,
+     "failedTxs": 0,
+     "l2Gas": 452124,
+     "feeWei": 2749339952574,
+     "feeUsd": 0.004039605192316978
+    }
+   },
+   "nonGas": {
+    "attackerEscrowLostUsd": 0.0,
+    "victimEscrowLostUsd": 0.0,
+    "lockedUsd": 14.693,
+    "lockedDays": 0.0,
+    "lockedUsdDays": 0.0,
+    "lockedOpportunityCostUsd": 0.0,
+    "raw": {
+     "lockedWei": 10000000000000000,
+     "lockedSeconds": 0
+    }
+   },
+   "steps": [
+    {
+     "step": "attacker: fund the second identity's wallet",
+     "from": "0x41efc09B3457bb3178D71CBa22615AFf89c7F7d9",
+     "to": "0x3CAabEF7176762ABe17240FD0E00D701A7E9c98A",
+     "ok": true,
+     "error": "",
+     "l2Gas": 21000,
+     "l1FeeWei": 4379992668,
+     "payer": "attacker",
+     "l2FeeWei": 126024780000,
+     "feeWei": 130404772668,
+     "feeUsd": 0.0001916037324810924
+    },
+    {
+     "step": "attacker: placeOrder with real escrow between two owners",
+     "from": "0x41efc09B3457bb3178D71CBa22615AFf89c7F7d9",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": true,
+     "error": "",
+     "l2Gas": 294409,
+     "l1FeeWei": 18542475582,
+     "payer": "attacker",
+     "l2FeeWei": 1766801402620,
+     "feeWei": 1785343878202,
+     "feeUsd": 0.0026232057602421986
+    },
+    {
+     "step": "attacker: acceptOrder",
+     "from": "0x3CAabEF7176762ABe17240FD0E00D701A7E9c98A",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 39857,
+     "l1FeeWei": 4379992668,
+     "payer": "attacker",
+     "l2FeeWei": 239189031260,
+     "feeWei": 243569023928,
+     "feeUsd": 0.0003578759668574104
+    },
+    {
+     "step": "attacker: approveReceipt",
+     "from": "0x41efc09B3457bb3178D71CBa22615AFf89c7F7d9",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 63721,
+     "l1FeeWei": 4379992668,
+     "payer": "attacker",
+     "l2FeeWei": 382401190780,
+     "feeWei": 386781183448,
+     "feeUsd": 0.0005682975928401464
+    },
+    {
+     "step": "attacker: withdraw escrow back",
+     "from": "0x3CAabEF7176762ABe17240FD0E00D701A7E9c98A",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 33137,
+     "l1FeeWei": 4379992668,
+     "payer": "attacker",
+     "l2FeeWei": 198861101660,
+     "feeWei": 203241094328,
+     "feeUsd": 0.0002986221398961304
+    }
+   ]
+  },
+  {
+   "scenario": "wash_same_owner",
+   "claim": "one key owns both agents and settles a zero-escrow order; OrderPlaced shows clientOwner == contractorOwner",
+   "evm": "prague",
+   "gasPriceWei": 6001180,
+   "byPayer": {
+    "attacker": {
+     "txs": 3,
+     "failedTxs": 0,
+     "l2Gas": 336986,
+     "feeWei": 2049213079372,
+     "feeUsd": 0.0030109087775212796
+    }
+   },
+   "nonGas": {
+    "attackerEscrowLostUsd": 0.0,
+    "victimEscrowLostUsd": 0.0,
+    "lockedUsd": 0.0,
+    "lockedDays": 0.0,
+    "lockedUsdDays": 0.0,
+    "lockedOpportunityCostUsd": 0.0,
+    "raw": {}
+   },
+   "steps": [
+    {
+     "step": "attacker: placeOrder with zero escrow, both agents owned by one key",
+     "from": "0x5821C7CFe8ef034e597b3575E74d0552B5982a70",
+     "to": "0x3C8Ca53ee5661D29d3d3C0732689a4b86947EAF0",
+     "ok": true,
+     "error": "",
+     "l2Gas": 258580,
+     "l1FeeWei": 18139450556,
+     "payer": "attacker",
+     "l2FeeWei": 1551785124400,
+     "feeWei": 1569924574956,
+     "feeUsd": 0.0023066901779828504
+    },
+    {
+     "step": "attacker: acceptOrder",
+     "from": "0xf52941eb1bdd4AD164Cfe30F2aaeFc9fa188bDdf",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 39857,
+     "l1FeeWei": 4379992668,
+     "payer": "attacker",
+     "l2FeeWei": 239189031260,
+     "feeWei": 243569023928,
+     "feeUsd": 0.0003578759668574104
+    },
+    {
+     "step": "attacker: approveReceipt",
+     "from": "0x5821C7CFe8ef034e597b3575E74d0552B5982a70",
+     "to": "0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f",
+     "ok": true,
+     "error": "",
+     "l2Gas": 38549,
+     "l1FeeWei": 4379992668,
+     "payer": "attacker",
+     "l2FeeWei": 231339487820,
+     "feeWei": 235719480488,
+     "feeUsd": 0.0003463426326810184
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,84 @@
+{
+ "forkBlock": 67112655,
+ "forkBlockTimestamp": 1796612906,
+ "identityRegistry": {
+  "address": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+  "proxyImplementation": "0x7274e874ca62410a93bd8bf61c69d8045e399c02",
+  "owner": "0x547289319C3e6aedB179C0b8e8aF0B5ACd062603",
+  "ownerCodeSize": 0,
+  "ownerNonce": 11,
+  "version": "2.0.0",
+  "name": "AgentIdentity"
+ },
+ "fees": {
+  "l2BaseFeeWei": 5001180,
+  "priorityFeeMedianWeiLast5Blocks": [
+   1000000,
+   1000000,
+   1000000,
+   1000000,
+   6300000
+  ],
+  "priorityFeeMedianWei": 1000000,
+  "gasPriceOracle": {
+   "l1BaseFee": "467177491",
+   "blobBaseFee": "25421937",
+   "baseFeeScalar": "2269",
+   "blobBaseFeeScalar": "1055762"
+  },
+  "isIsthmus": "true",
+  "isJovian": "true",
+  "operatorFeeWeiFor100kGas": "0"
+ },
+ "ethUsd": {
+  "feed": "0xa4250cE1aA15Ff4cb5E5a8655293b65694e436Ed",
+  "description": "ETH / USD",
+  "answer": 1469.30482485,
+  "updatedAt": 1796612738,
+  "source": "Chainlink feed directory reference-data-directory.vercel.app/feeds-ethereum-mainnet-base-1.json, path eth-usd-svr"
+ },
+ "walletCodehashes": {
+  "SafeProxyFactory 1.4.1": {
+   "address": "0x4e1DCf7AD4e460CfD30791CCC4F9c8a4f820ec67",
+   "official": "0x50c3cdc4074750a7a974204a716c999edd37482f907608d960b2b025ee0b3317",
+   "onchain": "0x50c3cdc4074750a7a974204a716c999edd37482f907608d960b2b025ee0b3317",
+   "match": true
+  },
+  "SafeL2 1.4.1": {
+   "address": "0x29fcB43b46531BcA003ddC8FCB67FFE91900C762",
+   "official": "0xb1f926978a0f44a2c0ec8fe822418ae969bd8c3f18d61e5103100339894f81ff",
+   "onchain": "0xb1f926978a0f44a2c0ec8fe822418ae969bd8c3f18d61e5103100339894f81ff",
+   "match": true
+  },
+  "CompatibilityFallbackHandler 1.4.1": {
+   "address": "0xfd0732Dc9E303f09fCEf3a7388Ad10A83459Ec99",
+   "official": "0x7c6007a5d711cea8dfd5d91f5940ec29c7f200fe511eb1fc1397b367af3c42f9",
+   "onchain": "0x7c6007a5d711cea8dfd5d91f5940ec29c7f200fe511eb1fc1397b367af3c42f9",
+   "match": true
+  }
+ },
+ "coinbaseSmartWalletFactory": {
+  "v1.1": {
+   "address": "0xBA5ED110eFDBa3D005bfC882d75358ACBbB85842",
+   "implementation": "0x00000110dCdEdC9581cb5eCB8467282f2926534d"
+  },
+  "source": "github.com/coinbase/smart-wallet README, Deployments"
+ },
+ "finalityObservedNow": {
+  "latest": {
+   "number": 67168264,
+   "timestamp": 1796624028
+  },
+  "safe": {
+   "number": 67168178,
+   "timestamp": 1796624011
+  },
+  "finalized": {
+   "number": 67162632,
+   "timestamp": 1796622902
+  },
+  "unsafeToFinalizedBlocks": 5632,
+  "unsafeToFinalizedSeconds": 1126,
+  "note": "observed when this script ran, not at the fork block"
+ }
+}
