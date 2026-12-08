@@ -21,11 +21,10 @@ contract FeeOnTransferERC20 is MockERC20 {
     }
 }
 
-/// Calls `hookTarget` with `hookData` inside every `transferFrom`, records the return data, and bubbles a revert.
+/// Calls `hookTarget` with `hookData` inside every `transferFrom` and bubbles a revert.
 contract ReentrantERC20 is MockERC20 {
     address public hookTarget;
     bytes public hookData;
-    bytes public lastHookResult;
 
     function setHook(address target, bytes calldata data) external {
         hookTarget = target;
@@ -40,7 +39,6 @@ contract ReentrantERC20 is MockERC20 {
                     revert(add(result, 0x20), mload(result))
                 }
             }
-            lastHookResult = result;
         }
         return super.transferFrom(from, to, value);
     }
