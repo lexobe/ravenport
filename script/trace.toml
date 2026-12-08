@@ -471,9 +471,9 @@ evidence = [
 ]
 
 ["negotiation/3.2/must-nesp-ravenport"]
-evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "wrong NESP address and wrong chain are rejected in an earlier-SPEC model; §8 lists no official proxy yet, so the expected NESP is a test fixture" },
-]
+status = "not-testable"
+reason = "SPEC §8 lists no official proxy yet, so there is no expected NESP to check against; testable once §8 names one"
+rationale = ["exp/blind-impl:experiments/blind/vectors.json#format-rules"]
 
 ["negotiation/3.2/must-agent-contractoragent-clientagent"]
 evidence = [
@@ -710,12 +710,17 @@ evidence = [
   { ref = "exp/blind-impl:experiments/blind/vectors.json#demand-bids-accept-one-decline-other", strength = "partial", gap = "earlier-SPEC model" },
 ]
 
-["negotiation/8/must-ravenportdeal"]
+["negotiation/8/must-ravenportdeal-14f2"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#service-both-agents-taskHash", strength = "partial", gap = "vectors exist but come from the blind model, not a reference implementation, and predate canonical agentRegistry" },
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#service-both-agents-taskHash", strength = "partial", gap = "vectors come from the blind model, not a reference implementation, and predate canonical agentRegistry" },
   { ref = "exp/blind-impl:experiments/blind/tests/test_crosscheck.py#test_typed_data_digests_against_eth_account", strength = "partial", gap = "cross-checks the model's digests against eth_account; same earlier-SPEC caveat" },
 ]
 suggest = "ship RavenportDeal vectors from this SPEC with the reference implementation and check them in CI"
+
+["negotiation/8/must-ravenportdeal-0d4e"]
+status = "not-testable"
+reason = "no reference implementation exists yet, so there are no vectors to deliver or compare; testable once it ships"
+rationale = ["exp/blind-impl:experiments/blind/vectors.json#service-both-agents-taskHash"]
 
 ["negotiation/8/must-ravenport-authdigest"]
 evidence = [

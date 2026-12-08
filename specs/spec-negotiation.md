@@ -81,7 +81,7 @@
 | `clientAgent`、`contractorAgent` | 双方的 agent，格式与 `from` 相同；不挂时为 `null` |
 
 - `terms` 的全部字段 MUST 填写。不知道对方钱包时，填对方 agent 的 `agentWallet`（ERC-8004 的 `getAgentWallet`）。对方没有 agent，或者 `agentWallet` 为空时，先用自然语言询问。
-- `nesp` MUST 是官方 Ravenport 代理当前绑定的 NESP（SPEC §8）。否则卖方授权在链上核对不过。
+- `nesp` MUST 是官方 Ravenport 代理当前绑定的 NESP（SPEC §8）。否则卖方授权在链上核对不过。SPEC §8 列出官方代理之前，这一条无法核对。
 - 挂单所属一方的 agent MUST 填写：服务对应 `contractorAgent`，需求对应 `clientAgent`。
 - 两个 agent 都填写时，二者 MUST NOT 相同。这两条与合约规范 §4 的第 1、2 步一致。
 - 填写的 agent，其注册表 MUST 与 `nesp` 在同一条链上。合约只能核对同链的注册表（SPEC §2.1）。
@@ -248,7 +248,9 @@ RavenportDecline {
 
 符合本规范的实现 MUST 满足以下各项：
 
-- 对同一份报价，算出与 §4 定义一致的 `RavenportDeal` 摘要。参考实现提供测试向量，与代码一起交付。
+- 对同一份报价，算出与 §4 定义一致的 `RavenportDeal` 摘要。
 - 卖方授权的摘要与 Ravenport 合约 `authDigest` 的返回值一致。
 - 拒绝格式错误、签名无效、已失效或 `id` 重复的报价和接受，不理会签名无效的拒绝。
 - 忽略不认识的字段。
+
+参考实现 MUST 随代码提供 `RavenportDeal` 摘要的测试向量。参考实现发布之前，这一条无法核对。
