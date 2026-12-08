@@ -25,7 +25,7 @@ from .chain import ZERO_ADDR, Rpc, RpcError, RpcUnavailable, address
 from .contracts import (BINDING_DIGEST, KINDS, OWNER_OF, RAVENPORT_NESP, ROLE_CLIENT, ROLE_CONTRACTOR, STATES,
                         Agent, binding_digest, binding_tuple, sign_digest)
 from .facts import compensation, format_table, read_facts, situation, status_rows
-from .flows import DROPPED, EXIT, PENDING, UNKNOWN, Ctx, drive, listing_of, say, tx_state
+from .flows import DROPPED, EXIT, PENDING, UNKNOWN, Ctx, drive, listing_of, pending_create, say, tx_state
 from .journal import Journal, all_journals, intent_path, order_path
 
 
@@ -53,16 +53,15 @@ def _signature_goal(a, old: dict | None, same: bool) -> dict:
 
 
 def _order_journal(ctx: Ctx, role: str, order_id: int) -> Journal:
-    for j in all_journals(ctx.state_dir):
-        if (j.role, j.chain_id, j.nesp, j.order_id, j.account) == (role, ctx.chain_id, ctx.nesp, order_id, ctx.account):
-            return j
     path = order_path(ctx.state_dir, role, ctx.chain_id, ctx.nesp, order_id)
+    if path.exists():
+        return Journal.load(path)
     return Journal(path, role, ctx.chain_id, ctx.account, ctx.ravenport, ctx.nesp, order_id=order_id)
 
 
-def _finish(ctx: Ctx, j: Journal, force: str) -> int:
+def _finish(ctx: Ctx, j: Journal, force: str | None) -> int:
     code = drive(ctx, j, force)
-    if j.order_id is not None and code != EXIT["refused"]:
+    if j.order_id is not None and code not in (EXIT["refused"], EXIT["pending"]):
         f = read_facts(ctx.rpc, ctx.ravenport, ctx.order_key(j.order_id), ctx.from_block)
         say(f"order {j.order_id}: {situation(f)}")
     return code
@@ -80,6 +79,10 @@ def cmd_create(ctx: Ctx, a) -> int:
         say(f"intent {a.intent!r} already holds a different order: {old}. Use another --intent for a new order")
         return EXIT["refused"]
     if old is None:
+        if (busy := pending_create(ctx)) is not None:
+            say(f"create intent {busy!r} of this wallet has a transaction that can still be mined. Finish it first "
+                f"(resume, or rerun it with --intent {busy}); a new intent now could create a second order by mistake")
+            return EXIT["pending"]
         j.goals["create"] = goal
         j.save()
     say(f"intent {a.intent!r}: journal {j.path}")
@@ -230,7 +233,7 @@ def cmd_resume(ctx: Ctx, a) -> int:
         if j.account != ctx.account:
             continue
         say(f"== {j.role}/{j.name}")
-        code = max(code, drive(ctx, j))
+        code = max(code, _finish(ctx, j, None))
     return code
 
 

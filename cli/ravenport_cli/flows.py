@@ -153,13 +153,13 @@ def _create_still_mined(ctx: Ctx, j: Journal) -> bool:
     return bool(receipt) and receipt["blockHash"] == j.create_block
 
 
-def _pending_create_elsewhere(ctx: Ctx, j: Journal) -> str | None:
-    for other in all_journals(ctx.state_dir):
-        if (other.path == j.path or other.account != ctx.account or other.chain_id != ctx.chain_id
-                or other.order_id is not None or not other.txs_for("create")):
+def pending_create(ctx: Ctx) -> str | None:
+    """The name of a create intent of this wallet whose last transaction can still be mined, if any."""
+    for j in all_journals(ctx.state_dir):
+        if (j.account, j.chain_id, j.order_id) != (ctx.account, ctx.chain_id, None) or not j.txs_for("create"):
             continue
-        if tx_state(ctx, other.txs_for("create")[-1], ctx.account) in (PENDING, UNKNOWN):
-            return other.name
+        if tx_state(ctx, j.txs_for("create")[-1], ctx.account) in (PENDING, UNKNOWN):
+            return j.name
     return None
 
 
@@ -175,9 +175,6 @@ def ensure_create(ctx: Ctx, j: Journal) -> str:
         old = None
     receipt = settle_all(ctx, j, "create")
     if receipt is None:
-        if (busy := _pending_create_elsewhere(ctx, j)) is not None:
-            raise Stop("pending", f"create intent {busy!r} of this wallet still has a transaction that can be mined; "
-                                  "finish it first (resume) so no second order is created by mistake")
         p = j.goals["create"]
         token, amount = p["token"], p["amount"]
         if amount and token != ZERO_ADDR:
