@@ -56,7 +56,8 @@ WHERE event = 'Upgraded' AND topic1 IS NOT NULL AND topic2 IS NULL AND fits(twor
 -- OpenZeppelin's TimelockController, decoded strictly (SPEC §7.4) from any emitter.
 CREATE OR REPLACE TABLE timelock_calls AS
 SELECT contract_address AS timelock, tx_hash, block_number, "index" AS log_index,
-       addr(word(data, 0)) AS target, dyn_hex(data, 2, 3) AS calldata
+       addr(word(data, 0)) AS target, dyn_hex(data, 2, 3) AS calldata,
+       lag("index") OVER (PARTITION BY tx_hash, contract_address ORDER BY block_number, "index") AS previous_log_index
 FROM logs
 WHERE topic0 = '0xc2617efa69bab66782fa219543714338489c4e9e178271560a91b82c3f612b58'
   AND topic2 IS NOT NULL AND topic3 IS NULL
@@ -81,22 +82,25 @@ WHERE topic0 = '0xc2617efa69bab66782fa219543714338489c4e9e178271560a91b82c3f612b
 -- A call to upgradeToAndCall(address,bytes) (selector 0x4f1ef286) from a timelock listed for its target proxy,
 -- naming the implementation in the first argument word, which must be whole and clean.
 CREATE OR REPLACE TABLE upgrade_calls AS
-SELECT c.target AS proxy, c.tx_hash, c.block_number, c.log_index, addr(substr(c.calldata, 11, 64)) AS implementation
+SELECT c.target AS proxy, c.tx_hash, c.block_number, c.log_index, c.previous_log_index,
+       addr(substr(c.calldata, 11, 64)) AS implementation
 FROM timelock_calls c
 JOIN cfg_proxy_timelocks pt ON pt.proxy = c.target AND pt.timelock = c.timelock
 WHERE substr(c.calldata, 1, 10) = '0x4f1ef286' AND length(c.calldata) >= 10 + 64
   AND fits(substr(c.calldata, 11, 64), 160);
 
--- SPEC §7.3: such a call takes effect at the last Upgraded the proxy emitted earlier in the same transaction
--- naming the same implementation. Without one it changes nothing.
+-- SPEC §7.3: such a call takes effect at the first Upgraded naming the same implementation that the proxy
+-- emitted among the call's own logs: in the same transaction, after the same timelock's previous CallExecuted
+-- and before this one. Without one it changes nothing.
 CREATE OR REPLACE TABLE timelock_upgrades AS
 SELECT DISTINCT * FROM (
     SELECT c.proxy, u.block_number, u.log_index, c.implementation
     FROM upgrade_calls c
     JOIN upgrades u ON u.proxy = c.proxy AND u.tx_hash = c.tx_hash AND u.implementation = c.implementation
                    AND before(u.block_number, u.log_index, c.block_number, c.log_index)
+                   AND (c.previous_log_index IS NULL OR u.log_index > c.previous_log_index)
     QUALIFY row_number() OVER (PARTITION BY c.block_number, c.log_index
-                               ORDER BY u.block_number DESC, u.log_index DESC) = 1
+                               ORDER BY u.block_number, u.log_index) = 1
 );
 
 -- SPEC §7.3: the implementation in force when an event was emitted is the latest implementation change for

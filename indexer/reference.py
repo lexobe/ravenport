@@ -130,6 +130,7 @@ def index(logs, config, nesp_abi, rule):
 
     changes = defaultdict(list)          # proxy -> [(position, implementation)]: SPEC §7.3 implementation changes
     upgraded = defaultdict(list)         # (tx, proxy) -> [(position, implementation)] of decoded Upgraded logs
+    last_call = {}                       # (tx, timelock) -> position of its latest decoded CallExecuted
     registered, bound, malformed = [], [], []
     created = defaultdict(list)          # (emitter, orderId) -> OrderCreated in log order
     first_accepted = {}                  # (emitter, orderId) -> position of the first Accepted
@@ -164,12 +165,16 @@ def index(logs, config, nesp_abi, rule):
                 malformed.append({"emitter": emitter, "event": "CallExecuted", **at})
                 continue
             target, new = call["target"], upgrade_target(call)
-            # §7.3: an upgradeToAndCall from a timelock listed for the target proxy takes effect at the last
-            # Upgraded the proxy emitted earlier in the same transaction naming the same implementation.
+            previous = last_call.get((at["tx_hash"], emitter))
+            last_call[(at["tx_hash"], emitter)] = at["pos"]
+            # §7.3: an upgradeToAndCall from a timelock listed for the target proxy takes effect at the first
+            # Upgraded naming the same implementation that the proxy emitted among the call's own logs: in the same
+            # transaction, after the same timelock's previous CallExecuted and before this one.
             if new and target in proxies and emitter in proxies[target]["timelocks"]:
-                earlier = [p for p, i in upgraded[(at["tx_hash"], target)] if i == new and p < at["pos"]]
-                if earlier:
-                    changes[target].append((max(earlier), new))
+                own = [p for p, i in upgraded[(at["tx_hash"], target)]
+                       if i == new and p < at["pos"] and (previous is None or p > previous)]
+                if own:
+                    changes[target].append((min(own), new))
             continue
 
         ev = nesp.get(t0)
