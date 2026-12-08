@@ -213,6 +213,10 @@ evidence = [
   { ref = "exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/implementation_tagging", strength = "partial", gap = "shows tagging works from the deployment block for OrderPlaced; no vector starts a reader later and checks that it refuses to tag" },
 ]
 
+
+["spec/7.3/must-callexecuted-target-data"]
+status = "missing"
+suggest = "reference indexer and SQL mirror on a local chain: a timelock-executed upgradeToAndCall changes the tag, and an Upgraded log forged by a malicious implementation without a CallExecuted does not"
 ["spec/7.4/must-33090b"]
 status = "offchain-unchecked"
 rationale = [
@@ -230,11 +234,27 @@ evidence = [
 rationale = ["exp/fact-sufficiency:experiments/fact-sufficiency/test_facts.py#test_logs_are_deterministic_across_hash_seeds"]
 suggest = "run the reference indexer and a second implementation over the same pinned block range at one finality standard and diff their fact-graph tables"
 
-["spec/7.4/must-ceeeea"]
+["spec/7.4/must-topic-indexed"]
 evidence = [
-  { ref = "exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/strict_abi_decoding", strength = "partial", gap = "a SQL mirror and an eth_abi reference both drop the four F7 forgeries (dirty address word, uint8 above 255, dirty string padding, string offset into the head); no shipping reference indexer" },
+  { ref = "exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/strict_abi_decoding", strength = "partial", gap = "the placeOrder-era SQL mirror and eth_abi reference drop dirty words, bad padding and offsets into the head for OrderPlaced; this rule's two-step events and the topic-count, topic-word and role/kind/registry checks are not on an evidence branch yet" },
 ]
+suggest = "reference indexer and SQL mirror on adversarial logs: each malformed OrderRegistered/AgentBound/Upgraded case is absent in both outputs"
 
+["spec/7.4/must-topic"]
+evidence = [
+  { ref = "exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/strict_abi_decoding", strength = "partial", gap = "the placeOrder-era SQL mirror and eth_abi reference drop dirty words, bad padding and offsets into the head for OrderPlaced; this rule's two-step events and the topic-count, topic-word and role/kind/registry checks are not on an evidence branch yet" },
+]
+suggest = "reference indexer and SQL mirror on adversarial logs: each malformed OrderRegistered/AgentBound/Upgraded case is absent in both outputs"
+
+["spec/7.4/must-40fc4f"]
+evidence = [
+  { ref = "exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/strict_abi_decoding", strength = "partial", gap = "the placeOrder-era SQL mirror and eth_abi reference drop dirty words, bad padding and offsets into the head for OrderPlaced; this rule's two-step events and the topic-count, topic-word and role/kind/registry checks are not on an evidence branch yet" },
+]
+suggest = "reference indexer and SQL mirror on adversarial logs: each malformed OrderRegistered/AgentBound/Upgraded case is absent in both outputs"
+
+["spec/7.4/must-agentbound-role"]
+status = "missing"
+suggest = "reference indexer and SQL mirror on adversarial logs: OrderRegistered with listingKind 2..255 and AgentBound with role 2..255 or a zero identityRegistry are absent in both outputs"
 ["spec/7.4/should-agent"]
 status = "offchain-unchecked"
 
@@ -253,6 +273,10 @@ status = "offchain-unchecked"
 ["spec/7.5/must-not-nesp-ravenport"]
 status = "offchain-unchecked"
 suggest = "front-end and indexer test: every order field shown is recomputed from NESP state and Ravenport events, with no local write path"
+
+["spec/8/must-2b397c"]
+status = "offchain-unchecked"
+suggest = "a monitor that flags any Upgraded from an official proxy with no CallExecuted(target = proxy, upgradeToAndCall) from the official timelock in the same transaction"
 
 ["spec/8/must-6ba19c"]
 status = "offchain-unchecked"

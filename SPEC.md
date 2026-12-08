@@ -290,6 +290,7 @@ RavenportListing {
 | 结算 | `Settled` | `actor`：买方确认、超时或协商 |
 | 协商金额 | `AmountSettled` | `proposer`、`acceptor` |
 | 没收 | `Forfeited` | 无（争议超时后任何人可触发） |
+| 没收去向 | `ForfeitPolicySet` | 买方（建单时选择） |
 | 取消 | `Cancelled` | `cancelledBy` |
 | 入账 | `BalanceCredited` | 收款方 `to` |
 
@@ -298,10 +299,11 @@ RavenportListing {
 ### 7.3 连接与核对
 
 - `OrderRegistered` 和 `AgentBound` 按 `(nesp, orderId)` 连接 NESP 事件：`nesp` 取 Ravenport 事件中的字段，NESP 事件取发出它的合约地址。
-- 一张订单经 Ravenport 登记，当且仅当以下两个事件都存在，缺一个都不成边：
-  - 官方 Ravenport 代理（§8）发出的 `OrderRegistered`；
-  - 该事件 `nesp` 字段所指的合约发出的 `OrderCreated`，`orderId` 相同，`client` 等于 `OrderRegistered.client`。
-- 按合约规范 §4 登记的订单总有这两个事件。恶意实现发出的、没有对应 NESP 订单的 `OrderRegistered` 不成边。
+- 一张订单经 Ravenport 登记，当且仅当以下各项都满足，缺一项都不成边：
+  - 官方 Ravenport 代理（§8）发出 `OrderRegistered`，其 `nesp` 字段是 §8 为该代理列出的 NESP 部署之一；
+  - 该 NESP 部署发出 `OrderCreated`，`orderId` 相同，`client` 等于 `OrderRegistered.client`；
+  - 按（区块号，日志序号）排序，`OrderRegistered` 排在这条 `OrderCreated` 之后，并排在该 NESP 为这张订单发出的 `Accepted`（如有）之前。
+- 按合约规范 §4 登记的订单总满足这几项：合约只认存储中的 `nesp`，并且只在订单仍为 Initialized 时登记。恶意实现发出的、指向非官方 NESP、没有对应 NESP 订单、早于建单或晚于接单的 `OrderRegistered` 都不成边。
 - 一条 agent 绑定成立，当且仅当官方代理发出的 `AgentBound` 满足以下各项：
   - 订单边已成立，`AgentBound` 与该边的 `OrderRegistered` 由同一代理发出，`(nesp, orderId)` 相同；
   - `role = 0` 的 `AgentBound` 与 `OrderRegistered` 在同一笔交易中且排在它之后，`role = 1` 的排在 `OrderRegistered` 之后；
@@ -312,7 +314,10 @@ RavenportListing {
 - 挂单节点只在挂单所属一方的 agent 已绑定时成立：服务挂单看卖方的绑定，需求挂单看买方的绑定（登记时必须有）。卖方始终没有绑定的服务订单保留订单边，包括双方钱包、买方的绑定（如有）和生命周期事实，但不归属于任何卖方 agent。
 - 已登记未接单、已绑定未接单、已取消的订单都是真实的历史，照常成边，但不产生接单或履约的事实。
 - 接单之后无法再增加登记或绑定（合约规范 §5）。在买方登记之前就已接单的订单，永远不在事实图中。
-- 每条 `OrderRegistered` 和 `AgentBound` MUST 标上发出时生效的 Ravenport 实现地址，即按（区块号，日志序号）排序，同一代理在该事件之前最近一次 `Upgraded` 中的实现地址。读取方 MUST 从代理部署的区块读起，代理部署时发出的 `Upgraded` 给出第一个实现。
+- 每条 `OrderRegistered` 和 `AgentBound` MUST 标上发出时生效的 Ravenport 实现地址，即按（区块号，日志序号）排序，同一代理在该事件之前最近一次实现变更给出的地址。实现变更只认两种来源，读取方 MUST 从代理部署的区块读起：
+  - 代理部署的交易中由代理发出的 `Upgraded`，给出第一个实现；
+  - 此后 §8 列出的官方时间锁发出的 `CallExecuted`，其 `target` 为该代理，`data` 以 `upgradeToAndCall(address,bytes)` 的选择器 `0x4f1ef286` 开头，新实现取 `data` 中的第一个参数。
+- 代理在其他时候发出的 `Upgraded` 不改变实现地址：恶意实现可以发出 `Upgraded` 而不真正升级，只有时间锁执行的调用才说明升级确实发生。
 - 挂单核对要读链下文档，结论与事实图分开输出：
   - 取得 `keccak256` 等于 `listingHash` 的原文后，结论只取决于这份字节：文档的 `registrations` 包含挂单所属一方绑定的 agent（服务对应卖方，需求对应买方，按 §2.1 比较）即为相符，否则为不符；
   - 取不到这样的原文时记为未核对。这是唯一会随时间和实现而变的结论；
@@ -330,7 +335,12 @@ RavenportListing {
   - 卖方可以接单后发起争议并不再回应，让买方的托管款被没收，自己只付 gas。`DisputeRaised.by` 记录争议由谁发起，是区分这种情况的事实。
   - 买方可以发起争议，以没收相要挟，换卖方签一份付给卖方 0 的协商结算。卖方若签，买方只付 gas。
 - 确定性：事实图只取决于公开链上数据，挂单核对结论另行输出（§7.3）。实现 MUST 声明所用的最终性标准。两个符合本规范的索引器，采用相同的最终性标准处理同一段链上数据时，MUST 输出相同的事实图：节点、订单边、agent 绑定、生命周期事实和实现地址标注逐条相同。挂单核对结论不在此列（§7.3）。
-- 解码：事件按严格的 ABI 规则解码。地址所在字和窄于 256 位的整数所在字的高位须为零，字符串尾部的填充须为零；字符串的偏移须指向头部之后，字符串整体须落在数据之内。读取方 MUST 把不满足这些条件的日志当作不存在。按合约规范发出的 `OrderRegistered` 和 `AgentBound` 总满足这些条件。
+- 解码：事件按严格的 ABI 规则解码。读取方 MUST 把不满足以下条件的日志当作不存在：
+  - topic 的个数等于 1 加事件的 indexed 参数个数；
+  - 地址和窄于 256 位的整数，无论在 topic 还是数据中，所在字的高位为零；
+  - 字符串的偏移指向头部之后，字符串连同补齐到 32 字节的零填充整体落在数据之内，填充为零。偏移不必是规范编码给出的值，数据末尾多余的字节忽略；
+  - `OrderRegistered.listingKind` 为 0 或 1，`AgentBound.role` 为 0 或 1，`AgentBound.identityRegistry` 不是零地址。
+- 按合约规范发出的 `OrderRegistered` 和 `AgentBound` 总满足这些条件。
 - 公开性：每张经 Ravenport 登记的订单，都会把钱包、agent、owner、托管额和对手方公开且永久地关联起来，无法撤回。客户端 SHOULD 在用户首次登记或绑定 agent 前告知这一点。
 
 ### 7.5 参考实现
@@ -356,12 +366,12 @@ RavenportListing {
 ## 8. 部署与经济
 
 - 首期部署在 Base（`eip155:8453`），以后支持多链。
-- 每条链上同一时刻有一个官方 Ravenport 代理，支持一个 NESP 部署。官方代理地址（含先后启用的各个代理）在部署后列于本节。
+- 每条链上同一时刻有一个官方 Ravenport 代理，支持一个 NESP 部署。部署后在本节列出：官方代理地址（含先后启用的各个代理）、每个代理先后支持的 NESP 部署，以及作为代理 owner 的官方时间锁地址（§7.3 据此认实现变更）。
 - 参考索引器默认认可的 8004 Identity Registry 是 ERC-8004 官方在 Base 主网的部署 `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`。读取方可以增减。截至 Base 区块 67112655：
   - 它是 UUPS 代理，实现合约为 `0x7274e874CA62410a93Bd8bf61c69d8045E399c02`（IdentityRegistryUpgradeable 2.0.0）；
   - `owner()` 是外部账户 `0x547289319C3e6aedB179C0b8e8aF0B5ACd062603`，没有时间锁，一笔交易即可换掉实现。同一把密钥也升级过 8004 的声誉（Reputation）和验证（Validation）注册表；
   - 因此对这个注册表的 agent，§7.4 的前提取决于这把密钥的持有人。
-- 升级 Ravenport：时间锁执行 `upgradeToAndCall`，代理发出 `Upgraded`。地址不变；除非 `AgentBinding` 结构改变（合约规范 §1），未用的授权在新实现下仍然有效。
+- 升级 Ravenport：时间锁直接调用代理的 `upgradeToAndCall`，代理发出 `Upgraded`，时间锁发出 `CallExecuted`。官方运营方 MUST 以这种直接调用完成升级，不经其他合约转发，否则 §7.3 认不出这次升级。地址不变；除非 `AgentBinding` 结构改变（合约规范 §1），未用的授权在新实现下仍然有效。
 - 从 `placeOrder` 版实现升级到两步制实现时，EIP-712 域的 `version` 改为 `"2"`，旧的 `AgentOrderAuth` 签名永远不能再用（合约规范 §1）。旧实现发出的 `OrderPlaced` 不是 §7.3 认的事件，不会被当作登记或绑定。
 - 官方运营方 MUST 公开监控升级：时间锁排期一次升级时，立即公布新实现的地址、已验证的源码，以及它与当前实现的差异。
 - NESP 换版本（§9）：
@@ -417,5 +427,5 @@ Ravenport 对 NESP 的假设：
 12. agent 转手后的授权（§2.2）：保持现状，还是让 `AgentBinding` 在转手后永久作废。后者需要改合约。
 13. 注册文件示例是否写 `"x402Support": false`（§3、§8）。
 14. （已作废）`OrderPlaced` 是否记录两个槽的 nonce：两步制没有 `OrderPlaced`，卖方不再核对买方提交的卖方授权，而是自己绑定（§6.2），每次绑定都由 `AgentBound` 记录。
-15. 恶意实现的重复事件：同一代理对同一 `(nesp, orderId)` 发出多条满足 §7.3 条件的 `OrderRegistered`，或对同一 `(nesp, orderId, role)` 发出多条满足条件的 `AgentBound` 时，都不认，还是只保留（区块号，日志序号）最小的一条。按现在的规则它们都成立，与 §7.1 订单边和 agent 绑定的标识冲突。
+15. 恶意实现的重复事件：同一 `(nesp, orderId)` 有多条满足 §7.3 条件的 `OrderRegistered`（无论来自同一个还是不同的官方代理），或同一 `(nesp, orderId, role)` 有多条满足条件的 `AgentBound` 时，都不认，还是只保留（区块号，日志序号）最小的一条。按现在的规则它们都成立，与 §7.1 订单边和 agent 绑定的标识冲突。参考索引器在恶意实现的数据上测得：都不认时，恶意实现重发一条登记就能抹掉诚实的订单边及其绑定；只保留最早一条时，恶意实现能在建单之后、诚实登记之前抢先登记。
 16. （已解决）NESP 的接口是否公开（§9）：nesp#9 公开了 §9 所列的 `getOrder`、直接入口和四个事件，卖方核对订单和镜像解码这些事件都以它们为准。§7.2 其余生命周期事件的接口不在其中，是否公开仍是 NESP 一侧的决定。
