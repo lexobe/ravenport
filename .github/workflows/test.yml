@@ -34,5 +34,8 @@ jobs:
       - name: forge build
         run: forge build --sizes
 
+      - name: storage layout matches the snapshot
+        run: script/storage-layout.sh
+
       - name: forge test
         run: forge test -vvv
