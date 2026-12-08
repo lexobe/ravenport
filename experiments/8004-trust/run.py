@@ -1,6 +1,7 @@
 """Reruns every experiment of the 8004-trust workstream and writes experiments/8004-trust/results.json.
 
     BASE_RPC_URL=https://mainnet.base.org python3 experiments/8004-trust/run.py
+    python3 experiments/8004-trust/run.py --rebuild   # recompute verdicts from raw/ without any RPC
 
 Needs forge, cast and anvil on PATH, solc 0.8.24 (SOLC_0_8_24 or the svm default path), and .nesp/ from
 `script/build-nesp.sh <nesp-checkout> 9fadae7`. Sends transactions only to a local anvil fork.
@@ -16,6 +17,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(HERE, "results.json")
+RAW = os.path.join(HERE, "raw")
 FORK = "BASE_RPC_URL=https://mainnet.base.org"
 TESTS = "test/fork/trust"
 
@@ -314,9 +316,12 @@ def build(authority, tests, reader, sample):
     claim(
         "mitigation.publicLogs",
         "§7.5",
-        "The default public RPC refuses the full-history registry Upgraded log query that upgradeEpoch needs; "
+        "At run time the fork-source RPC answered eth_blockNumber but refused every eth_getLogs probe on the "
+        "registry (1 block, 100 blocks, full history), so upgradeEpoch needs a log-capable provider; "
         "ownerKeyQuiet needs only eth_getTransactionCount.",
-        verdict(probe["served"] is False),
+        verdict(probe["control eth_blockNumber"]["served"] and not any(
+            probe[r]["served"] for r in ("1 block", "100 blocks", "full history")
+        )),
         probe,
         f"{FORK} python3 experiments/8004-trust/reader_experiment.py",
     )
@@ -325,23 +330,46 @@ def build(authority, tests, reader, sample):
     claim(
         "registry.population",
         "§10.2",
-        "Owner kinds and agentWallet use in a seeded random sample of the official registry's agents.",
+        "Owner kinds and agentWallet use in a seeded random sample of the official registry's agents, with an "
+        "isValidSignature probe of each EIP-7702 owner ('reverts empty': no ERC-1271, so Ravenport rejects that "
+        "owner's own ECDSA signature).",
         "VERIFIED",
         {k: sample[k] for k in ("block", "agentsMinted", "sample", "seed", "distinctOwners", "ownerKind",
-                                "agentWallet", "eip7702Delegates")},
+                                "agentWallet", "eip7702Delegates", "eip7702Erc1271Probe")},
         "python3 experiments/8004-trust/owner_sample.py 300 8004",
     )
     return claims
 
 
-def main():
+def gather():
     if not os.environ.get("BASE_RPC_URL"):
         raise SystemExit("set BASE_RPC_URL")
     sh("forge", "build")
-    authority = py("authority.py")
-    tests = fork_tests()
-    reader = py("reader_experiment.py")
-    sample = py("owner_sample.py", "300", "8004")
+    raw = {
+        "authority": py("authority.py"),
+        "tests": fork_tests(),
+        "reader": py("reader_experiment.py"),
+        "sample": py("owner_sample.py", "300", "8004"),
+    }
+    os.makedirs(RAW, exist_ok=True)
+    for name, data in raw.items():
+        with open(os.path.join(RAW, f"{name}.json"), "w") as f:
+            json.dump(data, f, indent=2)
+            f.write("\n")
+    return raw
+
+
+def load_raw():
+    raw = {}
+    for name in ("authority", "tests", "reader", "sample"):
+        with open(os.path.join(RAW, f"{name}.json")) as f:
+            raw[name] = json.load(f)
+    return raw
+
+
+def main():
+    raw = load_raw() if "--rebuild" in sys.argv else gather()
+    authority, tests, reader, sample = raw["authority"], raw["tests"], raw["reader"], raw["sample"]
     with open(os.path.join(ROOT, ".nesp", "commit")) as f:
         nesp_commit = f.read().strip()
     result = {

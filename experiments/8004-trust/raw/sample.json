@@ -1,0 +1,1843 @@
+{
+  "block": 67112655,
+  "agentsMinted": 1234378,
+  "sample": 300,
+  "seed": 8004,
+  "distinctOwners": 298,
+  "ownerKind": {
+    "eoa": 267,
+    "eip7702": 4,
+    "contract": 29
+  },
+  "agentWallet": {
+    "unset": 271,
+    "owner": 29,
+    "other": 0
+  },
+  "eip7702Delegates": {
+    "0x7702cb554e6bfb442cb743a7df23154544a7176c": 2,
+    "0x000100abaad02f1cfc8bbe32bd5a564817339e72": 1,
+    "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b": 1
+  },
+  "eip7702Erc1271Probe": {
+    "0x0534367adbb18d971755917ed0f48b38c6c0037f": {
+      "delegate": "0x7702cb554e6bfb442cb743a7df23154544a7176c",
+      "erc1271": "answers"
+    },
+    "0x2ba6d45fbd838349332d74b1a73937e09eae6202": {
+      "delegate": "0x000100abaad02f1cfc8bbe32bd5a564817339e72",
+      "erc1271": "reverts empty"
+    },
+    "0xee6641db013c8b799039c4a8f69b0357cc40bd8d": {
+      "delegate": "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b",
+      "erc1271": "reverts with data"
+    },
+    "0xcdaeb12d9d98336391de930b2d6c4b84a12b642b": {
+      "delegate": "0x7702cb554e6bfb442cb743a7df23154544a7176c",
+      "erc1271": "answers"
+    }
+  },
+  "rpcCalls": 903,
+  "rows": [
+    {
+      "agentId": 3870,
+      "owner": "0x36e715a73bf6c6c8fffb4319c326fad56b7f6c90",
+      "ownerKind": "eoa",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 5361,
+      "owner": "0x4eaffb04bc4d8b49cfcb2bf12a1e259e1e6afc82",
+      "ownerKind": "eoa",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 10003,
+      "owner": "0xd3b59a5a95e86151d773904bb6167e44d4426451",
+      "ownerKind": "eoa",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 10484,
+      "owner": "0x888ec922228d63559170391bb1a1265306116929",
+      "ownerKind": "eoa",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 17830,
+      "owner": "0x992572624bf823e152c58a61c9b45da4c7e3d79a",
+      "ownerKind": "eoa",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 22437,
+      "owner": "0xad15b515228bda7ae29f03a9b4ea6cf0fdfd815a",
+      "ownerKind": "eoa",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 27420,
+      "owner": "0x4602973aa67b70bfd08d299f2aafc084179a8101",
+      "ownerKind": "eoa",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 31705,
+      "owner": "0x0534367adbb18d971755917ed0f48b38c6c0037f",
+      "ownerKind": "eip7702",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 43984,
+      "owner": "0x2c8dd024f899639ea9bf2e16bd49f950336eab6e",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 54683,
+      "owner": "0x57b9b0aece708bb7152812ede8af9536e3a4e962",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 59905,
+      "owner": "0x4602973aa67b70bfd08d299f2aafc084179a8101",
+      "ownerKind": "eoa",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 60450,
+      "owner": "0x4602973aa67b70bfd08d299f2aafc084179a8101",
+      "ownerKind": "eoa",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 61461,
+      "owner": "0x13e3202e5c9b2b595134ff4216ce1e9ab50c9c3f",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 66179,
+      "owner": "0x5d435227926d75b1ff7b95cbe12cf54b47e1c50f",
+      "ownerKind": "eoa",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 71945,
+      "owner": "0x2ba6d45fbd838349332d74b1a73937e09eae6202",
+      "ownerKind": "eip7702",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 74913,
+      "owner": "0xe52d65d6edc1c73b4cb5c20c00c928b404e9fca5",
+      "ownerKind": "eoa",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 75149,
+      "owner": "0xc21cf59644c13c889a4a881cfdac807399b7bc43",
+      "ownerKind": "eoa",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 75667,
+      "owner": "0x898a14aa99624aa7f987cf6dea16bee6be0d06a5",
+      "ownerKind": "eoa",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 77761,
+      "owner": "0x49d8b995ff7d0b6c2a3b72d53ee1f11d6006e66e",
+      "ownerKind": "eoa",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 78188,
+      "owner": "0x6fa8a8be5e9801156dc3c362e2a7003099a3d8de",
+      "ownerKind": "eoa",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 79091,
+      "owner": "0x845483622a40c9cc5fe6636695e75a3f6c92c339",
+      "ownerKind": "eoa",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 80197,
+      "owner": "0x68b94054d7b1e9f894b716d15097227ffc9a81d0",
+      "ownerKind": "eoa",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 81532,
+      "owner": "0x9d5d5e78e13a5e1102ca6fde1abf7825b1580d4c",
+      "ownerKind": "eoa",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 83237,
+      "owner": "0x5db20f4372596309c08e18ee15f9e81ceabeca5f",
+      "ownerKind": "eoa",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 84347,
+      "owner": "0xee6641db013c8b799039c4a8f69b0357cc40bd8d",
+      "ownerKind": "eip7702",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 88115,
+      "owner": "0x4d7eeaf6d1dec3e2a85d1ae995539f049449e4be",
+      "ownerKind": "eoa",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 89504,
+      "owner": "0x3afb156bfb2cc002fc3a09e9018e02785c389146",
+      "ownerKind": "eoa",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 99573,
+      "owner": "0xe7d7ec512077020de5c8b0ca408b8bfb12316718",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 104042,
+      "owner": "0x6ff5243a1ba098a60711ca35f40dccdb4309c1be",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 104781,
+      "owner": "0x01ff4be7be65cbbd566a72d34cb39e158b891d51",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 107490,
+      "owner": "0xc50ef6a17c020849aa3db546fa009c13813f56f7",
+      "ownerKind": "contract",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 109980,
+      "owner": "0x45c19efd75af56b18fabc51ca39d5ae3d06154ed",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 110342,
+      "owner": "0xf1fa774f5d708808ea485d65bb882f04c065db9d",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 112644,
+      "owner": "0x1717e473a3fd5d21901f8dcde20ed74ba178d475",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 113647,
+      "owner": "0x0f98547f3302d875f58e00fc11eea1143c09ae11",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 114083,
+      "owner": "0xbb7064549bc4a298f148689629a553e7a5c6c361",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 126365,
+      "owner": "0x1dca2133acaf166a1f4ecbe29efd1ad8626d76c6",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 134446,
+      "owner": "0x4d51d1ce27e6f761cfeefc199d4d03ab8b975267",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 138272,
+      "owner": "0x35d0996fcd0ffe95e69bc90b7da52693936defee",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 139728,
+      "owner": "0xfd954e918f30ad5e8647395091b20aacd512a92a",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 140074,
+      "owner": "0xa3e8f3ce1bf22cc4ff4a56c92cc37e689c028e29",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 140995,
+      "owner": "0x775021260f3d0910d1d81147037d5c1ace51dd35",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 146315,
+      "owner": "0x07e0f3766921e2808aa84abc32149414eaa38e4e",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 148798,
+      "owner": "0xcd28438f28da3c9d217e79bfd93f0594fd6c5d29",
+      "ownerKind": "contract",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 155413,
+      "owner": "0xab1a4c3683cbafa6c86f45acef1d1992679657f2",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 168112,
+      "owner": "0x6b56b03f9e2496a11e933ca519bea21dd52fe3b3",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 171765,
+      "owner": "0xf43617bbdfa51f6205c5969f504888085c6fa3e6",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 172500,
+      "owner": "0xb5b5abe5fb0ada195ed8aab02dcbc2b7227f69bb",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 174431,
+      "owner": "0xecd61adffde51edcfe5c52cb8fefbb32df768bce",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 174696,
+      "owner": "0x587585af2246afc58b57aed5864002c1c2e3c308",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 180427,
+      "owner": "0x906d7fafb810acad7943f46eef5a11f2027fc788",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 182927,
+      "owner": "0xa351172f10689b365ee458e8619b21fab0b0d282",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 187761,
+      "owner": "0x89e2e1279c028c4b9c6be5bf9e5103e8fede4764",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 194525,
+      "owner": "0xa31491215a34e067c4a56c4d6efcec8dc7695142",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 195551,
+      "owner": "0x9638fb1900602c0b800fb9434ee2b35207d53b78",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 195922,
+      "owner": "0xd32661c1c19f93841cdd3a2957dd938267dfa6cd",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 199015,
+      "owner": "0xfba27cf2b41adfde29dcfc86cbe296b78135dd52",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 216509,
+      "owner": "0xd51ae25222f49ce6f2e8fc875870b8d8f0b89cba",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 224813,
+      "owner": "0xb4a80c5601abbd8d14a384311a3d307679c0e9f6",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 231954,
+      "owner": "0x0bd36437d0c797d1d039379546c1e476dc438438",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 236584,
+      "owner": "0xdbc70ede13c174300f8c04770362fbcddf14d18c",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 237281,
+      "owner": "0xdc80744348b1d6b4b435ee33cfe3b349d66be69b",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 238491,
+      "owner": "0x32b37da393b5a3c05a1a42e26e2fea0b0394650a",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 240904,
+      "owner": "0xf0485d66dbed8459a4ee587575c111127597a864",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 247088,
+      "owner": "0xa1405f60690fcbc042e8b769e3c3231489b361e0",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 249597,
+      "owner": "0x9e9976f444d52ac79d42ae7460ed9eb125f5ffc7",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 265613,
+      "owner": "0x299ca72db6f7da12fc9b426602e07e6ca1bbb3bc",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 269981,
+      "owner": "0xadc2b18c94592391c7aa57ba92da1cbf4cd386c1",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 276324,
+      "owner": "0x6f7d4d2138996a153d18d1d11efb672a151f7d01",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 280630,
+      "owner": "0xbf183331c50e6d6c290ec4f36acf42f4d16d19eb",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 295485,
+      "owner": "0x957e2062b72a99792e628b71f4e4ad41f5bf0fa3",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 303136,
+      "owner": "0x6251fb1b308e5d5cccd0c7e4013b333a5c67ab35",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 303456,
+      "owner": "0x0ae53258f9a71e4b2134bb554e1f0e221937d7ae",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 307830,
+      "owner": "0x0f69678f606344d76a4b46a2d54a14015e8e4864",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 319627,
+      "owner": "0xef7e54398257b40ee189c7d340b2fb2790324fa3",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 320316,
+      "owner": "0xcbb7c0721f17266196d31286fc9b7a26abe2f779",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 320490,
+      "owner": "0x2b1c1080aca639982a763ae40d700c91d4f74fc0",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 322446,
+      "owner": "0x96e60f6059039a6c7df0fe7c9a73359d927c629d",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 326785,
+      "owner": "0x9b8fe618f2e6d4dd9c338919fdc522ef2b5657b8",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 329419,
+      "owner": "0x96aac1cf3307527052e8ccfdaae25ba7ce1dc898",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 330719,
+      "owner": "0xe6d4218355eaf82ead9c4a45bf12dd986a2bf178",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 330873,
+      "owner": "0x170a44734b47ed25fcaf4177377af746e7118472",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 335342,
+      "owner": "0x74588177f0260e4ec01d27813e91a33aad95632a",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 336099,
+      "owner": "0x32d448f76c7e3b662d70606819e517aa4c9b13ef",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 336359,
+      "owner": "0x093acae066ebec708ca8a417473e9d00e8c2f639",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 337438,
+      "owner": "0x488244bc63452d87927a69ed015c0b8c2b1b5038",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 338463,
+      "owner": "0x4733d4c2245eb22c9ea3a7fc9d509867e610ee7f",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 338688,
+      "owner": "0xe5a9643e7b831042020c28bf0fb6ae25640dc51f",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 340096,
+      "owner": "0x3562cd17e7688b9ad560690c731188deb7a5b01e",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 340376,
+      "owner": "0x5f87e41f5bdd7af34aeb2fceed403f0267aea6d1",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 340637,
+      "owner": "0x711a9286fa63e181fac8b4a02fff4988513788c1",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 340937,
+      "owner": "0xac181bd8a3a9aab892e3a76c6ff4210a4b15362d",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 344346,
+      "owner": "0xf3b21d000c694710d20ed2d68727efe9f5a52116",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 347932,
+      "owner": "0x350e46bb8f1032a52b2cbf77e8f217b02703ebf5",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 348690,
+      "owner": "0x39b6d40017fe7ed3544fd75480a404533327a5fc",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 353400,
+      "owner": "0x5b5277a8c726c3cd337436037e32ff876c1385e2",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 356630,
+      "owner": "0xf6cfc1e4e445abf1ea88f4ce3473741d370e56ac",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 359104,
+      "owner": "0xf9e049dabc55fcb7ef9e9ccceb0a9ecb0d17edab",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 370578,
+      "owner": "0x6f34ca872eeaaf6e2244d6db35382247da5af472",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 375261,
+      "owner": "0x4bf621396746bdd4a1ad3f3c3b038f22a81387bd",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 377537,
+      "owner": "0x598e4a327cbd09aeb8f969f6b7519c130b046ef8",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 378020,
+      "owner": "0x97de5dded1cdba3f162e24d6b4754f2fe1c48011",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 382572,
+      "owner": "0x4e7206348da22668fce0fc991b52da821cc6b228",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 384707,
+      "owner": "0x2d375e411acddf70e79e750527276c7abac73af3",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 384891,
+      "owner": "0x128d3219a533bf497b249cfa8d5d8326baeb0f49",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 385480,
+      "owner": "0x41a53d99a3650f54d1086d46717a2c639600015c",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 387298,
+      "owner": "0xccda25cd3c3abb37fc251d89592043c2d69703e6",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 394625,
+      "owner": "0x9e776a53687de14d1354957987c755a635aaf93d",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 395257,
+      "owner": "0x65a2769acb695aeb1e5cf80c2a310f33aebf2525",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 397095,
+      "owner": "0xe4d8306a72535002df0c41c63d310b5f9befb9c6",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 405047,
+      "owner": "0xc21ad546a696b749d8a04fb06ca40e8c30e3053a",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 405713,
+      "owner": "0x2945c22a4b10d93970c7bfd9cd6e6646e5e9b8ff",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 406314,
+      "owner": "0x06a477a98730dcbb6a5fc3d61a87249cb6fdef01",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 417845,
+      "owner": "0x5a41f45c664dda237ab2b5ca6b4f787f9a568ebf",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 429664,
+      "owner": "0x8275415c1275552a571a0861bc31858ca1caa028",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 436343,
+      "owner": "0x8b56a7810d16c3ac29ac30f427a4ca4c8dce0409",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 439979,
+      "owner": "0x5c95ab208ec9030905e0b60b6247ba368aaad960",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 441406,
+      "owner": "0x9ec75226c56b867d41584e6decd1bb78d9e84b37",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 461179,
+      "owner": "0x23e329020b197478d65bde276b77a27e4be076cf",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 464126,
+      "owner": "0x019141a866201d7c149c30e537c8e9165c5eade2",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 464972,
+      "owner": "0xe7d02bee8623d333af242fdf479deda1945d9d57",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 467582,
+      "owner": "0x921ced92aed3448508300f99a7aec90ac36e90b3",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 474574,
+      "owner": "0xab5fbb91ba7fad3499080ee8c9f356509f014e55",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 476053,
+      "owner": "0x82b15b0d6b25c2bd27e8dc73d3ffdb06c6fef4e8",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 480936,
+      "owner": "0x72dc9fa5f5c62767281acfb40255402c51efaa20",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 486974,
+      "owner": "0x4a2415729a4c214a5993eb19170a2354c8c377f3",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 491900,
+      "owner": "0xa8ae714214ba45b0e8a2614a033b803129c6ba0c",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 492105,
+      "owner": "0xdb6f1451c1dc2b619a33d65e416a69320fc7d6b6",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 495960,
+      "owner": "0xd9005d8be42481165eca5bb74d367ebd0ccfb807",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 505615,
+      "owner": "0xada363c19594a42ab83c4cd0ea16f2b3bd26a54f",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 505927,
+      "owner": "0x0f31e6ef8da305f2aa89698e8748a34e10a3dce0",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 513758,
+      "owner": "0xf96cc6a4d674a2bc7a52ee8cd9ffeec5455a7780",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 520040,
+      "owner": "0xd5cfffe27bab85eb0095cf566ec396a7d93d8cff",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 520925,
+      "owner": "0xd4b88bae43ea23c95f0c47ca2e657a5431b3becf",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 525880,
+      "owner": "0xccff4d0395d2106e1c4103c150a770b8d9b36d33",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 538426,
+      "owner": "0x222b6376694d69522235a7246fcee96393fbba6f",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 549321,
+      "owner": "0x2203fc7e293e68737c46fa3ea750b6eee78cb9c6",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 551918,
+      "owner": "0xfb21adafed9165b8cb8c4104289b872459fdb1e0",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 553013,
+      "owner": "0x268054a0fa5734a158650e02fd428fc60b33ed30",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 566010,
+      "owner": "0x698ceb9ba6addb74bcff3c6c879a43f78faf4e07",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 579897,
+      "owner": "0x066645392673337677f24e3fd70d8bd349eee499",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 580356,
+      "owner": "0xb02349f86ff7ab88d267b1d6d9fd9f52b86cfb85",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 582736,
+      "owner": "0xf6cb023c9962224186c7a552395fe2399c4559d0",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 582866,
+      "owner": "0xc38c086048206d8decdf42b28b344b4ccb0d6dc6",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 593022,
+      "owner": "0x84ce7b7d4ca82ea97aee0be6b978e75dde9d3f71",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 599032,
+      "owner": "0xe2910905df378d8a990767051ef6058cef36dc3f",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 599666,
+      "owner": "0xcb2c346eb978253506d2fcb72c5abdbb19c62d36",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 604361,
+      "owner": "0x662e47d2ff792b1501aacc0aded2ff353d3ae2c5",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 604641,
+      "owner": "0xd8b9392e458a70605ba86e168befd53856d0af2d",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 605853,
+      "owner": "0xf442005c048aff41fe45632dcce1aa4d2cdf8c23",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 613420,
+      "owner": "0x2cdfe20695be3b299e070ebb790ba89408e0f15c",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 623606,
+      "owner": "0xf3d0a09ade22b9a8eb421dc304bd256c3055b505",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 624077,
+      "owner": "0xa87773cec8ff59fec512689eff0ce0c73ef0bb26",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 626442,
+      "owner": "0x19db7fc82b82a64b02e66569790e61b0520bca42",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 626503,
+      "owner": "0x9016a863e33c1a17d4163bc61a2cccad835df4ac",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 633231,
+      "owner": "0x5f31796dfdc3ac6db61ff444e2b17ca32c082823",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 641090,
+      "owner": "0x78f2bab5475093378ec98ab9e4906659e3af5cef",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 645079,
+      "owner": "0x7715ae0f7f8906fbd01b936cc6fd80f735569ea0",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 646394,
+      "owner": "0xa27a4e3a8a283ff786e35a40a1dfa7de4337bc74",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 648870,
+      "owner": "0x51ebdc0ceb1421de0bce71f188986370ce9950be",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 649654,
+      "owner": "0x14bab6357d4a09b736efbb06def0f16881c69251",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 651520,
+      "owner": "0xf1eaa75bc7795972c94c9147ddded0c47aa736a4",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 653866,
+      "owner": "0xab30b57bb40d811a0c1991783de5ac1d752b4d15",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 654402,
+      "owner": "0xc6c9ca0415efb9711e8f23c7d8f93ebd7b4eaaaa",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 655183,
+      "owner": "0xef07fccf2cfefb46160032b7b4c195cc2a2c970e",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 655533,
+      "owner": "0x9af50679973bf6f2262aa00e3574e0423e496078",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 655741,
+      "owner": "0xe59843dcdfaaf71b35e8f1ee1d0dd03b89c5aca8",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 659117,
+      "owner": "0x5ae25b5119d3fa9eded4ce3885b440eddead49d6",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 660662,
+      "owner": "0xc1d614de9b2a99aba11575ca582fae7159b73f54",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 660985,
+      "owner": "0x4da7def85151a5cbedc8a282bd1290ebc9163e89",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 664414,
+      "owner": "0xbcc041d7ffcb501431c44bd6763f334c76b5e39e",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 667218,
+      "owner": "0x5b87433ed4d43f59f5da019bd7f2675ff9bc7292",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 667406,
+      "owner": "0xba32cc9ccc39951d4d299658e06d8c4b93a1be1e",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 670027,
+      "owner": "0x27d82fa9b371d30e1f6f88bc9cde4113e793fd83",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 689626,
+      "owner": "0x5268c41813d05e0da90e2fd3707ef0b92ca0a61b",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 705034,
+      "owner": "0xb6c790ff653811b51b9c5fbdd6cb00fb70a21c10",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 707018,
+      "owner": "0x26e56a9ca9239f211a5373b29d75a66dfaa2c68f",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 710928,
+      "owner": "0xf9034b963b00b0c2a9f649a90219d89837f13ac5",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 712823,
+      "owner": "0x170b5a962017827ce910fa6ffe5000be8b328dbc",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 715056,
+      "owner": "0x73047ccd1ca0954808f98aacc8435bfc1ef0dc55",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 720049,
+      "owner": "0x486846d1e66aa35be52b0ceb95f36b09d6fa43fd",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 722626,
+      "owner": "0x2370c43b1b1ac2bf70ba02f3f3a4de3358e2680c",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 723711,
+      "owner": "0xf3719c44967daff4e3ff81e509febfd18790ca0b",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 735361,
+      "owner": "0x0905d4b501af7255be958969469b83a7542a68c3",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 741322,
+      "owner": "0xf9f3b8d5fa6c4be9476bbe636a15844a7def194e",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 741324,
+      "owner": "0x188f2927152e23f90ca3c6e10605f6fc8f1ae642",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 756353,
+      "owner": "0x27736efffa6df8dbaa0c517c55e9db7618ca1251",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 758250,
+      "owner": "0xba1ef0d40398941a6523c426857b7a61f7810560",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 763807,
+      "owner": "0x5ce819ae63dab561c96848f3101f85699be63b6e",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 771175,
+      "owner": "0x8cc57a289fdf802d0f21af2dded102d628225a91",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 775595,
+      "owner": "0x3f88ec1f3acae25bdf0fe3f1e177b57e955678d8",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 776719,
+      "owner": "0x208d2f2bcf78267a3b80ff3cfe99b9d6e127a34d",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 783856,
+      "owner": "0x550e3a9cda9c9f4a98d892100017f44edd04dc86",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 785251,
+      "owner": "0xaeea7d604d9e364ebd253717ba31de3ce8080c23",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 790867,
+      "owner": "0x7e94a22e2efdc85fb0fa74b57a9610575767cd97",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 793815,
+      "owner": "0x3cd7fe53dab0c88324b8fcd77a6e79fb3fdc9d7e",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 797136,
+      "owner": "0xb42b4ba13331b94b7c0e22f02624d906624b642a",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 798121,
+      "owner": "0x86b04cc988bf4e0ed6a03ee1ba66c3eb38223625",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 798422,
+      "owner": "0x8aaf02946c55cc998d9cea8ee6111553be165d2b",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 799290,
+      "owner": "0x5e1e74bc1699c393408f85185eb1e273065a6e58",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 800799,
+      "owner": "0xd99cb47d69f5d3ea0092adaa18fa6b12e7192358",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 820078,
+      "owner": "0x1aaacb2623f8044635d3f6b0fefec6264a45a22a",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 822155,
+      "owner": "0x5048263092e9428dc96bc1aad96906401309ca0a",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 826170,
+      "owner": "0x12eb697283fde5935b800c614bdcbe37c499e891",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 828084,
+      "owner": "0xe71164e16928fce2f565b47c7ad783dba6ba736a",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 843391,
+      "owner": "0x76f09e7656722e54f3ea55ff4c29d7e9b5bfc88d",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 843588,
+      "owner": "0x222c116ce55de0dc4922a3075a40fc611ffd2006",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 846607,
+      "owner": "0x425924cd4bedb085a4f3075fccf745b747ebafac",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 849468,
+      "owner": "0x2bff2c65c02c0035301e75f45edd759c9a506fcc",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 854590,
+      "owner": "0x2683c281f0b130adf8eb6588af53def67b0ba6aa",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 855155,
+      "owner": "0x30ff462410eb01bb930fccfca3c39d4498f8e424",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 856392,
+      "owner": "0xc983a2f138b7f59f5757fdd57061362890719fcc",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 860696,
+      "owner": "0x6cb1d38d81fe5ea5da7d189a740f12d79379a445",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 861790,
+      "owner": "0x0a4bfeed7c577d1c808a2ab2f07814a646404c01",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 863936,
+      "owner": "0x7d8604c3603264711adee579351c6224d389ebc0",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 864108,
+      "owner": "0xf8362f88181db0de7a02cce79e0b516fdba247fe",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 872833,
+      "owner": "0x779c8a7c8d8e122ac09483c45a09a14ba840d4ae",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 887113,
+      "owner": "0x45367a4142b98d6ea8e2bd488efd99b7d50c70c4",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 889363,
+      "owner": "0xe60304dbbe2974aabe696694886764e220cabd32",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 891377,
+      "owner": "0x33019dc4fc33085d1b7ba2ddccc373047b70293a",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 891467,
+      "owner": "0x8320b1f6e56c8c72f5d61093303bc14258a8d88f",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 900098,
+      "owner": "0xfd549157ead4a4db129f85b8d3db60624b123bdf",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 900471,
+      "owner": "0xeabd1c85143c1ad52bb28a9bc6490c1077c8e2cf",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 911095,
+      "owner": "0x5f9e37fb43de6fb7653748543a17dd92467a22f1",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 915278,
+      "owner": "0xac74b04969aab52b3c1c6d8b1e14242ed9e864c8",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 916395,
+      "owner": "0x6b1234ae80f48532f19a238c7c7b4ca28f98a785",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 916807,
+      "owner": "0xb0fce8feb8c8288d67844e26040abd33ae517539",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 921006,
+      "owner": "0x326978f187baff0b08fdd93446b138419b8d4210",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 923917,
+      "owner": "0xb18c15b2eb59c77e2bdde4ee6b661fec7c41b67e",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 926293,
+      "owner": "0xfe0dbad0415551fde1e0c024c00831a53986ff71",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 926540,
+      "owner": "0xd822ab8b8736598b3145816041b8030f2555c509",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 937435,
+      "owner": "0x3ff202ddd1d22203a0fa4d44bf97200ad2dd57be",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 939128,
+      "owner": "0x3281ef0ccdc2f3f5a9bd3b8285610adc1ca2b612",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 940854,
+      "owner": "0xec128efa0fabc1a4bc53ecdc358f4a2f5952e8f6",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 941492,
+      "owner": "0x621578654c71c2f9940ad91c5ad18a1f1fa7e85d",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 947941,
+      "owner": "0xce2211e55847a5cdbb6dfd7b7f00c28776221044",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 953193,
+      "owner": "0xab8cc978f8f8bdfbddeb8f776ce79c00d0d4a9f2",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 962062,
+      "owner": "0x16ad67513a7e8bf56c81faa20cd32ae549f940be",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 966083,
+      "owner": "0x9bf19470a54dc9170c3bf74a472572bab378b5fd",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 973663,
+      "owner": "0xafe080a6518d00f7dbd959cb6d9416670a5fa807",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 977381,
+      "owner": "0x83694f66c123e528d7c5450104fb48cece210705",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 982356,
+      "owner": "0x50e6023d12f157f980daff12a6a0b9a155aed9aa",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 983618,
+      "owner": "0x946e777a79e4cb0c920b10691f24eed9d14eccef",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 995737,
+      "owner": "0xdba1bed792836927ec0cdbad62f9592917ceb771",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 996601,
+      "owner": "0xebb0a1c6ef3fb4ba8a71e4de7f15c783b3167462",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1000948,
+      "owner": "0x8f818ebb21f7561a65ba116d083cfe7f5567b962",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1002093,
+      "owner": "0xf017092923e50817a5cfb10348d195c4bc9cdb4d",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1002602,
+      "owner": "0xd6d7550d099c35cac3515f6443f40d8b249aef2d",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1004285,
+      "owner": "0x0636eb8596406a14d7c2feab442e9850dc46e0df",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1010114,
+      "owner": "0x93966718bc15d8412ece71da479975bdcbb3934a",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1013920,
+      "owner": "0x52448af750736c66fb5078f292048b114d8f58c2",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1014808,
+      "owner": "0x79060729dbb4198558f10744acb88df7c9d650e0",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1015643,
+      "owner": "0x477ac1b00f88289c93f14ee970c7cbc5cee79d93",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1026847,
+      "owner": "0x8f28019cb8a2b62d4b6f2ec9063797c69c39a828",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1032600,
+      "owner": "0xcae79ee68605953640af2eb4e903bab1f7c3b95b",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1036514,
+      "owner": "0xbc66fc647e8b815ca3579d24ce592c53b8679c70",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1042242,
+      "owner": "0xb3655f271e23c3bd867102c1c5f67f6c5af0937c",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1043674,
+      "owner": "0x0895b645c8a29668a8c080b15214ab741d59628a",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1045605,
+      "owner": "0xe9d7f2ce5d204d0c05284fb63655557cb692beee",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1048986,
+      "owner": "0x81806df68369d0fd8917f5ab9e096e7747bd4a64",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1050065,
+      "owner": "0xae44d0887516bfc64a1af7671509009538fcf893",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1053797,
+      "owner": "0x5601abfb8972837b8423ea12facb94918817f05c",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1053819,
+      "owner": "0x9abcd40ff3b9b2c7004f9db48fcff8509b3c7b3f",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1054669,
+      "owner": "0x4cebe71b2bbbd391f1b7cabd5430d16ca53c3221",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1055450,
+      "owner": "0x4e0dc966f32317fe262054faa08c8abeafb176e8",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1058997,
+      "owner": "0x5cbeda110cbfec6d67e0d1b6e42c1a72e2778b8a",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1065749,
+      "owner": "0xe3bf0019e2c17c0870aea47eb705179a5a092635",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1070031,
+      "owner": "0x02d91bf36d86791b2b312ffc2ec09fd6587ecc83",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1075959,
+      "owner": "0x6ceff0f248a15176a4825dd830c3e89bc9c41810",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1076492,
+      "owner": "0x027ce2a3897523f8b91260d83880b57ff3eac8f1",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1081171,
+      "owner": "0xc6eb24ba3b41153eb447dae6cba00a64f5c83ded",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1081308,
+      "owner": "0x814622a0e72bddf6615f4e8d6c400ccb9e3741d8",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1085495,
+      "owner": "0x57270983b650659e7f3dbc4f79cd3cf95cbbc17b",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1086574,
+      "owner": "0xda96f812af3401ac50105261ca936eddd7915a90",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1087968,
+      "owner": "0xb3e23c204c7f4e7eca23343664589f7cd0edeb8c",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1093807,
+      "owner": "0xad1e84445408b8da3a4d31ef4e477a445bff31d3",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1115822,
+      "owner": "0xe27c652347f3a5ff33f7edd98762e7a4ef29d9e5",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1131513,
+      "owner": "0x5b4a38457a077eb3b5933fe12e1cbebd2848dfdc",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1137321,
+      "owner": "0x954fbb1dbf00c48d32ccc48130a05a65f118b0f5",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1140101,
+      "owner": "0x1f8dca54f2e24309b8134fe719f080d133fe4016",
+      "ownerKind": "eoa",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 1143563,
+      "owner": "0x3e93be480d22d9a10e4006423046fdc111f718a8",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1147110,
+      "owner": "0xb34c64c85e7511e23e01ef2075937b348a6a797d",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1148172,
+      "owner": "0xdf619c7a91d68131561cde3c539570e47402e6ae",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1152966,
+      "owner": "0x08f69a743eaf9192404c3cf1f23cc4fb7f812113",
+      "ownerKind": "eoa",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 1161539,
+      "owner": "0xcdaeb12d9d98336391de930b2d6c4b84a12b642b",
+      "ownerKind": "eip7702",
+      "wallet": "owner"
+    },
+    {
+      "agentId": 1164916,
+      "owner": "0xb9d54a0d04415f92c4fa2a4702b6d602ab42b5f1",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1172969,
+      "owner": "0x6c373bd84380db8b1196a060ee2bb2bd041e4b16",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1181040,
+      "owner": "0xfafda59eee938f70317d6ccf5732306ffe48472e",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1181676,
+      "owner": "0x4600b4a4668197aa3bc387a334b34331f796cbde",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1188539,
+      "owner": "0xe47e3cad8189cfab96578410df3357ae0135d469",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1195048,
+      "owner": "0x7704c8c0b2cd8e4011dfac02ee4e35750e738385",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1195725,
+      "owner": "0x6f995dc48155e08eb6de57d5760db76c9ce397fb",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1208611,
+      "owner": "0xa030c98e6a2f5deaa593fe7b57fbadf221224fe6",
+      "ownerKind": "contract",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1209358,
+      "owner": "0x54cdc7bf0d6c05e46e598abc1bf5a72ef53c8497",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1217400,
+      "owner": "0xfbbeca33db1ce673597cc715900924ef229c9e38",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1217858,
+      "owner": "0xb18ce5e67fd9a0e69ff72b876fc7bcf305a7f221",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1217868,
+      "owner": "0x347d86fd0f4b6da0e60a4a6ea6e6b8ec37a7fd21",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1221700,
+      "owner": "0x3b9e85e229812ddd22837e87ea209849136ed5fd",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1223534,
+      "owner": "0xb26d803377ec5fdbd76ce57bba3328e1825c75d4",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    },
+    {
+      "agentId": 1225178,
+      "owner": "0xb2e0e2d920e6d085ee352d1ff89e339689cb0ece",
+      "ownerKind": "eoa",
+      "wallet": "unset"
+    }
+  ]
+}

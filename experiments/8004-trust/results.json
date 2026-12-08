@@ -1,0 +1,829 @@
+{
+  "block": 67112655,
+  "chainId": 8453,
+  "nespCommit": "9fadae78bbe27f7007ca5df899c75781bbd7d092",
+  "tests": {
+    "test_AgentWalletDefaultsToTheRegistrant": {
+      "status": "Success"
+    },
+    "test_AgentWalletHasNoPowerOverTheAgent": {
+      "status": "Success"
+    },
+    "test_AgentZeroExistsAndSharesTheEmptySlotTopic": {
+      "status": "Success"
+    },
+    "test_AllowlistCostPerOrder": {
+      "status": "Success"
+    },
+    "test_AllowlistCostPerOrder_ReverseOrder": {
+      "status": "Success"
+    },
+    "test_AllowlistDoesNotStopAnUpgradedRegistry": {
+      "status": "Success"
+    },
+    "test_AllowlistRefusesUnlistedRegistries": {
+      "status": "Success"
+    },
+    "test_ApprovedAddressCanPointTheAgentWalletAtItself": {
+      "status": "Success"
+    },
+    "test_ApprovedAddressCanTakeTheAgent": {
+      "status": "Success"
+    },
+    "test_ApprovedAddressMakesItselfTheWallet": {
+      "status": "Success"
+    },
+    "test_ApprovedAddressSigns": {
+      "status": "Success"
+    },
+    "test_AtomicUpgrade_LeavesNoStateTraceInTheRegistry": {
+      "status": "Success"
+    },
+    "test_AuthSignedBeforeTransferIsDeadAfter": {
+      "status": "Success"
+    },
+    "test_Control_ForgedAuthRevertsWhileRegistryIsHonest": {
+      "status": "Success"
+    },
+    "test_Eip7702OwnerNeedsAnErc1271Delegate": {
+      "status": "Success"
+    },
+    "test_HotWalletKeyCompromised": {
+      "status": "Success"
+    },
+    "test_NoBurnPath": {
+      "status": "Success"
+    },
+    "test_OldOperatorAfterTransfer": {
+      "status": "Success"
+    },
+    "test_OperatorCanTakeTheAgentAndLosesPowerAfter": {
+      "status": "Success"
+    },
+    "test_OperatorSigns": {
+      "status": "Success"
+    },
+    "test_OperatorTakesTheAgentThenSigns": {
+      "status": "Success"
+    },
+    "test_OwnerCanUnsetTheAgentWallet": {
+      "status": "Success"
+    },
+    "test_OwnerOfRevertsForUnmintedIds": {
+      "status": "Success"
+    },
+    "test_OwnerSigns": {
+      "status": "Success"
+    },
+    "test_OwnerUpgradesInOneCallWithNoDelay": {
+      "status": "Success"
+    },
+    "test_PersistentUpgrade_ForgedAuthBindsVictimAndReachesForfeit": {
+      "status": "Success"
+    },
+    "test_RegistrantAfterTransfer": {
+      "status": "Success"
+    },
+    "test_RegistryExposesNoImplementationGetter": {
+      "status": "Success"
+    },
+    "test_RegistryIsUupsProxyOwnedByAnEoa": {
+      "status": "Success"
+    },
+    "test_RevertWhen_NonOwnerUpgrades": {
+      "status": "Success"
+    },
+    "test_RevokingTheDelegateKillsItsOutstandingAuths": {
+      "status": "Success"
+    },
+    "test_SetAgentWalletDomainIsTheRegistrys": {
+      "status": "Success"
+    },
+    "test_SetAgentWalletRequiresTheNewWalletsSignature": {
+      "status": "Success"
+    },
+    "test_SmartAccountOwnerWithHotSigningKey": {
+      "status": "Success"
+    },
+    "test_StaleWalletAfterTransfer": {
+      "status": "Success"
+    },
+    "test_StealthUpgrade_ForgedAuthBindsVictimWhileSlotShowsHonestCode": {
+      "status": "Success"
+    },
+    "test_TransferClearsTheAgentWallet": {
+      "status": "Success"
+    }
+  },
+  "claims": [
+    {
+      "id": "authority.proxy",
+      "spec": "\u00a78",
+      "claim": "The official ERC-8004 Identity Registry on Base is a UUPS proxy: a 130-byte ERC-1967 forwarder with no function dispatch, no admin and no beacon; only the implementation's upgradeToAndCall changes its code.",
+      "verdict": "VERIFIED",
+      "evidence": {
+        "proxy": {
+          "codeSize": 130,
+          "push4Immediates": [],
+          "implementationSlot": "0x7274e874ca62410a93bd8bf61c69d8045e399c02",
+          "adminSlot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "beaconSlot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+          "sourcify": {
+            "match": "match",
+            "contract": "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol:ERC1967Proxy"
+          }
+        }
+      },
+      "reproduce": "python3 experiments/8004-trust/authority.py; BASE_RPC_URL=https://mainnet.base.org forge test --match-path 'test/fork/trust/RegistryAuthority.t.sol' --match-test 'test_RegistryIsUupsProxyOwnedByAnEoa' -vv"
+    },
+    {
+      "id": "authority.source",
+      "spec": "\u00a78",
+      "claim": "The live implementation 0x7274e874\u2026 is IdentityRegistryUpgradeable 2.0.0: its runtime, recompiled locally from the Sourcify input, equals the on-chain code, and the source equals the official erc-8004-contracts repo.",
+      "verdict": "VERIFIED",
+      "evidence": {
+        "address": "0x7274e874ca62410a93bd8bf61c69d8045e399c02",
+        "sourcify": {
+          "runtimeMatch": "exact_match",
+          "creationMatch": "exact_match",
+          "contract": "project/contracts/IdentityRegistryUpgradeable.sol:IdentityRegistryUpgradeable",
+          "compiler": "0.8.24+commit.e11b9ed9"
+        },
+        "recompiled": {
+          "solc": "0.8.24+commit.e11b9ed9.Linux.g++",
+          "immutableWordsPatched": 2,
+          "runtimeEqualsOnchain": true,
+          "runtimeSize": 14474
+        },
+        "sourceEqualsOfficialRepo": true,
+        "getVersion": "2.0.0"
+      },
+      "reproduce": "python3 experiments/8004-trust/authority.py"
+    },
+    {
+      "id": "authority.key",
+      "spec": "\u00a71 Trustless, \u00a78",
+      "claim": "One EOA, owner() = 0x5472\u20262603, can replace the registry's code in a single transaction with no delay: _authorizeUpgrade is onlyOwner with an empty body, and the owner has no code (no multisig, no timelock, no EIP-7702 delegation).",
+      "verdict": "VERIFIED",
+      "evidence": {
+        "owner": "0x547289319c3e6aedb179c0b8e8af0b5acd062603",
+        "isEOA": true,
+        "authorizeUpgrade": "function _authorizeUpgrade(address newImplementation) internal override onlyOwner {}",
+        "upgradeGas": {
+          "registry.upgrade.gas": 37271
+        }
+      },
+      "reproduce": "python3 experiments/8004-trust/authority.py; BASE_RPC_URL=https://mainnet.base.org forge test --match-path 'test/fork/trust/RegistryAuthority.t.sol' --match-test 'test_OwnerUpgradesInOneCallWithNoDelay|test_RevertWhen_NonOwnerUpgrades' -vv"
+    },
+    {
+      "id": "authority.history",
+      "spec": "\u00a78",
+      "claim": "Up to block 67112655 the Identity Registry was upgraded once (block 41663798, to 0x7274e874\u2026) and ownership never moved: every nonce increment of the owner is a type-2 transaction it sent, so no EIP-7702 authorization and no hidden upgrade path exists in that range.",
+      "verdict": "VERIFIED",
+      "evidence": {
+        "ownerNonce": 11,
+        "registryUpgrades": [
+          {
+            "block": 41663798,
+            "nonce": 0,
+            "hash": "0xa5f4e21be1257d82ee951a18929e492d636c1ef3f574b34b66376b92e1c7b662",
+            "to": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+            "type": 2,
+            "selector": "0x4f1ef286",
+            "function": "upgradeToAndCall(address,bytes)",
+            "toRegistry": true,
+            "authorizationList": 0,
+            "newImplementation": "0x7274e874ca62410a93bd8bf61c69d8045e399c02"
+          }
+        ]
+      },
+      "reproduce": "python3 experiments/8004-trust/authority.py"
+    },
+    {
+      "id": "authority.sharedKey",
+      "spec": "\u00a78",
+      "claim": "The same key upgraded the Reputation (0x8004baa1\u2026) and Validation (0x8004cc84\u2026) registries on Base and sent 8 unrelated transactions, two of them ERC-20 transfer calls to USDC (0x8335\u20262913).",
+      "verdict": "VERIFIED",
+      "evidence": {
+        "transactions": [
+          {
+            "nonce": 0,
+            "block": 41663798,
+            "to": "0x8004a169fb4a3325136eb29fa0ceb6d2e539a432",
+            "selector": "0x4f1ef286",
+            "function": "upgradeToAndCall(address,bytes)"
+          },
+          {
+            "nonce": 1,
+            "block": 41663800,
+            "to": "0x8004baa17c55a88189ae136b182e5fda19de9b63",
+            "selector": "0x4f1ef286",
+            "function": "upgradeToAndCall(address,bytes)"
+          },
+          {
+            "nonce": 2,
+            "block": 41663802,
+            "to": "0x8004cc8439f36fd5f9f049d9ff86523df6daab58",
+            "selector": "0x4f1ef286",
+            "function": "upgradeToAndCall(address,bytes)"
+          },
+          {
+            "nonce": 3,
+            "block": 42059970,
+            "to": "0x6b56dd4ad7d62c0d3cfbac4809f7ebf950234546",
+            "selector": "0xa26e1186",
+            "function": null
+          },
+          {
+            "nonce": 4,
+            "block": 44495102,
+            "to": "0x4cd00e387622c35bddb9b4c962c136462338bc31",
+            "selector": "0x49290c1c",
+            "function": null
+          },
+          {
+            "nonce": 5,
+            "block": 46191777,
+            "to": "0xc4715f63217ca4cf42e2410b801336d712158447",
+            "selector": "0x",
+            "function": null
+          },
+          {
+            "nonce": 6,
+            "block": 46192074,
+            "to": "0x9dda6ef3d919c9bc8885d5560999a3640431e8e6",
+            "selector": "0x5f575529",
+            "function": null
+          },
+          {
+            "nonce": 7,
+            "block": 46192092,
+            "to": "0xc4715f63217ca4cf42e2410b801336d712158447",
+            "selector": "0x",
+            "function": null
+          },
+          {
+            "nonce": 8,
+            "block": 46192106,
+            "to": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "selector": "0xa9059cbb",
+            "function": null
+          },
+          {
+            "nonce": 9,
+            "block": 46192404,
+            "to": "0x9dda6ef3d919c9bc8885d5560999a3640431e8e6",
+            "selector": "0x5f575529",
+            "function": null
+          },
+          {
+            "nonce": 10,
+            "block": 46192419,
+            "to": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "selector": "0xa9059cbb",
+            "function": null
+          }
+        ]
+      },
+      "reproduce": "python3 experiments/8004-trust/authority.py"
+    },
+    {
+      "id": "attack.forgedBinding",
+      "spec": "\u00a77.4 authenticity",
+      "claim": "With the registry's upgrade key, a forged AgentOrderAuth passes real Ravenport's placeOrder and OrderPlaced binds real agent 1 (and records the attacker as its owner); the same auth reverts while the registry is honest.",
+      "verdict": "VERIFIED",
+      "evidence": {
+        "victimAgent": 1
+      },
+      "reproduce": "BASE_RPC_URL=https://mainnet.base.org forge test --match-path 'test/fork/trust/RegistryUpgradeAttack.t.sol' --match-test 'test_Control_ForgedAuthRevertsWhileRegistryIsHonest|test_PersistentUpgrade_ForgedAuthBindsVictimAndReachesForfeit' -vv"
+    },
+    {
+      "id": "attack.forfeit",
+      "spec": "\u00a77.4 anti-smear",
+      "claim": "The forged order reaches NESP Forfeited with zero escrow: both consents of \u00a77.4 (auth and acceptOrder) come from wallets the attacker controls. Execution gas of the five calls, excluding 21,000 intrinsic gas each and L1 data fees, priced at the pinned block's base fee:",
+      "verdict": "VERIFIED",
+      "evidence": {
+        "gas": {
+          "attack.persistent.upgrade.gas": 37271,
+          "attack.placeOrder.gas": 220485,
+          "attack.acceptOrder.gas": 42657,
+          "attack.raiseDispute.gas": 41456,
+          "attack.timeoutForfeit.gas": 38228,
+          "fork.basefee.wei": 5001180
+        },
+        "executionGasTotal": 380097,
+        "executionCostWeiAtPinnedBaseFee": 1900933514460
+      },
+      "reproduce": "BASE_RPC_URL=https://mainnet.base.org forge test --match-path 'test/fork/trust/RegistryUpgradeAttack.t.sol' --match-test 'test_PersistentUpgrade_ForgedAuthBindsVictimAndReachesForfeit' -vv"
+    },
+    {
+      "id": "spec.7.4.authenticity",
+      "spec": "\u00a77.4 authenticity",
+      "claim": "SPEC \u00a77.4 authenticity as written: every agent binding carries the signature of that agent's owner at the time.",
+      "verdict": "NOT VERIFIED",
+      "evidence": {
+        "holdsUnder": "the registry's code is unchanged since an audited baseline",
+        "refutedBy": "attack.forgedBinding"
+      },
+      "reproduce": "BASE_RPC_URL=https://mainnet.base.org forge test --match-path 'test/fork/trust/RegistryUpgradeAttack.t.sol' --match-test 'test_Control_ForgedAuthRevertsWhileRegistryIsHonest|test_PersistentUpgrade_ForgedAuthBindsVictimAndReachesForfeit' -vv"
+    },
+    {
+      "id": "spec.7.4.antiSmear",
+      "spec": "\u00a77.4 anti-smear",
+      "claim": "SPEC \u00a77.4 anti-smear as written: a buyer cannot leave a dispute or forfeit record on a seller agent without the seller's consent.",
+      "verdict": "NOT VERIFIED",
+      "evidence": {
+        "holdsUnder": "the registry's code is unchanged since an audited baseline",
+        "refutedBy": "attack.forfeit"
+      },
+      "reproduce": "BASE_RPC_URL=https://mainnet.base.org forge test --match-path 'test/fork/trust/RegistryUpgradeAttack.t.sol' --match-test 'test_PersistentUpgrade_ForgedAuthBindsVictimAndReachesForfeit' -vv"
+    },
+    {
+      "id": "attack.stealth",
+      "spec": "\u00a77.3, \u00a77.4",
+      "claim": "An upgrade can restore the verified implementation in the same call (stealth) or restore every registry slot in the same transaction (atomic). Both bind the victim; the single Upgraded event is the only registry trace, and in the atomic case ownerOf is honest at every block boundary.",
+      "verdict": "VERIFIED",
+      "evidence": {
+        "gas": {
+          "test_StealthUpgrade_ForgedAuthBindsVictimWhileSlotShowsHonestCode": {
+            "attack.stealth.upgrade.gas": 44049,
+            "attack.placeOrder.gas": 222948,
+            "attack.acceptOrder.gas": 42657,
+            "attack.raiseDispute.gas": 41456,
+            "attack.timeoutForfeit.gas": 38228
+          },
+          "test_AtomicUpgrade_LeavesNoStateTraceInTheRegistry": {
+            "attack.atomic.tx.gas": 241689
+          }
+        }
+      },
+      "reproduce": "BASE_RPC_URL=https://mainnet.base.org forge test --match-path 'test/fork/trust/RegistryUpgradeAttack.t.sol' --match-test 'test_StealthUpgrade_ForgedAuthBindsVictimWhileSlotShowsHonestCode|test_AtomicUpgrade_LeavesNoStateTraceInTheRegistry' -vv"
+    },
+    {
+      "id": "registry.OwnerOfRevertsForUnmintedIds",
+      "spec": "\u00a710.2",
+      "claim": "ownerOf reverts with ERC721NonexistentToken for unminted ids.",
+      "verdict": "VERIFIED",
+      "evidence": {
+        "registry.agentsMinted": 1234378
+      },
+      "reproduce": "BASE_RPC_URL=https://mainnet.base.org forge test --match-path 'test/fork/trust/RegistrySemantics.t.sol' --match-test 'test_OwnerOfRevertsForUnmintedIds' -vv"
+    },
+    {
+      "id": "registry.NoBurnPath",
+      "spec": "\u00a710.2",
+      "claim": "The verified code has no burn path: no burn function, transfers to address(0) revert.",
+      "verdict": "VERIFIED",
+      "evidence": {},
+      "reproduce": "BASE_RPC_URL=https://mainnet.base.org forge test --match-path 'test/fork/trust/RegistrySemantics.t.sol' --match-test 'test_NoBurnPath' -vv"
+    },
+    {
+      "id": "registry.AgentZeroExistsAndSharesTheEmptySlotTopic",
+      "spec": "\u00a710.2",
+      "claim": "Agent 0 exists; an empty slot in OrderPlaced has the same agentId topic 0, told apart only by the registry field.",
+      "verdict": "VERIFIED",
+      "evidence": {},
+      "reproduce": "BASE_RPC_URL=https://mainnet.base.org forge test --match-path 'test/fork/trust/RegistrySemantics.t.sol' --match-test 'test_AgentZeroExistsAndSharesTheEmptySlotTopic' -vv"
+    },
+    {
+      "id": "registry.ApprovedAddressCanTakeTheAgent",
+      "spec": "\u00a710.2",
+      "claim": "An ERC-721 approved address can transfer the agent; the approval is cleared on transfer.",
+      "verdict": "VERIFIED",
+      "evidence": {},
+      "reproduce": "BASE_RPC_URL=https://mainnet.base.org forge test --match-path 'test/fork/trust/RegistrySemantics.t.sol' --match-test 'test_ApprovedAddressCanTakeTheAgent' -vv"
+    },
+    {
+      "id": "registry.OperatorCanTakeTheAgentAndLosesPowerAfter",
+      "spec": "\u00a710.2",
+      "claim": "An operator can transfer the agent and has no power under the next owner.",
+      "verdict": "VERIFIED",
+      "evidence": {},
+      "reproduce": "BASE_RPC_URL=https://mainnet.base.org forge test --match-path 'test/fork/trust/RegistrySemantics.t.sol' --match-test 'test_OperatorCanTakeTheAgentAndLosesPowerAfter' -vv"
+    },
+    {
+      "id": "registry.AgentWalletDefaultsToTheRegistrant",
+      "spec": "\u00a710.2",
+      "claim": "agentWallet (getAgentWallet) defaults to the registrant.",
+      "verdict": "VERIFIED",
+      "evidence": {},
+      "reproduce": "BASE_RPC_URL=https://mainnet.base.org forge test --match-path 'test/fork/trust/RegistrySemantics.t.sol' --match-test 'test_AgentWalletDefaultsToTheRegistrant' -vv"
+    },
+    {
+      "id": "registry.SetAgentWalletRequiresTheNewWalletsSignature",
+      "spec": "\u00a710.2",
+      "claim": "setAgentWallet needs the new wallet's EIP-712 or ERC-1271 signature with a deadline at most 5 minutes ahead.",
+      "verdict": "VERIFIED",
+      "evidence": {},
+      "reproduce": "BASE_RPC_URL=https://mainnet.base.org forge test --match-path 'test/fork/trust/RegistrySemantics.t.sol' --match-test 'test_SetAgentWalletRequiresTheNewWalletsSignature' -vv"
+    },
+    {
+      "id": "registry.AgentWalletHasNoPowerOverTheAgent",
+      "spec": "\u00a710.2",
+      "claim": "The agentWallet cannot transfer the agent, change its URI, or set or unset the wallet.",
+      "verdict": "VERIFIED",
+      "evidence": {},
+      "reproduce": "BASE_RPC_URL=https://mainnet.base.org forge test --match-path 'test/fork/trust/RegistrySemantics.t.sol' --match-test 'test_AgentWalletHasNoPowerOverTheAgent' -vv"
+    },
+    {
+      "id": "registry.ApprovedAddressCanPointTheAgentWalletAtItself",
+      "spec": "\u00a710.2",
+      "claim": "An approved address can set agentWallet to itself without moving the agent.",
+      "verdict": "VERIFIED",
+      "evidence": {},
+      "reproduce": "BASE_RPC_URL=https://mainnet.base.org forge test --match-path 'test/fork/trust/RegistrySemantics.t.sol' --match-test 'test_ApprovedAddressCanPointTheAgentWalletAtItself' -vv"
+    },
+    {
+      "id": "registry.TransferClearsTheAgentWallet",
+      "spec": "\u00a710.2",
+      "claim": "A transfer clears agentWallet.",
+      "verdict": "VERIFIED",
+      "evidence": {},
+      "reproduce": "BASE_RPC_URL=https://mainnet.base.org forge test --match-path 'test/fork/trust/RegistrySemantics.t.sol' --match-test 'test_TransferClearsTheAgentWallet' -vv"
+    },
+    {
+      "id": "registry.OwnerCanUnsetTheAgentWallet",
+      "spec": "\u00a710.2",
+      "claim": "The owner can unset agentWallet.",
+      "verdict": "VERIFIED",
+      "evidence": {},
+      "reproduce": "BASE_RPC_URL=https://mainnet.base.org forge test --match-path 'test/fork/trust/RegistrySemantics.t.sol' --match-test 'test_OwnerCanUnsetTheAgentWallet' -vv"
+    },
+    {
+      "id": "registry.SetAgentWalletDomainIsTheRegistrys",
+      "spec": "\u00a710.2",
+      "claim": "setAgentWallet's EIP-712 domain is ERC8004IdentityRegistry / 1 / 8453 / the proxy.",
+      "verdict": "VERIFIED",
+      "evidence": {},
+      "reproduce": "BASE_RPC_URL=https://mainnet.base.org forge test --match-path 'test/fork/trust/RegistrySemantics.t.sol' --match-test 'test_SetAgentWalletDomainIsTheRegistrys' -vv"
+    },
+    {
+      "id": "scope.matrix",
+      "spec": "\u00a710.2",
+      "claim": "Who can bind an agent under each signer scope, per scenario (binds / rejected), on the official registry.",
+      "verdict": "VERIFIED",
+      "evidence": {
+        "matrix": {
+          "approvedBecomesWallet": {
+            "owner": "rejected",
+            "ownerOrWallet": "binds",
+            "ownerOrOperator": "binds"
+          },
+          "approvedSigns": {
+            "owner": "rejected",
+            "ownerOrWallet": "rejected",
+            "ownerOrOperator": "binds"
+          },
+          "authSignedBeforeTransfer": {
+            "owner": "rejected",
+            "ownerOrWallet": "rejected",
+            "ownerOrOperator": "rejected"
+          },
+          "eip7702OwnerNo1271": {
+            "owner": "rejected",
+            "ownerOrWallet": "rejected",
+            "ownerOrOperator": "rejected"
+          },
+          "eip7702OwnerWith1271": {
+            "owner": "binds",
+            "ownerOrWallet": "binds",
+            "ownerOrOperator": "binds"
+          },
+          "hotWalletLeaked": {
+            "owner": "rejected",
+            "ownerOrWallet": "binds",
+            "ownerOrOperator": "rejected"
+          },
+          "oldOperatorAfterTransfer": {
+            "owner": "rejected",
+            "ownerOrWallet": "rejected",
+            "ownerOrOperator": "rejected"
+          },
+          "operatorSigns": {
+            "owner": "rejected",
+            "ownerOrWallet": "rejected",
+            "ownerOrOperator": "binds"
+          },
+          "operatorTakesAgent": {
+            "owner": "binds",
+            "ownerOrWallet": "binds",
+            "ownerOrOperator": "binds"
+          },
+          "ownerSigns": {
+            "owner": "binds",
+            "ownerOrWallet": "binds",
+            "ownerOrOperator": "binds"
+          },
+          "registrantAfterTransfer": {
+            "owner": "rejected",
+            "ownerOrWallet": "rejected",
+            "ownerOrOperator": "rejected"
+          },
+          "walletUnsetBeforeUse": {
+            "owner": "rejected",
+            "ownerOrWallet": "rejected",
+            "ownerOrOperator": "rejected"
+          },
+          "approvalRevokedBeforeUse": {
+            "owner": "rejected",
+            "ownerOrWallet": "rejected",
+            "ownerOrOperator": "rejected"
+          },
+          "smartAccountOwner": {
+            "owner": "binds",
+            "ownerOrWallet": "binds",
+            "ownerOrOperator": "binds"
+          },
+          "staleWalletAfterTransfer": {
+            "owner": "rejected",
+            "ownerOrWallet": "rejected",
+            "ownerOrOperator": "rejected"
+          }
+        },
+        "gas": {
+          "gas.placeOrder.walletSigned.ownerOrWallet": 236320,
+          "gas.placeOrder.operatorSigned.ownerOrOperator": 237153,
+          "gas.placeOrder.ownerSigned.owner": 225038,
+          "gas.placeOrder.ownerSigned.ownerOrWallet": 225038,
+          "gas.placeOrder.ownerSigned.ownerOrOperator": 225038
+        }
+      },
+      "reproduce": "BASE_RPC_URL=https://mainnet.base.org forge test --match-path 'test/fork/trust/SignerScope.t.sol' -vv"
+    },
+    {
+      "id": "scope.eip7702",
+      "spec": "\u00a72.2",
+      "claim": "SignatureChecker sends an EIP-7702 delegated owner to ERC-1271 only: its own ECDSA signature is rejected unless the delegate implements isValidSignature, while the registry's setAgentWallet accepts it.",
+      "verdict": "VERIFIED",
+      "evidence": {},
+      "reproduce": "BASE_RPC_URL=https://mainnet.base.org forge test --match-path 'test/fork/trust/SignerScope.t.sol' --match-test 'test_Eip7702OwnerNeedsAnErc1271Delegate' -vv"
+    },
+    {
+      "id": "scope.smartAccount",
+      "spec": "\u00a710.2",
+      "claim": "With no Ravenport change, an ERC-1271 smart-account owner lets a hot key sign AgentOrderAuth while the hot key cannot move the agent.",
+      "verdict": "VERIFIED",
+      "evidence": {},
+      "reproduce": "BASE_RPC_URL=https://mainnet.base.org forge test --match-path 'test/fork/trust/SignerScope.t.sol' --match-test 'test_SmartAccountOwnerWithHotSigningKey' -vv"
+    },
+    {
+      "id": "mitigation.noOnchainRead",
+      "spec": "\u00a77.3",
+      "claim": "Ravenport cannot read the registry's implementation on-chain: SLOAD is limited to the caller's own storage, the registry has no implementation getter, proxiableUUID reverts through the proxy, and EXTCODEHASH is unchanged by an upgrade.",
+      "verdict": "VERIFIED",
+      "evidence": {},
+      "reproduce": "BASE_RPC_URL=https://mainnet.base.org forge test --match-path 'test/fork/trust/RegistryAuthority.t.sol' --match-test 'test_RegistryExposesNoImplementationGetter' -vv"
+    },
+    {
+      "id": "mitigation.stateProofPin",
+      "spec": "\u00a77.3",
+      "claim": "Pinning the registry implementation on-chain from a storage proof of a past block cannot see the atomic attack, whose every registry slot is honest at block boundaries. Its gas cost was not measured.",
+      "verdict": "INCONCLUSIVE",
+      "evidence": {
+        "defeatedBy": "attack.stealth (atomic case)",
+        "built": false
+      },
+      "reproduce": "BASE_RPC_URL=https://mainnet.base.org forge test --match-path 'test/fork/trust/RegistryUpgradeAttack.t.sol' --match-test 'test_AtomicUpgrade_LeavesNoStateTraceInTheRegistry' -vv"
+    },
+    {
+      "id": "mitigation.allowlist",
+      "spec": "\u00a71 Permissionless, \u00a75.1",
+      "claim": "An owner-managed registry allowlist in Ravenport costs gas per filled slot, still accepts the allowlisted registry after a malicious upgrade, and refuses every unlisted registry until the owner lists it.",
+      "verdict": "VERIFIED",
+      "evidence": {
+        "gas": {
+          "allowlist.placeOrder.gas.without": 225038,
+          "allowlist.placeOrder.gas.with": 227407,
+          "allowlist.placeOrder.gas.with.first": 227407,
+          "allowlist.placeOrder.gas.without.second": 225038
+        },
+        "overheadPerFilledSlot": 2369
+      },
+      "reproduce": "BASE_RPC_URL=https://mainnet.base.org forge test --match-path 'test/fork/trust/RegistryAllowlist.t.sol' --match-test 'test_AllowlistCostPerOrder|test_AllowlistCostPerOrder_ReverseOrder|test_AllowlistDoesNotStopAnUpgradedRegistry|test_AllowlistRefusesUnlistedRegistries' -vv"
+    },
+    {
+      "id": "mitigation.reader",
+      "spec": "\u00a77.3, \u00a77.5",
+      "claim": "Off-chain reader tags against an audited baseline, scored on an anvil fork with 3 forged and 3 honest orders: implAtBlock misses the stealth and atomic forgeries; upgradeEpoch and ownerKeyQuiet flag every forgery and also every honest order after the first unaudited upgrade; ownerMatches flags only the atomic one.",
+      "verdict": "VERIFIED",
+      "evidence": {
+        "score": {
+          "implAtBlock": {
+            "forgedFlagged": 1,
+            "forgedTotal": 3,
+            "honestFlagged": 1,
+            "honestTotal": 3,
+            "rpcCalls": 6
+          },
+          "upgradeEpoch": {
+            "forgedFlagged": 3,
+            "forgedTotal": 3,
+            "honestFlagged": 2,
+            "honestTotal": 3,
+            "rpcCalls": 1
+          },
+          "ownerKeyQuiet": {
+            "forgedFlagged": 3,
+            "forgedTotal": 3,
+            "honestFlagged": 2,
+            "honestTotal": 3,
+            "rpcCalls": 6
+          },
+          "ownerMatches": {
+            "forgedFlagged": 1,
+            "forgedTotal": 3,
+            "honestFlagged": 0,
+            "honestTotal": 3,
+            "rpcCalls": 6
+          }
+        },
+        "rows": [
+          {
+            "label": "honest: before any upgrade",
+            "tags": {
+              "implAtBlock": "ok",
+              "upgradeEpoch": "ok",
+              "ownerKeyQuiet": "ok",
+              "ownerMatches": "ok"
+            },
+            "observed": {
+              "implAtBlock": "0x7274e874ca62410a93bd8bf61c69d8045e399c02",
+              "unauditedUpgradesBefore": [],
+              "ownerNonce": 11,
+              "ownerOfAtBlock": "0x866873dc9c677e084aa31d65861ee39b25f10de5"
+            }
+          },
+          {
+            "label": "forged: stealth upgrade, owner rewritten, implementation restored",
+            "tags": {
+              "implAtBlock": "ok",
+              "upgradeEpoch": "FLAG",
+              "ownerKeyQuiet": "FLAG",
+              "ownerMatches": "ok"
+            },
+            "observed": {
+              "implAtBlock": "0x7274e874ca62410a93bd8bf61c69d8045e399c02",
+              "unauditedUpgradesBefore": [
+                "0x5d88ea349592cfb17ba7d91ded726295df1a00c9"
+              ],
+              "ownerNonce": 12,
+              "ownerOfAtBlock": "0x8f74b8575affb584781725c68bf6839cfa97805a"
+            }
+          },
+          {
+            "label": "honest: after the stealth attack was undone",
+            "tags": {
+              "implAtBlock": "ok",
+              "upgradeEpoch": "FLAG",
+              "ownerKeyQuiet": "FLAG",
+              "ownerMatches": "ok"
+            },
+            "observed": {
+              "implAtBlock": "0x7274e874ca62410a93bd8bf61c69d8045e399c02",
+              "unauditedUpgradesBefore": [
+                "0x5d88ea349592cfb17ba7d91ded726295df1a00c9",
+                "0x5d88ea349592cfb17ba7d91ded726295df1a00c9"
+              ],
+              "ownerNonce": 13,
+              "ownerOfAtBlock": "0x866873dc9c677e084aa31d65861ee39b25f10de5"
+            }
+          },
+          {
+            "label": "forged: atomic upgrade, every registry slot restored in the same tx",
+            "tags": {
+              "implAtBlock": "ok",
+              "upgradeEpoch": "FLAG",
+              "ownerKeyQuiet": "FLAG",
+              "ownerMatches": "FLAG"
+            },
+            "observed": {
+              "implAtBlock": "0x7274e874ca62410a93bd8bf61c69d8045e399c02",
+              "unauditedUpgradesBefore": [
+                "0x5d88ea349592cfb17ba7d91ded726295df1a00c9",
+                "0x5d88ea349592cfb17ba7d91ded726295df1a00c9",
+                "0x9f9fba0022ddd224c9647a2c5b8370ee12c1abc3"
+              ],
+              "ownerNonce": 14,
+              "ownerOfAtBlock": "0x89e9e1ab11dd1b138b1dce6d6a4a0926aafd5029"
+            }
+          },
+          {
+            "label": "forged: persistent malicious implementation",
+            "tags": {
+              "implAtBlock": "FLAG",
+              "upgradeEpoch": "FLAG",
+              "ownerKeyQuiet": "FLAG",
+              "ownerMatches": "ok"
+            },
+            "observed": {
+              "implAtBlock": "0x1f01fbbc83185a085a2d363662f24170a6a6dcb8",
+              "unauditedUpgradesBefore": [
+                "0x5d88ea349592cfb17ba7d91ded726295df1a00c9",
+                "0x5d88ea349592cfb17ba7d91ded726295df1a00c9",
+                "0x9f9fba0022ddd224c9647a2c5b8370ee12c1abc3",
+                "0x1f01fbbc83185a085a2d363662f24170a6a6dcb8"
+              ],
+              "ownerNonce": 15,
+              "ownerOfAtBlock": "0x8f74b8575affb584781725c68bf6839cfa97805a"
+            }
+          },
+          {
+            "label": "honest: while the malicious implementation is installed",
+            "tags": {
+              "implAtBlock": "FLAG",
+              "upgradeEpoch": "FLAG",
+              "ownerKeyQuiet": "FLAG",
+              "ownerMatches": "ok"
+            },
+            "observed": {
+              "implAtBlock": "0x1f01fbbc83185a085a2d363662f24170a6a6dcb8",
+              "unauditedUpgradesBefore": [
+                "0x5d88ea349592cfb17ba7d91ded726295df1a00c9",
+                "0x5d88ea349592cfb17ba7d91ded726295df1a00c9",
+                "0x9f9fba0022ddd224c9647a2c5b8370ee12c1abc3",
+                "0x1f01fbbc83185a085a2d363662f24170a6a6dcb8"
+              ],
+              "ownerNonce": 15,
+              "ownerOfAtBlock": "0x866873dc9c677e084aa31d65861ee39b25f10de5"
+            }
+          }
+        ]
+      },
+      "reproduce": "BASE_RPC_URL=https://mainnet.base.org python3 experiments/8004-trust/reader_experiment.py"
+    },
+    {
+      "id": "mitigation.publicLogs",
+      "spec": "\u00a77.5",
+      "claim": "At run time the fork-source RPC answered eth_blockNumber but refused every eth_getLogs probe on the registry (1 block, 100 blocks, full history), so upgradeEpoch needs a log-capable provider; ownerKeyQuiet needs only eth_getTransactionCount.",
+      "verdict": "VERIFIED",
+      "evidence": {
+        "host": "mainnet.base.org",
+        "control eth_blockNumber": {
+          "served": true,
+          "results": 1
+        },
+        "1 block": {
+          "served": false,
+          "http": 429
+        },
+        "100 blocks": {
+          "served": false,
+          "http": 429
+        },
+        "full history": {
+          "served": false,
+          "http": 429
+        },
+        "served": false
+      },
+      "reproduce": "BASE_RPC_URL=https://mainnet.base.org python3 experiments/8004-trust/reader_experiment.py"
+    },
+    {
+      "id": "registry.population",
+      "spec": "\u00a710.2",
+      "claim": "Owner kinds and agentWallet use in a seeded random sample of the official registry's agents, with an isValidSignature probe of each EIP-7702 owner ('reverts empty': no ERC-1271, so Ravenport rejects that owner's own ECDSA signature).",
+      "verdict": "VERIFIED",
+      "evidence": {
+        "block": 67112655,
+        "agentsMinted": 1234378,
+        "sample": 300,
+        "seed": 8004,
+        "distinctOwners": 298,
+        "ownerKind": {
+          "eoa": 267,
+          "eip7702": 4,
+          "contract": 29
+        },
+        "agentWallet": {
+          "unset": 271,
+          "owner": 29,
+          "other": 0
+        },
+        "eip7702Delegates": {
+          "0x7702cb554e6bfb442cb743a7df23154544a7176c": 2,
+          "0x000100abaad02f1cfc8bbe32bd5a564817339e72": 1,
+          "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b": 1
+        },
+        "eip7702Erc1271Probe": {
+          "0x0534367adbb18d971755917ed0f48b38c6c0037f": {
+            "delegate": "0x7702cb554e6bfb442cb743a7df23154544a7176c",
+            "erc1271": "answers"
+          },
+          "0x2ba6d45fbd838349332d74b1a73937e09eae6202": {
+            "delegate": "0x000100abaad02f1cfc8bbe32bd5a564817339e72",
+            "erc1271": "reverts empty"
+          },
+          "0xee6641db013c8b799039c4a8f69b0357cc40bd8d": {
+            "delegate": "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b",
+            "erc1271": "reverts with data"
+          },
+          "0xcdaeb12d9d98336391de930b2d6c4b84a12b642b": {
+            "delegate": "0x7702cb554e6bfb442cb743a7df23154544a7176c",
+            "erc1271": "answers"
+          }
+        }
+      },
+      "reproduce": "python3 experiments/8004-trust/owner_sample.py 300 8004"
+    }
+  ]
+}

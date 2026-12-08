@@ -1,0 +1,317 @@
+{
+  "test_AllowlistCostPerOrder": {
+    "file": "test/fork/trust/RegistryAllowlist.t.sol",
+    "status": "Success",
+    "measure": {
+      "allowlist.placeOrder.gas.without": 225038,
+      "allowlist.placeOrder.gas.with": 227407
+    },
+    "observe": {}
+  },
+  "test_AllowlistCostPerOrder_ReverseOrder": {
+    "file": "test/fork/trust/RegistryAllowlist.t.sol",
+    "status": "Success",
+    "measure": {
+      "allowlist.placeOrder.gas.with.first": 227407,
+      "allowlist.placeOrder.gas.without.second": 225038
+    },
+    "observe": {}
+  },
+  "test_AllowlistDoesNotStopAnUpgradedRegistry": {
+    "file": "test/fork/trust/RegistryAllowlist.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {
+      "allowlist.upgradedRegistry": "forged auth binds"
+    }
+  },
+  "test_AllowlistRefusesUnlistedRegistries": {
+    "file": "test/fork/trust/RegistryAllowlist.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {}
+  },
+  "test_OwnerUpgradesInOneCallWithNoDelay": {
+    "file": "test/fork/trust/RegistryAuthority.t.sol",
+    "status": "Success",
+    "measure": {
+      "registry.upgrade.gas": 37271
+    },
+    "observe": {}
+  },
+  "test_RegistryExposesNoImplementationGetter": {
+    "file": "test/fork/trust/RegistryAuthority.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {}
+  },
+  "test_RegistryIsUupsProxyOwnedByAnEoa": {
+    "file": "test/fork/trust/RegistryAuthority.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {}
+  },
+  "test_RevertWhen_NonOwnerUpgrades": {
+    "file": "test/fork/trust/RegistryAuthority.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {}
+  },
+  "test_AgentWalletDefaultsToTheRegistrant": {
+    "file": "test/fork/trust/RegistrySemantics.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {}
+  },
+  "test_AgentWalletHasNoPowerOverTheAgent": {
+    "file": "test/fork/trust/RegistrySemantics.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {}
+  },
+  "test_AgentZeroExistsAndSharesTheEmptySlotTopic": {
+    "file": "test/fork/trust/RegistrySemantics.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {}
+  },
+  "test_ApprovedAddressCanPointTheAgentWalletAtItself": {
+    "file": "test/fork/trust/RegistrySemantics.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {}
+  },
+  "test_ApprovedAddressCanTakeTheAgent": {
+    "file": "test/fork/trust/RegistrySemantics.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {}
+  },
+  "test_NoBurnPath": {
+    "file": "test/fork/trust/RegistrySemantics.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {}
+  },
+  "test_OperatorCanTakeTheAgentAndLosesPowerAfter": {
+    "file": "test/fork/trust/RegistrySemantics.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {}
+  },
+  "test_OwnerCanUnsetTheAgentWallet": {
+    "file": "test/fork/trust/RegistrySemantics.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {}
+  },
+  "test_OwnerOfRevertsForUnmintedIds": {
+    "file": "test/fork/trust/RegistrySemantics.t.sol",
+    "status": "Success",
+    "measure": {
+      "registry.agentsMinted": 1234378
+    },
+    "observe": {}
+  },
+  "test_SetAgentWalletDomainIsTheRegistrys": {
+    "file": "test/fork/trust/RegistrySemantics.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {}
+  },
+  "test_SetAgentWalletRequiresTheNewWalletsSignature": {
+    "file": "test/fork/trust/RegistrySemantics.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {}
+  },
+  "test_TransferClearsTheAgentWallet": {
+    "file": "test/fork/trust/RegistrySemantics.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {}
+  },
+  "test_AtomicUpgrade_LeavesNoStateTraceInTheRegistry": {
+    "file": "test/fork/trust/RegistryUpgradeAttack.t.sol",
+    "status": "Success",
+    "measure": {
+      "attack.atomic.tx.gas": 241689
+    },
+    "observe": {}
+  },
+  "test_Control_ForgedAuthRevertsWhileRegistryIsHonest": {
+    "file": "test/fork/trust/RegistryUpgradeAttack.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {}
+  },
+  "test_PersistentUpgrade_ForgedAuthBindsVictimAndReachesForfeit": {
+    "file": "test/fork/trust/RegistryUpgradeAttack.t.sol",
+    "status": "Success",
+    "measure": {
+      "attack.persistent.upgrade.gas": 37271,
+      "attack.placeOrder.gas": 220485,
+      "attack.acceptOrder.gas": 42657,
+      "attack.raiseDispute.gas": 41456,
+      "attack.timeoutForfeit.gas": 38228,
+      "fork.basefee.wei": 5001180
+    },
+    "observe": {}
+  },
+  "test_StealthUpgrade_ForgedAuthBindsVictimWhileSlotShowsHonestCode": {
+    "file": "test/fork/trust/RegistryUpgradeAttack.t.sol",
+    "status": "Success",
+    "measure": {
+      "attack.stealth.upgrade.gas": 44049,
+      "attack.placeOrder.gas": 222948,
+      "attack.acceptOrder.gas": 42657,
+      "attack.raiseDispute.gas": 41456,
+      "attack.timeoutForfeit.gas": 38228
+    },
+    "observe": {}
+  },
+  "test_ApprovedAddressMakesItselfTheWallet": {
+    "file": "test/fork/trust/SignerScope.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {
+      "scope.approvedBecomesWallet.owner": "rejected",
+      "scope.approvedBecomesWallet.ownerOrWallet": "binds",
+      "scope.approvedBecomesWallet.ownerOrOperator": "binds"
+    }
+  },
+  "test_ApprovedAddressSigns": {
+    "file": "test/fork/trust/SignerScope.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {
+      "scope.approvedSigns.owner": "rejected",
+      "scope.approvedSigns.ownerOrWallet": "rejected",
+      "scope.approvedSigns.ownerOrOperator": "binds"
+    }
+  },
+  "test_AuthSignedBeforeTransferIsDeadAfter": {
+    "file": "test/fork/trust/SignerScope.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {
+      "scope.authSignedBeforeTransfer.owner": "rejected",
+      "scope.authSignedBeforeTransfer.ownerOrWallet": "rejected",
+      "scope.authSignedBeforeTransfer.ownerOrOperator": "rejected"
+    }
+  },
+  "test_Eip7702OwnerNeedsAnErc1271Delegate": {
+    "file": "test/fork/trust/SignerScope.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {
+      "scope.eip7702OwnerNo1271.owner": "rejected",
+      "scope.eip7702OwnerNo1271.ownerOrWallet": "rejected",
+      "scope.eip7702OwnerNo1271.ownerOrOperator": "rejected",
+      "scope.eip7702OwnerWith1271.owner": "binds",
+      "scope.eip7702OwnerWith1271.ownerOrWallet": "binds",
+      "scope.eip7702OwnerWith1271.ownerOrOperator": "binds"
+    }
+  },
+  "test_HotWalletKeyCompromised": {
+    "file": "test/fork/trust/SignerScope.t.sol",
+    "status": "Success",
+    "measure": {
+      "gas.placeOrder.walletSigned.ownerOrWallet": 236320
+    },
+    "observe": {
+      "scope.hotWalletLeaked.owner": "rejected",
+      "scope.hotWalletLeaked.ownerOrWallet": "binds",
+      "scope.hotWalletLeaked.ownerOrOperator": "rejected"
+    }
+  },
+  "test_OldOperatorAfterTransfer": {
+    "file": "test/fork/trust/SignerScope.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {
+      "scope.oldOperatorAfterTransfer.owner": "rejected",
+      "scope.oldOperatorAfterTransfer.ownerOrWallet": "rejected",
+      "scope.oldOperatorAfterTransfer.ownerOrOperator": "rejected"
+    }
+  },
+  "test_OperatorSigns": {
+    "file": "test/fork/trust/SignerScope.t.sol",
+    "status": "Success",
+    "measure": {
+      "gas.placeOrder.operatorSigned.ownerOrOperator": 237153
+    },
+    "observe": {
+      "scope.operatorSigns.owner": "rejected",
+      "scope.operatorSigns.ownerOrWallet": "rejected",
+      "scope.operatorSigns.ownerOrOperator": "binds"
+    }
+  },
+  "test_OperatorTakesTheAgentThenSigns": {
+    "file": "test/fork/trust/SignerScope.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {
+      "scope.operatorTakesAgent.owner": "binds",
+      "scope.operatorTakesAgent.ownerOrWallet": "binds",
+      "scope.operatorTakesAgent.ownerOrOperator": "binds"
+    }
+  },
+  "test_OwnerSigns": {
+    "file": "test/fork/trust/SignerScope.t.sol",
+    "status": "Success",
+    "measure": {
+      "gas.placeOrder.ownerSigned.owner": 225038,
+      "gas.placeOrder.ownerSigned.ownerOrWallet": 225038,
+      "gas.placeOrder.ownerSigned.ownerOrOperator": 225038
+    },
+    "observe": {
+      "scope.ownerSigns.owner": "binds",
+      "scope.ownerSigns.ownerOrWallet": "binds",
+      "scope.ownerSigns.ownerOrOperator": "binds"
+    }
+  },
+  "test_RegistrantAfterTransfer": {
+    "file": "test/fork/trust/SignerScope.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {
+      "scope.registrantAfterTransfer.owner": "rejected",
+      "scope.registrantAfterTransfer.ownerOrWallet": "rejected",
+      "scope.registrantAfterTransfer.ownerOrOperator": "rejected"
+    }
+  },
+  "test_RevokingTheDelegateKillsItsOutstandingAuths": {
+    "file": "test/fork/trust/SignerScope.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {
+      "scope.walletUnsetBeforeUse.owner": "rejected",
+      "scope.walletUnsetBeforeUse.ownerOrWallet": "rejected",
+      "scope.walletUnsetBeforeUse.ownerOrOperator": "rejected",
+      "scope.approvalRevokedBeforeUse.owner": "rejected",
+      "scope.approvalRevokedBeforeUse.ownerOrWallet": "rejected",
+      "scope.approvalRevokedBeforeUse.ownerOrOperator": "rejected"
+    }
+  },
+  "test_SmartAccountOwnerWithHotSigningKey": {
+    "file": "test/fork/trust/SignerScope.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {
+      "scope.smartAccountOwner.owner": "binds",
+      "scope.smartAccountOwner.ownerOrWallet": "binds",
+      "scope.smartAccountOwner.ownerOrOperator": "binds"
+    }
+  },
+  "test_StaleWalletAfterTransfer": {
+    "file": "test/fork/trust/SignerScope.t.sol",
+    "status": "Success",
+    "measure": {},
+    "observe": {
+      "scope.staleWalletAfterTransfer.owner": "rejected",
+      "scope.staleWalletAfterTransfer.ownerOrWallet": "rejected",
+      "scope.staleWalletAfterTransfer.ownerOrOperator": "rejected"
+    }
+  }
+}
