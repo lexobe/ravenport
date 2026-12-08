@@ -3,10 +3,14 @@ pragma solidity ^0.8.24;
 
 import { Test } from "forge-std/Test.sol";
 import { RealNesp, INespCore, NespOrder, NespState } from "../helpers/RealNesp.sol";
+import { MockERC20 } from "../mocks/MockERC20.sol";
 
 /// @dev Halmos checks of the NESPCore bytecode that P1 (anti-smear) rests on. Each check creates one ETH order
 /// with symbolic windows and escrow, then makes one symbolic call to any of NESP's 24 entry points, from any
-/// sender, with any value, at any later time. Together they give the induction behind P1:
+/// sender, with any value, at any later time. An order argument is either the order under test or a second real
+/// order: with keccak256 collision-free (Halmos assumes it) any other id touches storage disjoint from the order
+/// under test, so this loses no case. Token arguments are ETH or one deployed ERC-20, so no call goes to a symbolic
+/// address. Together the checks give the induction behind P1:
 ///   - every order starts Initialized (check_createdOrderStartsInitialized);
 ///   - from Initialized the only way out other than Cancelled is acceptOrder by the order's contractor;
 ///   - Cancelled is terminal.
@@ -19,16 +23,23 @@ contract NespStateMachineSymbolicTest is Test {
     address internal constant CONTRACTOR = address(0xC0A7);
 
     INespCore internal core;
+    address internal erc20;
+    uint256 internal otherOrder;
 
     function setUp() public {
         core = INespCore(RealNesp.deploy(address(0xA11CE)));
+        erc20 = address(new MockERC20());
         vm.warp(1_750_000_000);
+        vm.prank(address(0xB0B));
+        otherOrder = core.createOrder(address(0), address(0xCAFE), 1 days, 1 days, 7 days, address(0), 0);
     }
 
     /// One symbolic call: entry point `fn`, its arguments, sender, value and the time elapsed before it.
     struct SymCall {
         uint256 fn;
         address sender;
+        bool targetsOrder; // order argument: the order under test, or the second order
+        bool erc20Token; // token argument: the ERC-20, or ETH
         uint256 a0;
         uint256 a1;
         uint256 a2;
@@ -49,7 +60,7 @@ contract NespStateMachineSymbolicTest is Test {
         vm.assume(c.fn < 4);
         c.value = 0;
         uint256 id = core.nextOrderId();
-        _symbolicCall(c);
+        _symbolicCall(c, otherOrder);
         vm.assume(core.nextOrderId() == id + 1);
         NespOrder memory o = core.getOrder(id);
         assert(o.state == NespState.INITIALIZED);
@@ -58,10 +69,10 @@ contract NespStateMachineSymbolicTest is Test {
 
     function check_initializedLeavesOnlyByContractorAccept(SymOrder memory order, SymCall memory c) public {
         uint256 id = _createOrder(order);
-        bool ok = _symbolicCall(c);
+        bool ok = _symbolicCall(c, id);
 
         NespOrder memory o = core.getOrder(id);
-        bool contractorAccepted = ok && c.fn == FN_ACCEPT && c.a0 == id && c.sender == CONTRACTOR;
+        bool contractorAccepted = ok && c.fn == FN_ACCEPT && c.targetsOrder && c.sender == CONTRACTOR;
         assert(o.state == NespState.INITIALIZED || o.state == NespState.CANCELLED || contractorAccepted);
         if (contractorAccepted) assert(o.state == NespState.EXECUTING);
     }
@@ -70,7 +81,7 @@ contract NespStateMachineSymbolicTest is Test {
         uint256 id = _createOrder(order);
         vm.prank(byClient ? CLIENT : CONTRACTOR);
         core.cancelOrder(id);
-        _symbolicCall(c);
+        _symbolicCall(c, id);
 
         NespOrder memory o = core.getOrder(id);
         assert(o.state == NespState.CANCELLED);
@@ -103,34 +114,35 @@ contract NespStateMachineSymbolicTest is Test {
         id = abi.decode(ret, (uint256));
     }
 
-    function _symbolicCall(SymCall memory c) internal returns (bool ok) {
+    function _symbolicCall(SymCall memory c, uint256 id) internal returns (bool ok) {
         vm.assume(c.fn < FN_COUNT && c.value < 2 ** 128);
         vm.warp(block.timestamp + (c.dt % 2 ** 40));
         vm.deal(c.sender, c.value);
-        bytes memory data = _calldata(c.fn, c.a0, c.a1, c.a2, c.w, c.sender);
+        c.a0 = c.targetsOrder ? id : otherOrder;
+        address token = c.erc20Token ? erc20 : address(0);
+        bytes memory data = _calldata(c.fn, c.a0, c.a1, c.a2, c.w, c.sender, token);
         vm.prank(c.sender);
         (ok,) = address(core).call{ value: c.value }(data);
     }
 
-    /// One calldata per NESPCore entry point that is not a view. fn 23 is receive().
-    function _calldata(uint256 fn, uint256 a0, uint256 a1, uint256 a2, uint48 w, address other)
+    /// One calldata per NESPCore entry point that is not a view; a0 is the order argument. fn 23 is receive().
+    function _calldata(uint256 fn, uint256 a0, uint256 a1, uint256 a2, uint48 w, address other, address token)
         internal
         pure
         returns (bytes memory)
     {
-        address x0 = address(uint160(a0));
         address x1 = address(uint160(a1));
         address x2 = address(uint160(a2));
         if (fn == 0) {
             return abi.encodeWithSignature(
-                "createOrder(address,address,uint48,uint48,uint48,address,uint16)", x1, x2, w, w, w, x0, uint16(a0)
+                "createOrder(address,address,uint48,uint48,uint48,address,uint16)", token, x2, w, w, w, x1, uint16(a1)
             );
         }
         if (fn == 1) {
             return abi.encodeWithSignature(
                 "createOrderFor(address,address,address,uint48,uint48,uint48,address,uint16)",
-                x0,
                 x1,
+                token,
                 x2,
                 w,
                 w,
@@ -142,27 +154,27 @@ contract NespStateMachineSymbolicTest is Test {
         if (fn == 2) {
             return abi.encodeWithSignature(
                 "createAndDeposit(address,address,uint48,uint48,uint48,address,uint16,uint256)",
-                x1,
+                token,
                 x2,
                 w,
                 w,
                 w,
-                x0,
-                uint16(a0),
+                x1,
+                uint16(a1),
                 a2
             );
         }
         if (fn == 3) {
             return abi.encodeWithSignature(
                 "createAndDepositFor(address,address,address,uint48,uint48,uint48,address,uint16,uint256)",
-                x0,
                 x1,
+                token,
                 x2,
                 w,
                 w,
                 w,
                 other,
-                uint16(a0),
+                uint16(a1),
                 a2
             );
         }
@@ -177,14 +189,14 @@ contract NespStateMachineSymbolicTest is Test {
         if (fn == 12) return abi.encodeWithSignature("timeoutForfeit(uint256)", a0);
         if (fn == 13) return abi.encodeWithSignature("extendDue(uint256,uint48)", a0, w);
         if (fn == 14) return abi.encodeWithSignature("extendReview(uint256,uint48)", a0, w);
-        if (fn == 15) return abi.encodeWithSignature("withdraw(address)", x0);
-        if (fn == 16) return abi.encodeWithSignature("setGovernance(address)", x0);
+        if (fn == 15) return abi.encodeWithSignature("withdraw(address)", token);
+        if (fn == 16) return abi.encodeWithSignature("setGovernance(address)", x1);
         if (fn == 17) return abi.encodeWithSignature("acceptGovernance()");
-        if (fn == 18) return abi.encodeWithSignature("schedulePause(bool)", a0 & 1 == 1);
+        if (fn == 18) return abi.encodeWithSignature("schedulePause(bool)", a1 & 1 == 1);
         if (fn == 19) return abi.encodeWithSignature("executePause()");
         if (fn == 20) return abi.encodeWithSignature("cancelPause()");
-        if (fn == 21) return abi.encodeWithSignature("setFeeValidator(address)", x0);
-        if (fn == 22) return abi.encodeWithSignature("withdrawForfeit(address,address,uint256)", x0, x1, a2);
+        if (fn == 21) return abi.encodeWithSignature("setFeeValidator(address)", x1);
+        if (fn == 22) return abi.encodeWithSignature("withdrawForfeit(address,address,uint256)", token, x1, a2);
         return "";
     }
 

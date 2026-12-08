@@ -45,7 +45,7 @@ def check_fails(check, work, env):
         failed = [l.split("]")[1].strip() for l in out.splitlines() if l.startswith("[FAIL")]
         return code != 0, failed
     name = check.split(":", 1)[1]
-    code, out = run(["halmos", "--match-contract", "RavenportSymbolicTest", "--match-test", name + r"\b",
+    code, out = run(["halmos", "--match-contract", "RavenportSymbolicTest", "--match-test", "^" + name + r"\(",
                      "--solver-timeout-assertion", "0"], work, dict(env, FOUNDRY_DYNAMIC_TEST_LINKING="false"))
     return code != 0, [l.strip() for l in out.splitlines() if "FAIL" in l or "Counterexample" in l][:3]
 
