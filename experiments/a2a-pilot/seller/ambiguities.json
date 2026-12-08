@@ -1,0 +1,182 @@
+[
+  {
+    "id": "S1-clock",
+    "spec": "negotiation §2, §3.2 (expiresAt); SPEC §6.3 (当前时间)",
+    "question": "expiresAt is 'Unix seconds', but the spec does not say which clock a sender adds expiresIn to, or which clock a receiver uses to decide that an offer is 'past expiresAt'. The pilot runs on anvil, where the latest block timestamp lags wall time while no blocks are mined and runs ahead of it after evm_increaseTime. The same question applies to 'now' in the §6.3 overflow check.",
+    "choice": "Offers, counters, bids and every validity check use the wall clock (time.time()). The §6.3 overflow check uses max(wall clock, latest block timestamp), because NESP computes deadlines from block.timestamp.",
+    "alternatives": ["latest block timestamp for everything", "pending block timestamp", "wall clock with a tolerance for clock skew", "sender's clock for writing, receiver's chain view for checking"],
+    "couldDiffer": "likely",
+    "where": "seller/party.py: Party.now, Party.state_of, Party.on_offer, Party.check"
+  },
+  {
+    "id": "S2-expiry-boundary",
+    "spec": "negotiation §2 (有效: 未过 expiresAt; 已失效: 过了 expiresAt)",
+    "question": "Is an offer still valid at the second equal to expiresAt?",
+    "choice": "Valid while now <= expiresAt, expired once now > expiresAt.",
+    "alternatives": ["expired once now >= expiresAt"],
+    "couldDiffer": "unlikely",
+    "where": "seller/party.py: Party.state_of, Party.on_offer"
+  },
+  {
+    "id": "S3-answer-to-not-received",
+    "spec": "negotiation §5 (当作没有收到 ... MAY 回一条拒绝说明原因), §3.4",
+    "question": "§5 says a message that fails a check is treated as not received, and that the receiver MAY answer with a ravenport.decline giving the reason. A decline names an offer by replyTo. Declining a tampered or forged message that reuses a real offer id would tell the honest sender that its real offer was declined, and a decline cannot refer to a bad accept at all (its replyTo would have to be the receiver's own offer).",
+    "choice": "Never send ravenport.decline for a message treated as not received. Answer with an A2A Message carrying only a TextPart 'not received: <reason>' and log the reason. ravenport.decline is sent only for well-formed, valid offers the seller does not want.",
+    "alternatives": ["send ravenport.decline with replyTo = the bad message's id and the reason", "send ravenport.decline with replyTo = the offer the bad accept names", "answer with a JSON-RPC error", "answer with an empty Message and no text"],
+    "couldDiffer": "likely",
+    "where": "seller/party.py: Party.receive"
+  },
+  {
+    "id": "S4-replayed-offer-id",
+    "spec": "negotiation §2 (state table), §5",
+    "question": "What does a receiver do with an offer whose id it has already seen, either a replay or a tampered copy that keeps the id? By the §2 table a replayed offer is still 'valid' (signature good, not expired). A seller that processes it again accepts twice and hands out a second seller auth for the same terms.",
+    "choice": "An offer whose id this party has already sent or received is not received.",
+    "alternatives": ["process it again", "answer idempotently with the same reply as the first time", "drop it only if its content differs from the first copy"],
+    "couldDiffer": "likely",
+    "where": "seller/party.py: Party.on_offer"
+  },
+  {
+    "id": "S5-order-to-deal-binding",
+    "spec": "negotiation §3.6, §5; SPEC §6.3; contract spec §7 (OrderPlaced fields)",
+    "question": "§5 defines 'the order corresponds to a deal' as field equality: OrderPlaced/OrderCreated fields equal the terms, agent slots equal, escrow equals price. §3.6 says an order placed with the auth from an offer that never became a deal corresponds to no deal and the seller must not accept it. When an unaccepted counter-offer has the same terms as an existing deal that is still unused, field equality cannot tell the two apart, and OrderPlaced does not carry the auth nonce.",
+    "choice": "When the seller slot is filled, read that slot's auth nonce from the placeOrder calldata of the transaction (tx.to must be the proxy). Map the nonce to the offer this party issued the auth with, and require that offer to be a deal. Then compare fields with that deal only. If the calldata cannot be read (placeOrder reached the proxy through another contract, such as a smart wallet batching approve and placeOrder, which SPEC §6.2 step 4 allows), refuse. When the seller slot is empty (the bidder), compare fields with every deal and use the first one that matches. The replyTo of ravenport.placed is logged and not used.",
+    "alternatives": ["field equality only, against any unused deal (the literal §5 list)", "use ravenport.placed.replyTo to choose the deal", "trace the transaction (debug_traceTransaction) to find the nonce for smart-wallet calls", "add the nonces (or an auth hash) to OrderPlaced in the contract spec"],
+    "couldDiffer": "likely",
+    "where": "seller/party.py: Party.match_deal, Party.contractor_nonce"
+  },
+  {
+    "id": "S6-one-order-per-deal",
+    "spec": "negotiation §2, §5; SPEC §6.3",
+    "question": "May one deal be carried out by more than one order? With a seller agent, the auth nonce allows only one placement. A seller without an agent (the bidder on a demand) gives no auth, so the buyer can place any number of orders that each match the deal field for field.",
+    "choice": "A deal is used by the first order the seller accepts. Any later order matching it is refused ('the deal is not already carried out by another order').",
+    "alternatives": ["accept every matching order, since each one is a separate payment", "limit to one order per deal only when the seller has no agent"],
+    "couldDiffer": "likely",
+    "where": "seller/party.py: Party.compare (last check), Party.check"
+  },
+  {
+    "id": "S7-escrow-not-equal-price",
+    "spec": "negotiation §5 (NESP 中的托管额等于 price); SPEC §6.2 step 4 (amount = 0, depositEscrow later), §6.3",
+    "question": "The seller must find escrow equal to price before acceptOrder. The spec does not say what to do when the escrow is below the price at check time (placed with amount 0 or a partial amount, to be topped up with depositEscrow), or above it.",
+    "choice": "Escrow below the price: do not accept now, keep the order as 'waiting', and re-check it on every scan. It is accepted once the escrow reaches the price. Escrow above the price: refused for good, following the word 'equal'.",
+    "alternatives": ["refuse below-price orders for good", "accept above-price escrow, since it is more money", "watch EscrowDeposited and accept automatically when the deposit lands"],
+    "couldDiffer": "likely",
+    "where": "seller/party.py: Party.compare (escrow check, waiting flag), Party.check, Party.op_scan"
+  },
+  {
+    "id": "S8-counter-and-the-countered-offer",
+    "spec": "negotiation §2 (state table), §3.2 (replyTo: 被还价的报价)",
+    "question": "When the seller counters a buyer offer, what becomes of the buyer offer it answered? The §2 table moves an offer out of 'valid' only through an accept, a decline, expiry, or the sender's own newer offer.",
+    "choice": "The countered buyer offer stays 'valid' in the seller's record. The seller sends no decline for it and does not act on it again.",
+    "alternatives": ["a counter implicitly declines the countered offer", "a counter makes the countered offer 'expired' (superseded)"],
+    "couldDiffer": "possible",
+    "where": "seller/party.py: Party.counter"
+  },
+  {
+    "id": "S9-supersession-keys",
+    "spec": "negotiation §2 (同一发出方针对同一份挂单、发给同一个对方的新报价，取代 ...)",
+    "question": "A new offer supersedes the sender's earlier offers 'on the same listing to the same counterparty'. The spec says neither what identifies the counterparty nor whether a new contentHash of the same URI is the same listing.",
+    "choice": "Counterparty: the buyer's agent (agentRegistry, agentId) when terms.clientAgent is set, otherwise the terms.client wallet. Same listing: same (listing.kind, listing.uri), with contentHash ignored. Only offers that are still valid are superseded, and an offer that is not received supersedes nothing.",
+    "alternatives": ["counterparty by wallet only", "counterparty by A2A contextId or sender endpoint", "listing by (uri, contentHash), so a new document version starts a new negotiation"],
+    "couldDiffer": "possible",
+    "where": "seller/party.py: counterparty, Party.supersede"
+  },
+  {
+    "id": "S10-unsigned-decline",
+    "spec": "negotiation §3.4, §5 (checks cover offer and accept only)",
+    "question": "ravenport.decline carries no signature, and §5 defines no check for it. Should an unsigned decline move the seller's offer to 'declined'? Anyone who learns an offer id can forge one.",
+    "choice": "Honor it if its replyTo names a still-valid offer this party sent and its `from` equals that offer's clientAgent (both null when the buyer has no agent). The offer becomes declined, and a later accept of it is not received.",
+    "alternatives": ["treat declines as information only, so the offer stays acceptable until it expires", "require a signature on decline"],
+    "couldDiffer": "possible",
+    "where": "seller/party.py: Party.on_decline, Party.sent_offer"
+  },
+  {
+    "id": "S11-section-3.2-must-as-format",
+    "spec": "negotiation §3.2 MUST rules, §5 item 1 (消息格式符合 §3)",
+    "question": "Several MUSTs in §3.2 are semantic: the listing owner's agent is named, the two agents differ, each agent is on the NESP's chain, and terms.nesp is the official proxy's NESP. Does an offer that breaks one fail 'format per §3' (treated as not received), or is it a well-formed offer to decline?",
+    "choice": "Not received: no state change, a TextPart reason, no decline.",
+    "alternatives": ["decline it with the reason"],
+    "couldDiffer": "possible",
+    "where": "seller/protocol.py: _offer_rules; seller/party.py: Party.on_offer"
+  },
+  {
+    "id": "S12-buyer-message-with-auth",
+    "spec": "negotiation §3.6 (买方发出的消息 MUST NOT 带 auth), §5 item 4",
+    "question": "The spec forbids auth in buyer messages but does not say what the receiver does when one has it. §5 item 4 only says an auth that is present must be valid.",
+    "choice": "A buyer offer or accept that carries a non-null auth is not received.",
+    "alternatives": ["ignore the auth field and process the message", "verify it as a role-0 auth"],
+    "couldDiffer": "unlikely",
+    "where": "seller/party.py: Party.on_offer, Party.on_accept"
+  },
+  {
+    "id": "S13-terms-versus-listing-settlement",
+    "spec": "SPEC §4.1 (settlement: 结算条件); negotiation §3.2",
+    "question": "May an offer's token and time windows differ from the listing's settlement? The spec calls settlement the listing's settlement conditions but does not say whether terms must repeat them, or how a seller answers an offer for another listing, contractor wallet or contractor agent.",
+    "choice": "The seller declines, with a reason, any offer whose listing is not its current listing, whose contractor or contractorAgent is not itself, or whose token, dueSec, revSec or disSec differ from its listing's settlement. A window of 0 counts as different from the listing's 3600, even though NESP would substitute its default.",
+    "alternatives": ["counter with the listing's settlement", "accept other windows when the price is met", "treat 0 as matching any listing window"],
+    "couldDiffer": "possible",
+    "where": "seller/party.py: Party.decide"
+  },
+  {
+    "id": "S14-zero-window-in-order-check",
+    "spec": "SPEC §2.2 (传入 0 时 NESP 替换为默认值), §6.3; negotiation §3.2, §5",
+    "question": "A terms window of 0 means 'NESP default'. When the seller compares terms with NESP's OrderCreated, should it expect 0 or the default value? The spec does not say which one NESP records in OrderCreated.",
+    "choice": "A terms window matches if OrderCreated shows the same value, or if the terms value is 0 and OrderCreated shows NESP's DEFAULT_*_SEC.",
+    "alternatives": ["require literal equality", "compare with getOrder rather than OrderCreated"],
+    "couldDiffer": "possible",
+    "where": "seller/party.py: Party.compare (window)"
+  },
+  {
+    "id": "S15-deal-lifetime",
+    "spec": "negotiation §2, §4 (RavenportDeal signs expiresAt)",
+    "question": "Does a deal expire? RavenportDeal includes the offer's expiresAt, but nothing says whether a buyer may place the order long after the offer was accepted.",
+    "choice": "No. expiresAt bounds only acceptance, and an order placed at any later time can still match the deal.",
+    "alternatives": ["refuse orders placed after the offer's expiresAt", "a separate placement deadline"],
+    "couldDiffer": "possible",
+    "where": "seller/party.py: Party.compare (no time check)"
+  },
+  {
+    "id": "S16-a2a-datapart-marking",
+    "spec": "negotiation §6 (DataPart ... mediaType 为 application/json；旧版 A2A 用 \"kind\": \"data\")",
+    "question": "The negotiation spec identifies a DataPart by mediaType application/json and calls kind: data the older form. The harness binding is A2A 0.3.0, whose parts have kind and no mediaType. Which marker does a receiver look for, and which does a sender write?",
+    "choice": "Send both kind: \"data\" and mediaType: \"application/json\". Accept a part that has either marker, provided its data is an object whose type starts with 'ravenport.'.",
+    "alternatives": ["kind only (strict A2A 0.3.0)", "mediaType only (newer A2A)", "any part whose data is an object"],
+    "couldDiffer": "likely",
+    "where": "seller/party.py: a2a_message, ravenport_part"
+  },
+  {
+    "id": "S17-hex-and-address-case",
+    "spec": "negotiation §3.1 (地址、哈希、签名和 id 写成 0x 开头的十六进制串), §3.2 (terms.nesp); SPEC §4.1 (settlement.nesp)",
+    "question": "Addresses, hashes, signatures and ids are '0x hex' with no case rule. Only agentRegistry has a canonical form. The address inside terms.nesp and settlement.nesp has no canonical case either.",
+    "choice": "Accept any case and compare case-insensitively. Write addresses (terms, settlement.nesp, token) EIP-55 checksummed and write ids and hashes in lowercase. A received id is echoed unchanged in replyTo. A counter-offer rebuilds terms rather than copying them, so the buyer's address strings may come back in a different case.",
+    "alternatives": ["lowercase everywhere", "reject mixed case with a bad EIP-55 checksum", "compare strings exactly", "copy the buyer's terms verbatim into a counter and change only price"],
+    "couldDiffer": "possible",
+    "where": "seller/protocol.py: _addr, _hex32, build_offer; seller/party.py: Party.accept, Party.counter, Party.decline"
+  },
+  {
+    "id": "S18-registration-file-type-and-active",
+    "spec": "SPEC §3 (按 type 为 …#registration-v1 的结构解析; agent0 把缺少 active 的文件当作 false)",
+    "question": "When the bidder reads the buyer's registration file, must a Ravenport client reject a file whose type is not …#registration-v1, or one with active missing or false?",
+    "choice": "Require type == https://eips.ethereum.org/EIPS/eip-8004#registration-v1 exactly. Ignore active.",
+    "alternatives": ["ignore type", "require active == true"],
+    "couldDiffer": "possible",
+    "where": "seller/party.py: Party.discover"
+  },
+  {
+    "id": "S19-which-demand",
+    "spec": "SPEC §3, §4.1; control-api.md bid",
+    "question": "A registration file may list several Ravenport demands, but the bid call names only the agent, and the spec gives no rule for choosing among an agent's listings.",
+    "choice": "Bid on the first entry in demands that verifies: signer is the owner, signature valid, contentHash matches, the document points back to the agent, and settlement parses.",
+    "alternatives": ["refuse when there is more than one", "bid on each", "let the caller name the listing URI"],
+    "couldDiffer": "possible",
+    "where": "seller/party.py: Party.discover"
+  },
+  {
+    "id": "S20-expired-demand",
+    "spec": "SPEC §4.1 (expiresAt: 过期后排序服务 MAY 不再展示)",
+    "question": "May a seller bid on a demand past its expiresAt? The spec only says ranking services may stop showing it.",
+    "choice": "The bidder refuses to bid on an expired demand.",
+    "alternatives": ["bid anyway and leave the decision to the buyer"],
+    "couldDiffer": "unlikely",
+    "where": "seller/party.py: Party.op_bid"
+  }
+]
