@@ -226,6 +226,15 @@ contract TwoStepHandler is Test {
         _checkNonce(key);
     }
 
+    function _revokeAsOwner(Agent memory a, bytes32 nonce) internal {
+        vm.prank(MockIdentityRegistry(a.registry).ownerOf(a.id));
+        (bool ok,) = address(ravenport).call(abi.encodeCall(Ravenport.revokeAuth, (a.registry, a.id, nonce)));
+        if (!ok) _violate(P_ORACLE, "the owner could not revoke a fresh nonce");
+        else _spend(a, nonce);
+        _hit(ok ? "revoke.ok" : "revoke.revert");
+        _checkNonce(_nonceKey(a.registry, a.id, nonce));
+    }
+
     // ------------------------------------------------------------------ planning
 
     function _plan(uint8 role, uint256 callSeed, uint256 slotSeed, uint256 listingSeed)
@@ -277,9 +286,14 @@ contract TwoStepHandler is Test {
                 }
             }
         }
-        if (p.mode == SPENT_NONCE && spentNonce.length > 0) {
-            uint256 i = (seed >> 8) % spentNonce.length;
-            (a, nonce) = (spentAgent[i], spentNonce[i]);
+        if (p.mode == SPENT_NONCE) {
+            // Nothing spent yet in this sequence: the owner revokes a fresh nonce first, so this mode always
+            // carries a spent nonce rather than quietly falling back to a fresh one.
+            if (spentNonce.length == 0) _revokeAsOwner(a, nonce);
+            if (spentNonce.length > 0) {
+                uint256 i = (seed >> 8) % spentNonce.length;
+                (a, nonce) = (spentAgent[i], spentNonce[i]);
+            }
         }
         p.slot.identityRegistry = a.registry;
         p.slot.agentId = a.id;
