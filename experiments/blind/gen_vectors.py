@@ -51,7 +51,6 @@ def base_chain() -> FakeChain:
                      {SAFE: set(), A["delegated7702"]: set()}, set())
 
 
-# ---------------------------------------------------------------- EIP-712 messages
 
 def auth_vectors() -> list[dict]:
     base = {"role": 1, "identityRegistry": REGISTRY, "agentId": 22, "nesp": NESP, "client": A["clientWallet"],
@@ -172,7 +171,6 @@ def deal_vectors() -> list[dict]:
     return out
 
 
-# ---------------------------------------------------------------- placeOrder
 
 def slot(agent_id: int, nonce_label: str, signature: str = "0x", registry: str = REGISTRY) -> dict:
     return {"identityRegistry": registry, "agentId": agent_id, "nonce": h(nonce_label), "signature": signature}
@@ -203,7 +201,7 @@ def malleate(sig_hex: str) -> str:
 
 
 def place_order_cases() -> list[tuple]:
-    """(name, sender, value, args builder, chain patch, expected outcome written from §5.4)."""
+    """(name, msg.value, builder that fills signatures and may patch the chain, outcome written from §5.4)."""
     sender = A["clientWallet"]
     order = {"contractor": A["contractorWallet"], "tokenAddr": TOKEN, "dueSec": 86400, "revSec": 172800, "disSec": 259200}
 
@@ -294,7 +292,6 @@ def misc_calldata_vectors() -> dict:
     }
 
 
-# ---------------------------------------------------------------- negotiation
 
 def negotiation_vectors() -> list[dict]:
     scenarios = []
@@ -424,9 +421,8 @@ def negotiation_vectors() -> list[dict]:
     return scenarios
 
 
-# ---------------------------------------------------------------- fact graph
 
-NESP_ABI = [  # ASSUMED: the spec names NESP events and actor fields but gives no ABI (see ambiguities.json NESP-ABI)
+NESP_ABI = [  # ASSUMED: the spec names NESP events and actor fields but gives no ABI (see ambiguities.json NESP-EVENT-ABI)
     {"type": "event", "name": "OrderCreated", "inputs": [
         {"name": "orderId", "type": "uint256", "indexed": True}, {"name": "client", "type": "address", "indexed": True},
         {"name": "contractor", "type": "address", "indexed": True}, {"name": "tokenAddr", "type": "address", "indexed": False},
