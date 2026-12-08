@@ -206,6 +206,7 @@ RavenportListing {
 - `settlement` 的格式为 `{ "nesp": "eip155:{chainId}:{NESP 合约地址}", "token": "<资产地址，原生 ETH 为零地址>", "dueSec", "revSec", "disSec" }`。它同时声明该挂单在哪条链、哪个 NESP 合约上结算；对应的 Ravenport 部署见 §8。
 - `nesp` 采用 §2.1 中 `agentRegistry` 的规范形式，`token` 写成 `0x` 开头的小写十六进制；读取方按值比较其中的地址。
 - `price` 以 `settlement.token` 的最小单位计，写成整数字符串。
+- `settlement` 中的 `dueSec`、`revSec`、`disSec`，以及需求文档的 `expiresAt`，写成 JSON 整数。
 - 文档中不包含验收条件。
 - `contentHash = keccak256(文档原始字节)`，不做 JSON 规范化。来源由注册文件条目的签名证明（§3）。
 

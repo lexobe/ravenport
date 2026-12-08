@@ -132,7 +132,8 @@ suggest = "a JSON Schema for listing documents (price as a decimal integer strin
 
 ["spec/4.1/must-settlement"]
 status = "offchain-unchecked"
-suggest = "a JSON Schema for listing documents (settlement.nesp in eip155 form)"
+rationale = ["exp/a2a-pilot:experiments/a2a-pilot/buyer/ambiguities.json#AMB-5"]
+suggest = "a JSON Schema for listing documents (settlement.nesp in canonical eip155 form, windows as JSON integers)"
 
 ["spec/4.1/may-expiresat-unix"]
 status = "offchain-unchecked"
