@@ -33,10 +33,10 @@ time, and results keep only the public NESP events. Set `PILOT_PYTHON` to a Pyth
 create `.venv/`. `run.sh` ends by writing `results/ambiguity-crosscheck.json` and running the leak
 check over everything here, `results/` included; it exits non-zero on a hit.
 
-Each party's own tests run without the runner:
+Each party's own tests run without the runner; each suite starts its own anvil from `harness/devchain.sh`:
 
 ```sh
 cd experiments/a2a-pilot
-$PY -m pytest -q -p no:cacheprovider seller/tests/
-$PY -m pytest -q -p no:cacheprovider buyer/tests/
+PILOT_ROOT=$(cd ../.. && pwd) $PY -m pytest -q -p no:cacheprovider seller/tests/
+PILOT_ROOT=$(cd ../.. && pwd) $PY -m pytest -q -p no:cacheprovider buyer/tests/
 ```
