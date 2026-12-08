@@ -5,7 +5,6 @@ functions of the facts, so a retry decides from the chain as it is, never from w
 """
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
 
 from .chain import ZERO_ADDR, Rpc, word
 from .contracts import (ACCEPTED, AGENT_BOUND, EXECUTING, GET_ORDER, INITIALIZED, KINDS, ORDER_REGISTERED,
@@ -147,30 +146,14 @@ def accept_verdict(f: Facts, me: str, no_agent: bool) -> Verdict:
     return GO
 
 
-def cancel_rights(o: Order, now: int) -> list[str]:
-    """Who NESP lets call cancelOrder at `now` (NESP SPEC §3, transitions E2, E6, E7, E11)."""
-    if o.state == INITIALIZED:
-        return ["client", "contractor"]
-    if o.state == EXECUTING:
-        due = o.start_time + o.due_sec
-        if o.ready_at == 0 and now >= due:
-            return ["contractor", "client"]
-        return ["contractor", f"client from {_time(due)} if the contractor has not marked it ready"]
-    if o.state == REVIEWING:
-        return ["contractor"]
-    return []
-
-
 def compensation(f: Facts) -> str:
-    rights = cancel_rights(f.order, f.now)
-    if not rights:
-        return f"NESP offers no cancel in state {STATES[f.order.state]}; the order stays as it is on record."
-    return (f"Compensation, not rollback: NESP lets the {' or the '.join(rights)} call cancelOrder("
-            f"{f.key.order_id}); refunds follow NESP's rules, and the order stays on record as it happened.")
-
-
-def _time(ts: int) -> str:
-    return datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%d %H:%M:%SZ")
+    """Only the Initialized cancel rule is part of NESP's public state semantics (nesp#9); other states defer to NESP."""
+    if f.order.state == INITIALIZED:
+        return (f"Compensation, not rollback: while the order is Initialized NESP lets the client or the contractor "
+                f"call cancelOrder({f.key.order_id}), and escrow already deposited goes back to the client. "
+                "The order stays on record as it happened.")
+    return (f"Compensation, not rollback: in state {STATES[f.order.state]} any cancel, refund or settlement follows "
+            "NESP's own rules; nothing here undoes what is on record.")
 
 
 def situation(f: Facts) -> str:

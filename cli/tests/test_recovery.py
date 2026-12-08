@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-from chainenv import ACCEPT_ORDER, CANCEL_ORDER, LISTING, OTHER_LISTING, create_args, rows, status
+from chainenv import ACCEPT_ORDER, LISTING, OTHER_LISTING, create_args, nesp_fn, rows, status
 from ravenport_cli.chain import RpcError, sign_tx
 from ravenport_cli.contracts import (ACCEPTED, AGENT_BOUND, CREATE_ORDER, GET_ORDER, ORDER_CREATED, ORDER_REGISTERED,
                                      REGISTRATION, Order, Registration)
@@ -153,7 +153,7 @@ def test_registration_after_acceptance_is_refused_for_good(env):
 
     assert out.returncode == 3
     assert "accepted on NESP" in out.stdout and "can never be registered" in out.stdout
-    assert "Compensation, not rollback: NESP lets the contractor" in out.stdout and "rolled back" not in out.stdout
+    assert "Compensation, not rollback: in state Executing" in out.stdout and "rolled back" not in out.stdout
     assert bind.returncode == 3
     assert not env.logs(env.ravenport, ORDER_REGISTERED) and not env.logs(env.ravenport, AGENT_BOUND)
     st = status(env, "client", "--order-id", order_id)
@@ -188,7 +188,7 @@ def test_cancel_after_registration_stays_as_history(env):
     order_id = setup_order(env)
     assert register(env, "a", *LISTING).returncode == 0
     assert env.cli("contractor", "contractor", "bind", "--order-id", order_id, "--agent", env.agent(2)).returncode == 0
-    env.send(env.keys["client"], env.nesp, CANCEL_ORDER.calldata(int(order_id)))
+    env.send(env.keys["client"], env.nesp, nesp_fn("cancelOrder").calldata(int(order_id)))
 
     accept = env.cli("contractor", "contractor", "accept", "--order-id", order_id)
     again = register(env, "a", *LISTING)

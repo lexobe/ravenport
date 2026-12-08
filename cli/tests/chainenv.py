@@ -28,7 +28,6 @@ MINT_721 = Fn("mint(address,uint256)")
 MINT_20 = Fn("mint(address,uint256)")
 TRANSFER_721 = Fn("transferFrom(address,address,uint256)")
 INITIALIZE = Fn("initialize(address,address)")
-CANCEL_ORDER = Fn("cancelOrder(uint256)")
 ACCEPT_ORDER = Fn("acceptOrder(uint256)")
 BALANCE_OF = Fn("balanceOf(address)", ["uint256"])
 
@@ -155,3 +154,10 @@ def status(env, who: str, *args: str) -> dict:
 
 def rows(st: dict) -> dict[str, str]:
     return {r[0]: r[2] for r in st["rows"]}
+
+
+def nesp_fn(name: str) -> Fn:
+    """A NESP function outside the public ABI, read from the local artifact so its signature never enters git."""
+    abi = json.loads(NESP_ARTIFACT.read_text())["abi"]
+    (item,) = [x for x in abi if x.get("type") == "function" and x["name"] == name]
+    return Fn(f"{name}({','.join(i['type'] for i in item['inputs'])})")
