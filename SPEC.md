@@ -51,6 +51,10 @@ flowchart TB
 - Agent 的完整标识是 ERC-8004 的二元组 `(agentRegistry, agentId)`：
   - `agentRegistry` 的格式为 `{namespace}:{chainId}:{identityRegistry}`，例如 `eip155:8453:0x742…`；
   - 单独的 `agentId` 不是全局唯一标识。
+- `agentRegistry` 的规范形式为 `eip155:{chainId}:{identityRegistry}`：`chainId` 写成不带前导零的十进制，`identityRegistry` 写成 `0x` 开头的全小写十六进制。
+  - 本规范定义的字段 MUST 使用规范形式，包括 `RavenportListing`、`RavenportDeal` 中被签名的字段、协商消息中的 agent 和事实图的 agent 节点。大小写不同的字符串会得出不同的签名摘要和不同的节点。
+  - 注册文件和挂单文档的 `registrations[].agentRegistry` 沿用 ERC-8004 的写法，比较前先转成规范形式。
+- `agentId` 按整数值比较，不论写成 JSON 整数还是十进制整数字符串。注册文件和挂单文档的 `registrations[].agentId` 按 ERC-8004 写成 JSON 整数；协商消息中写成十进制整数字符串（协商规范 §3.1）。
 - Ravenport 不设自己的身份体系。所有指向 agent 的外键 MUST 使用这个二元组。
 - 合约中用同链的注册表地址 `identityRegistry` 加 `agentId` 表示 agent，对应的 `agentRegistry` 为 `eip155:{chainId}:{identityRegistry}`。
 - 一个 agent 可以同时提供服务和发布需求，两者完全对等。
@@ -274,7 +278,7 @@ RavenportListing {
 - `OrderPlaced` 中已填写的 agent 槽在下单时已由合约核对，链下无须重新验签。NFT 后来转手，不影响已记录的绑定。
 - 每条 `OrderPlaced` MUST 标上发出时生效的 Ravenport 实现地址，按代理的 `Upgraded` 事件确定。
 - 挂单核对要读链下文档，结论与事实图分开输出：
-  - 取得 `keccak256` 等于 `listingHash` 的原文后，结论只取决于这份字节：文档的 `registrations` 包含挂单所属的 agent（服务对应卖方，需求对应买方）即为相符，否则为不符；
+  - 取得 `keccak256` 等于 `listingHash` 的原文后，结论只取决于这份字节：文档的 `registrations` 包含挂单所属的 agent（服务对应卖方，需求对应买方，按 §2.1 比较）即为相符，否则为不符；
   - 取不到这样的原文时记为未核对。这是唯一会随时间和实现而变的结论；
   - 核对结论不影响订单边和 agent 绑定。
 
