@@ -889,6 +889,28 @@ def s16_probes(r: Run) -> None:
                     len(declines) == 1 and declines[0].get("replyTo", "").lower() == offer["id"].lower(),
                     _answered(answer))
 
+    # P6: accepts keep the duplicate-accept rule, so a garbage copy of an accept that arrives first fixes the
+    # answer to the real accept (a decline) and the deal cannot be made. Both offerers must behave so.
+    low = r.buyer.ctl("offer", agent=r.seller_ref, listingUri=r.uri("svc-eth"), price=str(PRICE // 2), expiresIn=600)
+    counter = low.get("reply")
+    offer, buyer_row = to_seller()
+    if r.check("P6 setup: a seller counter to accept and a buyer offer to accept", _type(counter) == "ravenport.offer",
+               counter):
+        first, real = {}, {}
+        for side, target, row, frm, key in (("seller", counter, buyer_row, r.buyer_ref, buyer_key),
+                                            ("buyer", offer, bid_row, r.seller_ref, owner_key)):
+            acc_id = _rand32()
+            first[side] = _answered(r.inject(row, garbage_accept(acc_id, target["id"], frm)))
+            good = {**garbage_accept(acc_id, target["id"], frm),
+                    "dealSig": "0x" + bytes(Account.sign_message(deal_digest(target), key).signature).hex()}
+            real[side] = _answered(r.inject(row, good))
+        r.check("P6 a garbage copy of an accept sent first fixes a decline for the real accept on both sides "
+                "(negotiation §5 duplicate-accept rule; the deal is blocked)",
+                real == {"seller": "ravenport.decline", "buyer": "ravenport.decline"},
+                {"answerToCopy": first, "answerToRealAccept": real,
+                 "sellerCounterState": r.seller.offer_state(counter["id"]),
+                 "buyerOfferState": r.buyer.offer_state(offer["id"])})
+
 
 def s17_supersession(r: Run) -> None:
     r.begin("S17 supersession: counters to the buyer with and without its agent")
