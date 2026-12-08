@@ -6,7 +6,7 @@
 Writes indexer/out/<dataset>/ (git-ignored):
   logs.json      eth_getLogs for the whole chain
   config.json    the reader's SPEC §8 list: chain id; each official proxy with its deployment transaction and
-                 the NESP deployments listed for it; the official timelocks
+                 the NESP deployments and official timelocks listed for it
   expected.json  what the script meant to produce, recorded as it runs
 
 The contracts are the real NESPCore from .nesp/NESPCore.json (script/build-nesp.sh) and Ravenport from src/.
@@ -37,6 +37,10 @@ ZERO = "0x" + "00" * 20
 ETH = ZERO
 DAY = 86_400
 MIN_DELAY = 7 * DAY
+# ERC-1967 implementation slot: bytes32(uint256(keccak256("eip1967.proxy.implementation")) - 1).
+IMPL_SLOT = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+# An address named only in logs, whose last byte is zero (the 35-byte CallExecuted case).
+ANNOUNCED = "0x" + "ab" * 19 + "00"
 SECP_N = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
 BOTH = ("reject_all", "keep_first")
 
@@ -210,6 +214,7 @@ class Market:
         self.proxies = {}
         self.edges, self.bindings, self.orders = {}, {}, {}
         self.tags, self.malformed, self.listing_cases, self.lifecycle_cases = [], [], [], []
+        self.residuals = []
         self.case = None
 
     # ------------------------------------------------------------------ setup
@@ -228,7 +233,8 @@ class Market:
         rp = artifact("Ravenport")
         self.rp_abi = rp["abi"]
         # SPEC §8 lists the NESP deployments each official proxy supports over time: V2 below moves it to NESP-B.
-        self.proxy = self.new_proxy(ms, self.implV1, self.nespA, self.tl.address, listed=[self.nespA, self.nespB])
+        self.proxy = self.new_proxy(ms, self.implV1, self.nespA, self.tl.address, listed=[self.nespA, self.nespB],
+                                    timelocks=[self.tl])
         self.rogue_proxy = self.new_proxy(self.rogue, self.implV1, self.nespA, self.rogue)
         self.R1 = c.deploy(ms, artifact("MockIdentityRegistry"))
         self.R2 = c.deploy(ms, artifact("MockIdentityRegistry"))
@@ -246,37 +252,45 @@ class Market:
         for reg, aid, owner in self.agents.values():
             reg.tx(ms, "mint", owner, aid)
 
-    def new_proxy(self, sender, impl, nesp, owner, listed=None):
-        """Deploys an ERC1967Proxy; `listed` makes it official, with the NESP deployments SPEC §8 lists for it."""
+    def new_proxy(self, sender, impl, nesp, owner, listed=None, timelocks=()):
+        """Deploys an ERC1967Proxy; `listed` makes it official, with the NESP deployments and timelocks SPEC §8
+        lists for it."""
         init = Contract(self.c, self.rp_abi, ZERO).data("initialize", nesp.address, owner)
         deployed = self.c.deploy(sender, artifact("ERC1967Proxy"), impl, init)
         proxy = Contract(self.c, self.rp_abi, deployed.address)
         if listed is not None:
-            self.proxies[proxy.address] = {"deployment_tx": deployed.deployment_tx, "nesps": [n.address for n in listed]}
+            self.proxies[proxy.address] = {"deployment_tx": deployed.deployment_tx, "nesps": [n.address for n in listed],
+                                           "timelocks": [t.address for t in timelocks]}
             self.impl[proxy.address] = impl
         return proxy
 
-    def upgrade(self, impl, init=b"", before=(), after=()):
-        """Upgrades the official proxy through the timelock (SPEC §8): `execute`, or `executeBatch` with the
-        upgrade at index len(before) when other calls, given as (target, calldata), come with it."""
-        calls = [*before, (self.proxy.address, self.proxy.data("upgradeToAndCall", impl, init)), *after]
+    def execute(self, calls, timelock=None):
+        """Schedules and runs (target, calldata) calls through a timelock: `execute` for one, `executeBatch` for more."""
+        tl = timelock or self.tl
         salt, zero = secrets.token_bytes(32), b"\0" * 32
         if len(calls) == 1:
             ((target, data),) = calls
-            self.tl.tx(self.ms, "schedule", target, 0, data, zero, salt, MIN_DELAY)
+            tl.tx(self.ms, "schedule", target, 0, data, zero, salt, MIN_DELAY)
             self.c.warp(MIN_DELAY)
-            rc = self.tl.tx(self.ms, "execute", target, 0, data, zero, salt)
+            rc = tl.tx(self.ms, "execute", target, 0, data, zero, salt)
         else:
             targets, payloads, values = [t for t, _ in calls], [d for _, d in calls], [0] * len(calls)
-            self.tl.tx(self.ms, "scheduleBatch", targets, values, payloads, zero, salt, MIN_DELAY)
+            tl.tx(self.ms, "scheduleBatch", targets, values, payloads, zero, salt, MIN_DELAY)
             self.c.warp(MIN_DELAY)
-            rc = self.tl.tx(self.ms, "executeBatch", targets, values, payloads, zero, salt)
-        executed = [lg for lg in rc["logs"] if lg["address"].lower() == self.tl.address and lg["topics"][0] == T_CALL_EXECUTED]
+            rc = tl.tx(self.ms, "executeBatch", targets, values, payloads, zero, salt)
+        executed = [lg for lg in rc["logs"] if lg["address"].lower() == tl.address and lg["topics"][0] == T_CALL_EXECUTED]
         assert [int(lg["topics"][2], 16) for lg in executed] == list(range(len(calls)))
-        for target, data in calls:
-            if target in self.proxies and data[:4].hex() == "4f1ef286":
-                self.impl[target] = decode(["address", "bytes"], data[4:])[0].lower()
         return rc
+
+    def upgrade(self, impl, init=b"", before=(), after=()):
+        """A real upgrade of the official proxy through its timelock (SPEC §8), at index len(before) of the batch."""
+        rc = self.execute([*before, (self.proxy.address, self.proxy.data("upgradeToAndCall", impl, init)), *after])
+        self.impl[self.proxy.address] = impl
+        return rc
+
+    def slot_implementation(self, proxy, block):
+        """The implementation in the proxy's ERC-1967 slot at a block: what log readers cannot see (SPEC §7.4)."""
+        return "0x" + self.c.rpc("eth_getStorageAt", proxy, IMPL_SLOT, block)[-40:]
 
     # ------------------------------------------------------------------ NESP
 
@@ -538,18 +552,20 @@ class Market:
 
         forging = Contract(self.c, artifact("ForgingRavenport", "MarketHelpers")["abi"], ZERO)
 
-        # The timelock installs the malicious implementation. Its initializer call emits facts before the
-        # timelock's CallExecuted, so SPEC §7.3 tags them with the implementation being replaced.
+        # The timelock installs the malicious implementation. Its initializer call emits facts after the proxy's
+        # Upgraded, where SPEC §7.3 places the change, so they carry the new implementation's tag.
         self.case = "registration emitted inside the timelock's upgrade call"
         oid = self.fresh()
-        replaced = self.impl[self.proxy.address]
         rc = self.upgrade(self.implF, forging.data("forge", [reg(oid), bound(oid, A1, 0, alice)]))
         r, ab = [lg for lg in self.proxy_logs(rc, self.proxy.address) if lg["topics"][0] != T_UPGRADED]
-        self.expect(r, "OrderRegistered", ok, implementation=replaced)
-        self.expect(ab, "AgentBound", ok, implementation=replaced)
+        self.expect(r, "OrderRegistered", ok)
+        self.expect(ab, "AgentBound", ok)
         F = Contract(self.c, forging.abi, self.proxy.address)
-        # A second official proxy, behind the malicious implementation from its deployment; SPEC §8 lists NESP-B for it.
-        P = Contract(self.c, F.abi, self.new_proxy(self.ms, self.implF, B, self.tl.address, listed=[B]).address)
+        # A second official proxy behind the malicious implementation from its deployment, owned by a timelock of its
+        # own; SPEC §8 lists NESP-B and that timelock for it.
+        self.tl2 = self.c.deploy(self.ms, artifact("TimelockController"), MIN_DELAY, [self.ms], [self.ms], ZERO)
+        P = Contract(self.c, F.abi, self.new_proxy(self.ms, self.implF, B, self.tl2.address, listed=[B],
+                                                   timelocks=[self.tl2]).address)
         self.proxy2 = P.address
 
         self.case = "registration without a NESP order"
@@ -727,20 +743,11 @@ class Market:
         self.dirty_abi(F, reg, bound)
         self.decoding_edges(F, reg, bound)
 
-        self.case = "forged Upgraded, and a CallExecuted from a contract that is not the timelock, both naming V2"
-        oid = self.fresh()
-        self.forge(F, [([tb(T_UPGRADED), word(self.implV2)], b"")])
-        call = self.proxy.data("upgradeToAndCall", self.implV2, b"")
-        E.tx(self.rogue, "forge", [([tb(T_CALL_EXECUTED), b"\x11" * 32, word(0)],
-                                    encode(["address", "uint256", "bytes"], [self.proxy.address, 0, call]))])
-        r, ab = self.forge(F, [reg(oid), bound(oid, A1, 0, alice)])
-        self.expect(r, "OrderRegistered", ok)
-        self.expect(ab, "AgentBound", ok)
+        self.tag_sources(F, P, reg, bound)
 
-        # Recovery in one executeBatch: upgradeToAndCall calldata sent to an account that is not a proxy, the
-        # upgrade back to V2 at index 1, then the second proxy's own upgrade to V1, which changes only its tag.
-        self.upgrade(self.implV2, before=[(self.third, self.proxy.data("upgradeToAndCall", self.implV1, b""))],
-                     after=[(P.address, P.data("upgradeToAndCall", self.implV1, b""))])
+        # Recovery in one executeBatch: upgradeToAndCall calldata sent to an account that is not a proxy, then the
+        # real upgrade back to V2 at index 1.
+        self.upgrade(self.implV2, before=[(self.third, self.proxy.data("upgradeToAndCall", self.implV1, b""))])
         self.case = "honest registration after recovery, of the order the forged early registration named"
         listing = self.listing("R1-after-forged-early", 0)
         self.orders[(b, pre)]["listing"] = listing
@@ -752,6 +759,135 @@ class Market:
         self.register("R2-after-recovery", B, oid, 0, "A1")
         self.bind(B, oid, "C1")
         self.accept(B, oid)
+
+        # The new implementation's initializer ends with an Upgraded naming itself. SPEC §7.3 places the change at
+        # the last such Upgraded, after the initializer's facts, so they carry the replaced implementation's tag.
+        self.case = "initializer facts followed by an Upgraded naming the new implementation"
+        oid = self.fresh()
+        replaced = self.impl[self.proxy.address]
+        init = forging.data("forge", [reg(oid), bound(oid, A1, 0, alice), ([tb(T_UPGRADED), word(self.implF)], b"")])
+        rc = self.upgrade(self.implF, init)
+        r, ab = [lg for lg in self.proxy_logs(rc, self.proxy.address) if lg["topics"][0] != T_UPGRADED]
+        self.expect(r, "OrderRegistered", ok, implementation=replaced)
+        self.expect(ab, "AgentBound", ok, implementation=replaced)
+
+    def tag_sources(self, F, P, reg, bound):
+        """SPEC §7.3 implementation changes and the §7.4 decoding of the logs they rest on. The first proxy runs the
+        malicious implementation throughout; a registration after each attempt shows the tag in force."""
+        ok, proxy, alice = "accepted", self.proxy, self.alice
+        a1 = self.agents["A1"]
+
+        def up(impl, data=b""):
+            return (proxy.address, proxy.data("upgradeToAndCall", impl, data))
+
+        def upgraded(impl):
+            return ([tb(T_UPGRADED), word(impl)], b"")
+
+        def show(on=F):
+            (r,) = self.forge(on, [reg(self.fresh())])
+            self.expect(r, "OrderRegistered", ok)
+
+        self.case = "forged Upgraded naming V2"
+        self.forge(F, [upgraded(self.implV2)])
+        show()
+
+        self.case = "CallExecuted naming V2 from a contract that is not a timelock, after the proxy's Upgraded(V2)"
+        self.relay = self.c.deploy(self.ms, artifact("Relay", "MarketHelpers"))
+        call = proxy.data("upgradeToAndCall", self.implV2, b"")
+        self.relay.tx(self.rogue, "relay", proxy.address, F.data("forge", [upgraded(self.implV2)]),
+                      [([tb(T_CALL_EXECUTED), b"\x11" * 32, word(0)],
+                        encode(["address", "uint256", "bytes"], [proxy.address, 0, call]))])
+        show()
+
+        self.case = "timelock upgradeToAndCall that emits no Upgraded"
+        self.execute([up(self.implV2, b"skip")])
+        show()
+
+        self.case = "timelock upgradeToAndCall whose matching Upgraded comes after its CallExecuted"
+        self.execute([up(self.implV2, b"skip"), (proxy.address, F.data("forge", [upgraded(self.implV2)]))])
+        show()
+
+        self.case = "timelock upgradeToAndCall after an Upgraded naming another implementation"
+        self.execute([(proxy.address, F.data("forge", [upgraded(self.implV1)])), up(self.implV2, b"skip")])
+        show()
+
+        self.case = "timelock upgradeToAndCall after the second proxy's Upgraded naming the same implementation"
+        self.execute([(P.address, P.data("upgradeToAndCall", self.implV1, b"pretend")), up(self.implV1, b"skip")])
+        show()
+
+        self.case = "the second proxy's timelock upgrades the first proxy"
+        self.execute([up(self.implV1, b"pretend")], timelock=self.tl2)
+        show()
+
+        self.case = "timelock calls upgradeTo(address), which announces V1 without installing it"
+        self.execute([(proxy.address, F.data("upgradeTo", self.implV1))])
+        show()
+
+        # A relay the reader lists as a timelock of the second proxy pairs that proxy's Upgraded with any
+        # CallExecuted encoding, in one transaction.
+        self.relayP = self.c.deploy(self.ms, artifact("Relay", "MarketHelpers"))
+        self.proxies[P.address]["timelocks"].append(self.relayP.address)
+
+        def relayed(upgraded_log, call_log):
+            rc = self.relayP.tx(self.rogue, "relay", P.address, P.data("forge", [upgraded_log]), [call_log])
+            by = {lg["address"].lower(): lg for lg in rc["logs"]}
+            return by[P.address], by[self.relayP.address]
+
+        def executed(calldata, topics=None):
+            return (topics or [tb(T_CALL_EXECUTED), b"\x22" * 32, word(0)],
+                    encode(["address", "uint256", "bytes"], [P.address, 0, calldata]))
+
+        def patch(data, offset, value):
+            return data[:offset] + value + data[offset + len(value):]
+
+        to_v1 = P.data("upgradeToAndCall", self.implV1, b"")
+        self.case = "CallExecuted with an extra topic"
+        t, d = executed(to_v1)
+        _, ce = relayed(upgraded(self.implV1), ([*t, word(0)], d))
+        self.absent(ce, "CallExecuted")
+        show(P)
+        self.case = "CallExecuted whose target word has a high bit set"
+        _, ce = relayed(upgraded(self.implV1), (t, patch(d, 0, b"\x01")))
+        self.absent(ce, "CallExecuted")
+        show(P)
+        self.case = "CallExecuted whose bytes padding is not zero"
+        _, ce = relayed(upgraded(self.implV1), (t, d[:-1] + b"\x01"))
+        self.absent(ce, "CallExecuted")
+        show(P)
+        self.case = "CallExecuted whose data is 35 bytes, the missing byte zero"
+        relayed(upgraded(ANNOUNCED), executed(to_v1[:4] + word(ANNOUNCED)[:31]))
+        show(P)
+        self.case = "CallExecuted whose first argument word has a high bit set"
+        relayed(upgraded(self.implV1), executed(patch(to_v1, 4, b"\x01")))
+        show(P)
+        self.case = "the matching Upgraded has an extra topic"
+        upg, _ = relayed(([tb(T_UPGRADED), word(self.implV1), word(0)], b""), executed(to_v1))
+        self.absent(upg, "Upgraded")
+        show(P)
+        self.case = "the matching Upgraded has a dirty topic"
+        upg, _ = relayed(([tb(T_UPGRADED), b"\x01" + word(self.implV1)[1:]], b""), executed(to_v1))
+        self.absent(upg, "Upgraded")
+        show(P)
+        self.case = "valid, not canonical: CallExecuted with its bytes offset skipping a word and junk after"
+        t, d = executed(P.data("upgradeToAndCall", self.implV2, b""))
+        relayed(upgraded(self.implV2), (t, d[:64] + word(128) + b"\0" * 32 + d[96:] + b"\xff" * 5))
+        self.impl[P.address] = self.implV2
+        show(P)
+
+        # SPEC §7.4 residual, disclosed: the timelock upgrades the proxy away from the malicious implementation,
+        # which emits Upgraded without writing the slot. Log readers take the change; the slot says otherwise.
+        self.case = "disclosed residual: an Upgraded without the slot write"
+        self.execute([up(self.implV2, b"pretend")])
+        self.impl[proxy.address] = self.implV2
+        oid = self.fresh()
+        r, ab = self.forge(F, [reg(oid), bound(oid, a1, 0, alice)])
+        slot = self.slot_implementation(proxy.address, r["blockNumber"])
+        assert slot == self.implF
+        for lg, event in ((r, "OrderRegistered"), (ab, "AgentBound")):
+            self.residuals.append({"case": self.case, "tx_hash": lg["transactionHash"],
+                                   "log_index": str(int(lg["logIndex"], 16)), "event": event,
+                                   "expect": {rule: ok for rule in BOTH}, "spec_implementation": self.implV2,
+                                   "slot_implementation": slot})
 
     def absent(self, lg, event):
         """A log SPEC §7.4 makes absent: neither implementation may tag it."""
@@ -858,7 +994,8 @@ class Market:
     def expected(self, dataset):
         tags = [{**t, "tx_hash": t["tx_hash"].lower()} for t in self.tags]
         malformed = [{**m, "tx_hash": m["tx_hash"].lower()} for m in self.malformed]
-        out = {"tags": tags, "malformed": malformed, "listing_cases": self.listing_cases,
+        residuals = [{**x, "tx_hash": x["tx_hash"].lower()} for x in self.residuals]
+        out = {"tags": tags, "malformed": malformed, "residuals": residuals, "listing_cases": self.listing_cases,
                "lifecycle_cases": self.lifecycle_cases, "labels": self.labels()}
         if dataset == "honest":
             out["tables"] = self.honest_tables()
@@ -868,6 +1005,8 @@ class Market:
         named = {n: getattr(self, n) for n in ("ms", "alice", "bob", "carol", "dave", "erin", "oA", "oB", "oC", "rogue",
                                                "implV1", "implV2", "implF", "proxy2", "fake_nesp") if hasattr(self, n)}
         named.update({n: getattr(self, n).address for n in ("nespA", "nespB", "proxy", "rogue_proxy", "W", "sw", "tl")})
+        named.update({n: getattr(self, n).address for n in ("tl2", "relay", "relayP") if hasattr(self, n)})
+        named["announced-only"] = ANNOUNCED
         named.update({f"eip155:{self.chain_id}:{c.address}": n for n, c in (("R1", self.R1), ("R2", self.R2))})
         return {(k if k.startswith("eip155") else v): (v if k.startswith("eip155") else k) for k, v in named.items()}
 
@@ -940,7 +1079,7 @@ def main():
             m.adversarial()
         logs = chain.rpc("eth_getLogs", {"fromBlock": "0x0", "toBlock": "latest"})
         (out / "logs.json").write_text(json.dumps(logs))
-        config = {"chainId": m.chain_id, "proxies": m.proxies, "timelocks": [m.tl.address]}
+        config = {"chainId": m.chain_id, "proxies": m.proxies}
         (out / "config.json").write_text(json.dumps(config, indent=1))
         (out / "expected.json").write_text(json.dumps(m.expected(dataset), indent=1))
         print(f"{dataset}: {len(logs)} logs, {len(m.edges)} honest edges, {len(m.tags)} tagged Ravenport logs -> {out}")

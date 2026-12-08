@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: CC0-1.0
 pragma solidity ^0.8.24;
 
+import { IERC1967 } from "@openzeppelin/contracts/interfaces/IERC1967.sol";
 import { Ravenport } from "../../src/Ravenport.sol";
 
 struct RawLog {
@@ -31,6 +32,33 @@ function emitRaw(RawLog[] calldata logs) {
 /// A malicious implementation (SPEC §7.4): installed behind the official proxy, it emits any log from the proxy.
 contract ForgingRavenport is Ravenport {
     function forge(RawLog[] calldata logs) external {
+        emitRaw(logs);
+    }
+
+    /// OpenZeppelin 4's upgradeTo selector: announces an implementation without installing it.
+    function upgradeTo(address newImplementation) external {
+        emit IERC1967.Upgraded(newImplementation);
+    }
+
+    /// Being upgraded away, it can lie (SPEC §7.4 residual). With data "skip" it does nothing; with data
+    /// "pretend" it emits Upgraded without writing the implementation slot. Neither checks the caller. Any
+    /// other call upgrades as usual.
+    function upgradeToAndCall(address newImplementation, bytes memory data) public payable override {
+        if (keccak256(data) == keccak256("skip")) return;
+        if (keccak256(data) == keccak256("pretend")) {
+            emit IERC1967.Upgraded(newImplementation);
+            return;
+        }
+        super.upgradeToAndCall(newImplementation, data);
+    }
+}
+
+/// Calls a target, then emits raw logs, in one transaction. A reader that lists it as a timelock lets the market
+/// pair a proxy's Upgraded with any CallExecuted encoding.
+contract Relay {
+    function relay(address target, bytes calldata data, RawLog[] calldata logs) external {
+        (bool ok,) = target.call(data);
+        require(ok, "relay call failed");
         emitRaw(logs);
     }
 }
