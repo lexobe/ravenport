@@ -78,6 +78,9 @@ contract TwoStepHandler is Test {
     /// The selector a party cancels an Initialized order with: NESPCore's own, found by name in the artifact (it is
     /// outside NESP's public ABI), or MockNESP's stand-in.
     bytes4 public immutable cancelSelector;
+    /// Whether createOrder makes fee-bearing orders. Only MockNESP takes them: NESPCore needs a governance call
+    /// outside its public ABI to allow a fee, so on it the fee rule is not exercised (RealNesp.FEE_CASES_SKIPPED).
+    bool public immutable feeOrders;
     MockNESP public immutable otherNesp;
     MockERC20 public immutable token;
 
@@ -98,9 +101,10 @@ contract TwoStepHandler is Test {
     string[] public labels;
     mapping(string => uint256) public hits;
 
-    constructor(INespCore core_, bytes4 cancelSelector_) {
+    constructor(INespCore core_, bytes4 cancelSelector_, bool feeOrders_) {
         core = core_;
         cancelSelector = cancelSelector_;
+        feeOrders = feeOrders_;
         otherNesp = new MockNESP();
         token = new MockERC20();
         ravenport = Ravenport(
@@ -142,7 +146,7 @@ contract TwoStepHandler is Test {
         address client = _actor(clientSeed);
         address contractor = _actor(contractorSeed);
         if (contractor == client) contractor = _actor(contractorSeed % actors.length + 1);
-        bool fee = shape % 8 == 0;
+        bool fee = feeOrders && shape % 8 == 0;
         address feeRecipient = fee ? actors[3] : address(0);
         uint16 feeBps = fee ? 100 : 0;
         uint256 funding = (shape >> 3) % 3; // 0 none, 1 ETH, 2 ERC-20

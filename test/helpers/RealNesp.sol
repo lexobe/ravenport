@@ -33,15 +33,17 @@ library RealNesp {
         require(core != address(0), "NESPCore deploy failed");
     }
 
+    /// Why the fee cases (ErrFeeNotZero) run on MockNESP only: a fee-bearing order on NESPCore needs a governance call
+    /// that is not part of NESP's public ABI, so no test here makes one.
+    string internal constant FEE_CASES_SKIPPED =
+        "real NESPCore needs a governance setter outside the public ABI to allow a fee: fee case NOT run on it, not a pass";
+
     /// For a suite's setUp: skips every test of the suite when .nesp/ is absent (as in CI; a skip is not a pass),
-    /// else deploys NESPCore with the caller as governance and a fee validator that approves any fee, so fee-bearing
-    /// orders exist for the ErrFeeNotZero cases.
+    /// else deploys NESPCore with the caller as governance.
     function deployForSuite() internal returns (address core) {
         VM.skip(!available(), "no .nesp/ (build with script/build-nesp.sh): real-NESP suite NOT run, not a pass");
         console.log("NESPCore commit", commit());
         core = deploy(address(this));
-        (bool ok,) = core.call(encode("setFeeValidator", abi.encode(address(new ApproveAnyFee()))));
-        require(ok, "fee validator not set");
     }
 
     /// Calldata for a NESPCore function outside the public ABI, found by name in the local artifact at run time so
@@ -125,11 +127,4 @@ library NespState {
     bytes32 internal constant ESCROW_DEPOSITED = keccak256("EscrowDeposited(uint256,address,uint256,uint256,address)");
     bytes32 internal constant FORFEIT_POLICY_SET = keccak256("ForfeitPolicySet(uint256,uint8)");
     bytes32 internal constant ACCEPTED = keccak256("Accepted(uint256,uint256)");
-}
-
-/// @dev A fee validator that approves every fee: its fallback answers `true` to any static call.
-contract ApproveAnyFee {
-    fallback(bytes calldata) external returns (bytes memory) {
-        return abi.encode(true);
-    }
 }

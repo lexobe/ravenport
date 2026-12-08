@@ -2,6 +2,7 @@
 pragma solidity ^0.8.24;
 
 import { Test } from "forge-std/Test.sol";
+import { console } from "forge-std/console.sol";
 import { StdInvariant } from "forge-std/StdInvariant.sol";
 import { Ravenport } from "../../src/Ravenport.sol";
 import { RealNesp, INespCore } from "../helpers/RealNesp.sol";
@@ -19,13 +20,13 @@ abstract contract TwoStepInvariantsBase is StdInvariant, Test {
     Ravenport internal ravenport;
 
     /// The NESP under test and the selector its parties cancel an Initialized order with.
-    function _nesp() internal virtual returns (INespCore core, bytes4 cancelSelector);
+    function _nesp() internal virtual returns (INespCore core, bytes4 cancelSelector, bool feeOrders);
 
     function _label() internal pure virtual returns (string memory);
 
     function setUp() public {
-        (INespCore core, bytes4 cancelSelector) = _nesp();
-        handler = new TwoStepHandler(core, cancelSelector);
+        (INespCore core, bytes4 cancelSelector, bool feeOrders) = _nesp();
+        handler = new TwoStepHandler(core, cancelSelector, feeOrders);
         ravenport = handler.ravenport();
 
         bytes4[] memory selectors = new bytes4[](10);
@@ -109,8 +110,8 @@ abstract contract TwoStepInvariantsBase is StdInvariant, Test {
 }
 
 contract TwoStepInvariantsMockTest is TwoStepInvariantsBase {
-    function _nesp() internal override returns (INespCore, bytes4) {
-        return (INespCore(address(new MockNESP())), MockNESP.mockCancel.selector);
+    function _nesp() internal override returns (INespCore, bytes4, bool) {
+        return (INespCore(address(new MockNESP())), MockNESP.mockCancel.selector, true);
     }
 
     function _label() internal pure override returns (string memory) {
@@ -118,10 +119,13 @@ contract TwoStepInvariantsMockTest is TwoStepInvariantsBase {
     }
 }
 
-/// Skips without .nesp/; such a skip is not a pass.
+/// Skips without .nesp/; such a skip is not a pass. Makes no fee-bearing orders, so the fee rule is checked on the
+/// mock only.
 contract TwoStepInvariantsRealNespTest is TwoStepInvariantsBase {
-    function _nesp() internal override returns (INespCore, bytes4) {
-        return (INespCore(RealNesp.deployForSuite()), RealNesp.selector("cancelOrder"));
+    function _nesp() internal override returns (INespCore, bytes4, bool) {
+        INespCore core = INespCore(RealNesp.deployForSuite());
+        console.log(RealNesp.FEE_CASES_SKIPPED);
+        return (core, RealNesp.selector("cancelOrder"), false);
     }
 
     function _label() internal pure override returns (string memory) {

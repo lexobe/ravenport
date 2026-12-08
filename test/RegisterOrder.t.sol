@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 import { Vm } from "forge-std/Vm.sol";
 import { RavenportTestBase, Ravenport } from "./RavenportTestBase.sol";
 import { MockNESP } from "./mocks/MockNESP.sol";
+import { RealNesp } from "./helpers/RealNesp.sol";
 import { MockERC1271Wallet } from "./mocks/MockERC1271Wallet.sol";
 
 /// registerOrder: the NESP client of an Initialized, fee-free order on the supported NESP records the ListingRef
@@ -191,6 +192,7 @@ contract RegisterOrderTest is RavenportTestBase {
     }
 
     function test_RevertWhen_FeeIsSet() public {
+        vm.skip(onRealNesp, RealNesp.FEE_CASES_SKIPPED);
         address feeRecipient = makeAddr("feeRecipient");
         uint256[3] memory ids;
         vm.startPrank(client);

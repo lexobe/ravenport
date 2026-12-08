@@ -9,10 +9,13 @@ event in the locally built ABI (.nesp/NESPCore.json) this looks, in every file `
   - its canonical signature, e.g. name(uint256,address), written out;
   - a Solidity declaration with that signature (function, error, event, or a public state variable's getter),
     whatever its parameter names, in any .sol file;
-  - its selector (functions, errors) or topic (events) as hex.
+  - its selector (functions, errors) or topic (events) as hex;
+  - a function's name as a string literal ("name", 'name' or "name(..."), the way a test calls it by name.
 
-Calling a non-public function by name, with its signature looked up in the artifact at run time, is allowed; a name
-alone is not reported. Items OpenZeppelin also declares under lib/ count as public. Needs .nesp/ (exit 2 without it,
+Only two functions may be called by name, with their signature looked up in the artifact at run time: cancelOrder,
+which cli/ and the A2A pilot use to cancel the orders they leave open, and depositEscrow, which SPEC §7.2 prints. A
+name outside a quoted string, such as SPEC's own `markReady` in a Markdown code span, is not reported. Items OpenZeppelin also declares under lib/ count as
+public. Needs .nesp/ (exit 2 without it,
 which is not a pass); CI has no .nesp/, so run it locally before pushing:
 
   python3 -I script/nesp-leakcheck.py
@@ -28,6 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ARTIFACT = ROOT / ".nesp" / "NESPCore.json"
 PUBLIC = {"getOrder", "createOrder", "createAndDeposit", "acceptOrder",
           "OrderCreated", "EscrowDeposited", "ForfeitPolicySet", "Accepted"}
+CALLABLE_BY_NAME = {"cancelOrder", "depositEscrow"}
 
 # ---------------------------------------------------------------- keccak-256 (no third-party package needed)
 
@@ -201,6 +205,9 @@ def main():
     for kind, _, sig in items:
         digest = keccak256(sig.encode()).hex()
         hexes[digest if kind == "event" else digest[:8]] = f"{'topic' if kind == 'event' else 'selector'} of {sig}"
+    by_name = {name: f"function name {name} as a string literal"
+               for kind, name, _ in items if kind == "function" and name not in CALLABLE_BY_NAME}
+    name_re = re.compile(r"[\"'](" + "|".join(map(re.escape, sorted(by_name))) + r")(?=[\"'(])") if by_name else None
     # A selector or topic standing alone, or a selector opening a longer 0x blob such as raw calldata.
     hex_re = re.compile(r"(?<![0-9a-fA-F])(?:(?:0x)?([0-9a-fA-F]{64}|[0-9a-fA-F]{8})(?![0-9a-fA-F])"
                         r"|0x([0-9a-fA-F]{8})(?=[0-9a-fA-F]))")
@@ -219,12 +226,15 @@ def main():
             for index, sig in declared_signatures(text):
                 if sig in by_sig:
                     hits.append(f"{f}:{line_of(text, index)}: declares {by_sig[sig]}")
+        for m in name_re.finditer(text) if name_re else ():
+            hits.append(f"{f}:{line_of(text, m.start())}: {by_name[m.group(1)]}")
         for m in hex_re.finditer(text):
             what = hexes.get((m.group(1) or m.group(2)).lower())
             if what:
                 hits.append(f"{f}:{line_of(text, m.start())}: {what}")
 
     print(f"leakcheck: {len(files)} files outside lib/, {len(items)} non-public NESPCore items, {len(hits)} hits")
+    print(f"  callable by name: {', '.join(sorted(CALLABLE_BY_NAME))}")
     print(f"  not checked, also declared under lib/: {', '.join(exempt) or 'none'}")
     for h in sorted(set(hits)):
         print("  " + h)
