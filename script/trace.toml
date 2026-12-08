@@ -32,13 +32,6 @@
 
 # ---------------------------------------------------------------- SPEC.md
 
-["spec/1/must-7b00d7"]
-evidence = [
-  { ref = "exp/blind-impl:experiments/blind/tests/test_vectors.py#test_fold_ignores_log_order", strength = "partial", gap = "one model's fold is order-independent; no second implementation is compared, and the model predates this SPEC" },
-  { ref = "exp/fact-sufficiency:experiments/fact-sufficiency/test_facts.py#test_logs_are_deterministic_across_hash_seeds", strength = "partial", gap = "determinism of the experiment's own simulator across hash seeds, not of an indexer over real logs" },
-]
-suggest = "run two independent indexers over the same pinned block range and diff their canonical fact-graph output"
-
 ["spec/2.1/must-ravenportlisting-ravenportdeal-agent"]
 status = "offchain-unchecked"
 rationale = ["exp/blind-impl:experiments/blind/ambiguities.json#AGENT-REGISTRY-STRING-CASE"]
@@ -198,12 +191,22 @@ evidence = [
   { ref = "exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/implementation_tagging", strength = "partial", gap = "shows tagging works from the deployment block; no vector starts a reader later and checks that it refuses to tag" },
 ]
 
-["spec/7.4/must-6ce75f"]
-evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#two-orders-upgrade-rogue-proxy-other-nesp-duplicate-finality", strength = "partial", gap = "one model applies one finality cut; no second implementation and no canonical serialization to compare" },
+["spec/7.4/must-33090b"]
+status = "offchain-unchecked"
+rationale = [
+  "exp/blind-impl:experiments/blind/ambiguities.json#FINALITY-STANDARD",
+  "exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/finality",
 ]
-rationale = ["exp/blind-impl:experiments/blind/ambiguities.json#FINALITY-STANDARD"]
-suggest = "define a canonical fact-graph serialization, then diff two indexers' output at one finality standard"
+suggest = "the reference indexer's output header names its finality standard"
+
+["spec/7.4/must-agent"]
+evidence = [
+  { ref = "exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/fact_graph", strength = "partial", gap = "two experimental implementations (DuckDB SQL and an eth_abi indexer) agree row by row on one local chain with no reorgs; no shipping reference indexer and no finality cut" },
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#two-orders-upgrade-rogue-proxy-other-nesp-duplicate-finality", strength = "partial", gap = "one model applies one finality cut; model from an earlier SPEC" },
+  { ref = "exp/blind-impl:experiments/blind/tests/test_vectors.py#test_fold_ignores_log_order", strength = "partial", gap = "one model's fold is order-independent; the model predates this SPEC" },
+]
+rationale = ["exp/fact-sufficiency:experiments/fact-sufficiency/test_facts.py#test_logs_are_deterministic_across_hash_seeds"]
+suggest = "run the reference indexer and a second implementation over the same pinned block range at one finality standard and diff their fact-graph tables"
 
 ["spec/7.4/must-ceeeea"]
 evidence = [
@@ -226,8 +229,8 @@ suggest = "a published mirror's description names its finality standard or its c
 status = "offchain-unchecked"
 
 ["spec/7.5/must-not-nesp-ravenport"]
-status = "not-testable"
-reason = "'not a second ledger' names no observable behaviour; see the proposed rewording"
+status = "offchain-unchecked"
+suggest = "front-end and indexer test: every order field shown is recomputed from NESP state and Ravenport events, with no local write path"
 
 ["spec/8/must-6ba19c"]
 status = "offchain-unchecked"
