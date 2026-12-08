@@ -188,9 +188,15 @@ rationale = ["exp/fact-sufficiency:experiments/fact-sufficiency/results.json#emp
 ["spec/7.3/must-orderplaced-ravenport-upgraded"]
 evidence = [
   { ref = "exp/blind-impl:experiments/blind/vectors.json#two-orders-upgrade-rogue-proxy-other-nesp-duplicate-finality", strength = "partial", gap = "model from an earlier SPEC; no reference indexer exists" },
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#order-before-any-upgraded", strength = "partial", gap = "covers the no-earlier-Upgraded edge the SPEC leaves open (IMPLEMENTATION-TAG-GAPS)" },
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#order-before-any-upgraded", strength = "partial", gap = "covers the no-earlier-Upgraded edge; the SPEC now closes it by reading from the deployment block" },
+  { ref = "exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/implementation_tagging", strength = "partial", gap = "a SQL mirror and an eth_abi reference agree on a local chain with an upgrade, a forging implementation and a downgrade; no shipping reference indexer" },
 ]
 suggest = "reference-indexer test on a local chain: upgrade mid-range and check each OrderPlaced carries the implementation of its block and log index"
+
+["spec/7.3/must-upgraded"]
+evidence = [
+  { ref = "exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/implementation_tagging", strength = "partial", gap = "shows tagging works from the deployment block; no vector starts a reader later and checks that it refuses to tag" },
+]
 
 ["spec/7.4/must-6ce75f"]
 evidence = [

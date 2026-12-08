@@ -293,7 +293,7 @@ RavenportListing {
   - 该事件 `nesp` 字段所指的合约发出的 `OrderCreatedFor`，`orderId` 相同，`creator` 等于该代理。
 - 按合约规范 §4 下的订单总有这两个事件。恶意实现发出的、没有对应 NESP 订单的 `OrderPlaced` 不成边。
 - `OrderPlaced` 中已填写的 agent 槽在下单时已由合约核对，链下无须重新验签。NFT 后来转手，不影响已记录的绑定。
-- 每条 `OrderPlaced` MUST 标上发出时生效的 Ravenport 实现地址，按代理的 `Upgraded` 事件确定。
+- 每条 `OrderPlaced` MUST 标上发出时生效的 Ravenport 实现地址，即按（区块号，日志序号）排序，同一代理在该事件之前最近一次 `Upgraded` 中的实现地址。读取方 MUST 从代理部署的区块读起，代理部署时发出的 `Upgraded` 给出第一个实现。
 - 挂单核对要读链下文档，结论与事实图分开输出：
   - 取得 `keccak256` 等于 `listingHash` 的原文后，结论只取决于这份字节：文档的 `registrations` 包含挂单所属的 agent（服务对应卖方，需求对应买方，按 §2.1 比较）即为相符，否则为不符；
   - 取不到这样的原文时记为未核对。这是唯一会随时间和实现而变的结论；
