@@ -138,7 +138,7 @@ def send_new(ctx: Ctx, j: Journal, step: str, to: str, data: bytes, value: int =
     return settle(ctx, tx)
 
 
-def _order_from_receipt(ctx: Ctx, j: Journal, receipt: dict) -> int:
+def _order_from_receipt(ctx: Ctx, receipt: dict) -> int:
     created = [ORDER_CREATED.decode(log) for log in receipt["logs"]
                if log["address"].lower() == ctx.nesp and log["topics"][0] == ORDER_CREATED.topic]
     mine = [c for c in created if c["client"] == ctx.account]
@@ -187,7 +187,7 @@ def ensure_create(ctx: Ctx, j: Journal) -> str:
         receipt = send_new(ctx, j, "create", ctx.nesp, data, value)
         if not receipt or receipt["status"] != "0x1":
             raise Stop("refused", "the create transaction did not create an order; see above")
-    j.order_id, j.create_block = _order_from_receipt(ctx, j, receipt), receipt["blockHash"]
+    j.order_id, j.create_block = _order_from_receipt(ctx, receipt), receipt["blockHash"]
     j.save()
     moved = f" (was {old} before the chain reorganised)" if old not in (None, j.order_id) else ""
     return f"order {j.order_id} created in tx {receipt['transactionHash']}{moved}"

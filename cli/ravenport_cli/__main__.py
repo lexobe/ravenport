@@ -31,6 +31,8 @@ from .journal import Journal, all_journals, intent_path, order_path
 
 def _key(env: str, keystore: str | None, password_env: str) -> str | None:
     if keystore:
+        if password_env not in os.environ:
+            raise ValueError(f"keystore {keystore}: set its password in {password_env}")
         return "0x" + bytes(Account.decrypt(json.loads(Path(keystore).read_text()), os.environ[password_env])).hex()
     return os.environ.get(env)
 
@@ -46,7 +48,9 @@ def _listing(a) -> dict | None:
 
 def _signature_goal(a, old: dict | None, same: bool) -> dict:
     if a.signature:
-        return {"nonce": a.binding_nonce, "signature": a.signature}
+        if not a.binding_nonce or len(bytes.fromhex(a.binding_nonce.removeprefix("0x"))) != 32:
+            raise ValueError("--signature needs the 32-byte --binding-nonce it covers")
+        return {"nonce": "0x" + a.binding_nonce.removeprefix("0x"), "signature": "0x" + a.signature.removeprefix("0x")}
     if same and old and old.get("signature"):
         return {"nonce": old["nonce"], "signature": old["signature"]}
     return {}
@@ -227,6 +231,9 @@ def _print_status(out: dict, as_json: bool) -> int:
 
 
 def cmd_resume(ctx: Ctx, a) -> int:
+    if a.intent and not intent_path(ctx.state_dir, "client", a.intent).exists():
+        say(f"no intent {a.intent!r} in {ctx.state_dir}")
+        return EXIT["refused"]
     journals = [Journal.load(intent_path(ctx.state_dir, "client", a.intent))] if a.intent else all_journals(ctx.state_dir)
     code = 0
     for j in journals:
