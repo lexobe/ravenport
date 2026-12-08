@@ -200,31 +200,63 @@ RavenportListing {
 - 每张订单只能登记一次，卖方只能绑定一次；登记后挂单不能更改。
 - 合约不创建订单，不持有也不转移资金，对外只发起只读调用。
 
-## 6. 下单流程
+## 6. 建单、登记与接单
 
 ### 6.1 协商
 
-双方使用对方注册文件 `services` 中已有的通讯端点协商，例如 A2A。报价、接受、拒绝和下单通知这几种消息的字段、签名和在 A2A 上的承载方式，见 [协商规范](specs/spec-negotiation.md)。
+双方使用对方注册文件 `services` 中已有的通讯端点协商，例如 A2A。报价、接受、拒绝和登记通知这几种消息的字段、签名和在 A2A 上的承载方式，见 [协商规范](specs/spec-negotiation.md)。
 
-### 6.2 下单步骤
+### 6.2 两步流程
 
-1. 双方用报价和接受消息议定挂单、价格、时间窗和双方钱包地址（§6.1）。
-2. 卖方的 owner 签署 `role = 1` 的 `AgentOrderAuth`，随卖方的报价或接受交给买方。挂单是需求且卖方不挂 agent 时，省略这一步。
-3. 买方的 owner 签署 `role = 0` 的 `AgentOrderAuth`。挂单是服务且买方不挂 agent 时，省略这一步。
-4. 买方钱包调用 `placeOrder`。`amount = 0` 时只下单不注资，买方之后直接调用 NESP 的 `depositEscrow` 注资。ERC-20 订单需事先 approve Ravenport 代理；符合本规范的客户端 MUST 只批准本单的 `amount`，不做无限授权（合约规范 §1）。智能钱包可以把 approve 和下单合成一笔交易，但卖方槽已填写时，卖方目前无法核对这样下的单（协商规范 §5）。
-5. 同一笔交易中，NESP 发出 `OrderCreated`、`OrderCreatedFor`（以及注资时的 `EscrowDeposited`），Ravenport 发出 `OrderPlaced`。买方随后用 `ravenport.placed` 消息把订单号告诉卖方。
-6. 卖方完成 §6.3 的自检后，直接调用 NESP 的 `acceptOrder`。
-7. 此后双方全部直接与 NESP 交互。
+一张订单分两步进入市场。两步不等于每个动作都要调用 Ravenport，顺序也不总是先 NESP 后 Ravenport：
 
-### 6.3 成交价与自检
+| 阶段 | 第一步 | 第二步 |
+|---|---|---|
+| 买方建单 | 买方钱包直接调用 NESP 的 `createOrder` 或 `createAndDeposit` | 买方钱包调用 `registerOrder` |
+| 卖方接单 | 卖方钱包调用 `bindContractor` | 卖方钱包直接调用 NESP 的 `acceptOrder` |
+| 其余操作 | 各方按 NESP 的规则直接调用 NESP：注资、交付、确认、争议、结算、取消、延期、超时、提现 | 无 |
+
+登记和绑定都在接单之前完成。合约只在订单仍为 Initialized 时接受登记和绑定，所以接单之后无法补登记或补绑定（合约规范 §4、§5）。
+
+1. 双方用报价和接受消息议定挂单、价格、时间窗、双方钱包和 agent（§6.1）。
+2. 买方钱包直接调用 NESP 建单：`createOrder` 只建单，`createAndDeposit` 同时注资。`contractor` 为成交的卖方钱包，代币和时间窗按成交填写，`feeRecipient` 为零地址，`feeBps` 为 0，否则无法登记（合约规范 §4）。NESP 订单的买方就是这个钱包。只建单时，买方之后直接在 NESP 注资。Ravenport 不经手资金，买方不需要给 Ravenport 任何代币授权。
+3. 买方从建单调用的返回值或 NESP 的 `OrderCreated` 事件取得 `orderId`。
+4. 买方挂了 agent 且 agent 的 owner 不是买方钱包时，owner 为这张订单签署 `role = 0` 的 `AgentBinding`（§2.2）。挂单是服务且买方不挂 agent 时，买方槽留空。
+5. 买方钱包调用 `registerOrder`。Ravenport 发出 `OrderRegistered`；买方挂了 agent 时，紧接着发出 `role = 0` 的 `AgentBound`。
+6. 买方用登记通知把订单号告诉卖方（协商规范 §3.5）。
+7. 卖方完成 §6.3 的核对。
+8. 卖方挂了 agent 时，若 agent 的 owner 不是卖方钱包，owner 为这张订单签署 `role = 1` 的 `AgentBinding`；卖方钱包调用 `bindContractor`，Ravenport 发出 `role = 1` 的 `AgentBound`。挂单是需求且卖方不挂 agent 时，省略这一步。
+9. 卖方钱包直接调用 NESP 的 `acceptOrder`。
+10. 此后各方全部直接与 NESP 交互，不再调用 Ravenport。
+
+- 能把建单的返回值直接传给 `registerOrder` 的智能钱包 MAY 在一笔交易中完成第 2 至 5 步。买方 agent 的签名要写明订单号，所以这只适用于买方不挂 agent，或买方钱包就是 agent owner 的情况。
+- 客户端 MUST NOT 靠预测 NESP 的下一个订单号来填写 `orderId`。
+
+### 6.3 核对与自检
 
 - 成交价不上链，托管额由买方注资。
-- 买方下单前 MUST 核对：挂单文档的哈希等于 `contentHash`，并且文档属于预期的 agent（§7.3）。卖方授权在买方收到时按协商规范 §5 核对，下单时合约再核对一次（合约规范 §4）。
-- 卖方 `acceptOrder` 之前，符合本规范的客户端：
-  - MUST 拒接未经 Ravenport 下单的订单（§7.3）；
-  - MUST 确认订单对应一笔成交：两个 agent 槽和挂单与成交相符，托管额不低于成交价（协商规范 §5）；
+- 买方建单前 MUST 核对：挂单文档的哈希等于 `contentHash`，并且文档属于预期的 agent（§7.3）。
+- 卖方调用 `bindContractor` 和 `acceptOrder` 之前，符合本规范的客户端：
+  - MUST 拒接未经官方 Ravenport 代理登记的订单：该代理的 `registration(nesp, orderId)` 中 `listingDigest` 不为零，且等于成交挂单的 `listingDigest`（§7.3）；
+  - MUST 确认订单对应一笔成交：NESP 订单的当事人、代币、时间窗、零费率、没收去向和登记的买方 agent 与成交相符，托管额不低于成交价（协商规范 §5）；
   - MUST 拒接最新区块的时间戳加 `dueSec`、`revSec`、`disSec` 三者之和超过 2^48−1 的订单，时间窗取 NESP 订单中记录的值（传入 0 时为默认值）。NESP 用 `uint48` 计算各阶段的截止时间，后一阶段在前一阶段的截止时间之前开始，所以接单时的区块时间戳加这个和是最晚截止时间的上界。评审或争议阶段的截止时间溢出时，该阶段的所有出口都会回滚，托管款被锁死（§9）；
   - MAY 拒接买方 agent 未填写的订单。
+- 卖方挂了 agent 时，符合本规范的客户端 MUST 先确认本方的绑定已经生效，再调用 `acceptOrder`：`registration(nesp, orderId)` 的 `contractorBound` 为 true，且该代理为这张订单发出过本方 agent 的 `role = 1` 的 `AgentBound`。
+
+### 6.4 中断与恢复
+
+建单和登记是两笔交易，绑定和接单也是两笔交易，它们都不具有原子性。
+
+- 已在 NESP 建单或注资、尚未登记的订单是合法的待完成状态，资金和订单状态仍由 NESP 管理。客户端 MUST NOT 把这种状态说成可以整体回滚。不再继续时，按 NESP 的规则取消和退款；这是补偿，不是回滚。
+- 客户端 MUST 在广播每笔交易之前，持久保存已签名的原始交易和它的哈希；得知订单号后，同样保存订单键 `(chainId, nesp, orderId)`。
+- RPC 返回的结果未知时，客户端 MUST 先按交易哈希查询链上结果。需要重发时，重发同一份已签名的字节。
+- 第一笔建单交易仍可能上链时，客户端 MUST NOT 签署第二笔建单交易。
+- 重试登记或绑定之前，客户端 MUST 先读 `registration(nesp, orderId)` 和该订单的 `AgentBound` 日志，再按结果处理：
+  - 与本方要提交的内容相同：已经完成，不再提交；
+  - 与本方要提交的内容不同：冲突，停止并报告；
+  - 订单已不是 Initialized：不能再登记或绑定，如实报告，不伪造登记或绑定。
+- 卖方先绑定，后接单。已绑定而接单失败时，只要订单仍为 Initialized，卖方就可以重试接单。绑定本身不是接单，也不是履约。
+- 已登记未接单、已绑定未接单、已取消的订单都是真实的历史，不产生接单或履约的事实（§7.3）。
 
 ## 7. 事实与关系
 

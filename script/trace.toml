@@ -131,32 +131,29 @@ suggest = "reference indexer flags a listingUri whose verified documents name di
 ["spec/4.2/should-agent-https-contenthash"]
 status = "offchain-unchecked"
 
-["spec/6.2/must-erc-approve-ravenport"]
+["spec/6.2/may-registerorder"]
 status = "offchain-unchecked"
-rationale = [
-  "exp/wallets-cost:experiments/attack-cost/threats.json#T11-malicious-implementation",
-  "test/Funding.t.sol:testFuzz_TokenOrderMovesExactAmountIntoEscrow",
-]
-suggest = "a client test that the approve it builds is exactly amount, never max uint"
+suggest = "smart-wallet test: one batch runs createOrder and registerOrder with the returned orderId; the same batch with a client agent whose owner is not the wallet cannot carry a valid AgentBinding"
+
+["spec/6.2/must-not-nesp-orderid"]
+status = "offchain-unchecked"
+suggest = "client test: the orderId passed to registerOrder comes from the createOrder return value or its OrderCreated log, never from a read of NESP's next id"
 
 ["spec/6.3/must-contenthash-agent"]
 evidence = [
   { ref = "exp/blind-impl:experiments/blind/vectors.json#unverified-hash-differs", strength = "partial", gap = "listing-check model from an earlier SPEC; no buyer client exists" },
   { ref = "exp/blind-impl:experiments/blind/vectors.json#mismatch-other-agent", strength = "partial", gap = "as above" },
 ]
-suggest = "buyer-client test that refuses to call placeOrder when the listing check is not 'match'"
+suggest = "buyer-client test that refuses to create the NESP order when the listing check is not 'match'"
 
-["spec/6.3/must-ravenport"]
-evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#two-orders-upgrade-rogue-proxy-other-nesp-duplicate-finality", strength = "partial", gap = "the §7.3 join in a model built before §7.3 named OrderCreatedFor.creator; no seller client exists" },
-]
-rationale = ["exp/composed-invariants:experiments/composed-invariants/results.json#P4"]
-suggest = "seller-client check with vectors: a NESP order without a same-tx OrderPlaced from the official proxy and OrderCreatedFor.creator = proxy is refused"
-
-["spec/6.3/must-agent"]
+["spec/6.3/must-ravenport-listingdigest"]
 status = "offchain-unchecked"
-rationale = ["exp/wallets-cost:experiments/attack-cost/threats.json#T09-front-run-leaked-auth"]
-suggest = "seller-client check with vectors built from real OrderPlaced/OrderCreated logs and a RavenportDeal"
+suggest = "seller-client check with vectors: an unregistered NESP order, a registration by a proxy that is not official, and a registration whose listingDigest differs from the deal's listing are all refused"
+
+["spec/6.3/must-nesp-agent"]
+status = "offchain-unchecked"
+rationale = ["exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S7-escrow-not-equal-price"]
+suggest = "seller-client check with vectors built from real getOrder results, registrations and a RavenportDeal: each mismatched party, token, window, fee, forfeit policy or client agent is refused; escrow above price is accepted"
 
 ["spec/6.3/must-duesec-revsec-dissec"]
 status = "offchain-unchecked"
@@ -165,11 +162,43 @@ rationale = [
   "exp/composed-invariants:test/invariant/ComposedProbes.t.sol#test_P6Liveness_OverflowingDisputeWindowLocksEscrow",
   "exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S1-clock",
 ]
-suggest = "seller-client check plus vectors at latest block timestamp + sum = 2^48-1 and 2^48; or a placeOrder cap (SPEC §10 item 11)"
+suggest = "seller-client check plus vectors at latest block timestamp + sum = 2^48-1 and 2^48"
 
 ["spec/6.3/may-agent"]
 status = "offchain-unchecked"
 rationale = ["exp/fact-sufficiency:experiments/fact-sufficiency/results.json#empty_client_slot_evades_owner_check"]
+
+["spec/6.3/must-agent-acceptorder-contractorbound"]
+status = "offchain-unchecked"
+suggest = "seller-client test: while bindContractor is reverted or unconfirmed, the client never sends acceptOrder"
+
+["spec/6.4/must-not-8b6797"]
+status = "offchain-unchecked"
+suggest = "CLI test: the status shown for an order created on NESP but not registered names it pending, with NESP cancel as the way out, and never says rolled back"
+
+["spec/6.4/must-chainid-nesp-orderid"]
+status = "offchain-unchecked"
+suggest = "CLI crash test: kill the client between signing and broadcasting; on restart it finds the persisted raw transaction and hash, and after the order lands, the order key"
+
+["spec/6.4/must-rpc"]
+status = "offchain-unchecked"
+suggest = "CLI test with an RPC that accepts the transaction and then times out: the client looks the hash up, rebroadcasts the same bytes, and NESP ends with one order"
+
+["spec/6.4/must-not-76697f"]
+status = "offchain-unchecked"
+suggest = "CLI test: while the first createOrder can still land, a retry rebroadcasts it and never signs a second createOrder"
+
+["spec/6.4/must-0e67d5"]
+status = "offchain-unchecked"
+suggest = "CLI retry test: a registration or binding that already landed with the same content is reported done and not resent"
+
+["spec/6.4/must-5f639a"]
+status = "offchain-unchecked"
+suggest = "CLI retry test: a different registration or binding already on chain stops the client with a conflict"
+
+["spec/6.4/must-initialized"]
+status = "offchain-unchecked"
+suggest = "CLI test: an order accepted or cancelled before registration is reported as no longer registrable, and the client sends no registerOrder or bindContractor"
 
 ["spec/7.3/must-orderplaced-ravenport-upgraded"]
 evidence = [
