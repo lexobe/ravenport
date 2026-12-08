@@ -3,8 +3,8 @@
     python indexer/reference.py <dataset-dir> <reject_all|keep_first> <outdir>
 
 Reads <dataset-dir>/logs.json (raw eth_getLogs) and <dataset-dir>/config.json, the reader's SPEC §8 list:
-the chain id, each official proxy with its deployment transaction and the NESP deployments listed for it,
-and the official timelocks. It writes the tables of schema.py, decoding with eth_abi, and shares no logic
+the chain id, and each official proxy with its deployment transaction, the NESP deployments and the official
+timelocks listed for it. It writes the tables of schema.py, decoding with eth_abi, and shares no logic
 with the SQL mirror.
 
 Layouts written here are public: Ravenport's events (contract spec §9), ERC-1967 Upgraded, OpenZeppelin
@@ -12,6 +12,7 @@ TimelockController's CallExecuted, and NESP's four public events (SPEC §9). The
 events are decoded from the NESP ABI artifact (.nesp/NESPCore.json), read at run time.
 """
 
+import bisect
 import json
 import sys
 from collections import defaultdict
@@ -107,7 +108,8 @@ def survivors(candidates, rule):
 
 
 def upgrade_target(call):
-    """The implementation a timelock call installs, or None when the call is not upgradeToAndCall (SPEC §7.3)."""
+    """The implementation a timelock call names, or None unless its data is upgradeToAndCall with at least one
+    clean address word (SPEC §7.3, §7.4)."""
     data = call["data"]
     if not data.startswith(UPGRADE_TO_AND_CALL) or len(data) < 2 + 8 + 64:
         return None
@@ -118,14 +120,16 @@ def upgrade_target(call):
 def index(logs, config, nesp_abi, rule):
     assert rule in schema.DUPLICATE_RULES
     chain = str(config["chainId"])
-    proxies = {p.lower(): {"deployment_tx": v["deployment_tx"].lower(), "nesps": {n.lower() for n in v["nesps"]}}
+    proxies = {p.lower(): {"deployment_tx": v["deployment_tx"].lower(), "nesps": {n.lower() for n in v["nesps"]},
+                           "timelocks": {t.lower() for t in v["timelocks"]}}
                for p, v in config["proxies"].items()}
-    timelocks = {t.lower() for t in config["timelocks"]}
+    timelocks = set().union(*(p["timelocks"] for p in proxies.values()))
     ravenport = {e.topic0: e for e in (Event(n, i) for n, i in RAVENPORT_EVENTS.items())}
     call_executed = Event("CallExecuted", CALL_EXECUTED)
     nesp = {e.topic0: e for e in nesp_events(nesp_abi)}
 
-    impl = {}
+    changes = defaultdict(list)          # proxy -> [(position, implementation)]: SPEC §7.3 implementation changes
+    upgraded = defaultdict(list)         # (tx, proxy) -> [(position, implementation)] of decoded Upgraded logs
     registered, bound, malformed = [], [], []
     created = defaultdict(list)          # (emitter, orderId) -> OrderCreated in log order
     first_accepted = {}                  # (emitter, orderId) -> position of the first Accepted
@@ -145,19 +149,27 @@ def index(logs, config, nesp_abi, rule):
             if args is None:
                 malformed.append({"emitter": emitter, "event": ev.name, **at})
             elif ev.name == "Upgraded":
-                # §7.3: only the proxy's deployment transaction; any later Upgraded changes nothing.
+                upgraded[(at["tx_hash"], emitter)].append((at["pos"], args["implementation"]))
+                # §7.3: the proxy's Upgraded in its deployment transaction gives the first implementation.
                 if at["tx_hash"] == proxies[emitter]["deployment_tx"]:
-                    impl[emitter] = args["implementation"]
+                    changes[emitter].append((at["pos"], args["implementation"]))
             else:
                 (registered if ev.name == "OrderRegistered" else bound).append(
-                    {"proxy": emitter, "event": ev.name, "implementation": impl.get(emitter), **at, **args})
+                    {"proxy": emitter, "event": ev.name, **at, **args})
             continue
 
         if t0 == call_executed.topic0 and emitter in timelocks:
             call = call_executed.decode(topics, data)
-            new = call and call["target"] in proxies and upgrade_target(call)
-            if new:
-                impl[call["target"]] = new
+            if call is None:
+                malformed.append({"emitter": emitter, "event": "CallExecuted", **at})
+                continue
+            target, new = call["target"], upgrade_target(call)
+            # §7.3: an upgradeToAndCall from a timelock listed for the target proxy takes effect at the last
+            # Upgraded the proxy emitted earlier in the same transaction naming the same implementation.
+            if new and target in proxies and emitter in proxies[target]["timelocks"]:
+                earlier = [p for p, i in upgraded[(at["tx_hash"], target)] if i == new and p < at["pos"]]
+                if earlier:
+                    changes[target].append((max(earlier), new))
             continue
 
         ev = nesp.get(t0)
@@ -174,6 +186,13 @@ def index(logs, config, nesp_abi, rule):
                                "block_number": at["block_number"], "log_index": at["log_index"],
                                "tx_hash": at["tx_hash"], "block_time": str(int(lg["blockTimestamp"], 16)),
                                "event": ev.name, "args": json.dumps(rest, sort_keys=True, separators=(",", ":"))})
+
+    # §7.3: each OrderRegistered and AgentBound carries the latest change for its proxy before it.
+    for proxy in changes:
+        changes[proxy].sort()
+    for x in registered + bound:
+        before = changes[x["proxy"]][:bisect.bisect_left(changes[x["proxy"]], (x["pos"],))]
+        x["implementation"] = before[-1][1] if before else None
 
     # §7.3 edge rule, each check against NESP's events for (nesp, orderId).
     def registration_reasons(r):
