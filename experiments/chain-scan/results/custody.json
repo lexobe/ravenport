@@ -1,0 +1,639 @@
+{
+ "pin_block": 67112655,
+ "strata": {
+  "data": {
+   "contract": {
+    "hi": 0.4063,
+    "k": 31,
+    "lo": 0.2278,
+    "n": 100,
+    "p": 0.31
+   },
+   "contract_wallet_set": {
+    "hi": 0.3537,
+    "k": 26,
+    "lo": 0.184,
+    "n": 100,
+    "p": 0.26
+   },
+   "contract_wallet_zero": {
+    "hi": 0.1118,
+    "k": 5,
+    "lo": 0.0215,
+    "n": 100,
+    "p": 0.05
+   },
+   "eoa_active": {
+    "hi": 0.7364,
+    "k": 65,
+    "lo": 0.5525,
+    "n": 100,
+    "p": 0.65
+   },
+   "eoa_active_wallet_set": {
+    "hi": 0.6906,
+    "k": 60,
+    "lo": 0.502,
+    "n": 100,
+    "p": 0.6
+   },
+   "eoa_active_wallet_zero": {
+    "hi": 0.1118,
+    "k": 5,
+    "lo": 0.0215,
+    "n": 100,
+    "p": 0.05
+   },
+   "eoa_never_sent_tx": {
+    "hi": 0.0984,
+    "k": 4,
+    "lo": 0.0157,
+    "n": 100,
+    "p": 0.04
+   },
+   "eoa_never_sent_tx_wallet_zero": {
+    "hi": 0.0984,
+    "k": 4,
+    "lo": 0.0157,
+    "n": 100,
+    "p": 0.04
+   },
+   "population": 16254,
+   "sampled": 100
+  },
+  "empty": {
+   "contract": {
+    "hi": 0.2442,
+    "k": 16,
+    "lo": 0.101,
+    "n": 100,
+    "p": 0.16
+   },
+   "contract_wallet_set": {
+    "hi": 0.0845,
+    "k": 3,
+    "lo": 0.0103,
+    "n": 100,
+    "p": 0.03
+   },
+   "contract_wallet_zero": {
+    "hi": 0.2098,
+    "k": 13,
+    "lo": 0.0776,
+    "n": 100,
+    "p": 0.13
+   },
+   "eoa_active": {
+    "hi": 0.8073,
+    "k": 73,
+    "lo": 0.6357,
+    "n": 100,
+    "p": 0.73
+   },
+   "eoa_active_wallet_set": {
+    "hi": 0.7544,
+    "k": 67,
+    "lo": 0.5731,
+    "n": 100,
+    "p": 0.67
+   },
+   "eoa_active_wallet_zero": {
+    "hi": 0.1248,
+    "k": 6,
+    "lo": 0.0278,
+    "n": 100,
+    "p": 0.06
+   },
+   "eoa_never_sent_tx": {
+    "hi": 0.1863,
+    "k": 11,
+    "lo": 0.0625,
+    "n": 100,
+    "p": 0.11
+   },
+   "eoa_never_sent_tx_wallet_zero": {
+    "hi": 0.1863,
+    "k": 11,
+    "lo": 0.0625,
+    "n": 100,
+    "p": 0.11
+   },
+   "population": 20502,
+   "sampled": 100
+  },
+  "http": {
+   "contract": {
+    "hi": 0.498,
+    "k": 40,
+    "lo": 0.3094,
+    "n": 100,
+    "p": 0.4
+   },
+   "contract_wallet_set": {
+    "hi": 0.3323,
+    "k": 24,
+    "lo": 0.1669,
+    "n": 100,
+    "p": 0.24
+   },
+   "contract_wallet_zero": {
+    "hi": 0.2442,
+    "k": 16,
+    "lo": 0.101,
+    "n": 100,
+    "p": 0.16
+   },
+   "eoa_active": {
+    "hi": 0.6813,
+    "k": 59,
+    "lo": 0.492,
+    "n": 100,
+    "p": 0.59
+   },
+   "eoa_active_wallet_set": {
+    "hi": 0.6813,
+    "k": 59,
+    "lo": 0.492,
+    "n": 100,
+    "p": 0.59
+   },
+   "eoa_never_sent_tx": {
+    "hi": 0.0545,
+    "k": 1,
+    "lo": 0.0018,
+    "n": 100,
+    "p": 0.01
+   },
+   "eoa_never_sent_tx_wallet_zero": {
+    "hi": 0.0545,
+    "k": 1,
+    "lo": 0.0018,
+    "n": 100,
+    "p": 0.01
+   },
+   "population": 271,
+   "sampled": 100
+  },
+  "https:agents.hivemindos.app": {
+   "contract": {
+    "hi": 1.0,
+    "k": 100,
+    "lo": 0.963,
+    "n": 100,
+    "p": 1.0
+   },
+   "contract_wallet_zero": {
+    "hi": 1.0,
+    "k": 100,
+    "lo": 0.963,
+    "n": 100,
+    "p": 1.0
+   },
+   "population": 1113,
+   "sampled": 100
+  },
+  "https:arweave.net": {
+   "contract": {
+    "hi": 1.0,
+    "k": 100,
+    "lo": 0.963,
+    "n": 100,
+    "p": 1.0
+   },
+   "contract_wallet_zero": {
+    "hi": 1.0,
+    "k": 100,
+    "lo": 0.963,
+    "n": 100,
+    "p": 1.0
+   },
+   "population": 7831,
+   "sampled": 100
+  },
+  "https:centralcity.ai": {
+   "contract": {
+    "hi": 0.2328,
+    "k": 15,
+    "lo": 0.0931,
+    "n": 100,
+    "p": 0.15
+   },
+   "contract_wallet_set": {
+    "hi": 0.0545,
+    "k": 1,
+    "lo": 0.0018,
+    "n": 100,
+    "p": 0.01
+   },
+   "contract_wallet_zero": {
+    "hi": 0.2214,
+    "k": 14,
+    "lo": 0.0853,
+    "n": 100,
+    "p": 0.14
+   },
+   "eoa_never_sent_tx": {
+    "hi": 0.9069,
+    "k": 85,
+    "lo": 0.7672,
+    "n": 100,
+    "p": 0.85
+   },
+   "eoa_never_sent_tx_wallet_zero": {
+    "hi": 0.9069,
+    "k": 85,
+    "lo": 0.7672,
+    "n": 100,
+    "p": 0.85
+   },
+   "population": 1108433,
+   "sampled": 100
+  },
+  "https:eips.ethereum.org": {
+   "contract": {
+    "hi": 0.3959,
+    "k": 30,
+    "lo": 0.2189,
+    "n": 100,
+    "p": 0.3
+   },
+   "contract_wallet_set": {
+    "hi": 0.3959,
+    "k": 30,
+    "lo": 0.2189,
+    "n": 100,
+    "p": 0.3
+   },
+   "eoa_active": {
+    "hi": 0.7811,
+    "k": 70,
+    "lo": 0.6041,
+    "n": 100,
+    "p": 0.7
+   },
+   "eoa_active_wallet_set": {
+    "hi": 0.7811,
+    "k": 70,
+    "lo": 0.6041,
+    "n": 100,
+    "p": 0.7
+   },
+   "population": 1252,
+   "sampled": 100
+  },
+  "https:gateway.pinata.cloud": {
+   "contract": {
+    "hi": 0.6058,
+    "k": 51,
+    "lo": 0.4135,
+    "n": 100,
+    "p": 0.51
+   },
+   "contract_wallet_set": {
+    "hi": 0.0545,
+    "k": 1,
+    "lo": 0.0018,
+    "n": 100,
+    "p": 0.01
+   },
+   "contract_wallet_zero": {
+    "hi": 0.5962,
+    "k": 50,
+    "lo": 0.4038,
+    "n": 100,
+    "p": 0.5
+   },
+   "eoa_active": {
+    "hi": 0.5179,
+    "k": 42,
+    "lo": 0.328,
+    "n": 100,
+    "p": 0.42
+   },
+   "eoa_active_wallet_set": {
+    "hi": 0.0545,
+    "k": 1,
+    "lo": 0.0018,
+    "n": 100,
+    "p": 0.01
+   },
+   "eoa_active_wallet_zero": {
+    "hi": 0.508,
+    "k": 41,
+    "lo": 0.3187,
+    "n": 100,
+    "p": 0.41
+   },
+   "eoa_never_sent_tx": {
+    "hi": 0.1375,
+    "k": 7,
+    "lo": 0.0343,
+    "n": 100,
+    "p": 0.07
+   },
+   "eoa_never_sent_tx_wallet_zero": {
+    "hi": 0.1375,
+    "k": 7,
+    "lo": 0.0343,
+    "n": 100,
+    "p": 0.07
+   },
+   "population": 2584,
+   "sampled": 100
+  },
+  "https:ipfs.io": {
+   "contract": {
+    "hi": 0.0545,
+    "k": 1,
+    "lo": 0.0018,
+    "n": 100,
+    "p": 0.01
+   },
+   "contract_wallet_set": {
+    "hi": 0.0545,
+    "k": 1,
+    "lo": 0.0018,
+    "n": 100,
+    "p": 0.01
+   },
+   "eoa_active": {
+    "hi": 0.1375,
+    "k": 7,
+    "lo": 0.0343,
+    "n": 100,
+    "p": 0.07
+   },
+   "eoa_active_wallet_set": {
+    "hi": 0.07,
+    "k": 2,
+    "lo": 0.0055,
+    "n": 100,
+    "p": 0.02
+   },
+   "eoa_active_wallet_zero": {
+    "hi": 0.1118,
+    "k": 5,
+    "lo": 0.0215,
+    "n": 100,
+    "p": 0.05
+   },
+   "eoa_never_sent_tx": {
+    "hi": 0.9589,
+    "k": 92,
+    "lo": 0.85,
+    "n": 100,
+    "p": 0.92
+   },
+   "eoa_never_sent_tx_wallet_zero": {
+    "hi": 0.9589,
+    "k": 92,
+    "lo": 0.85,
+    "n": 100,
+    "p": 0.92
+   },
+   "population": 9721,
+   "sampled": 100
+  },
+  "https:other": {
+   "contract": {
+    "hi": 0.4779,
+    "k": 38,
+    "lo": 0.291,
+    "n": 100,
+    "p": 0.38
+   },
+   "contract_wallet_set": {
+    "hi": 0.2667,
+    "k": 18,
+    "lo": 0.117,
+    "n": 100,
+    "p": 0.18
+   },
+   "contract_wallet_zero": {
+    "hi": 0.2888,
+    "k": 20,
+    "lo": 0.1334,
+    "n": 100,
+    "p": 0.2
+   },
+   "eoa_active": {
+    "hi": 0.6249,
+    "k": 53,
+    "lo": 0.4329,
+    "n": 100,
+    "p": 0.53
+   },
+   "eoa_active_wallet_set": {
+    "hi": 0.6249,
+    "k": 53,
+    "lo": 0.4329,
+    "n": 100,
+    "p": 0.53
+   },
+   "eoa_never_sent_tx": {
+    "hi": 0.1623,
+    "k": 9,
+    "lo": 0.0481,
+    "n": 100,
+    "p": 0.09
+   },
+   "eoa_never_sent_tx_wallet_zero": {
+    "hi": 0.1623,
+    "k": 9,
+    "lo": 0.0481,
+    "n": 100,
+    "p": 0.09
+   },
+   "population": 8273,
+   "sampled": 100
+  },
+  "https:taskmarket.dev": {
+   "eoa_active": {
+    "hi": 0.9069,
+    "k": 85,
+    "lo": 0.7672,
+    "n": 100,
+    "p": 0.85
+   },
+   "eoa_active_wallet_set": {
+    "hi": 0.899,
+    "k": 84,
+    "lo": 0.7558,
+    "n": 100,
+    "p": 0.84
+   },
+   "eoa_active_wallet_zero": {
+    "hi": 0.0545,
+    "k": 1,
+    "lo": 0.0018,
+    "n": 100,
+    "p": 0.01
+   },
+   "eoa_never_sent_tx": {
+    "hi": 0.2328,
+    "k": 15,
+    "lo": 0.0931,
+    "n": 100,
+    "p": 0.15
+   },
+   "eoa_never_sent_tx_wallet_zero": {
+    "hi": 0.2328,
+    "k": 15,
+    "lo": 0.0931,
+    "n": 100,
+    "p": 0.15
+   },
+   "population": 5870,
+   "sampled": 100
+  },
+  "https:termix-platform-prod.s3.ap-southeast-1.amazonaws.com": {
+   "contract": {
+    "hi": 0.3323,
+    "k": 24,
+    "lo": 0.1669,
+    "n": 100,
+    "p": 0.24
+   },
+   "contract_wallet_set": {
+    "hi": 0.3323,
+    "k": 24,
+    "lo": 0.1669,
+    "n": 100,
+    "p": 0.24
+   },
+   "eoa_active": {
+    "hi": 0.8331,
+    "k": 76,
+    "lo": 0.6677,
+    "n": 100,
+    "p": 0.76
+   },
+   "eoa_active_wallet_set": {
+    "hi": 0.8331,
+    "k": 76,
+    "lo": 0.6677,
+    "n": 100,
+    "p": 0.76
+   },
+   "population": 44581,
+   "sampled": 100
+  },
+  "https:wild-west-bots.vercel.app": {
+   "eoa_active": {
+    "hi": 1.0,
+    "k": 100,
+    "lo": 0.963,
+    "n": 100,
+    "p": 1.0
+   },
+   "eoa_active_wallet_set": {
+    "hi": 1.0,
+    "k": 100,
+    "lo": 0.963,
+    "n": 100,
+    "p": 1.0
+   },
+   "population": 2096,
+   "sampled": 100
+  },
+  "ipfs": {
+   "contract": {
+    "hi": 0.5768,
+    "k": 48,
+    "lo": 0.3846,
+    "n": 100,
+    "p": 0.48
+   },
+   "contract_wallet_set": {
+    "hi": 0.5671,
+    "k": 47,
+    "lo": 0.3751,
+    "n": 100,
+    "p": 0.47
+   },
+   "contract_wallet_zero": {
+    "hi": 0.0545,
+    "k": 1,
+    "lo": 0.0018,
+    "n": 100,
+    "p": 0.01
+   },
+   "eoa_active": {
+    "hi": 0.6058,
+    "k": 51,
+    "lo": 0.4135,
+    "n": 100,
+    "p": 0.51
+   },
+   "eoa_active_wallet_set": {
+    "hi": 0.5671,
+    "k": 47,
+    "lo": 0.3751,
+    "n": 100,
+    "p": 0.47
+   },
+   "eoa_active_wallet_zero": {
+    "hi": 0.0984,
+    "k": 4,
+    "lo": 0.0157,
+    "n": 100,
+    "p": 0.04
+   },
+   "eoa_never_sent_tx": {
+    "hi": 0.0545,
+    "k": 1,
+    "lo": 0.0018,
+    "n": 100,
+    "p": 0.01
+   },
+   "eoa_never_sent_tx_wallet_zero": {
+    "hi": 0.0545,
+    "k": 1,
+    "lo": 0.0018,
+    "n": 100,
+    "p": 0.01
+   },
+   "population": 4252,
+   "sampled": 100
+  },
+  "other": {
+   "contract": {
+    "hi": 0.1248,
+    "k": 6,
+    "lo": 0.0278,
+    "n": 100,
+    "p": 0.06
+   },
+   "contract_wallet_set": {
+    "hi": 0.1248,
+    "k": 6,
+    "lo": 0.0278,
+    "n": 100,
+    "p": 0.06
+   },
+   "eoa_active": {
+    "hi": 0.9722,
+    "k": 94,
+    "lo": 0.8752,
+    "n": 100,
+    "p": 0.94
+   },
+   "eoa_active_wallet_set": {
+    "hi": 0.9657,
+    "k": 93,
+    "lo": 0.8625,
+    "n": 100,
+    "p": 0.93
+   },
+   "eoa_active_wallet_zero": {
+    "hi": 0.0545,
+    "k": 1,
+    "lo": 0.0018,
+    "n": 100,
+    "p": 0.01
+   },
+   "population": 1345,
+   "sampled": 100
+  }
+ }
+}
