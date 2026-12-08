@@ -200,17 +200,17 @@ suggest = "CLI retry test: a different registration or binding already on chain 
 status = "offchain-unchecked"
 suggest = "CLI test: an order accepted or cancelled before registration is reported as no longer registrable, and the client sends no registerOrder or bindContractor"
 
-["spec/7.3/must-orderplaced-ravenport-upgraded"]
+["spec/7.3/must-orderregistered-agentbound-ravenport"]
 evidence = [
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#two-orders-upgrade-rogue-proxy-other-nesp-duplicate-finality", strength = "partial", gap = "model from an earlier SPEC; no reference indexer exists" },
-  { ref = "exp/blind-impl:experiments/blind/vectors.json#order-before-any-upgraded", strength = "partial", gap = "covers the no-earlier-Upgraded edge; the SPEC now closes it by reading from the deployment block" },
-  { ref = "exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/implementation_tagging", strength = "partial", gap = "a SQL mirror and an eth_abi reference agree on a local chain with an upgrade, a forging implementation and a downgrade; no shipping reference indexer" },
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#two-orders-upgrade-rogue-proxy-other-nesp-duplicate-finality", strength = "partial", gap = "model from an earlier SPEC that tags OrderPlaced; the rule is unchanged but no vector carries OrderRegistered or AgentBound; no reference indexer exists" },
+  { ref = "exp/blind-impl:experiments/blind/vectors.json#order-before-any-upgraded", strength = "partial", gap = "covers the no-earlier-Upgraded edge for OrderPlaced; the SPEC now closes it by reading from the deployment block" },
+  { ref = "exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/implementation_tagging", strength = "partial", gap = "a SQL mirror and an eth_abi reference agree on tagging OrderPlaced on a local chain with an upgrade, a forging implementation and a downgrade; OrderRegistered and AgentBound are not in its event set; no shipping reference indexer" },
 ]
-suggest = "reference-indexer test on a local chain: upgrade mid-range and check each OrderPlaced carries the implementation of its block and log index"
+suggest = "reference-indexer test on a local chain: upgrade between a registration and a binding and check each OrderRegistered and AgentBound carries the implementation of its block and log index"
 
 ["spec/7.3/must-upgraded"]
 evidence = [
-  { ref = "exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/implementation_tagging", strength = "partial", gap = "shows tagging works from the deployment block; no vector starts a reader later and checks that it refuses to tag" },
+  { ref = "exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/implementation_tagging", strength = "partial", gap = "shows tagging works from the deployment block for OrderPlaced; no vector starts a reader later and checks that it refuses to tag" },
 ]
 
 ["spec/7.4/must-33090b"]
@@ -223,7 +223,7 @@ suggest = "the reference indexer's output header names its finality standard"
 
 ["spec/7.4/must-agent"]
 evidence = [
-  { ref = "exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/fact_graph", strength = "partial", gap = "two experimental implementations (DuckDB SQL and an eth_abi indexer) agree row by row on one local chain with no reorgs; no shipping reference indexer and no finality cut" },
+  { ref = "exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/fact_graph", strength = "partial", gap = "two experimental implementations (DuckDB SQL and an eth_abi indexer) agree row by row on one local chain with no reorgs, over the placeOrder event set (OrderPlaced, OrderCreatedFor), not the two-step one; no shipping reference indexer and no finality cut" },
   { ref = "exp/blind-impl:experiments/blind/vectors.json#two-orders-upgrade-rogue-proxy-other-nesp-duplicate-finality", strength = "partial", gap = "one model applies one finality cut; model from an earlier SPEC" },
   { ref = "exp/blind-impl:experiments/blind/tests/test_vectors.py#test_fold_ignores_log_order", strength = "partial", gap = "one model's fold is order-independent; the model predates this SPEC" },
 ]
@@ -235,7 +235,7 @@ evidence = [
   { ref = "exp/sql-mirror:experiments/sql-mirror/results.json#/verdicts/strict_abi_decoding", strength = "partial", gap = "a SQL mirror and an eth_abi reference both drop the four F7 forgeries (dirty address word, uint8 above 255, dirty string padding, string offset into the head); no shipping reference indexer" },
 ]
 
-["spec/7.4/should-agentorderauth"]
+["spec/7.4/should-agent"]
 status = "offchain-unchecked"
 
 ["spec/7.5/must-ravenport"]

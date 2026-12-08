@@ -265,15 +265,16 @@ RavenportListing {
 | 元素 | 标识 | 来源 |
 |---|---|---|
 | agent 节点 | `(agentRegistry, agentId)`（§2.1） | 8004 注册表 |
-| 钱包节点 | 地址 | 订单的买方与卖方 |
-| 挂单节点 | `(agent, listingUri, listingHash)` | `OrderPlaced`；链下核对见 §7.3 |
-| 订单边 | `(chainId, nesp, orderId)` | 官方代理的 `OrderPlaced` 与 NESP 的 `OrderCreatedFor`，见 §7.3 |
+| 钱包节点 | 地址 | NESP 订单的买方与卖方 |
+| 挂单节点 | `(挂单所属的 agent, listingUri, listingHash)` | `OrderRegistered` 的挂单字段，只在挂单所属一方的 agent 已绑定时成立；链下核对见 §7.3 |
+| 订单边 | `(chainId, nesp, orderId)` | 官方代理的 `OrderRegistered` 与 NESP 的 `OrderCreated`，见 §7.3 |
+| agent 绑定 | `(订单边, role)` | 官方代理的 `AgentBound`，见 §7.3 |
 
-- 每张订单是一条边，连接买方钱包和卖方钱包，以及下单时双方已绑定的 agent 和所引用的挂单。
+- 每张订单是一条边，连接买方钱包和卖方钱包，以及接单前已绑定的 agent 和所引用的挂单。
 - 挂单节点的 `listingUri` 按事件中的原始字节比较，不做 UTF-8 解码。字节不是合法的 UTF-8 时，节点照样成立。
 - 钱包与 agent 的关系只按订单成立：某张订单中，某个钱包代表某个 agent。Ravenport 不维护常设的钱包—agent 映射。
-- 每个已绑定的 agent 同时记录下单时的 owner（`OrderPlaced` 的 owner 字段），同一 owner 名下的多个 agent 由此可以关联。
-- 事实图只收经 Ravenport 下的订单（§7.3）。直接在 NESP 下的订单没有身份绑定，不属于 Ravenport 的事实图。
+- 每个绑定同时记录绑定时的 owner（`AgentBound.agentOwner`），同一 owner 名下的多个 agent 由此可以关联。
+- 事实图只收经 Ravenport 登记的订单（§7.3）。直接在 NESP 建单、接单前没有登记的订单没有身份绑定，不属于 Ravenport 的事实图。
 
 ### 7.2 生命周期事实
 
@@ -281,7 +282,7 @@ RavenportListing {
 
 | 事实 | NESP 事件 | 行为人 |
 |---|---|---|
-| 创建 | `OrderCreated`、`OrderCreatedFor` | 买方；代下单时另有 `creator` |
+| 创建 | `OrderCreated` | 买方 `client` |
 | 注资 | `EscrowDeposited` | `from`、`via` |
 | 接单、标记交付 | `Accepted`、`ReadyMarked` | 卖方（只有卖方能调用） |
 | 延期 | `DueExtended`、`ReviewExtended` | `actor` |
@@ -292,36 +293,45 @@ RavenportListing {
 | 取消 | `Cancelled` | `cancelledBy` |
 | 入账 | `BalanceCredited` | 收款方 `to` |
 
-- 经 `placeOrder` 注资时，`EscrowDeposited.from` 是 Ravenport 代理，付款人是 `OrderPlaced.client`。任何人都可以调用 NESP 的 `depositEscrow` 为订单追加托管款，这时 `from` 是调用者。在 NESP `9fadae7`，`via` 恒为零地址。
+- Ravenport 不经手资金，`EscrowDeposited.from` 就是付款方：买方经 `createAndDeposit` 注资时为买方。任何人都可以调用 NESP 的 `depositEscrow` 为订单追加托管款，这时 `from` 是调用者。在 NESP `9fadae7`，`via` 恒为零地址。
 
 ### 7.3 连接与核对
 
-- `OrderPlaced` 按 `(nesp, orderId)` 连接 NESP 事件：`nesp` 取 `OrderPlaced` 中的字段，NESP 事件取发出它的合约地址。
-- 一张订单经 Ravenport 下单，当且仅当同一笔交易中有以下两个事件，缺一个都不成边：
-  - 官方 Ravenport 代理（§8）发出的 `OrderPlaced`；
-  - 该事件 `nesp` 字段所指的合约发出的 `OrderCreatedFor`，`orderId` 相同，`creator` 等于该代理。
-- 按合约规范 §4 下的订单总有这两个事件。恶意实现发出的、没有对应 NESP 订单的 `OrderPlaced` 不成边。
-- `OrderPlaced` 中已填写的 agent 槽在下单时已由合约核对，链下无须重新验签。NFT 后来转手，不影响已记录的绑定。
-- 每条 `OrderPlaced` MUST 标上发出时生效的 Ravenport 实现地址，即按（区块号，日志序号）排序，同一代理在该事件之前最近一次 `Upgraded` 中的实现地址。读取方 MUST 从代理部署的区块读起，代理部署时发出的 `Upgraded` 给出第一个实现。
+- `OrderRegistered` 和 `AgentBound` 按 `(nesp, orderId)` 连接 NESP 事件：`nesp` 取 Ravenport 事件中的字段，NESP 事件取发出它的合约地址。
+- 一张订单经 Ravenport 登记，当且仅当以下两个事件都存在，缺一个都不成边：
+  - 官方 Ravenport 代理（§8）发出的 `OrderRegistered`；
+  - 该事件 `nesp` 字段所指的合约发出的 `OrderCreated`，`orderId` 相同，`client` 等于 `OrderRegistered.client`。
+- 按合约规范 §4 登记的订单总有这两个事件。恶意实现发出的、没有对应 NESP 订单的 `OrderRegistered` 不成边。
+- 一条 agent 绑定成立，当且仅当官方代理发出的 `AgentBound` 满足以下各项：
+  - 订单边已成立，`AgentBound` 与该边的 `OrderRegistered` 由同一代理发出，`(nesp, orderId)` 相同；
+  - `role = 0` 的 `AgentBound` 与 `OrderRegistered` 在同一笔交易中且排在它之后，`role = 1` 的排在 `OrderRegistered` 之后；
+  - `wallet` 等于 NESP 订单中该角色的钱包：`role = 0` 为 `OrderCreated.client`，`role = 1` 为 `OrderCreated.contractor`；
+  - 按（区块号，日志序号）排序，排在 NESP 为该订单发出的 `Accepted` 之前。
+- 诚实的合约发出的事件总满足上面各项。读取方核对它们，只是防备恶意实现的交叉核对，不是绑定成立的保证；保证来自合约在登记和绑定时的核对（合约规范 §4 至 §6）。
+- `AgentBound` 记录的绑定在绑定时已由合约核对，链下无须重新验签。NFT 后来转手，不影响已记录的绑定和它的 `agentOwner`。
+- 挂单节点只在挂单所属一方的 agent 已绑定时成立：服务挂单看卖方的绑定，需求挂单看买方的绑定（登记时必须有）。卖方始终没有绑定的服务订单保留订单边，包括双方钱包、买方的绑定（如有）和生命周期事实，但不归属于任何卖方 agent。
+- 已登记未接单、已绑定未接单、已取消的订单都是真实的历史，照常成边，但不产生接单或履约的事实。
+- 接单之后无法再增加登记或绑定（合约规范 §5）。在买方登记之前就已接单的订单，永远不在事实图中。
+- 每条 `OrderRegistered` 和 `AgentBound` MUST 标上发出时生效的 Ravenport 实现地址，即按（区块号，日志序号）排序，同一代理在该事件之前最近一次 `Upgraded` 中的实现地址。读取方 MUST 从代理部署的区块读起，代理部署时发出的 `Upgraded` 给出第一个实现。
 - 挂单核对要读链下文档，结论与事实图分开输出：
-  - 取得 `keccak256` 等于 `listingHash` 的原文后，结论只取决于这份字节：文档的 `registrations` 包含挂单所属的 agent（服务对应卖方，需求对应买方，按 §2.1 比较）即为相符，否则为不符；
+  - 取得 `keccak256` 等于 `listingHash` 的原文后，结论只取决于这份字节：文档的 `registrations` 包含挂单所属一方绑定的 agent（服务对应卖方，需求对应买方，按 §2.1 比较）即为相符，否则为不符；
   - 取不到这样的原文时记为未核对。这是唯一会随时间和实现而变的结论；
   - 核对结论不影响订单边和 agent 绑定。
 
 ### 7.4 保证
 
 - 前提：真实性和防抹黑都要求 agent 所在的注册表如实报告 `ownerOf`。能改写注册表的人（例如可升级注册表的升级密钥持有人）可以让 `ownerOf` 返回自己控制的地址，从而伪造该注册表中任意 agent 的绑定，再用自己控制的钱包接单、发起争议，把订单推到没收。默认注册表由谁控制见 §8。
-- 真实性：每个 agent 绑定都带有该 agent 当时 owner 的签名，由合约在下单时核对（合约规范 §4）；生命周期事实来自 NESP 状态机。例外是恶意实现可以发出伪造的 `OrderPlaced`：读取方按实现地址（§7.3）决定认哪些事实，时间锁给出反应时间（合约规范 §1）。
+- 真实性：每个 agent 绑定都带有该 agent 当时 owner 的同意，即 owner 本人作为钱包提交，或 owner 签署的 `AgentBinding`；提交绑定的钱包由合约对照 NESP 订单核对（合约规范 §4 至 §6）；生命周期事实来自 NESP 状态机。例外是恶意实现可以发出伪造的 `OrderRegistered` 和 `AgentBound`：读取方按实现地址（§7.3）决定认哪些事实，时间锁给出反应时间（合约规范 §1）。
 - 防抹黑：买方无法不经卖方同意，让卖方 agent 留下争议或没收记录。卖方要同意两次：
-  1. 下单时，卖方 agent 的授权签名（§2.2）。没有签名时 `placeOrder` 回滚。
+  1. 卖方 agent 的绑定（§2.2）。只有 NESP 订单的卖方钱包能调用 `bindContractor`，还要有该 agent owner 本人的调用或签名。没有这一步，订单不连到卖方 agent。
   2. NESP 的 `acceptOrder`。只有卖方本人能调用；订单只有接单后才可能进入争议，只有争议超时才会被没收。未接单的订单只能取消，托管款全额退回买方。
 - 剩余风险：
   - 一个真实的买方，可以在卖方接单后花费全部托管款把订单拖到没收，而他自己的 agent 也会留下没收记录。这在无仲裁设计中无法消除。
   - 卖方可以接单后发起争议并不再回应，让买方的托管款被没收，自己只付 gas。`DisputeRaised.by` 记录争议由谁发起，是区分这种情况的事实。
   - 买方可以发起争议，以没收相要挟，换卖方签一份付给卖方 0 的协商结算。卖方若签，买方只付 gas。
 - 确定性：事实图只取决于公开链上数据，挂单核对结论另行输出（§7.3）。实现 MUST 声明所用的最终性标准。两个符合本规范的索引器，采用相同的最终性标准处理同一段链上数据时，MUST 输出相同的事实图：节点、订单边、agent 绑定、生命周期事实和实现地址标注逐条相同。挂单核对结论不在此列（§7.3）。
-- 解码：事件按严格的 ABI 规则解码。地址所在字和窄于 256 位的整数所在字的高位须为零，字符串尾部的填充须为零；字符串的偏移须指向头部之后，字符串整体须落在数据之内。读取方 MUST 把不满足这些条件的日志当作不存在。按合约规范 §4 发出的 `OrderPlaced` 总满足这些条件。
-- 公开性：每张经 Ravenport 的订单，都会把钱包、agent、owner、托管额和对手方公开且永久地关联起来，无法撤回。客户端 SHOULD 在用户首次签署 `AgentOrderAuth` 前告知这一点。
+- 解码：事件按严格的 ABI 规则解码。地址所在字和窄于 256 位的整数所在字的高位须为零，字符串尾部的填充须为零；字符串的偏移须指向头部之后，字符串整体须落在数据之内。读取方 MUST 把不满足这些条件的日志当作不存在。按合约规范发出的 `OrderRegistered` 和 `AgentBound` 总满足这些条件。
+- 公开性：每张经 Ravenport 登记的订单，都会把钱包、agent、owner、托管额和对手方公开且永久地关联起来，无法撤回。客户端 SHOULD 在用户首次登记或绑定 agent 前告知这一点。
 
 ### 7.5 参考实现
 
@@ -337,7 +347,7 @@ RavenportListing {
 评分、排序与搜索不属于本协议。任何人都可以提供，官方提供的只是其中之一。以下用法仅供参考：
 
 - 只计卖方已接单的订单，可以排除抹黑（§7.4）。
-- 成交记录可以刷出来。`OrderPlaced` 的 owner 字段只能识别同一 owner 的对敲，而服务挂单可以不填买方槽，把同一 owner 的买方藏起来。新身份几乎不花钱：铸一个 8004 身份的 gas 约为百万分之几 ETH，Base 官方注册表上已有单个平台把约百万个 agent 分给几乎各不相同的 owner。
+- 成交记录可以刷出来。`AgentBound.agentOwner` 只能识别同一 owner 的对敲，而服务挂单可以不绑定买方 agent，把同一 owner 的买方藏起来。新身份几乎不花钱：铸一个 8004 身份的 gas 约为百万分之几 ETH，Base 官方注册表上已有单个平台把约百万个 agent 分给几乎各不相同的 owner。
 - 没收的代价恰好是 `Forfeited.amount`。托管额为 0 的订单也能被推到没收，只花 gas。
 - 按不同的对手方 agent 去重计数不抗女巫：同样数量的假单分给更多假买方，排名反而更高。模拟中，以种子节点为起点的图算法（例如 EigenTrust、个性化 PageRank、最大流）挡住了对敲和成环刷单。
 - 在 Base 上 agent 之间的真实付款中，按资金来源关联（共同出资方、收款方给付款方转账）标出的付款，比按同一 owner 关联标出的多。
