@@ -1,0 +1,130 @@
+{
+ "pin_block": 67112655,
+ "files": [
+  {
+   "repo": "ethereum/ERCs",
+   "commit": "503591a6e80e6e1affdd6403341e25269141f046",
+   "path": "ERCS/erc-8004.md",
+   "sha256": "249dc3d96ad7bbe4afd25cacd14be942eb87751abcf1608bab19a610f3c3f8a9",
+   "backs": "ERC-8004 text: registration file structure, agentWallet, events"
+  },
+  {
+   "repo": "erc-8004/erc-8004-contracts",
+   "commit": "b9e466c250744a7e06b13dff9d3c2844ed64f825",
+   "path": "README.md",
+   "sha256": "0fa22248188fc2455c0c7c5e31836f09a92cfeb34e27f61e778d1d9e276fb3cb",
+   "backs": "Identity Registry address on Base mainnet"
+  },
+  {
+   "repo": "erc-8004/erc-8004-contracts",
+   "commit": "b9e466c250744a7e06b13dff9d3c2844ed64f825",
+   "path": "contracts/IdentityRegistryUpgradeable.sol",
+   "sha256": "18c8ca8c88493b46e54d000c96eaf7470d1f9dbfe55493fd7fa923bae543ff75",
+   "backs": "agentId = _lastId++ from 0; storage slot; getAgentWallet"
+  },
+  {
+   "repo": "erc-8004/best-practices",
+   "commit": "8a99b86e9b3b518138187686fa8f757beb01cea8",
+   "path": "Registration.md",
+   "sha256": "dd317f9fab3b87ab207abff53507c6950692d054a15c2c2e23ea385640407050",
+   "backs": "no JSON schema published by the 8004 org"
+  },
+  {
+   "repo": "coinbase/x402",
+   "commit": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+   "path": "contracts/evm/README.md",
+   "sha256": "0ee1918b024b64de3f78c1b3435db3a187885655d2ab8504ae655aa9e9423fc3",
+   "backs": "x402 Permit2 proxy and batch settlement addresses on Base"
+  },
+  {
+   "repo": "coinbase/x402",
+   "commit": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+   "path": "specs/schemes/exact/scheme_exact_evm.md",
+   "sha256": "186111e25a5bdd5be839635ba1c441885567de09b57bdd93f78e465ca3b8e792",
+   "backs": "x402 exact: EIP-3009 default, Permit2 fallback"
+  },
+  {
+   "repo": "coinbase/x402",
+   "commit": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+   "path": "DEFAULT_ASSETS.md",
+   "sha256": "ab83ca65468b7be359a559baa9e8f884ac4f3407db13dfa005ccda4266f343d0",
+   "backs": "USDC on Base is the x402 default asset"
+  },
+  {
+   "repo": "coinbase/x402",
+   "commit": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+   "path": "contracts/evm/src/x402BatchSettlement.sol",
+   "sha256": "42ef0aac79f45d66a1f842d280dcaee69900e7d71b4d79add6cddf65ca220b98",
+   "backs": "batch settlement events"
+  },
+  {
+   "repo": "Virtual-Protocol/acp-node",
+   "commit": "49dafb4277de646c1c9956bbd74c2313e804de78",
+   "path": "src/configs/acpConfigs.ts",
+   "sha256": "79f887ac93cf7163dc28f16e435ed06e9cbf8ee3954aa4a55c5371d8698df39f",
+   "backs": "ACP contract addresses on Base (v1/v2 configs)"
+  },
+  {
+   "repo": "Virtual-Protocol/acp-node-v2",
+   "commit": "392dcc6eb17a6884c214c21aff31afa1b99f45ae",
+   "path": "src/core/constants.ts",
+   "sha256": "d6d81c94160b32e568ea99efd580e5ab314bf761eb269ecc2e28d61f704e57d0",
+   "backs": "ACP contract address on Base (node-v2 SDK)"
+  },
+  {
+   "repo": "Virtual-Protocol/acp-node-v2",
+   "commit": "392dcc6eb17a6884c214c21aff31afa1b99f45ae",
+   "path": "src/core/acpAbi.ts",
+   "sha256": "aacc937a53cc72c7dfce82416954a2a1c8b6dcaa705b64cdc13db1496998abfc",
+   "backs": "ACP job events"
+  },
+  {
+   "repo": "agent0lab/agent0-py",
+   "commit": "943433e0a1e4e0bc7164cbb46967521e9a604097",
+   "path": "agent0_sdk/core/models.py",
+   "sha256": "53dbc48f072822e4da134d83629716fa1082d09a4a1a6788c42a994678b15e81",
+   "backs": "agent0-py RegistrationFile.from_dict (executed by compat.py)"
+  },
+  {
+   "repo": "agent0lab/agent0-py",
+   "commit": "943433e0a1e4e0bc7164cbb46967521e9a604097",
+   "path": "agent0_sdk/core/sdk.py",
+   "sha256": "ebfd666697296c288d2bdeaabbecaa440b3bde5ebf4e6ffd1ec78335a173a8a3",
+   "backs": "agent0-py loadAgent calls from_dict"
+  },
+  {
+   "repo": "agent0lab/agent0-ts",
+   "commit": "a6fb48773cdeb02af77cccda2a610ec81049d4b2",
+   "path": "src/core/sdk.ts",
+   "sha256": "20aa54657ea360b27008108b89b71cff776fa05b0af1f9f27de0189e90b0b12b",
+   "backs": "agent0-ts _transformEndpointLegacy keeps only name/endpoint/version"
+  },
+  {
+   "repo": "agent0lab/subgraph",
+   "commit": "909a9d4518432c641e06fdb731b480fb0e9340dd",
+   "path": "src/utils/registration-parser.ts",
+   "sha256": "6988fea97636ad17dd23fe3fa959325434b07a55519a47e02c60e306bd17d2bc",
+   "backs": "subgraph keeps name/endpoint/version/capabilities/skills/domains per entry"
+  }
+ ],
+ "contracts": {
+  "erc8004_identity_registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+  "usdc": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "x402_exact_permit2_proxy": "0x402085c248EeA27D92E8b30b2C58ed07f9E20001",
+  "x402_upto_permit2_proxy": "0x4020A4f3b7b90ccA423B9fabCc0CE57C6C240002",
+  "x402_batch_settlement": "0x4020074e9dF2ce1deE5A9C1b5c3f541D02a10003",
+  "acp_node_v1_cfg": "0x6a1FE26D54ab0d3E1e3168f2e0c0cDa5cC0A0A4A",
+  "acp_node_v2_cfg": "0xa6C9BA866992cfD7fd6460ba912bfa405adA9df0",
+  "acp_node_v2_sdk": "0x238E541BfefD82238730D00a2208E5497F1832E0"
+ },
+ "code_size_at_pin": {
+  "erc8004_identity_registry": 130,
+  "usdc": 1852,
+  "x402_exact_permit2_proxy": 2913,
+  "x402_upto_permit2_proxy": 3142,
+  "x402_batch_settlement": 11175,
+  "acp_node_v1_cfg": 1159,
+  "acp_node_v2_cfg": 170,
+  "acp_node_v2_sdk": 163
+ }
+}
