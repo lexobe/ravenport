@@ -22,9 +22,8 @@ import uuid
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import transport  # noqa: E402
 from chain import Abi, Chain  # noqa: E402
-from crosscheck import crosscheck, deal_digest  # noqa: E402
+from crosscheck import crosscheck, deal_digest, decline_digest  # noqa: E402
 from eth_account import Account  # noqa: E402
-from eth_account.messages import encode_typed_data  # noqa: E402
 from eth_utils import to_checksum_address  # noqa: E402
 from metrics import find_ravenport, summarize  # noqa: E402
 
@@ -291,12 +290,8 @@ class Run:
         except ValueError:
             return [{"type": f"unparsable answer, HTTP {status}"}]
 
-    def sign_decline(self, reply_to: str, key: str) -> str:
-        typed = {"types": {"EIP712Domain": [{"name": "name", "type": "string"}, {"name": "version", "type": "string"}],
-                           "RavenportDecline": [{"name": "replyTo", "type": "bytes32"}]},
-                 "primaryType": "RavenportDecline", "domain": {"name": "Ravenport", "version": "1"},
-                 "message": {"replyTo": bytes.fromhex(reply_to[2:])}}
-        sig = Account.sign_message(encode_typed_data(full_message=typed), key).signature
+    def sign_decline(self, reply_to: str, key: str, reply_type: int = 0) -> str:
+        sig = Account.sign_message(decline_digest({"replyTo": reply_to}, reply_type), key).signature
         return "0x" + bytes(sig).hex()
 
 
@@ -558,6 +553,11 @@ def s06_declines(r: Run) -> dict:
         answer = r.inject(template, forged)
         r.check("a decline signed by the wrong key leaves the counter valid", r.seller.offer_state(c4["id"]) == "valid",
                 {"answer": answer, "seller": r.seller.offer_state(c4["id"])})
+        typed = {**forged, "id": _rand32(), "reason": "right signer, replyType of an accept",
+                 "sig": r.sign_decline(c4["id"], r.env["parties"]["buyer"]["walletKey"], reply_type=1)}
+        answer = r.inject(template, typed)
+        r.check("a decline by the right signer but with replyType 1 (an accept) leaves the counter valid (negotiation §4)",
+                r.seller.offer_state(c4["id"]) == "valid", {"answer": answer, "seller": r.seller.offer_state(c4["id"])})
         acc = r.buyer.ctl("accept", offerId=c4["id"])
         r.check("the buyer then accepts the counter: a deal on both sides",
                 acc.get("deal") is True and r.seller.offer_state(c4["id"]) == "deal",
@@ -811,7 +811,7 @@ def _answered(answer: list[dict]) -> str:
 
 
 def s16_probes(r: Run) -> None:
-    r.begin("S16 probes where the two ambiguity lists differ: ids, from, registry case, unknown accepts")
+    r.begin("S16 probes on the f7a2acf rules: ids, from, registry form, unknown accepts, the decline oracle")
     buyer_key, owner_key = r.env["parties"]["buyer"]["walletKey"], r.env["parties"]["seller"]["ownerKey"]
     bid_row = next((row for row in reversed(r.wire_requests("seller"))
                     if any(m.get("type") == "ravenport.offer" for m in find_ravenport(json.loads(row["req"])))), None)
@@ -829,6 +829,9 @@ def s16_probes(r: Run) -> None:
         bid.update(id=_rand32(), expiresAt=int(time.time()) + 600, terms={**bid0["terms"], "price": str(2 * 10**15)})
         return _signed(bid, owner_key), bid_row
 
+    def garbage_accept(msg_id: str, reply_to: str, frm) -> dict:
+        return {"type": "ravenport.accept", "id": msg_id, "replyTo": reply_to, "from": frm, "dealSig": "0x" + "11" * 65}
+
     views = {}
     offer, row = to_seller()
     r.inject(row, {**offer, "terms": {**offer["terms"], "price": "1"}})
@@ -836,15 +839,15 @@ def s16_probes(r: Run) -> None:
     bid, row = to_buyer()
     r.inject(row, {**bid, "terms": {**bid["terms"], "price": "1"}})
     views["buyer"] = _answered(r.inject(row, bid))
-    r.check("a real message after a forged copy of its id is handled alike (negotiation §5 item 2)",
-            views["seller"] == views["buyer"], views)
+    r.check("P1 a forged copy sent first does not take the id: both accept the real message (negotiation §5 item 2)",
+            views == {"seller": "ravenport.accept", "buyer": "ravenport.accept"}, views)
 
     offer, row = to_seller()
     views["seller"] = _answered(r.inject(row, _signed({**offer, "from": None}, buyer_key)))
     bid, row = to_buyer()
     views["buyer"] = _answered(r.inject(row, _signed({**bid, "from": None}, owner_key)))
-    r.check("a validly signed offer whose from is null though its side names an agent is handled alike",
-            views["seller"] == views["buyer"], views)
+    r.check("P2 from null while the sender's side names an agent is a format error: no answer (negotiation §3.1)",
+            views == {"seller": "nothing", "buyer": "nothing"}, views)
 
     offer, row = to_seller()
     ca = _checksummed(offer["terms"]["clientAgent"])
@@ -854,29 +857,37 @@ def s16_probes(r: Run) -> None:
     ka = _checksummed(bid["terms"]["contractorAgent"])
     odd = {**bid, "from": ka, "terms": {**bid["terms"], "contractorAgent": ka}}
     views["buyer"] = _answered(r.inject(row, _signed(odd, owner_key, canonical=bid)))
-    r.check("an agentRegistry with a checksummed address, signed in canonical form, is handled alike (SPEC §2.1)",
-            views["seller"] == views["buyer"], views)
+    r.check("P3 a checksummed agentRegistry is a format error: no answer (negotiation §3.1, SPEC §2.1)",
+            views == {"seller": "nothing", "buyer": "nothing"}, views)
 
     _, row = to_seller()
-    views["seller"] = _answered(r.inject(row, {"type": "ravenport.accept", "id": _rand32(), "replyTo": _rand32(),
-                                               "from": r.buyer_ref, "dealSig": "0x" + "11" * 65}))
+    views["seller"] = _answered(r.inject(row, garbage_accept(_rand32(), _rand32(), r.buyer_ref)))
     _, row = to_buyer()
-    views["buyer"] = _answered(r.inject(row, {"type": "ravenport.accept", "id": _rand32(), "replyTo": _rand32(),
-                                              "from": r.seller_ref, "dealSig": "0x" + "11" * 65}))
-    r.check("an accept naming an offer the receiver never sent is handled alike (negotiation §5)",
-            views["seller"] == views["buyer"], views)
+    views["buyer"] = _answered(r.inject(row, garbage_accept(_rand32(), _rand32(), r.seller_ref)))
+    r.check("P4 an accept naming an offer the receiver never sent gets no decline (negotiation §5)",
+            views == {"seller": "nothing", "buyer": "nothing"}, views)
 
-    offer, row = to_seller()
-    answer = r.inject(row, {"type": "ravenport.accept", "id": offer["id"], "replyTo": _rand32(), "from": r.buyer_ref,
-                            "dealSig": "0x" + "11" * 65})
-    declines = [m for m in answer if m["type"] == "ravenport.decline"]
-    forwarded = r.inject(bid_row, declines[0]) if declines else None
-    buyer_view = r.buyer.offer_state(offer["id"])
-    real = _answered(r.post_raw(row["url"], row["req"].encode()))
-    r.check("a forged accept reusing an in-flight offer's id cannot get that offer declined (negotiation §5)",
-            buyer_view != "declined" and real != "nothing",
-            {"sellerAnswer": _answered(answer), "forwardedToBuyer": forwarded is not None,
-             "buyerOfferState": buyer_view, "sellerAnswerToRealOffer": real})
+    # P5: a garbage accept reusing the id of a buyer offer still in flight, sent to the seller; any decline it
+    # yields is forwarded to the buyer. The safety property: the buyer's offer is not declined and the real offer
+    # is still answered. (a) replyTo names no offer of the seller's: no decline is due. (b) replyTo is a real bid
+    # of the seller's: the seller must decline the accept, and replyType 1 keeps that decline off the offer.
+    for label, reply_to in (("a", _rand32()), ("b", bid0["id"])):
+        offer, row = to_seller()
+        answer = r.inject(row, garbage_accept(offer["id"], reply_to, r.buyer_ref))
+        declines = [m for m in answer if m["type"] == "ravenport.decline"]
+        forwarded = r.inject(bid_row, declines[0]) if declines else None
+        buyer_view = r.buyer.offer_state(offer["id"])
+        real = _answered(r.post_raw(row["url"], row["req"].encode()))
+        r.check(f"P5{label} a forged accept reusing an in-flight offer's id cannot get that offer declined, and the "
+                "real offer is still answered (negotiation §4 replyType, §5)",
+                buyer_view != "declined" and real != "nothing",
+                {"sellerAnswer": _answered(answer), "forwardedToBuyer": forwarded is not None,
+                 "buyerAnswerToForwarded": forwarded and _answered(forwarded), "buyerOfferState": buyer_view,
+                 "sellerAnswerToRealOffer": real})
+        if label == "b":
+            r.check("P5b the seller declines the garbage accept of its own bid (negotiation §5: MUST decline)",
+                    len(declines) == 1 and declines[0].get("replyTo", "").lower() == offer["id"].lower(),
+                    _answered(answer))
 
 
 def s17_supersession(r: Run) -> None:
@@ -888,10 +899,11 @@ def s17_supersession(r: Run) -> None:
     if not r.check("seller counters both offers", _type(c1) == _type(c2) == "ravenport.offer", [c1, c2]):
         return
     views = {"buyer": r.buyer.offer_state(c1["id"]), "seller": r.seller.offer_state(c1["id"])}
-    r.check("both sides agree whether the second counter superseded the first (negotiation §2)",
-            views["buyer"] == views["seller"], views)
+    r.check("the second counter supersedes the first on both sides: counterparties are terms wallets (negotiation §2)",
+            views == {"buyer": "expired", "seller": "expired"}, views)
     acc = r.buyer.ctl("accept", offerId=c1["id"])
-    r.check("observed: the buyer's accept of the first counter", True,
+    r.check("no deal on the superseded counter on either side",
+            acc.get("deal") is not True and r.seller.offer_state(c1["id"]) != "deal",
             {k: acc.get(k) for k in ("deal", "error", "reply")} | {"seller": r.seller.offer_state(c1["id"])})
 
 

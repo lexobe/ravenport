@@ -96,7 +96,7 @@ null). `agent` in a body is `{"agentRegistry", "agentId"}` in the form of negoti
 | op | body | does |
 |---|---|---|
 | `state` (GET) | | The party's record, see below. |
-| `digest` | `{"offer"}` or `{"decline"}` | The EIP-712 digest your code computes for the `RavenportDeal` of that offer object, or for the `RavenportDecline` of that decline object. Returns `{"digest"}`. Used only to cross-check the two implementations. |
+| `digest` | `{"offer"}` or `{"decline", "replyType"}` | The EIP-712 digest your code computes for the `RavenportDeal` of that offer object, or for the `RavenportDecline` of that decline object with the given `replyType` (0 declines an offer, 1 an accept; the message does not carry it). Returns `{"digest"}`. Used only to cross-check the two implementations. |
 | `resume` | `{}` | After a restart: finish whatever your persisted state and the chain say is unfinished (CLI `resume` included). Returns `{"done": [...]}`, one entry per thing finished or found finished. |
 | `accept` | `{"offerId", "force"?: false}` | Accept a received offer. Returns `{"accept", "reply", "deal"}`; `deal` is your conclusion whether it became a deal. `force` sends the accept even if you judge the offer no longer acceptable (to test the receiver). |
 | `decline` | `{"offerId", "reason"?}` | Decline a received offer. Returns `{"decline", "reply"}`. |

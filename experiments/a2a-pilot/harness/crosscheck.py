@@ -2,8 +2,9 @@
 
 - Digests: for every offer and decline on the wire, the RavenportDeal or RavenportDecline digest from the
   buyer's code, the seller's code and the runner's (eth_account's typed-data encoder) must be equal.
-- Signers: every offer's and accept's dealSig must recover, over the runner's digest, to the signer
-  negotiation §4 names: the agent's owner for a side with an agent, else that side's wallet.
+- Signers: every offer's and accept's dealSig, and every decline's sig, must recover, over the runner's digest,
+  to the signer negotiation §4 names: the agent's owner for a side with an agent, else that side's wallet.
+  A decline's replyType (0 offer, 1 accept) is taken from what its replyTo was on the wire.
 - Views: for every offer both sides recorded, and every order both sides recorded, what each side concluded.
 
 The pilot calls `crosscheck` while the parties still run (it asks them for digests). Writes RESULTS/crosscheck.json.
@@ -46,10 +47,12 @@ def deal_digest(offer: dict):
                                            "primaryType": "RavenportDeal", "domain": DOMAIN, "message": msg})
 
 
-def decline_digest(decline: dict):
+def decline_digest(decline: dict, reply_type: int):
     return encode_typed_data(full_message={
-        "types": {"EIP712Domain": DOMAIN_TYPE, "RavenportDecline": [{"name": "replyTo", "type": "bytes32"}]},
-        "primaryType": "RavenportDecline", "domain": DOMAIN, "message": {"replyTo": _b32(decline["replyTo"])}})
+        "types": {"EIP712Domain": DOMAIN_TYPE, "RavenportDecline": [{"name": "replyTo", "type": "bytes32"},
+                                                                    {"name": "replyType", "type": "uint8"}]},
+        "primaryType": "RavenportDecline", "domain": DOMAIN,
+        "message": {"replyTo": _b32(decline["replyTo"]), "replyType": reply_type}})
 
 
 def _hex_digest(signable) -> str:
@@ -100,6 +103,13 @@ def crosscheck(results: pathlib.Path, run) -> dict:
     # Offers the runner delivered itself: the party that built them never learns how they were answered.
     delivered_by_runner = {m["message"]["id"].lower() for m in msgs
                            if m["injected"] and m["message"]["type"] == "ravenport.offer"}
+    accepts = {m["message"]["id"].lower(): m["message"] for m in msgs
+               if m["message"]["type"] == "ravenport.accept" and not m["injected"]}
+
+    def reply_type(decline: dict) -> int | None:
+        """0 when the decline answers an offer seen on the wire, 1 an accept the parties sent, else unknown."""
+        to = str(decline.get("replyTo", "")).lower()
+        return 0 if to in offers else 1 if to in accepts else None
 
     digests = []
     for item in msgs:
@@ -107,13 +117,18 @@ def crosscheck(results: pathlib.Path, run) -> dict:
         if m["type"] not in ("ravenport.offer", "ravenport.decline"):
             continue
         kind = "offer" if m["type"] == "ravenport.offer" else "decline"
+        rt = reply_type(m) if kind == "decline" else None
+        if kind == "decline" and rt is None:
+            continue  # a decline of a message the parties never sent has no defined digest
         try:
-            mine = _hex_digest(deal_digest(m) if kind == "offer" else decline_digest(m))
+            mine = _hex_digest(deal_digest(m) if kind == "offer" else decline_digest(m, rt))
         except Exception as e:  # noqa: BLE001 - a malformed (injected) message has no digest
             mine = f"error: {e!r}"
         row = {"type": m["type"], "id": m.get("id"), "injected": item["injected"], "runner": mine}
+        if kind == "decline":
+            row["replyType"] = rt
         for party in (run.buyer, run.seller):
-            res = party.ctl("digest", **{kind: m})
+            res = party.ctl("digest", **({kind: m} if kind == "offer" else {"decline": m, "replyType": rt}))
             row[party.role] = res.get("digest", "").lower() if res.get("ok") else f"error: {res.get('error')}"
         row["equal"] = row["runner"] == row["buyer"] == row["seller"]
         digests.append(row)
@@ -127,10 +142,20 @@ def crosscheck(results: pathlib.Path, run) -> dict:
             offer = offers[m["replyTo"].lower()]
             first = _side(offer, offer.get("from"))
             side = {"client": "contractor", "contractor": "client"}.get(first)
+        elif m["type"] == "ravenport.decline" and reply_type(m) is not None:
+            # declining an offer: its counterparty signs; declining an accept: the offerer, over the accepted offer
+            to = m["replyTo"].lower()
+            of_offer = to in offers
+            offer = offers[to] if of_offer else offers.get(str(accepts[to].get("replyTo", "")).lower())
+            if offer is None:
+                continue
+            first = _side(offer, offer.get("from"))
+            side = {"client": "contractor", "contractor": "client"}.get(first) if of_offer else first
         else:
             continue
         try:
-            got = Account.recover_message(deal_digest(offer), signature=m["dealSig"]).lower()
+            digest = deal_digest(offer) if m["type"] != "ravenport.decline" else decline_digest(m, reply_type(m))
+            got = Account.recover_message(digest, signature=m["dealSig"] if "dealSig" in m else m["sig"]).lower()
         except Exception as e:  # noqa: BLE001
             got = f"error: {e!r}"
         want = _expected_signer(run, offer, side) if side else None
