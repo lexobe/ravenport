@@ -1,0 +1,56 @@
+{
+ "tool": "slither 0.11.6 on src/ (lib, test and script filtered); forge build lint for the last entry",
+ "command": "slither . --filter-paths 'lib/|test/|script/' --json <out>",
+ "findings": [
+  {
+   "check": "reentrancy-balance",
+   "impact": "High",
+   "confidence": "Medium",
+   "location": "src/Ravenport.sol _createOrder",
+   "verdict": "false positive",
+   "reason": "balanceBefore is read on purpose before NESP pulls the escrow; the post-call comparison is the SPEC 5.4 step 4.4 guard that Ravenport ends where it started. A token that re-enters cannot reach placeOrder or revokeAuth (transient lock), and any balance it adds or withholds makes the comparison fail and the whole call revert.",
+   "evidence": [
+    "invariant_P2_NoCustody with ReentrantERC20 hooks (setHook kinds 1-3)",
+    "halmos check_placeOrderErc20LeavesHoldingsUnchanged",
+    "mutant allowance-left is caught",
+    "test/Funding.t.sol test_RevertWhen_TokenReentersPlaceOrder, test_RevertWhen_TokenReentersRevokeAuth"
+   ]
+  },
+  {
+   "check": "uninitialized-local",
+   "impact": "Medium",
+   "confidence": "Medium",
+   "location": "src/Ravenport.sol _consumeAuth auth",
+   "verdict": "false positive",
+   "reason": "auth is a memory struct, zero-initialised by the compiler, and all 14 fields are assigned before _digest reads it.",
+   "evidence": ["halmos check_placeOrderNeedsOwnerSignatureOverCallParams", "halmos check_digestBindsEveryField"]
+  },
+  {
+   "check": "assembly",
+   "impact": "Informational",
+   "confidence": "High",
+   "location": "src/Ravenport.sol _getStorage",
+   "verdict": "accepted",
+   "reason": "ERC-7201 namespaced storage, required by SPEC 5.1; the slot constant is checked by test/Upgrade.t.sol.",
+   "evidence": ["test/Upgrade.t.sol"]
+  },
+  {
+   "check": "naming-convention",
+   "impact": "Informational",
+   "confidence": "High",
+   "location": "src/Ravenport.sol _EIP712Name, _EIP712Version",
+   "verdict": "accepted",
+   "reason": "Names are fixed by the OpenZeppelin EIP712Upgradeable functions they override.",
+   "evidence": []
+  },
+  {
+   "check": "forge-lint reentrancy-events",
+   "impact": "lint",
+   "confidence": "n/a",
+   "location": "src/Ravenport.sol placeOrder emits OrderPlaced after the NESP call",
+   "verdict": "accepted",
+   "reason": "OrderPlaced must carry the orderId NESP returns, so it can only be emitted after the call. Re-entry into Ravenport is locked, and the same-transaction pairing of OrderPlaced with NESP's OrderCreatedFor is checked after every call.",
+   "evidence": ["invariant_P4_Correspondence with ReentrantERC20 hooks interleaving NESP orders (setHook kind 2)"]
+  }
+ ]
+}
