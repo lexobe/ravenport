@@ -1,7 +1,7 @@
 -- The SPEC §7 fact graph of two-step Ravenport in DuckDB SQL.
 -- Inputs: `logs` (load.sql); the reader's SPEC §8 list as `params(chain_id, duplicate_rule)`,
--- `cfg_proxies(proxy, deployment_tx)`, `cfg_proxy_nesps(proxy, nesp)` and `cfg_timelocks(timelock)`; and the
--- view `nesp_lifecycle`, which mirror.py generates at run time from NESP's ABI artifact (one row per SPEC §7.2
+-- `cfg_proxies(proxy, deployment_tx)`, `cfg_proxy_nesps(proxy, nesp)` and `cfg_proxy_timelocks(proxy, timelock)`;
+-- and the view `nesp_lifecycle`, which mirror.py generates at run time from NESP's ABI artifact (one row per SPEC §7.2
 -- event, strictly decoded, with its arguments as canonical JSON).
 -- Layouts written here are public: Ravenport's events, ERC-1967 Upgraded, OpenZeppelin TimelockController's
 -- CallExecuted, NESP's OrderCreated and Accepted.
@@ -52,6 +52,17 @@ SELECT contract_address AS proxy, tx_hash, block_number, "index" AS log_index, a
 FROM rp_logs
 WHERE event = 'Upgraded' AND topic1 IS NOT NULL AND topic2 IS NULL AND fits(tword(topic1), 160);
 
+-- CallExecuted(bytes32 indexed id, uint256 indexed index, address target, uint256 value, bytes data), from
+-- OpenZeppelin's TimelockController, decoded strictly (SPEC §7.4) from any emitter.
+CREATE OR REPLACE TABLE timelock_calls AS
+SELECT contract_address AS timelock, tx_hash, block_number, "index" AS log_index,
+       addr(word(data, 0)) AS target, dyn_hex(data, 2, 3) AS calldata
+FROM logs
+WHERE topic0 = '0xc2617efa69bab66782fa219543714338489c4e9e178271560a91b82c3f612b58'
+  AND topic2 IS NOT NULL AND topic3 IS NULL
+  AND has_words(data, 3) AND fits(word(data, 0), 160)
+  AND dyn_hex(data, 2, 3) IS NOT NULL;
+
 CREATE OR REPLACE TABLE out_malformed AS
 SELECT contract_address AS emitter, tx_hash, block_number::VARCHAR AS block_number, "index"::VARCHAR AS log_index, event
 FROM rp_logs l
@@ -59,23 +70,34 @@ WHERE event IS NOT NULL
   AND NOT EXISTS (
       SELECT 1 FROM (SELECT block_number, log_index FROM registered UNION ALL SELECT block_number, log_index FROM bound
                      UNION ALL SELECT block_number, log_index FROM upgrades) d
-      WHERE d.block_number = l.block_number AND d.log_index = l."index");
+      WHERE d.block_number = l.block_number AND d.log_index = l."index")
+UNION ALL
+SELECT contract_address, tx_hash, block_number::VARCHAR, "index"::VARCHAR, 'CallExecuted'
+FROM logs l
+WHERE topic0 = '0xc2617efa69bab66782fa219543714338489c4e9e178271560a91b82c3f612b58'
+  AND contract_address IN (SELECT timelock FROM cfg_proxy_timelocks)
+  AND NOT EXISTS (SELECT 1 FROM timelock_calls c WHERE c.block_number = l.block_number AND c.log_index = l."index");
 
--- CallExecuted(bytes32 indexed id, uint256 indexed index, address target, uint256 value, bytes data), from an
--- official timelock to an official proxy, whose call is upgradeToAndCall(address,bytes) (selector 0x4f1ef286).
+-- A call to upgradeToAndCall(address,bytes) (selector 0x4f1ef286) from a timelock listed for its target proxy,
+-- naming the implementation in the first argument word, which must be whole and clean.
+CREATE OR REPLACE TABLE upgrade_calls AS
+SELECT c.target AS proxy, c.tx_hash, c.block_number, c.log_index, addr(substr(c.calldata, 11, 64)) AS implementation
+FROM timelock_calls c
+JOIN cfg_proxy_timelocks pt ON pt.proxy = c.target AND pt.timelock = c.timelock
+WHERE substr(c.calldata, 1, 10) = '0x4f1ef286' AND length(c.calldata) >= 10 + 64
+  AND fits(substr(c.calldata, 11, 64), 160);
+
+-- SPEC §7.3: such a call takes effect at the last Upgraded the proxy emitted earlier in the same transaction
+-- naming the same implementation. Without one it changes nothing.
 CREATE OR REPLACE TABLE timelock_upgrades AS
-WITH calls AS (
-    SELECT block_number, "index" AS log_index, addr(word(data, 0)) AS target, dyn_hex(data, 2, 3) AS calldata
-    FROM logs
-    JOIN cfg_timelocks t ON contract_address = t.timelock
-    WHERE topic0 = '0xc2617efa69bab66782fa219543714338489c4e9e178271560a91b82c3f612b58'
-      AND topic2 IS NOT NULL AND topic3 IS NULL
-      AND has_words(data, 3) AND fits(word(data, 0), 160)
-)
-SELECT target AS proxy, block_number, log_index, addr(substr(calldata, 11, 64)) AS implementation
-FROM calls
-JOIN cfg_proxies p ON p.proxy = target
-WHERE substr(calldata, 1, 10) = '0x4f1ef286' AND length(calldata) >= 10 + 64 AND fits(substr(calldata, 11, 64), 160);
+SELECT DISTINCT * FROM (
+    SELECT c.proxy, u.block_number, u.log_index, c.implementation
+    FROM upgrade_calls c
+    JOIN upgrades u ON u.proxy = c.proxy AND u.tx_hash = c.tx_hash AND u.implementation = c.implementation
+                   AND before(u.block_number, u.log_index, c.block_number, c.log_index)
+    QUALIFY row_number() OVER (PARTITION BY c.block_number, c.log_index
+                               ORDER BY u.block_number DESC, u.log_index DESC) = 1
+);
 
 -- SPEC §7.3: the implementation in force when an event was emitted is the latest implementation change for
 -- the same proxy before it, by (block, logIndex). A change is the proxy's Upgraded in its deployment
