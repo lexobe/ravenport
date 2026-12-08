@@ -12,7 +12,7 @@ import pytest
 
 from buyer import a2a, eip712
 from buyer.chain import Rpc, abi_calldata
-from buyer.model import Accept, Agent, Decline, ListingRef, Offer, Terms, parse_message
+from buyer.model import DEMAND, SERVICE, Accept, Agent, Decline, ListingRef, Offer, Terms, parse_message
 from buyer.tests.world import ROOT, World
 
 PRICE = {"svc-eth": 10**15, "svc-erc20": 5 * 10**18, "svc-erc20-timed": 5 * 10**18, "svc-long": 10**15}
@@ -119,16 +119,41 @@ def test_demand_bid_above_budget_is_countered_and_placed(w):
     w.ctl("buyer", "policy", {})
 
 
-def seller_bid(w: World, due=3600) -> Offer:
+def seller_bid(w: World, due=3600, price=10**15, mid=None, nesp=None, listing=None) -> Offer:
     """A bid on the buyer's demand, built and signed here with the seller's owner key."""
     entry = json.loads(w.get_raw("buyer", "/registration.json"))["demands"][0]
     seller, buyer = w.env["parties"]["seller"], w.env["parties"]["buyer"]
-    terms = Terms(w.env["chainId"], w.env["contracts"]["nesp"].lower(), "0x" + "00" * 20, 10**15, due, 3600, 600,
-                  eip712.key_address(buyer["walletKey"]), eip712.key_address(seller["walletKey"]),
+    terms = Terms(w.env["chainId"], (nesp or w.env["contracts"]["nesp"]).lower(), "0x" + "00" * 20, price, due, 3600,
+                  600, eip712.key_address(buyer["walletKey"]), eip712.key_address(seller["walletKey"]),
                   Agent.parse(w.agent("buyer"), "b"), Agent.parse(w.agent("seller"), "s"))
-    bid = Offer("0x" + os.urandom(32).hex(), terms.contractor_agent, None,
-                ListingRef(1, entry["endpoint"], entry["contentHash"]), terms, None, int(time.time()) + 600, "0x")
+    bid = Offer(mid or "0x" + os.urandom(32).hex(), terms.contractor_agent, None,
+                listing or ListingRef(DEMAND, entry["endpoint"], entry["contentHash"]), terms, None,
+                int(time.time()) + 600, "0x")
     return Offer(**{**bid.__dict__, "deal_sig": eip712.sign(eip712.deal_digest(bid), seller["ownerKey"])})
+
+
+def buyer_offer(w: World, price=10**14, mid=None, nesp=None) -> Offer:
+    """An offer on the seller's svc-eth listing without the buyer's agent, signed here with the buyer's wallet key."""
+    uri = w.listing_uri("svc-eth")
+    entry = next(e for e in json.loads(w.get_raw("seller", "/registration.json"))["services"] if e["endpoint"] == uri)
+    seller, buyer = w.env["parties"]["seller"], w.env["parties"]["buyer"]
+    terms = Terms(w.env["chainId"], (nesp or w.env["contracts"]["nesp"]).lower(), "0x" + "00" * 20, price, 3600, 3600,
+                  600, eip712.key_address(buyer["walletKey"]), eip712.key_address(seller["walletKey"]), None,
+                  Agent.parse(w.agent("seller"), "s"))
+    o = Offer(mid or "0x" + os.urandom(32).hex(), None, None, ListingRef(SERVICE, uri, entry["contentHash"]), terms,
+              None, int(time.time()) + 600, "0x")
+    return Offer(**{**o.__dict__, "deal_sig": eip712.sign(eip712.deal_digest(o), buyer["walletKey"])})
+
+
+def two_offer_request(a: Offer, b: Offer) -> bytes:
+    """One A2A Message carrying two Ravenport messages, one per DataPart form (negotiation §6 forbids it)."""
+    envelope = json.loads(a2a.request(a.wire(), "ctx-two"))
+    envelope["params"]["message"]["parts"].append({"mediaType": "application/json", "data": b.wire()})
+    return json.dumps(envelope).encode()
+
+
+def offer_ids(w: World, role: str) -> list[str]:
+    return [o["id"] for o in w.ctl(role, "state")["offers"]]
 
 
 def received_offer_ids(w: World) -> list[str]:
@@ -265,6 +290,14 @@ def test_replays_and_reused_ids(w):
     log = w.ctl("buyer", "state")["log"]
     assert len([e for e in log if e["event"] == "not-received" and e["id"] == aid]) == 3
     assert len([e for e in log if e["event"] == "accept.same-deal" and counter["id"] in e["detail"]]) == 3
+
+    reuse = seller_bid(w, mid=aid)  # the id of an accept answered with the same deal is taken
+    assert answer(w, reuse) is None and aid not in received_offer_ids(w)
+    assert any(e["id"] == aid and "already received as a ravenport.accept" in e["detail"]
+               for e in w.ctl("buyer", "state")["log"])
+    jid = "0x" + os.urandom(32).hex()  # a not-received accept takes nothing
+    assert answer(w, Accept(jid, seller, counter["id"], "0x" + "22" * 65)) is None
+    assert answer(w, seller_bid(w, mid=jid)) is not None and jid in received_offer_ids(w)
     w.ctl("buyer", "policy", {})
 
 
@@ -398,3 +431,55 @@ def test_unnotified_order_waits_when_identical_deals_differ_in_task_hash(w):
     assert n["notified"], n
     assert chain_order(w, p["orderId"]).state == 1
     assert next(o["offerId"] for o in w.ctl("seller", "state")["orders"] if o["orderId"] == p["orderId"]) == second
+
+
+def test_bids_on_listings_that_differ_only_in_content_hash_do_not_supersede(w):
+    w.ctl("buyer", "policy", {"counterPrice": "2500000000000000"})
+    b1 = seller_bid(w, price=4 * 10**15)
+    assert answer(w, b1)["type"] == "ravenport.offer" and offer_state(w, b1.id) == "valid"
+    other = ListingRef(b1.listing.kind, b1.listing.uri, "0x" + "ee" * 32)
+    b2 = seller_bid(w, price=4 * 10**15, listing=other)
+    assert answer(w, b2)["type"] == "ravenport.decline" and offer_state(w, b2.id) == "declined"
+    assert offer_state(w, b1.id) == "valid"
+    b3 = seller_bid(w, price=4 * 10**15)
+    assert answer(w, b3)["type"] == "ravenport.offer"
+    assert offer_state(w, b1.id) == "expired" and offer_state(w, b3.id) == "valid"
+    w.ctl("buyer", "policy", {})
+
+
+def test_an_offer_built_but_not_sent_supersedes_nothing(w):
+    first = offer(w, price=5 * 10**14)
+    assert first["reply"]["type"] == "ravenport.offer" and offer_state(w, first["offer"]["id"]) == "valid"
+    built = offer(w, price=6 * 10**14, send=False)
+    assert offer_state(w, first["offer"]["id"]) == "valid"
+    a = w.ctl("seller", "accept", {"offerId": first["offer"]["id"]})
+    assert a["ok"] and a["deal"] and a["reply"] is None, a
+    assert offer_state(w, first["offer"]["id"]) == "deal" and offer_state(w, built["offer"]["id"]) == "valid"
+    log = [e for e in w.ctl("buyer", "state")["log"] if e["event"] == "offer.superseded"]
+    assert first["offer"]["id"] not in [e["id"] for e in log]
+
+
+def test_an_offer_whose_nesp_is_not_the_listings_is_not_received(w):
+    bad = seller_bid(w, nesp=w.env["contracts"]["token"])
+    assert answer(w, bad) is None and bad.id not in received_offer_ids(w)
+    log = [e["detail"] for e in w.ctl("buyer", "state")["log"] if e["id"] == bad.id]
+    assert log and "settlement.nesp" in log[-1], log
+    assert answer(w, seller_bid(w, mid=bad.id)) is not None and bad.id in received_offer_ids(w)
+
+
+def test_a_message_with_two_offers_is_not_received(w):
+    b1, b2 = seller_bid(w), seller_bid(w)
+    out = w.post_raw("buyer", two_offer_request(b1, b2))
+    assert a2a.ravenport_parts(out["result"]) == []
+    assert b1.id not in received_offer_ids(w) and b2.id not in received_offer_ids(w)
+    assert answer(w, b1) is not None and b1.id in received_offer_ids(w)
+
+
+def test_the_standin_seller_follows_the_same_receive_rules(w):
+    bad = buyer_offer(w, nesp=w.env["contracts"]["token"])
+    assert answer(w, bad, "seller") is None and bad.id not in offer_ids(w, "seller")
+    o1, o2 = buyer_offer(w), buyer_offer(w)
+    assert a2a.ravenport_parts(w.post_raw("seller", two_offer_request(o1, o2))["result"]) == []
+    assert o1.id not in offer_ids(w, "seller") and o2.id not in offer_ids(w, "seller")
+    assert answer(w, o1, "seller")["type"] == "ravenport.offer" and o1.id in offer_ids(w, "seller")
+    assert answer(w, buyer_offer(w, mid=bad.id), "seller")["type"] == "ravenport.offer"

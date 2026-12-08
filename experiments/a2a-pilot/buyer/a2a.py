@@ -30,17 +30,24 @@ def error(rpc_id, code: int, message: str) -> bytes:
     return json.dumps({"jsonrpc": "2.0", "id": rpc_id, "error": {"code": code, "message": message}}).encode()
 
 
-def ravenport_part(message) -> dict | None:
-    """The first DataPart (`kind: "data"` or `mediaType: application/json`) holding a Ravenport message object."""
+def ravenport_parts(message) -> list[dict]:
+    """Every DataPart (`kind: "data"` or `mediaType: application/json`) holding a Ravenport message object."""
     if not isinstance(message, dict):
-        return None
+        return []
+    out = []
     for p in message.get("parts") or []:
         if not isinstance(p, dict) or not (p.get("kind") == "data" or p.get("mediaType") == "application/json"):
             continue
         data = p.get("data")
         if isinstance(data, dict) and data.get("type") in TYPES:
-            return data
-    return None
+            out.append(data)
+    return out
+
+
+def ravenport_part(message) -> dict | None:
+    """The Ravenport message of an A2A Message that carries exactly one (negotiation §6), else None."""
+    parts = ravenport_parts(message)
+    return parts[0] if len(parts) == 1 else None
 
 
 def parse_request(body: bytes) -> tuple[object, dict]:

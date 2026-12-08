@@ -1,12 +1,36 @@
 [
   {
     "id": "offer-not-addressed-to-me",
-    "spec": "negotiation §5: \"接收方收到报价或接受时，MUST 核对以下各项。任一项不通过，就当作没有收到这条消息。1. 消息格式符合 §3。2. 消息的 id 此前没有收到或发出过。3. dealSig 有效（§4）。4. 所涉及的报价处于“有效”状态。\" and §3.2: \"nesp MUST 是官方 Ravenport 代理当前支持的 NESP\"",
-    "question": "Is an offer whose terms do not name the receiver (terms.client is not my wallet, terms.clientAgent is an agent that is not mine) or whose terms.nesp is not the official proxy's NESP 'not received', or a valid offer to decline?",
-    "choice": "All three make the offer 'not received' (logged, no decline). The nesp rule is a §3.2 MUST, so a format failure. Without my wallet in terms I cannot tell which side signed, so check 3 cannot run.",
+    "spec": "negotiation §5: \"接收方收到报价时，MUST 核对以下各项。任一项不通过，就当作没有收到这条报价。1. 消息格式符合 §3 … 3. dealSig 有效（§4）\"",
+    "question": "Is an offer whose terms do not name the receiver (my side's wallet is not mine, or my side's agent is an agent that is not mine) 'not received', or a valid offer to decline?",
+    "choice": "Not received (logged, no decline, no id). Without my wallet in terms I cannot tell which side signed, so check 3 cannot run. The terms.nesp checks moved to terms-nesp-vs-listing.",
     "alternatives": ["store it as valid and decline it", "check only the four §5 items and accept the offer into the record"],
     "couldDiffer": "possible",
     "where": "buyer/negotiation.py Party._on_offer"
+  },
+  {
+    "id": "terms-nesp-vs-listing",
+    "spec": "negotiation §3.2: \"nesp MUST 与挂单文档 settlement.nesp 中的 NESP 相同，否则报价格式错误。它 MUST 是官方 Ravenport 代理当前支持的 NESP（SPEC §8）。\"",
+    "question": "What does a receiver do with an offer whose terms.nesp is not the listing document's settlement.nesp, or not the official proxy's NESP?",
+    "choice": "Both are format errors: the offer is not received (no decline, no record, no id). terms.nesp and settlement.nesp are compared by value as (chainId, address), the address in any case. See listing-document-for-nesp-check for which document.",
+    "alternatives": [
+      "decline the offer"
+    ],
+    "couldDiffer": "unlikely",
+    "where": "buyer/negotiation.py Party.listing_nesp, Party._on_offer",
+    "resolvedBy": "bc57626"
+  },
+  {
+    "id": "listing-document-for-nesp-check",
+    "spec": "negotiation §3.2: \"nesp MUST 与挂单文档 settlement.nesp 中的 NESP 相同\"",
+    "question": "Which document does the receiver read settlement.nesp from, and does it first check the document against the offer's contentHash?",
+    "choice": "The document at listing.uri: my own published file when the uri is mine (a bid on my demand), else the document fetched from the uri when the offer arrives (a counter on a service listing). contentHash is not compared at that point (it is checked before creating, SPEC §6.3, and a bid on another version of my demand is declined as not my current listing). An unreadable document, or one without settlement.nesp, makes the offer not received.",
+    "alternatives": [
+      "only the exact version named by contentHash (an offer on any other version is not received)",
+      "the document fetched when I made the offer that the counter answers"
+    ],
+    "couldDiffer": "possible",
+    "where": "buyer/negotiation.py Party.listing_nesp"
   },
   {
     "id": "which-side-sent",
@@ -169,12 +193,25 @@
   },
   {
     "id": "datapart-form",
-    "spec": "negotiation §6: \"每条消息放在 A2A Message 的一个 DataPart 中 … 新版 A2A 用 mediaType 为 application/json 标识 DataPart，旧版用 \\\"kind\\\": \\\"data\\\"。接收方 MUST 接受带其中任一种标识的 DataPart。\"",
+    "spec": "negotiation §6: \"一条 A2A Message MUST 至多带一条本规范的消息；带了多条时，接收方把其中每一条都当作没有收到。新版 A2A 用 mediaType 为 application/json 标识 DataPart，旧版用 \\\"kind\\\": \\\"data\\\"。接收方 MUST 接受带其中任一种标识的 DataPart。\"",
     "question": "Which identifier does a sender write, and what if a Message holds several Ravenport DataParts?",
-    "choice": "Write kind \"data\" only (A2A 0.3.0). On receipt, take the first DataPart (either identifier) whose data.type is a Ravenport type; ignore the rest.",
-    "alternatives": ["write both kind and mediaType", "process every Ravenport DataPart in the Message"],
+    "choice": "I write kind \"data\" (A2A 0.3.0) and read either form. A Message with two or more Ravenport messages: none of them is received (no answer, no record, no id), in a request and in a response alike; with exactly one, it is handled as usual. See one-message-count for what counts.",
+    "alternatives": ["take the first Ravenport DataPart and ignore the rest"],
+    "couldDiffer": "unlikely",
+    "where": "buyer/a2a.py ravenport_parts, _message; buyer/negotiation.py Party.one_message, Party.handle_a2a, Party.post",
+    "resolvedBy": "bc57626"
+  },
+  {
+    "id": "one-message-count",
+    "spec": "negotiation §6: \"一条 A2A Message MUST 至多带一条本规范的消息\"",
+    "question": "What counts as 'a message of this spec' when counting the DataParts of one A2A Message?",
+    "choice": "A DataPart in either form whose data is a JSON object with type ravenport.offer, ravenport.accept, ravenport.decline or ravenport.registered, well-formed or not. Other DataParts and TextParts do not count.",
+    "alternatives": [
+      "count only well-formed Ravenport messages",
+      "count every DataPart"
+    ],
     "couldDiffer": "possible",
-    "where": "buyer/a2a.py ravenport_part, _message"
+    "where": "buyer/a2a.py ravenport_parts"
   },
   {
     "id": "context-id",
@@ -316,15 +353,25 @@
   },
   {
     "id": "supersession-scope",
-    "spec": "negotiation §2: \"同一发出方针对同一份挂单、发给同一个对方的新报价，取代它此前尚未被接受的报价。\"",
+    "spec": "negotiation §2: \"同一发出方针对同一份挂单、发给同一个对方的新报价，取代它此前发出、尚未被接受的报价。同一份挂单指 listing 的 kind、uri、contentHash 都相同\"",
     "question": "What is 'the same listing', and does an offer built but not sent supersede?",
-    "choice": "Same listing = equal ListingRef (kind, uri, contentHash). An offer built with send=false counts as sent: it is signed and firm.",
+    "choice": "Same listing = equal kind, uri and contentHash. Only an offer that was sent supersedes (see offer-sent-moment): one built with send=false, or whose delivery failed, supersedes nothing, even if someone else delivers it later. A received offer supersedes the sender's earlier ones when it is received.",
+    "alternatives": ["same listing = same uri regardless of contentHash", "an offer supersedes as soon as it is signed"],
+    "couldDiffer": "unlikely",
+    "where": "buyer/negotiation.py Party._supersede, Party.went_out, Party.exchange, Party.handle_a2a",
+    "resolvedBy": "bc57626"
+  },
+  {
+    "id": "offer-sent-moment",
+    "spec": "negotiation §2: \"取代它此前发出、尚未被接受的报价\"",
+    "question": "When does an offer of mine count as sent, for supersession?",
+    "choice": "When a request carrying it got an A2A response (a JSON-RPC result), or when I hand it back in my response to a request (a counter). A POST that failed or got no A2A result leaves it unsent.",
     "alternatives": [
-      "same listing = same uri regardless of contentHash",
-      "only delivered offers supersede"
+      "when the POST is attempted, whatever the outcome",
+      "only when the peer answers with a Ravenport message"
     ],
     "couldDiffer": "possible",
-    "where": "buyer/negotiation.py Party._supersede, Party.new_offer"
+    "where": "buyer/negotiation.py Party.went_out"
   },
   {
     "id": "accept-repeat-scope",
@@ -349,15 +396,13 @@
   },
   {
     "id": "accept-id-taken",
-    "spec": "negotiation §5 item 2: \"消息的 id 不同于本方发出过的消息，也不同于此前通过全部核对的消息\" (it lists checks for offers; §5 no longer says which accepts pass)",
+    "spec": "negotiation §5 item 2: \"接受只要不属于下文当作没有收到的情况，就占用它的 id。\"",
     "question": "Does an accept that made a deal take its id, so that a later offer or decline with that id is not received?",
-    "choice": "Yes, and so does every accept my counterparty signed for an offer of mine (a deal, the same deal again, or one I answer with a decline): its id is taken when still free. It never affects another accept, whose id is not looked at.",
-    "alternatives": [
-      "only an accept that made a deal takes its id",
-      "accepts take no id"
-    ],
-    "couldDiffer": "possible",
-    "where": "buyer/negotiation.py Party._on_accept"
+    "choice": "Every accept that is well-formed, replies to an offer I sent and carries a valid dealSig takes its id when still free: one that makes the deal, a later one answered with the same deal, and one answered with a decline. A later offer or decline with that id is not received. An accept treated as not received takes nothing. Accepts themselves are answered from the offer's state whatever their id.",
+    "alternatives": ["only an accept that made a deal takes its id"],
+    "couldDiffer": "unlikely",
+    "where": "buyer/negotiation.py Party._on_accept",
+    "resolvedBy": "bc57626"
   },
   {
     "id": "deal-record-first-accept",
@@ -373,13 +418,12 @@
   },
   {
     "id": "verification-list-vs-accept-rule",
-    "spec": "negotiation §8: \"拒绝格式错误、签名无效、已失效或 id 重复的报价和接受\" against §5: \"报价方收到接受时，按以下规则处理，不看接受的 id 是否与此前的消息相同\"",
-    "question": "§8 still lists accepts with a repeated id among the messages to refuse; §5 says an accept's id is not looked at. Which governs accepts?",
-    "choice": "§5. An accept with a repeated id is answered from the offer's state; a malformed or badly signed accept is ignored (not received, no decline); an accept of an expired offer gets a decline. I read §8's 拒绝 as 'refuse to act on', not 'send ravenport.decline'.",
-    "alternatives": [
-      "refuse accepts with a repeated id as §8 lists"
-    ],
-    "couldDiffer": "possible",
-    "where": "buyer/negotiation.py Party._receive, Party._on_accept"
+    "spec": "negotiation §8: \"按 §5 处理收到的消息：格式错误、签名无效、已失效或 id 重复的报价当作没有收到；接受按所涉报价的状态回复，无效的接受不回拒绝；不理会签名无效的拒绝。\"",
+    "question": "Does §8 add anything to §5 for accepts?",
+    "choice": "No: §8 restates §5. Accepts are answered from the offer's state whatever their id; an invalid accept gets no decline.",
+    "alternatives": ["refuse accepts with a repeated id"],
+    "couldDiffer": "unlikely",
+    "where": "buyer/negotiation.py Party._receive, Party._on_accept",
+    "resolvedBy": "bc57626"
   }
 ]

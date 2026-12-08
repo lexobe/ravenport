@@ -20,7 +20,7 @@ from . import a2a, eip712
 from .chain import Rpc, RpcError
 from .listings import ListingError, Published, a2a_endpoint
 from .model import (Accept, Agent, Decline, FormatError, ListingRef, Offer, Registered, Terms, check_offer_rules,
-                    message_id, parse_message)
+                    message_id, parse_message, split_caip)
 from .store import Store
 
 OTHER = {"client": "contractor", "contractor": "client"}
@@ -112,7 +112,18 @@ class Party:
         if message is None:
             self.store.log("send.failed", None, f"POST {endpoint}: HTTP {status}, no A2A result")
             return False, None
-        return True, a2a.ravenport_part(message)
+        return True, self.one_message(message)
+
+    def one_message(self, message: dict) -> dict | None:
+        """negotiation §6: an A2A Message carries at most one Ravenport message; with several, none is received
+        (no answer, no record, no id)."""
+        parts = a2a.ravenport_parts(message)
+        if len(parts) > 1:
+            for p in parts:
+                self.store.log("not-received", message_id(p), f"{p.get('type')}: one of {len(parts)} Ravenport "
+                                                              "messages in one A2A Message (§6)")
+            return None
+        return parts[0] if parts else None
 
     def peer_endpoint(self, o: Offer) -> str | None:
         agent = o.terms.agent_of(OTHER[self.side])
@@ -132,11 +143,26 @@ class Party:
         delivered, reply = self.post(endpoint, body, timeout)
         if not delivered and retry:
             delivered, reply = self.post(endpoint, body, timeout)
+        if delivered:
+            self.went_out(obj)
         if reply is not None:
             onward = self.receive(reply, context)
-            if onward is not None:
-                self.post(endpoint, a2a.request(onward, context))
+            if onward is not None and self.post(endpoint, a2a.request(onward, context))[0]:
+                self.went_out(onward)
         return delivered, reply
+
+    def went_out(self, obj: dict) -> None:
+        """negotiation §2: an offer of mine supersedes my earlier ones only once it is sent, that is, once a
+        request carrying it got an A2A response, or once it leaves in my response to a request."""
+        if obj.get("type") != "ravenport.offer":
+            return
+        with self.store.lock:
+            rec = self.offer_rec(obj["id"])
+            if rec is None or not rec["sentByMe"] or rec.get("delivered"):
+                return
+            rec["delivered"] = True
+            self._supersede(self.offer_of(rec), self.side)
+            self.store.log("offer.delivered", obj["id"], "sent: it supersedes my earlier offers on this listing")
 
     # ---------- records ----------
     def offer_rec(self, oid: str) -> dict | None:
@@ -173,11 +199,10 @@ class Party:
         self.signable(o)
         o = replace(o, deal_sig=eip712.sign(eip712.deal_digest(o), self.key_for(terms)))
         with self.store.lock:
-            self._supersede(o, self.side)
             self.store["offers"][o.id] = {"msg": o.wire(), "sentByMe": True, "state": "valid", "contextId": context,
                                           "t": time.time()}
             self._seen(o.id, "out", "ravenport.offer", "sent")
-            self.store.log("offer.sent", o.id, f"price {terms.price} on {listing.uri}, expires {expires_at}")
+            self.store.log("offer.built", o.id, f"price {terms.price} on {listing.uri}, expires {expires_at}")
         return o
 
     def new_accept(self, o: Offer, outcome: str) -> Accept:
@@ -245,10 +270,25 @@ class Party:
                    Registered: self._on_registered}[type(m)]
         return handler(m, obj, context)
 
+    def listing_nesp(self, ref: ListingRef) -> tuple[int, str] | None:
+        """negotiation §3.2: settlement.nesp of the listing document at ref.uri, as (chainId, address). My own
+        document when the uri is mine, else the document fetched from the uri now. None when unreadable."""
+        mine = self.published is not None and ref.uri.startswith(self.published.base_url + "/")
+        try:
+            raw = (self.published.files.get(ref.uri[len(self.published.base_url):]) if mine
+                   else self.fetch(ref.uri))
+            return split_caip(json.loads(raw)["settlement"]["nesp"], strict=False)
+        except (ListingError, FormatError, ValueError, KeyError, TypeError):
+            return None
+
     def _on_offer(self, o: Offer, obj: dict, context: str) -> dict | None:
         me, peer = self.side, OTHER[self.side]
         if o.terms.wallet_of(me) != self.wallet:
             return self._not_received(o.id, "ravenport.offer", f"terms.{me} is not my wallet {self.wallet}")
+        settled = self.listing_nesp(o.listing)
+        if settled != (o.terms.chain_id, o.terms.nesp):
+            return self._not_received(o.id, "ravenport.offer", "format: terms.nesp is not the listing document's "
+                                                               f"settlement.nesp ({settled or 'unreadable'})")
         if (o.terms.chain_id, o.terms.nesp) != (self.chain_id, self.official_nesp()):
             return self._not_received(o.id, "ravenport.offer", "terms.nesp is not the official proxy's NESP")
         if o.terms.agent_of(me) not in (None, self.agent):
@@ -426,10 +466,17 @@ class Party:
         except ValueError as e:
             return a2a.error(None, -32600, str(e))
         context = message.get("contextId") if isinstance(message.get("contextId"), str) else str(uuid.uuid4())
-        obj = a2a.ravenport_part(message)
+        if len(a2a.ravenport_parts(message)) > 1:
+            self.one_message(message)
+            return a2a.response(rpc_id, context, None, "more than one Ravenport message in this A2A Message: "
+                                                       "none is received (negotiation §6)")
+        obj = self.one_message(message)
         if obj is None:
             return a2a.response(rpc_id, context, None, "no Ravenport message in this request")
-        return a2a.response(rpc_id, context, self.receive(obj, context))
+        reply = self.receive(obj, context)
+        if reply is not None:
+            self.went_out(reply)
+        return a2a.response(rpc_id, context, reply)
 
     def op_state(self, body: dict) -> dict:
         with self.store.lock:
