@@ -203,7 +203,7 @@ class Market:
         self.impl = {}
         self.proxies = []
         self.edges, self.bindings, self.orders = {}, {}, {}
-        self.tags, self.malformed, self.listing_cases = [], [], []
+        self.tags, self.malformed, self.listing_cases, self.lifecycle_cases = [], [], [], []
 
     # ------------------------------------------------------------------ setup
 
@@ -603,16 +603,44 @@ class Market:
         # A contract that is not NESP, named as `nesp`, emits the NESP events itself.
         E = self.c.deploy(self.ms, artifact("LogEmitter", "MarketHelpers"))
         e = E.address
-        created = ([tb(T_CREATED), word(1), word(alice), word(bob)],
-                   encode(["address", "uint48", "uint48", "uint48", "address", "uint16"], [ETH, DAY, DAY, DAY, ZERO, 0]))
-        E.tx(self.rogue, "forge", [created])
+
+        def created(oid, client, contractor):
+            return ([tb(T_CREATED), word(oid), word(client), word(contractor)],
+                    encode(["address", "uint48", "uint48", "uint48", "address", "uint16"], [ETH, DAY, DAY, DAY, ZERO, 0]))
+
+        def deposited(oid, payer, amount, total, via):
+            return ([tb(T_DEPOSITED), word(oid), word(payer)], encode(["uint256", "uint256"], [amount, total]) + word(via))
+
+        E.tx(self.rogue, "forge", [created(1, alice, bob)])
         r, ab = self.forge(F, [reg(1, nesp=e), bound(1, A1, 0, alice, nesp=e)])
         E.tx(self.rogue, "forge", [([tb(T_ACCEPTED), word(1)], encode(["uint256"], [5]))])
         self.expect(r, "OrderRegistered", ok)
         self.expect(ab, "AgentBound", ok)
-        self.fake_nesp = e
+        # NESP-side strict decoding: a deposit with a dirty `via` word is absent, the clean one is a fact.
+        dirty_via = "0x" + "01" + "00" * 11 + "22" * 20
+        E.tx(self.rogue, "forge", [([tb(T_DEPOSITED), word(1), word(alice)],
+                                    encode(["uint256", "uint256"], [5, 5]) + bytes.fromhex(dirty_via[2:])),
+                                   deposited(1, alice, 5, 10, ZERO)])
+        self.lifecycle_cases.append({"case": "fake-nesp", "nesp": e, "order_id": "1",
+                                     "events": ["OrderCreated", "Accepted", "EscrowDeposited"]})
+        # An OrderCreated with a dirty uint48 word does not exist, so the registration naming it has no order.
+        bad = created(2, alice, bob)
+        E.tx(self.rogue, "forge", [(bad[0], bad[1][:32 + 25] + b"\x01" + bad[1][32 + 26:])])
+        (r,) = self.forge(F, [reg(2, nesp=e)])
+        self.expect(r, "OrderRegistered", "rejected:no_order_created")
+        # Two OrderCreated for one orderId: the one with the registration's client decides the contractor.
+        E.tx(self.rogue, "forge", [created(3, carol, bob), created(3, alice, dave)])
+        (r,) = self.forge(F, [reg(3, nesp=e, uri=b"https://forged.example/second-created")])
+        (ab,) = self.forge(F, [bound(3, B1, 1, dave, nesp=e)])
+        self.expect(r, "OrderRegistered", ok)
+        self.expect(ab, "AgentBound", ok)
+        row = [f"eip155:{self.chain_id}:{B1[0].address}", str(B1[1]),
+               "0x" + b"https://forged.example/second-created".hex(), "0x" + h.hex()]
+        self.listing_cases.append({"case": "second-order-created", "nesp": e, "order_id": "3",
+                                   "expect": {"keep_first": [row], "reject_all": [row]}})
 
         self.dirty_abi(F, reg, bound)
+        self.decoding_edges(F, reg, bound)
 
         # A forged Upgraded: the implementation tag names V2 while the malicious implementation is in force.
         oid = self.fresh()
@@ -644,6 +672,34 @@ class Market:
                 t["expect"] = {"keep_first": "accepted", "reject_all": registration}
             elif at in binds:
                 t["expect"] = {"keep_first": "accepted", "reject_all": bindings}
+
+    def decoding_edges(self, F, reg, bound):
+        """Values where SQL and eth_abi could part ways: a uint256 above 2^128, empty and unaligned strings,
+        a uint8 at its maximum, and Upgraded logs that do not decode."""
+        a1, ok = self.agents["A1"], "accepted"
+        (r,) = self.forge(F, [reg(2**256 - 1)])
+        self.expect(r, "OrderRegistered", "rejected:no_order_created")
+        oid = self.fresh()
+        r, ab = self.forge(F, [reg(oid, uri=b""), bound(oid, a1, 0, self.alice)])
+        self.expect(r, "OrderRegistered", ok)
+        self.expect(ab, "AgentBound", ok)
+        oid = self.fresh()
+        t, d = reg(oid)
+        (r,) = self.forge(F, [(t, d[:32] + word(97) + d[64:96] + b"\0" + d[96:])])
+        self.expect(r, "OrderRegistered", ok)
+        oid = self.fresh()
+        r, ab = self.forge(F, [reg(oid, kind=255), bound(oid, a1, 0, self.alice)])
+        self.expect(r, "OrderRegistered", ok)
+        self.expect(ab, "AgentBound", ok)
+        (ab,) = self.forge(F, [bound(oid, self.agents["B1"], 255, self.bob)])
+        self.expect(ab, "AgentBound", "rejected:bad_role")
+        for topics in ([tb(T_UPGRADED), b"\x01" + word(self.implV2)[1:]], [tb(T_UPGRADED), word(self.implV2), word(0)]):
+            (lg,) = self.forge(F, [(topics, b"")])
+            self.malformed.append({"tx_hash": lg["transactionHash"], "log_index": str(int(lg["logIndex"], 16)),
+                                   "event": "Upgraded"})
+        oid = self.fresh()
+        (r,) = self.forge(F, [reg(oid)])
+        self.expect(r, "OrderRegistered", ok)
 
     def dirty_abi(self, F, reg, bound):
         """SPEC §7.4 strict decoding: each malformed log sits beside a real NESP order, so only decoding decides."""
@@ -697,7 +753,8 @@ class Market:
     def expected(self, dataset):
         tags = [{**t, "tx_hash": t["tx_hash"].lower()} for t in self.tags]
         malformed = [{**m, "tx_hash": m["tx_hash"].lower()} for m in self.malformed]
-        out = {"tags": tags, "malformed": malformed, "listing_cases": self.listing_cases}
+        out = {"tags": tags, "malformed": malformed, "listing_cases": self.listing_cases,
+               "lifecycle_cases": self.lifecycle_cases}
         if dataset == "honest":
             out["tables"] = self.honest_tables()
         return out
