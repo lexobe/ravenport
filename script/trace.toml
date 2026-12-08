@@ -411,6 +411,10 @@ suggest = "revokeAuth by a non-owner, and by the previous owner after a transfer
 # No negotiation implementation ships. The only checks are the blind model's vectors,
 # generated from an earlier SPEC; every link here is partial for that reason at least.
 
+["negotiation/3.2/must-duesec-revsec-dissec"]
+status = "offchain-unchecked"
+suggest = "two-party run: an offer or accept with a 0 window is not received; a NESP order whose recorded windows differ from terms is refused before bind"
+
 ["negotiation/3.1/must-type-ravenport-offer-ravenport-accept"]
 status = "offchain-unchecked"
 suggest = "vector: a message with an unknown type is treated as not received"

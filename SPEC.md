@@ -316,7 +316,7 @@ RavenportListing {
 - 接单之后无法再增加登记或绑定（合约规范 §5）。在买方登记之前就已接单的订单，永远不在事实图中。
 - 每条 `OrderRegistered` 和 `AgentBound` MUST 标上发出时生效的 Ravenport 实现地址，即按（区块号，日志序号）排序，同一代理在该事件之前最近一次实现变更给出的地址。实现变更只认两种来源，读取方 MUST 从代理部署的区块读起：
   - 代理部署的交易中由代理发出的 `Upgraded`，给出第一个实现；
-  - 此后 §8 为该代理列出的官方时间锁发出的 `CallExecuted`，其 `target` 为该代理，`data` 以 `upgradeToAndCall(address,bytes)` 的选择器 `0x4f1ef286` 开头，新实现取 `data` 中的第一个参数。变更的位置不是这条 `CallExecuted`，而是同一笔交易中排在它之前、由该代理发出、实现地址与之相同的最后一条 `Upgraded`；没有这样的 `Upgraded` 时，这次调用不改变实现地址。这样，新实现在升级调用的初始化中发出的事件也标为新实现。
+  - 此后 §8 为该代理列出的官方时间锁发出的 `CallExecuted`，其 `target` 为该代理，`data` 以 `upgradeToAndCall(address,bytes)` 的选择器 `0x4f1ef286` 开头，新实现取 `data` 中的第一个参数。变更的位置不是这条 `CallExecuted`，而是这次调用自己发出的日志中、由该代理发出、实现地址与之相同的第一条 `Upgraded`。这次调用的日志，指同一笔交易中排在这条 `CallExecuted` 之前、排在同一时间锁上一条 `CallExecuted`（如有）之后的日志。没有这样的 `Upgraded` 时，这次调用不改变实现地址。OpenZeppelin 的 UUPS 升级先写入实现槽、发出 `Upgraded`，再执行初始化，所以新实现在初始化中发出的事件标为新实现，它在初始化末尾再发一条 `Upgraded` 也移不动变更的位置。
 - 代理在其他时候发出的 `Upgraded` 不改变实现地址：恶意实现可以发出 `Upgraded` 而不真正升级，只有时间锁执行的调用才说明升级确实发生。
 - 挂单核对要读链下文档，结论与事实图分开输出：
   - 取得 `keccak256` 等于 `listingHash` 的原文后，结论只取决于这份字节：文档的 `registrations` 包含挂单所属一方绑定的 agent（服务对应卖方，需求对应买方，按 §2.1 比较）即为相符，否则为不符；

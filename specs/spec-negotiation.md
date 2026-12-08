@@ -73,7 +73,7 @@
 | `nesp` | 结算所用的 NESP 部署，格式为 `eip155:{chainId}:{address}` |
 | `token` | 资产地址，原生 ETH 为零地址 |
 | `price` | 成交价，以 `token` 的最小单位计 |
-| `dueSec`、`revSec`、`disSec` | 三个时间窗；0 表示用 NESP 的默认值（SPEC §6.3） |
+| `dueSec`、`revSec`、`disSec` | 三个时间窗，秒，MUST 大于 0。NESP 的默认值不在 SPEC §9 列出的公开接口中，传入 0 时卖方无法核对 NESP 记下的值 |
 | `client` | 买方钱包 |
 | `contractor` | 卖方钱包 |
 | `clientAgent`、`contractorAgent` | 双方的 agent，格式与 `from` 相同；不挂时为 `null` |
@@ -112,7 +112,7 @@
 | `txHash` | MUST | 发出 `OrderRegistered` 的交易的哈希 |
 
 - 订单键为 `(chainId, nesp, orderId)`，其中 `chainId` 和 `nesp` 由所成交报价的 `terms.nesp` 拆出。
-- 卖方收到后按 SPEC §6.3 和本文 §5 核对，再绑定和接单。没收到这条消息时，卖方也可以从 `OrderRegistered` 事件中自行发现订单。
+- 卖方收到后按 SPEC §6.3 和本文 §5 核对，再绑定和接单。没收到这条消息时，卖方也可以从 `OrderRegistered` 事件中自行发现订单。链上没有字段指明订单属于哪笔成交：有多笔尚未对应订单、且都与该订单相符的成交时，它们的条件相同，卖方把订单对应到其中最早成交的一笔。
 
 ## 4. 签名
 
@@ -199,7 +199,7 @@ RavenportDecline {
 卖方调用 `bindContractor` 和 `acceptOrder` 之前，MUST 确认订单对应一笔成交。核对的内容如下：
 
 - 订单已由官方 Ravenport 代理登记：该代理的 `registration(nesp, orderId)` 中 `listingDigest` 等于成交 `listing` 的 `listingDigest`（合约规范 §8），`nesp` 是 `terms.nesp` 中的地址；
-- NESP 的 `getOrder(orderId)` 与成交的 `terms` 一致：`client`、`contractor` 和 `tokenAddr` 相同，`state` 为 0（Initialized），`feeRecipient` 为零地址且 `feeBps` 为 0，三个时间窗相同。`terms` 中为 0 的时间窗，NESP 订单记录的是该 NESP 部署的默认值，按默认值比较；
+- NESP 的 `getOrder(orderId)` 与成交的 `terms` 一致：`client`、`contractor` 和 `tokenAddr` 相同，`state` 为 0（Initialized），`feeRecipient` 为零地址且 `feeBps` 为 0，三个时间窗相同；
 - 三个时间窗通过 SPEC §6.3 的溢出自检；
 - 双方另行约定了没收去向时，NESP 订单的 `forfeitPolicy` 与约定相符；
 - 登记的买方 agent 与 `terms.clientAgent` 一致，`null` 对应 `clientRegistry` 为零地址；
