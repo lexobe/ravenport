@@ -457,6 +457,11 @@ rationale = ["exp/blind-impl:experiments/blind/ambiguities.json#DECLINE-AND-PLAC
 ["negotiation/3.4/may-reason"]
 status = "offchain-unchecked"
 
+["negotiation/3.4/must-sig-ravenportdecline"]
+status = "offchain-unchecked"
+rationale = ["exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/50"]
+suggest = "RavenportDecline digest vectors, including a decline signed by an agentless party's wallet"
+
 ["negotiation/3.5/must-replyto"]
 evidence = [
   { ref = "exp/blind-impl:experiments/blind/vectors.json#service-offer-accept-placed", strength = "partial", gap = "placed before the accept is ignored in an earlier-SPEC model; missing replyTo is not vectored" },
@@ -484,8 +489,61 @@ evidence = [
   { ref = "exp/blind-impl:experiments/blind/vectors.json#revoked-seller-auth", strength = "partial", gap = "the receiver side in an earlier-SPEC model" },
 ]
 
-["negotiation/5/may-b13685"]
+["negotiation/5/must-sig"]
 status = "offchain-unchecked"
+rationale = [
+  "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/50",
+  "exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S10-unsigned-decline",
+  "exp/a2a-pilot:experiments/a2a-pilot/buyer/ambiguities.json#AMB-16",
+]
+suggest = "rerun pilot S8 with signed declines: the runner's unsigned decline and one signed by a key that is not the buyer's both leave the counter valid"
+
+["negotiation/5/must-replyto-a3d5"]
+status = "offchain-unchecked"
+rationale = ["exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/50"]
+
+["negotiation/5/must-replyto-68b4"]
+status = "offchain-unchecked"
+
+["negotiation/5/must-not-4ecc35"]
+status = "offchain-unchecked"
+rationale = [
+  "exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S3-answer-to-not-received",
+  "exp/a2a-pilot:experiments/a2a-pilot/buyer/ambiguities.json#AMB-12",
+]
+suggest = "receiver vector: a tampered copy that keeps a real offer's id gets no decline, and the real offer stays acceptable"
+
+["negotiation/5/must-replyto-id"]
+status = "offchain-unchecked"
+rationale = [
+  "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/51",
+  "exp/a2a-pilot:experiments/a2a-pilot/buyer/ambiguities.json#AMB-19",
+]
+suggest = "two-party run: an accept that reaches the offerer after expiresAt gets a signed decline, and neither side records a deal"
+
+["negotiation/5/must-replyto-3eff"]
+status = "offchain-unchecked"
+rationale = [
+  "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/51",
+  "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/52",
+]
+suggest = "rerun pilot S8: buyer and seller agree on the deal, and the seller accepts the buyer's order"
+
+["negotiation/5/may-80d37e"]
+status = "offchain-unchecked"
+
+["negotiation/5/must-d6067a"]
+status = "offchain-unchecked"
+note = "The decline arrives asynchronously, so a buyer that accepted a bid in a response can place an order before it arrives; the seller then refuses the order and the buyer cancels it."
+suggest = "two-party run of a demand bid whose accept reaches the bidder after expiresAt"
+
+["negotiation/5/must-id-replyto"]
+status = "offchain-unchecked"
+suggest = "receiver vector: the same accept sent twice, once after a deal and once after a decline, gets the same answer both times"
+
+["negotiation/5/must-not-id"]
+status = "offchain-unchecked"
+suggest = "receiver vector: an accept whose id equals an offer the receiver holds gets no decline, and that offer stays acceptable"
 
 ["negotiation/5/must-828d1a"]
 evidence = [
@@ -602,7 +660,7 @@ evidence = [
   { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "malformed cases; earlier-SPEC model" },
   { ref = "exp/blind-impl:experiments/blind/vectors.json#seller-auth-presence-rules", strength = "partial", gap = "bad signatures; earlier-SPEC model" },
   { ref = "exp/blind-impl:experiments/blind/vectors.json#expiry-boundary", strength = "partial", gap = "expired offers; earlier-SPEC model" },
-  { ref = "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/32", strength = "partial", gap = "a replayed offer at one pilot seller; no vector replays an accept" },
+  { ref = "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/32", strength = "partial", gap = "a replayed offer at one pilot seller; no vector replays an accept or carries a badly signed decline" },
 ]
 
 ["negotiation/8/must-d2b298"]

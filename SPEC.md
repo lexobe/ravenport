@@ -115,9 +115,9 @@ AgentOrderAuth {
 
 ### 2.3 签名验证
 
-合约按以下规则核对 `AgentOrderAuth`（合约规范 §4），规则与 OpenZeppelin 5.x 的 `SignatureChecker.isValidSignatureNow` 相同。链下验证本规范的签名（`AgentOrderAuth`、`RavenportListing`、`RavenportDeal`）SHOULD 使用同一规则，否则链下认为有效的授权可能被 `placeOrder` 拒绝。
+合约按以下规则核对 `AgentOrderAuth`（合约规范 §4），规则与 OpenZeppelin 5.x 的 `SignatureChecker.isValidSignatureNow` 相同。链下验证本规范的签名（`AgentOrderAuth`、`RavenportListing`、`RavenportDeal`、`RavenportDecline`）SHOULD 使用同一规则，否则链下认为有效的授权可能被 `placeOrder` 拒绝。
 
-- 验证在签名对象指明的链上进行：`AgentOrderAuth` 取其域中的 `chainId`，`RavenportListing` 取 `agentRegistry` 中的链，`RavenportDeal` 取其 `chainId` 字段。
+- 验证在签名对象指明的链上进行：`AgentOrderAuth` 取其域中的 `chainId`，`RavenportListing` 取 `agentRegistry` 中的链，`RavenportDeal` 取其 `chainId` 字段，`RavenportDecline` 取所涉报价的 `terms.nesp` 中的链（协商规范 §4）。
 - 签名者地址在该链上没有代码时，用 ECDSA：签名 MUST 为 65 字节 `r‖s‖v`，`v` 为 27 或 28，`s` 不大于 `0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0`（secp256k1 阶的一半），恢复出的地址 MUST 等于签名者。
 - 签名者地址有代码时，只用 ERC-1271，委托过 EIP-7702 的账户也是如此：调用签名者的 `isValidSignature(digest, signature)`，调用成功且返回的第一个 32 字节字等于 `bytes4(0x1626ba7e)` 的 ABI 编码才算通过。
 - 因此，委托过 EIP-7702 的 owner，如果委托合约不实现 ERC-1271，它自己的 ECDSA 签名会被拒绝，无法签署 `AgentOrderAuth`。
