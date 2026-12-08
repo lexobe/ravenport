@@ -253,7 +253,8 @@ note = "A permission, not an obligation: the pilot seller takes the other option
 
 ["spec/6.3/must-agent-acceptorder-contractorbound"]
 evidence = [
-  { ref = "cli/tests/test_recovery.py:test_contractor_accepts_only_after_registration_and_its_binding", strength = "partial", gap = "the client sends no acceptOrder before the registration or before its own AgentBound; it gates on the AgentBound log for this order and nesp, never on registration(nesp, orderId).contractorBound, so a chain that showed the log without the flag would not stop it" },
+  { ref = "cli/tests/test_verdicts.py:test_accept_needs_both_the_log_and_the_registration_flag", strength = "full" },
+  { ref = "cli/tests/test_recovery.py:test_contractor_accepts_only_after_registration_and_its_binding", strength = "partial", gap = "on a real chain: the client sends no acceptOrder before the registration or before its own AgentBound; the log and the flag land in one transaction there, so the case where only one shows is in test_verdicts" },
   { ref = "cli/tests/test_flow.py:test_accept_refuses_a_binding_of_another_agent_and_status_json_carries_the_order", strength = "partial", gap = "the binding must be this wallet's and this agent's; the role = 1 requirement is read from the log but no case feeds a role 0 binding as if it were the contractor's" },
   { ref = "experiments/a2a-pilot/harness/pilot.py:s01_service_eth", strength = "partial", gap = "a live seller binds and only then accepts, with AgentBound role 1 for its own agent in the committed run; the ordering is observed, not enforced by a check" },
 ]
