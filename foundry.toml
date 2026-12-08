@@ -19,6 +19,7 @@ fs_permissions = [
     { access = "read", path = "./.nesp" },
     { access = "read", path = "./script/nesp.commit" },
     { access = "read-write", path = "./cache/two-step-invariants" },
+    { access = "read-write", path = "./cache/two-step-gas" },
 ]
 
 [fuzz]
