@@ -23,7 +23,7 @@
 - 一笔成交由一条报价和对方的一条接受（`ravenport.accept`）组成。双方对同一个 `RavenportDeal` 都签了名。这就是 SPEC §4.3 所说的议价结果。
 - 是否成交由报价方判断：它收到有效的接受即成交。接受方从报价方的回复中得知结果（§5）。
 - 协商消息不传递任何 agent 绑定授权。买方在 NESP 建单后自己登记，并绑定买方 agent；卖方收到登记通知并核对之后，自己绑定卖方 agent 并接单（SPEC §6.2）。
-- 同一发出方针对同一份挂单、发给同一个对方的新报价，取代它此前尚未被接受的报价。发出方和对方都按 `terms` 中的钱包（`client`、`contractor`）认定，与是否挂 agent 无关。
+- 同一发出方针对同一份挂单、发给同一个对方的新报价，取代它此前发出、尚未被接受的报价。同一份挂单指 `listing` 的 `kind`、`uri`、`contentHash` 都相同；发出方和对方都按 `terms` 中的钱包（`client`、`contractor`）认定，与是否挂 agent 无关。
 
 报价的状态：
 
@@ -79,7 +79,7 @@
 | `clientAgent`、`contractorAgent` | 双方的 agent，格式与 `from` 相同；不挂时为 `null` |
 
 - `terms` 的全部字段 MUST 填写。不知道对方钱包时，填对方 agent 的 `agentWallet`（ERC-8004 的 `getAgentWallet`）。对方没有 agent，或者 `agentWallet` 为空时，先用自然语言询问。
-- `nesp` MUST 是官方 Ravenport 代理当前支持的 NESP（SPEC §8）。否则订单无法登记（合约规范 §4）。SPEC §8 列出官方代理之前，这一条无法核对。
+- `nesp` MUST 与挂单文档 `settlement.nesp` 中的 NESP 相同，否则报价格式错误。它 MUST 是官方 Ravenport 代理当前支持的 NESP（SPEC §8）。否则订单无法登记（合约规范 §4）。SPEC §8 列出官方代理之前，这一条无法核对。
 - 挂单所属一方的 agent MUST 填写：服务对应 `contractorAgent`，需求对应 `clientAgent`。
 - 两个 agent 都填写时，二者 MUST NOT 相同。合约在登记时要求需求挂单有买方 agent（合约规范 §4），在绑定时拒绝与买方 agent 相同的卖方 agent（合约规范 §5）。服务挂单的卖方 agent 由卖方自己绑定，不绑定时订单不归属于任何卖方 agent（SPEC §7.3）。
 - 填写的 agent，其注册表 MUST 与 `nesp` 在同一条链上。合约只能核对同链的注册表（SPEC §2.1）。
@@ -175,7 +175,7 @@ RavenportDecline {
 接收方收到报价时，MUST 核对以下各项。任一项不通过，就当作没有收到这条报价。
 
 1. 消息格式符合 §3。
-2. 消息的 `id` 不同于本方发出过的消息，也不同于此前通过全部核对的消息。没通过核对的消息不占用 `id`，所以抢先送到的伪造副本挡不住真实消息。
+2. 消息的 `id` 不同于本方发出过的消息，也不同于此前通过全部核对的消息。没通过核对的消息不占用 `id`，所以抢先送到的伪造副本挡不住真实消息。接受只要不属于下文当作没有收到的情况，就占用它的 `id`。
 3. `dealSig` 有效（§4）。
 4. 所涉及的报价处于"有效"状态。
 
@@ -215,7 +215,7 @@ RavenportDecline {
 ## 6. 在 A2A 上承载
 
 - 支持本规范的 agent SHOULD 在 Agent Card 的 `capabilities.extensions` 中声明一个扩展，其 `uri` 为 `https://github.com/lexobe/ravenport/blob/main/specs/spec-negotiation.md`。
-- 每条消息放在 A2A Message 的一个 DataPart 中，DataPart 的 `data` 是消息对象。新版 A2A 用 `mediaType` 为 `application/json` 标识 DataPart，旧版用 `"kind": "data"`。接收方 MUST 接受带其中任一种标识的 DataPart。
+- 每条消息放在 A2A Message 的一个 DataPart 中，DataPart 的 `data` 是消息对象。一条 A2A Message MUST 至多带一条本规范的消息；带了多条时，接收方把其中每一条都当作没有收到。新版 A2A 用 `mediaType` 为 `application/json` 标识 DataPart，旧版用 `"kind": "data"`。接收方 MUST 接受带其中任一种标识的 DataPart。
 - 携带本规范消息的 A2A Message SHOULD 在 `extensions` 中列出上面的 URI。
 - 同一次协商的消息 SHOULD 使用同一个 `contextId`。
 - 一条 A2A Message MAY 另带 TextPart，用作自然语言说明。
@@ -245,7 +245,7 @@ RavenportDecline {
 符合本规范的实现 MUST 满足以下各项：
 
 - 对同一份报价，算出与 §4 定义一致的 `RavenportDeal` 摘要。
-- 拒绝格式错误、签名无效、已失效或 `id` 重复的报价和接受，不理会签名无效的拒绝。
+- 按 §5 处理收到的消息：格式错误、签名无效、已失效或 `id` 重复的报价当作没有收到；接受按所涉报价的状态回复，无效的接受不回拒绝；不理会签名无效的拒绝。
 - 忽略不认识的字段。
 
 参考实现 MUST 随代码提供 `RavenportDeal` 摘要的测试向量。参考实现发布之前，这一条无法核对。

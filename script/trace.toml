@@ -419,6 +419,14 @@ suggest = "two-party run: two open deals with identical terms and different task
 status = "offchain-unchecked"
 suggest = "two-party run (S16): an accept naming an offer the receiver never sent, a garbage copy of a real accept sent first, and a valid accept re-sent under a new id after the deal: no decline for the first two, the real accept concludes, and the re-sent one is answered as the same deal"
 
+["negotiation/3.2/must-nesp-settlement-nesp"]
+status = "offchain-unchecked"
+suggest = "two-party run (S16): an offer whose terms.nesp differs from the listing's settlement.nesp gets no answer from either party"
+
+["negotiation/6/must-a2a-message"]
+status = "offchain-unchecked"
+suggest = "two-party run (S16): one A2A Message carrying two Ravenport messages gets no answer to either from both parties"
+
 ["negotiation/3.2/must-duesec-revsec-dissec"]
 status = "offchain-unchecked"
 suggest = "two-party run: an offer or accept with a 0 window is not received; a NESP order whose recorded windows differ from terms is refused before bind"
@@ -486,7 +494,7 @@ evidence = [
   { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "only a missing disSec is vectored" },
 ]
 
-["negotiation/3.2/must-nesp-ravenport"]
+["negotiation/3.2/must-ravenport-nesp"]
 status = "not-testable"
 reason = "SPEC §8 lists no official proxy yet, so there is no expected NESP to check against; testable once §8 names one"
 rationale = ["exp/blind-impl:experiments/blind/vectors.json#format-rules"]
