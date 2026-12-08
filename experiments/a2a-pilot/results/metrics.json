@@ -67,11 +67,11 @@
     }
    ],
    "chainTxs": 4,
-   "gasUsed": 462811,
+   "gasUsed": 462799,
    "maxGasPriceWei": 1219399302
   },
   {
-   "scenario": "S02 service in ERC-20, buyer without agent: svc-erc20 (0 windows) makes no deal, svc-erc20-timed settles",
+   "scenario": "S02 service in ERC-20, buyer without agent: svc-erc20 (0 windows) makes no deal, svc-erc20-timed is accepted",
    "a2aRoundTrips": 2,
    "documentFetches": 13,
    "injectedByRunner": 1,
@@ -143,8 +143,8 @@
     }
    ],
    "chainTxs": 5,
-   "gasUsed": 526808,
-   "maxGasPriceWei": 1129175576
+   "gasUsed": 526820,
+   "maxGasPriceWei": 1129175561
   },
   {
    "scenario": "S03 demand demand-eth: seller bids above budget, buyer counters, seller accepts the counter",
@@ -226,8 +226,8 @@
     }
    ],
    "chainTxs": 4,
-   "gasUsed": 462915,
-   "maxGasPriceWei": 1066588318
+   "gasUsed": 462903,
+   "maxGasPriceWei": 1066588317
   },
   {
    "scenario": "S04 demand demand-eth: bidder without agent or endpoint, finds the order on chain",
@@ -290,12 +290,12 @@
    ],
    "chainTxs": 3,
    "gasUsed": 354064,
-   "maxGasPriceWei": 1039205197
+   "maxGasPriceWei": 1039205193
   },
   {
    "scenario": "S05 service svc-eth: buyer offers low, seller counters, buyer accepts the counter",
    "a2aRoundTrips": 3,
-   "documentFetches": 9,
+   "documentFetches": 10,
    "injectedByRunner": 0,
    "messages": [
     {
@@ -367,12 +367,12 @@
    ],
    "chainTxs": 4,
    "gasUsed": 462799,
-   "maxGasPriceWei": 1026353069
+   "maxGasPriceWei": 1026353067
   },
   {
    "scenario": "S06 signed declines: of an offer, of a late accept, of a counter; a forged decline is ignored",
    "a2aRoundTrips": 8,
-   "documentFetches": 24,
+   "documentFetches": 27,
    "injectedByRunner": 2,
    "messages": [
     {
@@ -489,7 +489,7 @@
   {
    "scenario": "S07 replayed message ids",
    "a2aRoundTrips": 1,
-   "documentFetches": 4,
+   "documentFetches": 5,
    "injectedByRunner": 4,
    "messages": [
     {
@@ -648,7 +648,7 @@
     }
    ],
    "chainTxs": 10,
-   "gasUsed": 1003476,
+   "gasUsed": 1003488,
    "maxGasPriceWei": 1015515877
   },
   {
@@ -1186,10 +1186,10 @@
    "maxGasPriceWei": 1000150470
   },
   {
-   "scenario": "S16 probes on the f7a2acf and 9331f7c rules: ids, from, registry form, accepts, the decline oracle",
-   "a2aRoundTrips": 5,
-   "documentFetches": 42,
-   "injectedByRunner": 20,
+   "scenario": "S16 probes on the f7a2acf, 9331f7c and bc57626 rules: ids, from, registry form, accepts, the decline oracle, supersession, terms.nesp, one message per A2A Message",
+   "a2aRoundTrips": 7,
+   "documentFetches": 79,
+   "injectedByRunner": 36,
    "messages": [
     {
      "type": "ravenport.offer",
@@ -1246,6 +1246,27 @@
      "to": "buyer",
      "bytes": 422,
      "envelopeBytes": 820
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "buyer",
+     "to": "seller",
+     "bytes": 1041,
+     "envelopeBytes": 1473
+    },
+    {
+     "type": "ravenport.offer",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 1121,
+     "envelopeBytes": 1517
+    },
+    {
+     "type": "ravenport.accept",
+     "from": "seller",
+     "to": "buyer",
+     "bytes": 422,
+     "envelopeBytes": 820
     }
    ],
    "cliRuns": [],
@@ -1256,7 +1277,7 @@
   {
    "scenario": "S17 supersession: counters to the buyer with and without its agent",
    "a2aRoundTrips": 2,
-   "documentFetches": 8,
+   "documentFetches": 10,
    "injectedByRunner": 0,
    "messages": [
     {
@@ -1421,15 +1442,15 @@
  ],
  "messageBytes": {
   "ravenport.offer": {
-   "n": 38,
+   "n": 40,
    "min": 871,
    "median": 1042.0,
    "max": 1124
   },
   "ravenport.accept": {
-   "n": 22,
+   "n": 23,
    "min": 422,
-   "median": 422.0,
+   "median": 422,
    "max": 422
   },
   "ravenport.registered": {

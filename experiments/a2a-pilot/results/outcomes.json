@@ -24,7 +24,7 @@
      "block 13 OrderCreated#1 windows=3600/3600/600 feeRecipient=0x0000000000000000000000000000000000000000",
      "block 13 EscrowDeposited#1 from=0x90f79bf6eb2c4f870365e785982e1f101e93b906 amount=1000000000000000 newEscrow=1000000000000000",
      "block 13 ForfeitPolicySet#1",
-     "block 14 OrderRegistered#1 kind=0 uri=http://127.0.0.1:56007/listings/svc-eth.json",
+     "block 14 OrderRegistered#1 kind=0 uri=http://127.0.0.1:56447/listings/svc-eth.json",
      "block 14 AgentBound#1 role=0 agent=0 owner=0x90f79bf6eb2c4f870365e785982e1f101e93b906 wallet=0x90f79bf6eb2c4f870365e785982e1f101e93b906",
      "block 15 AgentBound#1 role=1 agent=1 owner=0x70997970c51812dc3a010c7d01b50e0d17dc79c8 wallet=0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
      "block 16 Accepted#1"
@@ -34,7 +34,7 @@
   "otherEvents": []
  },
  {
-  "scenario": "S02 service in ERC-20, buyer without agent: svc-erc20 (0 windows) makes no deal, svc-erc20-timed settles",
+  "scenario": "S02 service in ERC-20, buyer without agent: svc-erc20 (0 windows) makes no deal, svc-erc20-timed is accepted",
   "fromBlock": 17,
   "orders": [
    2
@@ -58,7 +58,7 @@
      "block 18 OrderCreated#2 windows=7200/7200/1200 feeRecipient=0x0000000000000000000000000000000000000000",
      "block 18 EscrowDeposited#2 from=0x90f79bf6eb2c4f870365e785982e1f101e93b906 amount=5000000000000000000 newEscrow=5000000000000000000",
      "block 18 ForfeitPolicySet#2",
-     "block 19 OrderRegistered#2 kind=0 uri=http://127.0.0.1:56007/listings/svc-erc20-timed.json",
+     "block 19 OrderRegistered#2 kind=0 uri=http://127.0.0.1:56447/listings/svc-erc20-timed.json",
      "block 20 AgentBound#2 role=1 agent=1 owner=0x70997970c51812dc3a010c7d01b50e0d17dc79c8 wallet=0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
      "block 21 Accepted#2"
     ]
@@ -91,7 +91,7 @@
      "block 22 OrderCreated#3 windows=3600/3600/600 feeRecipient=0x0000000000000000000000000000000000000000",
      "block 22 EscrowDeposited#3 from=0x90f79bf6eb2c4f870365e785982e1f101e93b906 amount=3000000000000000 newEscrow=3000000000000000",
      "block 22 ForfeitPolicySet#3",
-     "block 23 OrderRegistered#3 kind=1 uri=http://127.0.0.1:34001/listings/demand-eth.json",
+     "block 23 OrderRegistered#3 kind=1 uri=http://127.0.0.1:45301/listings/demand-eth.json",
      "block 23 AgentBound#3 role=0 agent=0 owner=0x90f79bf6eb2c4f870365e785982e1f101e93b906 wallet=0x90f79bf6eb2c4f870365e785982e1f101e93b906",
      "block 24 AgentBound#3 role=1 agent=1 owner=0x70997970c51812dc3a010c7d01b50e0d17dc79c8 wallet=0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
      "block 25 Accepted#3"
@@ -125,7 +125,7 @@
      "block 26 OrderCreated#4 windows=3600/3600/600 feeRecipient=0x0000000000000000000000000000000000000000",
      "block 26 EscrowDeposited#4 from=0x90f79bf6eb2c4f870365e785982e1f101e93b906 amount=2000000000000000 newEscrow=2000000000000000",
      "block 26 ForfeitPolicySet#4",
-     "block 27 OrderRegistered#4 kind=1 uri=http://127.0.0.1:34001/listings/demand-eth.json",
+     "block 27 OrderRegistered#4 kind=1 uri=http://127.0.0.1:45301/listings/demand-eth.json",
      "block 27 AgentBound#4 role=0 agent=0 owner=0x90f79bf6eb2c4f870365e785982e1f101e93b906 wallet=0x90f79bf6eb2c4f870365e785982e1f101e93b906",
      "block 28 Accepted#4"
     ]
@@ -158,7 +158,7 @@
      "block 29 OrderCreated#5 windows=3600/3600/600 feeRecipient=0x0000000000000000000000000000000000000000",
      "block 29 EscrowDeposited#5 from=0x90f79bf6eb2c4f870365e785982e1f101e93b906 amount=1000000000000000 newEscrow=1000000000000000",
      "block 29 ForfeitPolicySet#5",
-     "block 30 OrderRegistered#5 kind=0 uri=http://127.0.0.1:56007/listings/svc-eth.json",
+     "block 30 OrderRegistered#5 kind=0 uri=http://127.0.0.1:56447/listings/svc-eth.json",
      "block 30 AgentBound#5 role=0 agent=0 owner=0x90f79bf6eb2c4f870365e785982e1f101e93b906 wallet=0x90f79bf6eb2c4f870365e785982e1f101e93b906",
      "block 31 AgentBound#5 role=1 agent=1 owner=0x70997970c51812dc3a010c7d01b50e0d17dc79c8 wallet=0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
      "block 32 Accepted#5"
@@ -211,7 +211,7 @@
      "block 33 OrderCreated#6 windows=3600/3600/600 feeRecipient=0x0000000000000000000000000000000000000000",
      "block 33 EscrowDeposited#6 from=0x90f79bf6eb2c4f870365e785982e1f101e93b906 amount=1000000000000000 newEscrow=1000000000000000",
      "block 33 ForfeitPolicySet#6",
-     "block 34 OrderRegistered#6 kind=0 uri=http://127.0.0.1:56007/listings/svc-eth.json",
+     "block 34 OrderRegistered#6 kind=0 uri=http://127.0.0.1:56447/listings/svc-eth.json",
      "block 34 AgentBound#6 role=0 agent=0 owner=0x90f79bf6eb2c4f870365e785982e1f101e93b906 wallet=0x90f79bf6eb2c4f870365e785982e1f101e93b906",
      "block 35 EscrowDeposited#6 from=0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc amount=1 newEscrow=1000000000000001",
      "block 36 AgentBound#6 role=1 agent=1 owner=0x70997970c51812dc3a010c7d01b50e0d17dc79c8 wallet=0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
@@ -234,7 +234,7 @@
      "block 38 OrderCreated#7 windows=3600/3600/600 feeRecipient=0x0000000000000000000000000000000000000000",
      "block 38 EscrowDeposited#7 from=0x90f79bf6eb2c4f870365e785982e1f101e93b906 amount=500000000000000 newEscrow=500000000000000",
      "block 38 ForfeitPolicySet#7",
-     "block 39 OrderRegistered#7 kind=0 uri=http://127.0.0.1:56007/listings/svc-eth.json",
+     "block 39 OrderRegistered#7 kind=0 uri=http://127.0.0.1:56447/listings/svc-eth.json",
      "block 39 AgentBound#7 role=0 agent=0 owner=0x90f79bf6eb2c4f870365e785982e1f101e93b906 wallet=0x90f79bf6eb2c4f870365e785982e1f101e93b906",
      "block 40 EscrowDeposited#7 from=0x9965507d1a55bcc2695c58ba16fb37d819b0a4dc amount=500000000000000 newEscrow=1000000000000000",
      "block 41 AgentBound#7 role=1 agent=1 owner=0x70997970c51812dc3a010c7d01b50e0d17dc79c8 wallet=0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
@@ -270,7 +270,7 @@
      "block 43 OrderCreated#8 windows=3600/3600/600 feeRecipient=0x0000000000000000000000000000000000000000",
      "block 43 EscrowDeposited#8 from=0x90f79bf6eb2c4f870365e785982e1f101e93b906 amount=1000000000000000 newEscrow=1000000000000000",
      "block 43 ForfeitPolicySet#8",
-     "block 44 OrderRegistered#8 kind=0 uri=http://127.0.0.1:56007/listings/svc-eth.json",
+     "block 44 OrderRegistered#8 kind=0 uri=http://127.0.0.1:56447/listings/svc-eth.json",
      "block 44 AgentBound#8 role=0 agent=0 owner=0x90f79bf6eb2c4f870365e785982e1f101e93b906 wallet=0x90f79bf6eb2c4f870365e785982e1f101e93b906",
      "block 47 AgentBound#8 role=1 agent=1 owner=0x70997970c51812dc3a010c7d01b50e0d17dc79c8 wallet=0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
      "block 48 Accepted#8"
@@ -292,7 +292,7 @@
      "block 45 OrderCreated#9 windows=3600/3600/600 feeRecipient=0x0000000000000000000000000000000000000000",
      "block 45 EscrowDeposited#9 from=0x90f79bf6eb2c4f870365e785982e1f101e93b906 amount=1000000000000000 newEscrow=1000000000000000",
      "block 45 ForfeitPolicySet#9",
-     "block 46 OrderRegistered#9 kind=0 uri=http://127.0.0.1:56007/listings/svc-eth.json",
+     "block 46 OrderRegistered#9 kind=0 uri=http://127.0.0.1:56447/listings/svc-eth.json",
      "block 46 AgentBound#9 role=0 agent=0 owner=0x90f79bf6eb2c4f870365e785982e1f101e93b906 wallet=0x90f79bf6eb2c4f870365e785982e1f101e93b906",
      "block 49 nonPublicNespEvent#9",
      "block 49 nonPublicNespEvent#9"
@@ -326,7 +326,7 @@
      "block 50 OrderCreated#10 windows=3600/3600/600 feeRecipient=0x0000000000000000000000000000000000000000",
      "block 50 EscrowDeposited#10 from=0x90f79bf6eb2c4f870365e785982e1f101e93b906 amount=1000000000000000 newEscrow=1000000000000000",
      "block 50 ForfeitPolicySet#10",
-     "block 51 OrderRegistered#10 kind=0 uri=http://127.0.0.1:56007/listings/svc-eth.json",
+     "block 51 OrderRegistered#10 kind=0 uri=http://127.0.0.1:56447/listings/svc-eth.json",
      "block 51 AgentBound#10 role=0 agent=0 owner=0x90f79bf6eb2c4f870365e785982e1f101e93b906 wallet=0x90f79bf6eb2c4f870365e785982e1f101e93b906",
      "block 52 nonPublicNespEvent#10",
      "block 52 nonPublicNespEvent#10"
@@ -360,7 +360,7 @@
      "block 53 OrderCreated#11 windows=3600/3600/600 feeRecipient=0x0000000000000000000000000000000000000000",
      "block 53 EscrowDeposited#11 from=0x90f79bf6eb2c4f870365e785982e1f101e93b906 amount=1000000000000000 newEscrow=1000000000000000",
      "block 53 ForfeitPolicySet#11",
-     "block 54 OrderRegistered#11 kind=0 uri=http://127.0.0.1:56007/listings/svc-erc20-timed.json",
+     "block 54 OrderRegistered#11 kind=0 uri=http://127.0.0.1:56447/listings/svc-erc20-timed.json",
      "block 54 AgentBound#11 role=0 agent=0 owner=0x90f79bf6eb2c4f870365e785982e1f101e93b906 wallet=0x90f79bf6eb2c4f870365e785982e1f101e93b906",
      "block 55 nonPublicNespEvent#11",
      "block 55 nonPublicNespEvent#11"
@@ -395,7 +395,7 @@
      "block 56 OrderCreated#12 windows=7200/3600/600 feeRecipient=0x0000000000000000000000000000000000000000",
      "block 56 EscrowDeposited#12 from=0x90f79bf6eb2c4f870365e785982e1f101e93b906 amount=1000000000000000 newEscrow=1000000000000000",
      "block 56 ForfeitPolicySet#12",
-     "block 57 OrderRegistered#12 kind=0 uri=http://127.0.0.1:56007/listings/svc-eth.json",
+     "block 57 OrderRegistered#12 kind=0 uri=http://127.0.0.1:56447/listings/svc-eth.json",
      "block 57 AgentBound#12 role=0 agent=0 owner=0x90f79bf6eb2c4f870365e785982e1f101e93b906 wallet=0x90f79bf6eb2c4f870365e785982e1f101e93b906",
      "block 58 nonPublicNespEvent#12",
      "block 58 nonPublicNespEvent#12"
@@ -449,7 +449,7 @@
      "block 61 OrderCreated#14 windows=140737488355328/140737488355328/140737488355328 feeRecipient=0x0000000000000000000000000000000000000000",
      "block 61 EscrowDeposited#14 from=0x90f79bf6eb2c4f870365e785982e1f101e93b906 amount=1000000000000000 newEscrow=1000000000000000",
      "block 61 ForfeitPolicySet#14",
-     "block 62 OrderRegistered#14 kind=0 uri=http://127.0.0.1:56007/listings/svc-long.json",
+     "block 62 OrderRegistered#14 kind=0 uri=http://127.0.0.1:56447/listings/svc-long.json",
      "block 62 AgentBound#14 role=0 agent=0 owner=0x90f79bf6eb2c4f870365e785982e1f101e93b906 wallet=0x90f79bf6eb2c4f870365e785982e1f101e93b906",
      "block 63 nonPublicNespEvent#14",
      "block 63 nonPublicNespEvent#14"
@@ -483,7 +483,7 @@
      "block 64 OrderCreated#15 windows=3600/3600/600 feeRecipient=0x0000000000000000000000000000000000000000",
      "block 64 EscrowDeposited#15 from=0x90f79bf6eb2c4f870365e785982e1f101e93b906 amount=1000000000000000 newEscrow=1000000000000000",
      "block 64 ForfeitPolicySet#15",
-     "block 65 OrderRegistered#15 kind=0 uri=http://127.0.0.1:56007/listings/svc-eth.json",
+     "block 65 OrderRegistered#15 kind=0 uri=http://127.0.0.1:56447/listings/svc-eth.json",
      "block 65 AgentBound#15 role=0 agent=0 owner=0x90f79bf6eb2c4f870365e785982e1f101e93b906 wallet=0x90f79bf6eb2c4f870365e785982e1f101e93b906",
      "block 66 AgentBound#15 role=1 agent=1 owner=0x70997970c51812dc3a010c7d01b50e0d17dc79c8 wallet=0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
      "block 67 Accepted#15"
@@ -517,7 +517,7 @@
      "block 68 OrderCreated#16 windows=3600/3600/600 feeRecipient=0x0000000000000000000000000000000000000000",
      "block 68 EscrowDeposited#16 from=0x90f79bf6eb2c4f870365e785982e1f101e93b906 amount=1000000000000000 newEscrow=1000000000000000",
      "block 68 ForfeitPolicySet#16",
-     "block 69 OrderRegistered#16 kind=0 uri=http://127.0.0.1:56007/listings/svc-eth.json",
+     "block 69 OrderRegistered#16 kind=0 uri=http://127.0.0.1:56447/listings/svc-eth.json",
      "block 69 AgentBound#16 role=0 agent=0 owner=0x90f79bf6eb2c4f870365e785982e1f101e93b906 wallet=0x90f79bf6eb2c4f870365e785982e1f101e93b906",
      "block 70 AgentBound#16 role=1 agent=1 owner=0x70997970c51812dc3a010c7d01b50e0d17dc79c8 wallet=0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
      "block 71 Accepted#16"
@@ -527,7 +527,7 @@
   "otherEvents": []
  },
  {
-  "scenario": "S16 probes on the f7a2acf and 9331f7c rules: ids, from, registry form, accepts, the decline oracle",
+  "scenario": "S16 probes on the f7a2acf, 9331f7c and bc57626 rules: ids, from, registry form, accepts, the decline oracle, supersession, terms.nesp, one message per A2A Message",
   "fromBlock": 72,
   "orders": [],
   "toBlock": 71,
@@ -571,7 +571,7 @@
      "block 72 OrderCreated#17 windows=3600/3600/600 feeRecipient=0x0000000000000000000000000000000000000000",
      "block 72 EscrowDeposited#17 from=0x90f79bf6eb2c4f870365e785982e1f101e93b906 amount=2000000000000000 newEscrow=2000000000000000",
      "block 72 ForfeitPolicySet#17",
-     "block 73 OrderRegistered#17 kind=1 uri=http://127.0.0.1:34001/listings/demand-eth.json",
+     "block 73 OrderRegistered#17 kind=1 uri=http://127.0.0.1:45301/listings/demand-eth.json",
      "block 73 AgentBound#17 role=0 agent=0 owner=0x90f79bf6eb2c4f870365e785982e1f101e93b906 wallet=0x90f79bf6eb2c4f870365e785982e1f101e93b906",
      "block 78 Accepted#17"
     ]
@@ -592,7 +592,7 @@
      "block 74 OrderCreated#18 windows=3600/3600/600 feeRecipient=0x0000000000000000000000000000000000000000",
      "block 74 EscrowDeposited#18 from=0x90f79bf6eb2c4f870365e785982e1f101e93b906 amount=2000000000000000 newEscrow=2000000000000000",
      "block 74 ForfeitPolicySet#18",
-     "block 75 OrderRegistered#18 kind=1 uri=http://127.0.0.1:34001/listings/demand-eth.json",
+     "block 75 OrderRegistered#18 kind=1 uri=http://127.0.0.1:45301/listings/demand-eth.json",
      "block 75 AgentBound#18 role=0 agent=0 owner=0x90f79bf6eb2c4f870365e785982e1f101e93b906 wallet=0x90f79bf6eb2c4f870365e785982e1f101e93b906",
      "block 79 Accepted#18"
     ]
@@ -613,7 +613,7 @@
      "block 76 OrderCreated#19 windows=3600/3600/600 feeRecipient=0x0000000000000000000000000000000000000000",
      "block 76 EscrowDeposited#19 from=0x90f79bf6eb2c4f870365e785982e1f101e93b906 amount=2000000000000000 newEscrow=2000000000000000",
      "block 76 ForfeitPolicySet#19",
-     "block 77 OrderRegistered#19 kind=1 uri=http://127.0.0.1:34001/listings/demand-eth.json",
+     "block 77 OrderRegistered#19 kind=1 uri=http://127.0.0.1:45301/listings/demand-eth.json",
      "block 77 AgentBound#19 role=0 agent=0 owner=0x90f79bf6eb2c4f870365e785982e1f101e93b906 wallet=0x90f79bf6eb2c4f870365e785982e1f101e93b906",
      "block 80 nonPublicNespEvent#19",
      "block 80 nonPublicNespEvent#19"
