@@ -239,7 +239,7 @@ RavenportListing {
 - 卖方调用 `bindContractor` 和 `acceptOrder` 之前，符合本规范的客户端：
   - MUST 拒接未经官方 Ravenport 代理登记的订单：该代理的 `registration(nesp, orderId)` 中 `listingDigest` 不为零，且等于成交挂单的 `listingDigest`（§7.3）；
   - MUST 确认订单对应一笔成交：NESP 订单的当事人、代币、时间窗、零费率、没收去向和登记的买方 agent 与成交相符，托管额不低于成交价（协商规范 §5）；
-  - MUST 拒接最新区块的时间戳加 `dueSec`、`revSec`、`disSec` 三者之和超过 2^48−1 的订单，时间窗取 NESP 订单中记录的值（传入 0 时为默认值）。NESP 用 `uint48` 计算各阶段的截止时间，后一阶段在前一阶段的截止时间之前开始，所以接单时的区块时间戳加这个和是最晚截止时间的上界。评审或争议阶段的截止时间溢出时，该阶段的所有出口都会回滚，托管款被锁死（§9）；
+  - MUST 拒接最新区块的时间戳加 `dueSec`、`revSec`、`disSec` 三者之和超过 2^48−1 的订单，时间窗取 `getOrder` 读出的、NESP 订单中记录的值。NESP 用 `uint48` 计算各阶段的截止时间，后一阶段在前一阶段的截止时间之前开始，所以接单时的区块时间戳加这个和是最晚截止时间的上界。评审或争议阶段的截止时间溢出时，该阶段的所有出口都会回滚，托管款被锁死（§9）；
   - MAY 拒接买方 agent 未填写的订单。
 - 卖方挂了 agent 时，符合本规范的客户端 MUST 先确认本方的绑定已经生效，再调用 `acceptOrder`：`registration(nesp, orderId)` 的 `contractorBound` 为 true，且该代理为这张订单发出过本方 agent 的 `role = 1` 的 `AgentBound`。
 
