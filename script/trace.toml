@@ -386,6 +386,15 @@ evidence = [
   { ref = "exp/blind-impl:experiments/blind/vectors.json#format-rules", strength = "partial", gap = "one unknown top-level field on one offer; nested unknown fields and accept, decline, placed are not exercised" },
 ]
 
+["negotiation/3.1/must-replyto-id-terms-nesp"]
+evidence = [
+  { ref = "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/0", strength = "partial", gap = "the pilot seller writes EIP-55 and the buyer lowercase, and they work together only because both compare by value; no vector checks a receiver that compares strings" },
+]
+rationale = [
+  "exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S17-hex-and-address-case",
+  "exp/a2a-pilot:experiments/a2a-pilot/buyer/ambiguities.json#AMB-2",
+]
+
 ["negotiation/3.2/may-replyto"]
 evidence = [
   { ref = "exp/blind-impl:experiments/blind/vectors.json#counter-offer-then-accept", strength = "partial", gap = "earlier-SPEC model; the effect of a counter-offer on the original is unspecified (COUNTER-OFFER-EFFECT)" },

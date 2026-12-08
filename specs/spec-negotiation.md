@@ -52,8 +52,8 @@
 
 - `uint256` 类型的值，即金额、`agentId` 和订单号，写成十进制整数字符串，不带前导零和正负号。
 - 其余整数，即 `listing.kind`、`dueSec`、`revSec`、`disSec` 和 `expiresAt`，写成 JSON 整数。
-- 地址、哈希、签名和 `id` 写成 `0x` 开头的十六进制串。
-- `agentRegistry` 写成规范形式（SPEC §2.1）。
+- 地址、哈希、签名和 `id` 写成 `0x` 开头的小写十六进制串。接收方 MUST 按值比较，不区分大小写，包括 `replyTo` 与 `id`、`terms.nesp` 与挂单 `settlement.nesp` 中的地址。
+- `agentRegistry` 写成规范形式（SPEC §2.1）。`terms.nesp` 采用同样的形式，其中的地址是 NESP 合约地址。
 - 接收方 MUST 忽略不认识的字段。
 
 ### 3.2 ravenport.offer
