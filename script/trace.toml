@@ -536,7 +536,15 @@ suggest = "seller-client vector: demand order with an empty contractor slot whil
 
 ["negotiation/5/must-nesp-price"]
 status = "offchain-unchecked"
-suggest = "seller-client vector: escrow below price (including a later top-up) is refused before acceptOrder"
+rationale = [
+  "exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/48",
+  "exp/a2a-pilot:experiments/a2a-pilot/seller/ambiguities.json#S7-escrow-not-equal-price",
+]
+suggest = "seller-client vectors: escrow below price is not accepted until topped up; escrow above price, including a stranger's extra 1 wei, is accepted"
+
+["negotiation/5/may-347d52"]
+status = "offchain-unchecked"
+rationale = ["exp/a2a-pilot:experiments/a2a-pilot/results/scenarios.json#/45"]
 
 ["negotiation/6/should-agent-card-capabilities-extensions"]
 status = "offchain-unchecked"

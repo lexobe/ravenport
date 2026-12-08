@@ -178,7 +178,7 @@ RavenportDeal {
 
 - `OrderPlaced` 和 NESP 的 `OrderCreated` 中的字段与成交的 `terms` 一致；
 - `OrderPlaced` 的两个 agent 槽与 `terms` 的 `clientAgent`、`contractorAgent` 一致，`null` 对应未填写的槽。需求挂单的卖方槽在合约中可以不填（合约规范 §4），但 `terms` 填了卖方 agent 时，卖方槽 MUST 已填写且相符；
-- NESP 中的托管额等于 `price`。
+- NESP 中的托管额不低于 `price`。托管额不足时，卖方 MAY 等补足后再核对（SPEC §6.2 第 4 步）。任何人都能为订单追加托管款（SPEC §7.2），所以不能要求两者相等。
 
 ## 6. 在 A2A 上承载
 

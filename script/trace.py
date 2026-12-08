@@ -31,6 +31,8 @@ BRANCHES = {
     "exp/fact-sufficiency",
     "exp/chain-scan",
     "exp/composed-invariants",
+    "exp/a2a-pilot",
+    "exp/sql-mirror",
 }
 STATUSES = ("backed", "partial", "offchain-unchecked", "not-testable", "missing")
 KEYWORD = re.compile(r"(?<![A-Za-z])(MUST NOT|MUST|SHOULD NOT|SHOULD|MAY)(?![A-Za-z])")
