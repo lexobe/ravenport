@@ -1,0 +1,104 @@
+{
+  "format": "ravenport.goldsky.v1",
+  "testnet": true,
+  "network": "Base Sepolia",
+  "chainId": 84532,
+  "scope": "公开测试。样例由同一测试方操作。两端点使用试用额度，查询可能受限或暂停。索引供发现和核查，不证明责任、收益或链上最终性。",
+  "contracts": {
+    "proxy": "0x258665e58a41935415901b1866da3961d8b2ac38",
+    "nesp": "0x17efa5cc7c4f41ee78248cf1160acc0c4b485b6c",
+    "registry": "0x8004a818bfb912233c491871b3d84c89a494bd9e"
+  },
+  "http": {
+    "method": "POST",
+    "auth": "none",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "browserGet": "GraphiQL"
+  },
+  "defaultEndpoint": "market",
+  "endpoints": {
+    "market": {
+      "url": "https://api.goldsky.com/api/public/project_cmxvf3e7kkk0z01tbfx99e0o5/subgraphs/ravenport-market/0.1.0/gn",
+      "deploymentId": "Qmf9fmuygZ8AxKjak3Z8mfzi6uBmsaGaQqVdBjfFH3Fav3",
+      "starts": {
+        "registry": 73359324,
+        "proxy": 73359324,
+        "nesp": 73359324
+      },
+      "scope": "三个源均从市场代理启用块开始。更早的身份、URI 更新和 NESP 事件会缺失。查询订单时核实 registered，不能把独立 NESP 订单当作港内订单。",
+      "observedAt": "2026-12-20T05:49:14.656976+00:00",
+      "indexedBlockAtObservation": 74119424,
+      "indexedBlockHashAtObservation": "0xbf8dd6cac6c9bc0ef9759af86d82a91daea31b3ff3437a37f609c91560ab2469",
+      "indexingErrorsAtObservation": false,
+      "verifiedOrder37": true
+    },
+    "history": {
+      "url": "https://api.goldsky.com/api/public/project_cmxvf3e7kkk0z01tbfx99e0o5/subgraphs/ravenport-base-sepolia/0.1.0/gn",
+      "deploymentId": "QmfFAhkKVzYKETcW7LE7gAP8bLy6dkgYqzgYdUUGG1qexi",
+      "starts": {
+        "registry": 36304145,
+        "proxy": 73359324,
+        "nesp": 72768604
+      },
+      "scope": "从各自部署块开始。记录时只验证了同步进度，尚未覆盖本单。追块期间缺少查询结果不能解释为无记录。",
+      "observedAt": "2026-12-20T05:49:15.436009+00:00",
+      "indexedBlockAtObservation": 36544944,
+      "indexedBlockHashAtObservation": "0xfaa04e52a83e183faf4e843c74c7c7dd6de7765d8dee0872317029ecf77e96aa",
+      "indexingErrorsAtObservation": false,
+      "verifiedOrder37": false
+    }
+  },
+  "statusRequest": {
+    "query": "query Health { _meta { deployment hasIndexingErrors block { number hash } } }"
+  },
+  "example": {
+    "endpoint": "market",
+    "request": {
+      "query": "query CheckOrder($id: ID!, $at: Block_height!) {\n  _meta(block: $at) { deployment hasIndexingErrors block { number hash } }\n  order(id: $id, block: $at) {\n    id orderId nesp registered state client token acceptedWallet deposited gross fee payout refunded forfeited escrow listingHash\n    registration { txHash logIndex }\n    buyerBinding { agentId wallet }\n    acceptedBinding { agentId wallet }\n    activities(first: 100, orderBy: position, orderDirection: asc) { name blockNumber blockHash txHash logIndex }\n  }\n}",
+      "variables": {
+        "id": "84532:0x17efa5cc7c4f41ee78248cf1160acc0c4b485b6c:37",
+        "at": {
+          "number": 74065500
+        }
+      }
+    },
+    "expected": {
+      "orderId": "37",
+      "registered": true,
+      "state": "Settled",
+      "token": "0x0000000000000000000000000000000000000000",
+      "gross": "1700000000000",
+      "payout": "1698300000000",
+      "fee": "1700000000",
+      "refunded": "0",
+      "forfeited": "0",
+      "escrow": "0"
+    },
+    "units": "wei",
+    "activityCount": 14,
+    "transactionURLs": {
+      "registration": "https://sepolia.basescan.org/tx/0xaca9bf9d9c9e42ff1db3548f3bf1b859e80a04feb0f7caa133d93e9af8e37f91",
+      "terminal": "https://sepolia.basescan.org/tx/0x97233c69097b9bd63f0492c9c4cf966844de593a6d7c52f27cf2cbb25d6fc2d8"
+    },
+    "referenceBlock": {
+      "number": 74065500,
+      "hash": "0x08d72ded21559476b5f3755ec0cf62a8fcd682a9eb2dae4e1532f4cdb2538ae5",
+      "source": "public Base Sepolia RPC",
+      "url": "https://sepolia.basescan.org/block/74065500"
+    },
+    "observedMetaHash": null
+  },
+  "checks": [
+    "对已选端点 POST statusRequest。核实 deployment、hasIndexingErrors=false、block.number 不小于目标高度。部署变更或历史不足时停止采信。",
+    "向市场版 POST example.request。检查 HTTP 状态、GraphQL errors、_meta 部署及高度，逐字段核对 expected。没有查询结果时不得推断成交额为零。",
+    "本次按高度查询时 _meta.block.hash 为 null，直接按哈希查询被拒。referenceBlock.hash 来自独立节点记录。请用自选 RPC 核查 84532 链号及该高度的规范块和最终性。",
+    "逐条核对 activities 的 blockNumber、blockHash、txHash 与块内 logIndex，复查登记、绑定和接单的先后以及结算金额。当前索引头部可能领先于链上最终确认高度。"
+  ],
+  "fallback": {
+    "index": "https://raw.githubusercontent.com/lexobe/ravenport/5b3e29ee2d76610db87eff082bcf74bede3bb406/base-sepolia/index.json",
+    "guide": "https://raw.githubusercontent.com/lexobe/ravenport/5b3e29ee2d76610db87eff082bcf74bede3bb406/base-sepolia/guide.json",
+    "scope": "固定提交，只含 #34 至 #39 的离线快照与指南，不是实时目录。"
+  }
+}
