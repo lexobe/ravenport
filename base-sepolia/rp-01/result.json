@@ -1,0 +1,1 @@
+{"id":"RP-01","sha256":{"exceptions.csv":"2883e287978f19275e2f468ad6728f43f5d1cca7e79dbbe0bd2884f1d1c27951","summary.txt":"77d76ff3fdd39416922eba038e6e7a0222b761695b38e4460d0c405a53a95aa0"},"csv":"票号,订舱件数,实装件数,差额\nC102,42,40,-2\nC105,20,23,+3\nC109,53,52,-1\n","summary":"合计少装3件，多装3件。\n"}
