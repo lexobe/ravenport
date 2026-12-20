@@ -2,7 +2,7 @@
   "id": "CAMERA-001",
   "name": "合成相机",
   "description": "仅用于公开版本回放测试，无现金价值，不接受订单。",
-  "price": "100",
+  "price": "120",
   "unit": "test-unit",
   "testnet": true,
   "active": false
