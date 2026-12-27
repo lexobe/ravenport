@@ -1,0 +1,8 @@
+{
+  "names": {
+    "lexobe": "fecb8af815e0a2c5b2b5c2db116df302248643fb07487810ead2c9642b74bc08"
+  },
+  "relays": {
+    "fecb8af815e0a2c5b2b5c2db116df302248643fb07487810ead2c9642b74bc08": ["wss://relay.damus.io", "wss://nos.lol", "wss://relay.primal.net"]
+  }
+}
