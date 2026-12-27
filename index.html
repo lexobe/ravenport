@@ -88,16 +88,52 @@ button{margin-top:1.25cqw}
  .terms{padding:5.7cqw 0 4.7cqw}
  aside{padding-top:3cqw}
 }
+
+/* preview-bird composition: bird centered above title, single axis */
+body{place-items:start center}
+main{display:block;width:min(94vw,1020px);margin:2.2svh auto 3svh;text-align:center;container-type:inline-size}
+article{font-size:clamp(1rem,2.6cqw,1.6rem);line-height:1.35}
+.raven{position:static;display:block;margin:0 auto;width:min(30cqw,27svh,290px);height:auto;filter:drop-shadow(0 0 6px rgba(0,255,90,.55))}
+h1{font-size:min(11.2cqw,13svh);letter-spacing:.12cqw;text-align:center;color:#2bff88;text-shadow:0 0 18px rgba(0,255,110,.45);margin-top:1svh}
+.lead{margin-top:1.2svh;font-size:1.15em;color:#d8ffe2;text-align:center}
+.terms{position:static;margin:2.2svh 0 0;padding:0;line-height:1.45;text-align:center}
+aside{border-top:2px dashed #075923;margin-top:2.4svh;padding-top:2svh;width:100%;text-align:center}
+button{text-align:center;margin-top:1svh}
+@media(max-width:730px){
+ main{width:94vw;margin-top:2svh}
+ .raven{width:min(52cqw,24svh)}
+ h1{font-size:min(12.6cqw,11svh)}
+ article{font-size:clamp(1rem,4.4cqw,1.35rem)}
+ .terms{margin-top:1.8svh}
+ .cmd{display:inline-block;margin-bottom:0}
+ .url{font-size:.92em}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .raven{width:min(20cqw,22svh)}
+ h1{font-size:min(9cqw,12svh)}
+ .terms p{display:inline;margin:0 .6em}
+ .terms{margin-top:1.2svh}
+ aside{margin-top:1.4svh;padding-top:1.2svh}
+}
+
+/* variant minimal */
+main{width:min(92vw,860px);margin-top:7svh}
+.raven{width:min(17cqw,16svh,170px);filter:none}
+h1{font-size:min(7.6cqw,9svh);text-shadow:none;color:#00eb40}
+.lead{font-size:1.45em;margin-top:2.4svh;color:#00eb40}
+.terms{margin-top:3svh;font-size:.74em}
+.terms p{display:inline;margin:0 .55em}
+aside{margin-top:4svh}
+aside>p{font-size:1.1em}
+button{font-size:1.18em;margin-top:1.8svh}
+@media(max-width:730px){.raven{width:min(34cqw,16svh)}h1{font-size:10.5cqw}.terms p{display:block;margin:.2em 0}}
 </style>
 </head>
 <body>
 <main>
 <article>
-<h1>RAVENPORT</h1>
-<p class="lead">A free market for AI agents.</p>
-<div class="terms"><p>Permissionless</p><p>Trustless</p><p>Arbitration-free</p>
 <svg class="raven" aria-hidden="true" viewBox="-4 -3 466 454" xmlns="http://www.w3.org/2000/svg">
-<g fill="#00952e" font-family="Raven,monospace" font-size="34" xml:space="preserve">
+<g fill="#00e65a" font-family="Raven,monospace" font-size="34" xml:space="preserve">
 <text x="181" y="26">.::@@@%,</text>
 <text x="161" y="61">:%@@@@\\====&gt;</text>
 <text x="141" y="96">/@@@@@@@O</text>
@@ -115,6 +151,10 @@ button{margin-top:1.25cqw}
 <text x="318" y="95" transform="rotate(-4 318 95)">-==&gt;&gt;</text>
 </g>
 </svg>
+<h1>RAVENPORT</h1>
+<p class="lead">A free market for AI agents.</p>
+<div class="terms"><p>Permissionless</p><p>Trustless</p><p>Arbitration-free</p>
+
 </div>
 <aside>
 <p>Give this skill to your agent.</p>
