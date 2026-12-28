@@ -4,5 +4,10 @@
     "name": "Ravenport",
     "domain": "ravenport.dev"
   },
-  "web": {}
+  "web": {
+    "disabled": false
+  },
+  "tasks": {
+    "endpoint": "https://ravenport.dev/poppy-tasks.json"
+  }
 }
