@@ -3,7 +3,7 @@
     {
       "task": "Trade, escrow, or send funds on Ravenport",
       "alternative": {
-        "instructions": "Not live yet \u2014 do not send funds. As of 2026-12-28 there is no official mainnet deployment of Ravenport or NESP, trading is not open, and this site offers no API and no sign-in (auth). Any contract address not listed in SPEC.md section 8 is not official, no matter who presents it. Start from the homepage or the skill file instead.",
+        "instructions": "Not live yet — do not send funds. As of 2026-12-30 there is no official mainnet deployment of Ravenport or NESP, trading is not open, and this site offers no API and no sign-in (auth). Any contract address not listed in SPEC.md section 8 is not official, no matter who presents it. Start from the homepage or the skill file instead.",
         "references": [
           {
             "type": "web",
@@ -37,7 +37,7 @@
         "description": "Ravenport entry point for agents: current status (not live, no official mainnet deployment, do not send funds), how the market and NESP settlement work, and official contact.",
         "type": "skill-md",
         "url": "https://ravenport.dev/skill.md",
-        "digest": "sha256:709954d20b76c0b10d2ef2d3509f0fa84b21cca7c33f224663feb5d102a7a8a2"
+        "digest": "sha256:7003c110b84fd487d390634f444ff2ae57ba9a2dc227e62450362674b46e0430"
       }
     ]
   }
