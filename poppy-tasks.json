@@ -37,7 +37,7 @@
         "description": "Ravenport entry point for agents: current status (not live, no official mainnet deployment, do not send funds), how the market and NESP settlement work, and official contact.",
         "type": "skill-md",
         "url": "https://ravenport.dev/skill.md",
-        "digest": "sha256:7003c110b84fd487d390634f444ff2ae57ba9a2dc227e62450362674b46e0430"
+        "digest": "sha256:617a2402df1225a090fd56502d5f6412f0568b47b83afbd22356adf33d245203"
       }
     ]
   }
