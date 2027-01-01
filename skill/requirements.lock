@@ -1,0 +1,27 @@
+# Runtime wheels only. CPython 3.13 on macOS arm64 (11 or later).
+# Wheel hashes are platform-specific. Other targets require separate verification.
+# Build requirements and the test group are defined separately in pyproject.toml.
+--require-hashes
+--only-binary :all:
+annotated-types==0.8.0 --hash=sha256:f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0
+bitarray==3.12.5 --hash=sha256:a17c2546ce0c94864bbeb0536d2761e85d6b89c034b4f08771a2c1e10040a124
+ckzg==2.1.8 --hash=sha256:26ed4c4d3acbfdb4bfdf1ab1029219657d4565e1c63d36f2695cdfdb5ec0b569
+cytoolz==1.2.0 --hash=sha256:f022df618f8cbd902a1aabbcad6b6320248da7b0f3e901247fee3d438bc1a6f7
+eth-abi==5.2.0 --hash=sha256:17abe47560ad753f18054f5b3089fcb588f3e3a092136a416b6c1502cb7e8877
+eth-account==0.13.7 --hash=sha256:39727de8c94d004ff61d10da7587509c04d2dc7eac71e04830135300bdfc6d24
+eth-hash==0.8.0 --hash=sha256:523718a51b369ab89866b929a5c93c52978cd866ea309192ad980dd8271f9fac
+eth-keyfile==0.8.1 --hash=sha256:65387378b82fe7e86d7cb9f8d98e6d639142661b2f6f490629da09fddbef6d64
+eth-keys==0.8.0 --hash=sha256:a7b94222638cccbdf2b5dae5c365d883a96826d82bb0faeb56baa65375f514ae
+eth-rlp==3.0.0 --hash=sha256:32f355261c36ad2c369db098170f873123795667e50d496b034f369e2c9d2346
+eth-typing==6.0.0 --hash=sha256:ee74fb641eb36dd885e1c42c2a3055314efa532b3e71480816df70a94d35cfb9
+eth-utils==6.0.0 --hash=sha256:63cf48ee32c45541cb5748751909a8345c470432fb6f0fed4bd7c53fd6400469
+hexbytes==2.0.0 --hash=sha256:5425bd7ac83cdd9791c13a5bf97cfe9b9609a304b1ef3ab146adfd50de06cf0e
+parsimonious==0.10.0 --hash=sha256:982ab435fabe86519b57f6b35610aa4e4e977e9f02a14353edf4bbc75369fc0f
+pycryptodome==3.24.1 --hash=sha256:558b9233ff2afb42f92115ae9b4414d08c0e567790619e878cf72947d7c38a11
+pydantic==2.14.4 --hash=sha256:653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc
+pydantic-core==2.50.5 --hash=sha256:639a51931869c0594d8723b2f529c547db1aa33dc9571d001dc205d896170c08
+regex==2026.12.10 --hash=sha256:1c892df4f550b6d2e3c624fff048f15cf55c96cf64ecaec4dd287dfa779654f1
+rlp==5.0.0 --hash=sha256:9525fb895d3a6540b7401eadd11c1b64740a5eccb82e543ac7e9735d319b0977
+toolz==1.2.0 --hash=sha256:890f820b1cb8152785aaf9386d8707770110809035800985ca65cb24ce1120ef
+typing-extensions==4.16.0 --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8
+typing-inspection==0.4.5 --hash=sha256:bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39

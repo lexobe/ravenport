@@ -1,0 +1,15 @@
+{
+  "protocol": 36,
+  "chainId": 84532,
+  "rpc": null,
+  "fromBlock": null,
+  "proxy": null,
+  "implementation": null,
+  "nesp": null,
+  "runtimeKeccak256": {"proxy": null, "implementation": null},
+  "validator": null,
+  "validatorHash": null,
+  "recipient": null,
+  "bps": 10,
+  "maxBps": 10
+}

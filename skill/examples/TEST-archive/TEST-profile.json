@@ -1,0 +1,22 @@
+{
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "name": "TEST bibliography check",
+  "description": "Synthetic offline profile for checking missing evidence. No service is available.",
+  "active": false,
+  "registrations": [
+    {
+      "agentRegistry": "eip155:31337:0xa8c7c6ed08804cf64d3a75e3d8e807d3fc034e1b",
+      "agentId": 36001
+    }
+  ],
+  "services": [
+    {
+      "name": "Ravenport",
+      "version": "1",
+      "endpoint": "urn:example:TEST-bibliography-review",
+      "contentHash": "0x54deae4e41ecfd808755098afe0170ed017a474d695cb89dd94045bab3717643",
+      "signer": "0xc78fdd0d05392a5bbb8d0fdb52a552eae012093d",
+      "signature": "0x"
+    }
+  ]
+}

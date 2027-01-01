@@ -1,0 +1,11 @@
+CC0 1.0 Universal
+
+To the extent possible under law, the Ravenport contributors have waived
+all copyright and related or neighboring rights to the Ravenport-owned
+documentation identified in NOTICE.md under CC0 1.0 Universal.
+
+The complete legal instrument is available at
+https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+This dedication does not cover third-party material. No patent or trademark
+rights are granted by this notice.

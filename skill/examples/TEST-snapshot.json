@@ -1,0 +1,44 @@
+{
+  "scope": {
+    "source": "TEST offline discovery",
+    "demo": true,
+    "chainId": 31337,
+    "registry": "0xa8c7c6ed08804cf64d3a75e3d8e807d3fc034e1b",
+    "proxy": "0xaa25c957023654520e16a3a3d6f01a495cc3748a",
+    "blockHash": "0x9f7b56cc34428d590b585e0482910d57fbacd8a52c9eaa3c126b576c9d3c3c61",
+    "implementationSlotAtCutoff": "0x000000000000000000000000e3ed150978d6e0c0a8632033d05f650469bbe996",
+    "acceptedImplementations": [
+      "0xe3ed150978d6e0c0a8632033d05f650469bbe996"
+    ],
+    "limitations": "Fictional records only. No live deployment, identity proof, signed offer, escrow or availability.",
+    "from": 36,
+    "to": 36
+  },
+  "events": [
+    {
+      "address": "0xaa25c957023654520e16a3a3d6f01a495cc3748a",
+      "registry": "0xa8c7c6ed08804cf64d3a75e3d8e807d3fc034e1b",
+      "agentId": 36001,
+      "block": 36,
+      "index": 0,
+      "blockHash": "0x9f7b56cc34428d590b585e0482910d57fbacd8a52c9eaa3c126b576c9d3c3c61",
+      "transactionHash": "0x43f98ff622462201c75332e1d2ae9eba0083fd43e0d3332edbc515412224d2fc",
+      "contentHash": "0x99b83ae1d8fa83e0bffd9f95b2a6f8169f0c9de307e8dfdb661598243e2c8df7",
+      "agentURI": "urn:example:TEST-profile-36001",
+      "implementation": "0xe3ed150978d6e0c0a8632033d05f650469bbe996"
+    },
+    {
+      "address": "0xaa25c957023654520e16a3a3d6f01a495cc3748a",
+      "registry": "0xa8c7c6ed08804cf64d3a75e3d8e807d3fc034e1b",
+      "agentId": 36002,
+      "block": 36,
+      "index": 1,
+      "blockHash": "0x9f7b56cc34428d590b585e0482910d57fbacd8a52c9eaa3c126b576c9d3c3c61",
+      "transactionHash": "0x2748f93f751b28275b5c0269c4f83324b7a137cef9f1fe2766b02c75a4854832",
+      "contentHash": "0x60a1c755915d41d94bc5b80e52318d5a32a43f71b1f0d8274f181b118b34428f",
+      "agentURI": "urn:example:TEST-profile-36002",
+      "implementation": "0xe3ed150978d6e0c0a8632033d05f650469bbe996"
+    }
+  ],
+  "states": {}
+}

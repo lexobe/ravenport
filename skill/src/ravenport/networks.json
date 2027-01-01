@@ -1,0 +1,29 @@
+{
+  "protocol": 36,
+  "publicExecution": false,
+  "defaultMode": "read-only",
+  "releaseStatus": "candidate",
+  "networkAdmissionIncluded": false,
+  "networks": [
+    {
+      "chainId": 31337,
+      "state": "isolated software tests and local records",
+      "addresses": null,
+      "requires": "Explicit local configuration. Synthetic test evidence cannot authorize public operations."
+    },
+    {
+      "chainId": 84532,
+      "network": "base-sepolia",
+      "state": "read-only by default",
+      "addresses": null,
+      "requires": "Independent Base Sepolia route verification, two sources, explicit wallet selection, network admission and exact plan approval."
+    },
+    {
+      "chainId": 8453,
+      "network": "base-mainnet",
+      "state": "disabled by default",
+      "addresses": null,
+      "requires": "Explicit base-mainnet selection and independent Mainnet verification of deployment, governance, funds, wallet, network admission and each plan."
+    }
+  ]
+}

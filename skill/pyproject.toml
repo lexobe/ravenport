@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools==80.9.0", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ravenport"
+version = "0.2.0"
+description = "Ravenport v36 discovery, planning, receipt reconciliation and optional OWS integration"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT AND CC0-1.0"
+license-files = ["LICENSES/*", "NOTICE.md"]
+dependencies = [
+    "eth-account==0.13.7",
+    "eth-abi==5.2.0",
+    "eth-utils==6.0.0",
+    "eth-keys==0.8.0",
+    "pycryptodome==3.24.1",
+    "rlp==5.0.0",
+]
+
+[project.scripts]
+ravenport = "ravenport.cli:main"
+
+[dependency-groups]
+test = ["pytest==8.4.2"]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+include-package-data = false
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["ravenport", "ravenport.*"]
+exclude = ["ravenport.tests", "ravenport.tests.*", "ravenport.*.tests", "ravenport.*.tests.*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+ravenport = ["SKILL.md", "contract.json", "networks.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,80 @@
+{
+  "actions": [
+    "inspect",
+    "verifyListing",
+    "authorizeBuyer",
+    "authorizeSeller",
+    "registerIdentity",
+    "publish",
+    "revoke",
+    "create",
+    "register",
+    "assign",
+    "approve",
+    "fund",
+    "cancel",
+    "delegate",
+    "approveBond",
+    "accept",
+    "clearDelegate",
+    "deliver",
+    "review",
+    "markReady",
+    "raiseDispute",
+    "recordEvidence",
+    "pay",
+    "propose",
+    "withdrawProposal",
+    "acceptProposal",
+    "withdraw",
+    "increasePrice",
+    "returnPrice",
+    "increaseBond",
+    "releaseBond",
+    "extendDue",
+    "extendReview",
+    "lateRefund",
+    "timeoutDelivery",
+    "timeoutSettle",
+    "timeoutForfeit",
+    "setBurn",
+    "retryBurn",
+    "clearApproval"
+  ],
+  "commands": {
+    "execute": "Record a local note or submit an explicitly approved OWS plan once. Never retry an unknown result.",
+    "find": "Browse a pinned market or replay an explicitly supplied snapshot without a wallet.",
+    "plan": "Read a JSON intent from stdin. Preview by default, record a note or prepare an unsigned OWS plan.",
+    "status": "Read a deployment, identity, order or previously recorded request. Never resubmit."
+  },
+  "exitCodes": {
+    "0": "Success",
+    "2": "Invalid arguments or input",
+    "3": "Precondition or approval missing",
+    "4": "Pending or unknown outcome",
+    "5": "Reverted or inconsistent result"
+  },
+  "groups": {
+    "Agreement and settlement": "pay propose withdrawProposal acceptProposal withdraw",
+    "Deadlines and forfeiture": "lateRefund timeoutDelivery timeoutSettle timeoutForfeit setBurn retryBurn",
+    "Identity and publication": "registerIdentity publish revoke",
+    "Inspect and verify": "inspect verifyListing authorizeBuyer authorizeSeller",
+    "Purchase or sponsor": "create register assign approve fund cancel",
+    "Reprice and extend": "increasePrice returnPrice increaseBond releaseBond extendDue extendReview",
+    "Seller": "delegate approveBond accept clearDelegate",
+    "Token exit": "clearApproval",
+    "Work and review": "deliver review markReady raiseDispute recordEvidence"
+  },
+  "localRecords": [
+    "deliver",
+    "review"
+  ],
+  "protocol": 36,
+  "readOnly": [
+    "authorizeBuyer",
+    "authorizeSeller",
+    "inspect",
+    "verifyListing"
+  ],
+  "version": "0.2.0"
+}
