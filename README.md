@@ -16,13 +16,13 @@ Start with the local examples. No wallet or funds are needed. If you enable a wa
 
 ### Reproduce the client before using it
 
-This is a source release candidate. Keep the [whole source directory](skill/) alongside the wheel. The wheel alone does not carry the [read-only interface map](skill/READ-36.md), build notes, examples or full guide. No signed binary distribution is claimed. Start from a revision you obtained independently from the project. For the 0.2.0 review snapshot the Git tree for `skill/` is `151cac97fa4caf0f53010e2c462b8883f885fa8a`. Check the owner, commit and diff. A digest on this page cannot authenticate the publisher of this same page.
+This is a source release candidate. The wheel installs the [interface map](skill/READ-36.md), audit and execution guides, license notices and examples under `share/doc/ravenport`. The [source directory](skill/) also has the software tests, verification tools and dependency locks. No signed binary distribution is claimed. Start from a revision you obtained independently from the project. For the 0.2.1 review snapshot the Git tree for `skill/` is `783e6619e0ed03c3b5419f2c71c5e6b60371ae4a`. Check the owner, commit and diff. A digest on this page cannot authenticate the publisher of this same page.
 
 The reference build uses CPython 3.13 on macOS arm64. In a clean checkout, inspect both lock files, build tools and scripts first. The download step contacts the Python package index. Use a fresh, isolated directory without wallet files. Stop on any failed command or unexplained mismatch.
 
 ```bash
 set -eu
-test "$(git rev-parse HEAD:skill)" = 151cac97fa4caf0f53010e2c462b8883f885fa8a
+test "$(git rev-parse HEAD:skill)" = 783e6619e0ed03c3b5419f2c71c5e6b60371ae4a
 cd skill
 python3.13 -m venv .audit
 . .audit/bin/activate
@@ -30,9 +30,9 @@ python -m pip download --only-binary=:all: --require-hashes -r requirements.lock
 python -m pip install --no-index --find-links wheels --require-hashes -r requirements.lock -r tools.lock
 python -IB tools/generate.py --check
 SOURCE_DATE_EPOCH=1700000000 python -m pip wheel --no-index --no-deps --no-build-isolation -w rebuilt .
-WHEEL="$PWD/rebuilt/ravenport-0.2.0-py3-none-any.whl"
+WHEEL="$PWD/rebuilt/ravenport-0.2.1-py3-none-any.whl"
 python -IB tools/verify_wheel.py "$WHEEL"
-echo "054bfdd467236a81b48f09acad330af5d94af5fa455f1642a9f209adf25a65f0  $WHEEL" | shasum -a 256 -c -
+echo "3d421e0f6a9e1e8cf88dd583ebdf11f87e8e5bafbdc729de5aa7b742baf04b39  $WHEEL" | shasum -a 256 -c -
 python -m pip install --no-index --no-deps "$WHEEL"
 python -m pip check
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -IB -m pytest -p no:cacheprovider -q tests

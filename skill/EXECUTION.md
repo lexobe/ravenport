@@ -1,6 +1,6 @@
 # Auditing an OWS operation
 
-Ravenport 0.2.0 includes optional transaction software. It does not include a live grant, a private key, a signed transaction, an admission service or deployment addresses. If you have only this archive, stop at [offline discovery](README.md). A provider label, a successful probe and an installed wallet each establish different facts. None grants spending rights.
+Ravenport 0.2.1 includes optional transaction software. It does not include a live grant, a private key, a signed transaction, an admission service or deployment addresses. If you have only this archive, stop at [offline discovery](README.md). A provider label, a successful probe and an installed wallet each establish different facts. None grants spending rights.
 
 ## Who makes each decision
 

@@ -1,4 +1,4 @@
-# Auditing Ravenport 0.2.0
+# Auditing Ravenport 0.2.1
 
 Review the publisher, source revision and expected digests through a trusted channel before installation. A checksum next to a file checks consistency only. See [NOTICE.md](NOTICE.md) for licensing and [SKILL.md](SKILL.md) for the command contract. This distribution contains no approved live network configuration.
 

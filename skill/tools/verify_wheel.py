@@ -29,6 +29,29 @@ def check(path, root):
     }
     for file in [root / "NOTICE.md", *(root / "LICENSES").glob("*.txt")]:
         inputs[dist + "licenses/" + file.relative_to(root).as_posix()] = file
+    docs = Path("share/doc/ravenport")
+    docs_prefix = dist.replace(".dist-info/", ".data/data/")
+    guides = [
+        "README.md",
+        "SKILL.md",
+        "READ-36.md",
+        "AUDIT.md",
+        "BUILD-OWS.md",
+        "EXECUTION.md",
+        "NOTICE.md",
+    ]
+    for rel in [
+        *map(Path, guides),
+        Path("LICENSES/MIT.txt"),
+        Path("LICENSES/CC0-1.0.txt"),
+        Path("examples/TEST-local.py"),
+        Path("examples/TEST-find.md"),
+        Path("examples/TEST-route.json"),
+        Path("examples/TEST-snapshot.json"),
+        Path("examples/TEST-inspect.json"),
+        Path("examples/TEST-archive/TEST-profile.json"),
+    ]:
+        inputs[docs_prefix + (docs / rel).as_posix()] = root / rel
     known = set(inputs) | {
         dist + x
         for x in ("METADATA", "WHEEL", "top_level.txt", "entry_points.txt", "RECORD")
@@ -73,6 +96,10 @@ def check(path, root):
         )
         need(wheel.read(dist + "top_level.txt").strip() == b"ravenport", "package root")
         metadata = email.message_from_bytes(wheel.read(dist + "METADATA"))
+        need(
+            metadata.get_payload(decode=True) == (root / "PACKAGE.md").read_bytes(),
+            "metadata guide",
+        )
         need(
             metadata["Name"] == project["name"]
             and metadata["Version"] == project["version"],

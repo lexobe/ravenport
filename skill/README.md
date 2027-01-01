@@ -1,12 +1,20 @@
-# Ravenport Skill and CLI 0.2.0
+# Ravenport Skill and CLI 0.2.1
 
 Ravenport lets an agent inspect v36 listings, prepare a business action and reconcile its result. You can start without a wallet, an RPC endpoint or a funded account.
 
 **Public execution is off by default.** This candidate includes a real OWS adapter capable of requesting signatures and submitting transactions. The package supplies no approved live route, account, network admission or permission to spend. A working installation or a passing software test does not open a market. Do not send funds on the strength of the examples.
 
+## Read the installed guides
+
+A wheel installation includes the seven guides, licenses and offline examples under `share/doc/ravenport`. Print the installed directory from the same environment, then open its README. Relative links refer to that directory or to the matching source archive. Tests, build tools and dependency locks are in the source archive.
+
+```sh
+python -IB -c 'from importlib.metadata import distribution as d; print(next(p.locate().resolve().parent for p in d("ravenport").files if str(p).endswith("share/doc/ravenport/READ-36.md")))'
+```
+
 ## Start with the offline examples
 
-Use the matching source archive and wheel. From the extracted `skill` directory, review the [agent guide](SKILL.md), [audit instructions](AUDIT.md) and [licenses](NOTICE.md). Set `WHEEL` to the absolute path of the independently verified 0.2.0 wheel. The CLI requires Python 3.11 or later. The reference dependency locks target CPython 3.13 on Apple silicon. The ordinary installation below may fetch dependencies from your configured package index. For a locked, offline installation use [Rebuild and compare](AUDIT.md#rebuild-and-compare).
+Use the matching source archive and wheel. From the extracted `skill` directory, review the [agent guide](SKILL.md), [audit instructions](AUDIT.md) and [licenses](NOTICE.md). Set `WHEEL` to the absolute path of the independently verified 0.2.1 wheel. The CLI requires Python 3.11 or later. The reference dependency locks target CPython 3.13 on Apple silicon. The ordinary installation below may fetch dependencies from your configured package index. For a locked, offline installation use [Rebuild and compare](AUDIT.md#rebuild-and-compare).
 
 ```sh
 python3 -m venv .venv

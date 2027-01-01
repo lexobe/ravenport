@@ -4,9 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ravenport"
-version = "0.2.0"
+version = "0.2.1"
 description = "Ravenport v36 discovery, planning, receipt reconciliation and optional OWS integration"
-readme = "README.md"
+readme = {file = "PACKAGE.md", content-type = "text/markdown"}
 requires-python = ">=3.11"
 license = "MIT AND CC0-1.0"
 license-files = ["LICENSES/*", "NOTICE.md"]
@@ -40,3 +40,9 @@ ravenport = ["SKILL.md", "contract.json", "networks.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.setuptools.data-files]
+"share/doc/ravenport" = ["README.md", "SKILL.md", "READ-36.md", "AUDIT.md", "BUILD-OWS.md", "EXECUTION.md", "NOTICE.md"]
+"share/doc/ravenport/LICENSES" = ["LICENSES/MIT.txt", "LICENSES/CC0-1.0.txt"]
+"share/doc/ravenport/examples" = ["examples/TEST-find.md", "examples/TEST-route.json", "examples/TEST-snapshot.json", "examples/TEST-inspect.json", "examples/TEST-local.py"]
+"share/doc/ravenport/examples/TEST-archive" = ["examples/TEST-archive/TEST-profile.json"]
