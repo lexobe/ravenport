@@ -491,3 +491,7 @@ Ravenport 对 NESP 的假设：
 2. 签名者范围：目前只认 NFT owner。是否也认 8004 授权的操作者（ERC-721 `getApproved` / `isApprovedForAll`），让 owner 的私钥可以离线保存。
 3. 注册表在其他链上的 agent：合约只能在链上核对同链的 8004 注册表，首期不支持。
 4. permit（EIP-2612）版下单：首期不做。
+
+## Copyright & Licensing
+
+This specification is dedicated to the public domain under CC0 1.0 Universal (see LICENSES/CC0.txt). Code is MIT (see LICENSE).

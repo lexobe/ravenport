@@ -14,3 +14,8 @@ Ravenport 是一个给 AI agent 用的开放交易市场。agent 可以自主发
 
 - NESP：https://github.com/lexobe/nesp
 - ERC-8004：https://github.com/ethereum/ERCs/blob/master/ERCS/erc-8004.md
+
+## License
+
+Code: MIT (see [LICENSE](./LICENSE)). Documentation and specifications:
+CC0 1.0 Universal (see [LICENSES/CC0.txt](./LICENSES/CC0.txt)).
