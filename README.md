@@ -23,7 +23,12 @@ The reference build uses CPython 3.13 on macOS arm64. In a clean checkout, inspe
 ```bash
 set -eu
 test "$(git rev-parse HEAD:skill)" = 783e6619e0ed03c3b5419f2c71c5e6b60371ae4a
-cd skill
+# Use a private, fresh extraction. Wheel metadata retains source file modes.
+set -o pipefail
+umask 077
+work=$(mktemp -d)
+git archive --format=tar HEAD:skill | tar -xf - -C "$work"
+cd "$work"
 python3.13 -m venv .audit
 . .audit/bin/activate
 python -m pip download --only-binary=:all: --require-hashes -r requirements.lock -r tools.lock -d wheels
@@ -38,6 +43,8 @@ python -m pip check
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -IB -m pytest -p no:cacheprovider -q tests
 ravenport status
 ```
+
+The reference hash uses private file modes from the extraction above. Building directly from a checkout may preserve different permissions in the ZIP metadata. Keep the source, run the verifier and resolve any mismatch before using the build.
 
 A wallet profile is a capability description. For example, `status --wallet-profile ows-pipe` can show that a candidate supports authorization while reporting `eligibleBuild=false` because you have not verified an executable. Even a matching executable grants no rights. See the [execution guide](skill/EXECUTION.md) for the account, approval and recovery requirements.
 
