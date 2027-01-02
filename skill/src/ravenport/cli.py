@@ -12,6 +12,7 @@ from .common import check_version, database, now, read_json, read_file, rpc, rou
 from .contract import ACTIONS, COMMANDS, READ, contract
 from .planning import capability, prepare
 from . import journal, __version__
+from .history import window
 from .profiles import describe, PROFILES
 
 
@@ -62,6 +63,11 @@ def parser():
                 choices=["software", "base-sepolia", "base-mainnet"],
                 help="Submit one approved step on exactly this network",
             )
+        if k in ("find", "status", "plan"):
+            sub.add_argument(
+                "--read-pin",
+                help="Explicit reviewed digest for the read-only paired profile",
+            )
         if k == "plan":
             sub.add_argument(
                 "--prepare-ows",
@@ -95,6 +101,11 @@ def parser():
             )
             group = sub.add_mutually_exclusive_group()
             group.add_argument("--request")
+            group.add_argument(
+                "--collect-through",
+                type=int,
+                help="Explicit paired full-range history review through this finalized height",
+            )
             group.add_argument(
                 "--review-scope",
                 action="store_true",
@@ -186,7 +197,9 @@ def dispatch(args):
         raise ValueError("Select a command")
     if args.cmd == "status" and args.probe_ows is not None:
         require(
-            not any(
+            not args.read_pin
+            and args.collect_through is None
+            and not any(
                 (
                     args.check_account,
                     args.ows_cli,
@@ -211,6 +224,13 @@ def dispatch(args):
         return dict(walletReport=probe(args.probe_ows), publicExecution=False)
     c = read_file(args.config) if args.config else {}
     check_version(c)
+    paired_mode = "readerProfile" in c
+    if not paired_mode:
+        require(
+            getattr(args, "read_pin", None) is None
+            and getattr(args, "collect_through", None) is None,
+            "No paired profile selected",
+        )
     require(
         not set(c).intersection(
             (
@@ -247,6 +267,49 @@ def dispatch(args):
             ),
             "Select preparation or delivery explicitly",
         )
+    if paired_mode:
+        from . import paired
+
+        require(
+            args.cmd in ("status", "find", "plan")
+            and not active
+            and not getattr(args, "request", None)
+            and not getattr(args, "wallet_name", None)
+            and not getattr(args, "wallet_profile", None)
+            and not getattr(args, "snapshot", None),
+            "Paired inspection cannot use a wallet, submit, recover or replay offline files",
+        )
+        inspection = paired.review(c)
+        if getattr(args, "review_scope", False):
+            require(
+                args.read_pin is None and args.block is None,
+                "Review the paired scope offline by itself",
+            )
+            return inspection
+        require(
+            args.read_pin == inspection["readScope"],
+            "Provide the independently reviewed read scope",
+        )
+        if getattr(args, "collect_through", None) is not None:
+            from .history import collect
+            from .common import digest
+
+            require(
+                args.block is None
+                and not {"historyDigest", "historyPrefix"}.intersection(c),
+                "History collection starts with a clean explicit route",
+            )
+            require(
+                uint(args.collect_through) >= uint(c["fromBlock"]) > 0,
+                "Invalid history cutoff",
+            )
+            prefix = collect(c, args.collect_through, paired.readers(c))
+            return dict(
+                historyPrefix=prefix,
+                historyDigest=digest(prefix),
+                authorized=False,
+                executable=False,
+            )
     if active:
         require(
             c.get("rpc")
@@ -280,7 +343,6 @@ def dispatch(args):
             "Explicit network permission required",
         )
     if args.cmd == "status":
-        profile = describe(c, args.wallet_profile)
         if args.review_scope:
             from .common import digest, scope
 
@@ -367,24 +429,51 @@ def dispatch(args):
             except Exception:
                 read = None
             return journal.status(db, c, read, row, body)
-    read = rpc(c)
+    if paired_mode:
+        with paired.snapshot(c, paired.readers(c), getattr(args, "block", None)) as (
+            read,
+            head,
+        ):
+            output = _operation(args, c, read)
+        output.update(
+            authorized=False,
+            executable=False,
+            publicExecution=False,
+            observation="paired finalized read",
+            readScope=inspection["readScope"],
+            readSources=inspection["sources"],
+            observedHeight=int(head["number"], 16),
+            observedHash=head["hash"],
+            stateRoot=head["stateRoot"],
+            receiptsRoot=head["receiptsRoot"],
+        )
+        return output
+    return _operation(args, c, rpc(c))
+
+
+def _operation(args, c, read):
+    if args.cmd == "status":
+        profile = describe(c, args.wallet_profile)
     if args.cmd == "find":
         s = route(c, read)
         fetch = discovery.archive(args.archive)
-        snap = discovery.scan(
-            read,
-            "explicit-node",
-            s.chain,
-            s.proxy,
-            s.registry(),
-            c["fromBlock"],
-            s.tag,
-            fetch,
-            s.now,
-            step=150,
-            implementations=[c["implementation"]],
-            note_implementations=c.get("noteImplementations", []),
-        )
+        with window(read, s.tag, s.hash) as covered:
+            snap = discovery.scan(
+                covered,
+                "explicit-node",
+                s.chain,
+                s.proxy,
+                s.registry(),
+                c["fromBlock"],
+                s.tag,
+                fetch,
+                s.now,
+                step=150,
+                implementations=[c["implementation"]],
+                note_implementations=c.get("noteImplementations", []),
+            )
+        if "historyDigest" in c:
+            require(snap["scope"]["blockHash"] == s.hash, "Discovery cutoff changed")
         found = discovery.catalog(snap, fetch, s.now)
         return filtered(found, args.text)
     if args.cmd == "status":
@@ -498,6 +587,7 @@ def dispatch(args):
             )
         with closing(database(c)) as db:
             return journal.put(db, c, body)
+    active = bool(args.send_on)
     permit = read_file(args.approval)
     with closing(database(c)) as db:
         _, body = journal.lookup(db, c, ref=args.ref)

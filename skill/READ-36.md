@@ -34,3 +34,58 @@ The pinned core runtime Keccak-256 is `0xbed5c6845167c6b401335751bf144ba40733951
 **After submission**, show the public transaction hash, block hash, transaction index, log indices and emitting contracts. Check the original intent, nonce, receipt status and both nodes’ finality. Require the seller binding, exact bond when positive and `Accepted` in one self-call. Verify delegation removal separately. Buyer acceptance of the work remains a separate decision.
 
 **Reconcile money** per asset. For `Settlement(id, x, y, fee)`, the seller receives price credit `x − fee`, the buyer receives the remaining price, and bond compensation `y` goes to the buyer. The remaining bond returns to the seller. Check `fee = floor(x × bps / 10000)`, `BalanceCredited`, and later `BalanceWithdrawn` with account-level changes. Report network cost separately as `gasUsed × effectiveGasPrice + l1Fee + operatorFee` in wei. Identify the source of each term, including the operator-fee read at the receipt block. Missing amounts are unknown. A reverted call may still cost gas. If the outcome is uncertain, look up the original request without resubmitting.
+
+## Optional paired reader
+
+This opt-in profile supports public deployment and order checks, discovery and previews at one common finalized height on Base Sepolia. It cannot select a wallet, execute a proposal or look up an outstanding transaction. Use the original verified journal configuration for recovery. It never substitutes one provider for another. The legacy configuration remains available without these options.
+
+### Independent scope review
+
+Begin with a separately verified v36 configuration, including the proxy creation block, exact registry and implementation identifiers, core, validator and fee policy. Never obtain configuration or a review pin from a listing. The following fragment selects the read profile. It contains no deployment or account addresses.
+
+~~~json
+{
+  "readerProfile": "base-sepolia-tenderly-v1",
+  "network": "base-sepolia",
+  "chainId": 84532,
+  "protocol": 36,
+  "version": 36,
+  "rpc": "https://sepolia.base.org",
+  "secondaryRpc": "https://base-sepolia.gateway.tenderly.co"
+}
+~~~
+
+In a local review, confirm the source version, exact profile and all route fields. The following command calculates a proposed digest without contacting a node. It does not establish that any of those inputs is true.
+
+~~~sh
+ravenport --config "$CONFIG" status --review-scope
+~~~
+
+Use a separately authenticated copy of the reviewer's `readScope` as `READ_PIN`. A matching digest detects different inputs and cannot authenticate the reviewer. Do not derive consent from the output. Changing the profile, endpoint order, deployment or historical digest requires a new independent review. Queries can send addresses, block selections, URIs, proposed notes and call data to both services. A preview can disclose its inputs even when no transaction follows. Keep private material out and obtain permission before using either service.
+
+~~~sh
+ravenport --config "$CONFIG" status --read-pin "$READ_PIN"
+ravenport --config "$CONFIG" status --read-pin "$READ_PIN" --block "$HEIGHT" --order "$ORDER_ID"
+ravenport --config "$CONFIG" find --read-pin "$READ_PIN" --archive "$PUBLIC_ARCHIVE"
+ravenport --config "$CONFIG" plan inspect --preview-only --read-pin "$READ_PIN" < "$INSPECT"
+~~~
+
+The archive is a local directory of the original public JSON files. Inspect uses a public reader perspective and the actual issued order ID. Both sources must cover the selected height. Without a height, the reader selects the lower finalized head. The reader rechecks both sources and the common header on exit. It rejects regressing individual heads, same-height conflicts and missing or disagreeing results. Chain evidence, approval, delivery quality and permission to trade are separate.
+
+### Optional full-range evidence
+
+Cold collection can be expensive. It requires separate permission for the range and both services. Select the full history starting at the verified deployment block, with neither history field configured. With an independently reviewed route and integer common finalized cutoff, the following command prints the candidate evidence to standard output. Keep only an independently checked copy.
+
+~~~sh
+ravenport --config "$CONFIG" status --read-pin "$READ_PIN" --collect-through "$CUTOFF"
+~~~
+
+An independent reviewer must reconstruct the coverage on both ordered sources and compare the exact digest, the original deployment, code, block hashes, state and receipt roots and every page. Reject gaps, unverified emptiness or an incorrect range. Copy just `historyPrefix` and `historyDigest` into the reviewed configuration, within the existing input size limit. Recompute and independently approve a new read scope. A self-reported empty page is not evidence. The ordinary release scope also binds any historical digest. No existing signature is carried over.
+
+The client can skip a settled page only if it had neither Published nor AgentBound events under the reviewed filter. For every relevant nonempty page it repeats both the broad and requested filters and compares them. It always reads the later range. It never caches current ownership, terms, balances, approvals, receipt validity, time limits or spending authority. Recheck both ends of the historical interval and the query cutoff. Stop when a page is incomplete or the bound changes. Removing both evidence fields restores a full scan and requires review of the changed scope.
+
+### Quota and time
+
+The [public RPC limits](https://docs.tenderly.co/node-rpc/overview) apply per IP, including other processes. See the [per-method cost table](https://docs.tenderly.co/node-rpc/pricing). The secondary reader counts each permitted read as one unit and each call or gas estimate as four, including every item in a batch. It caps log requests at 200 blocks per page and groups at most eight pages. It charges a maximum of 16 units over a rolling 1.2-second window. It also checks the server's limit, remaining units and millisecond reset information, including the daily response budget. It stops on missing or inconsistent quota evidence, insufficient daily capacity or a failed request. No automatic retry, provider substitution or deadline extension occurs.
+
+The limiter is shared inside one interpreter. Coordinate any other processes sharing that IP separately. Do not run concurrent clients to work around limits. A new invocation cannot establish how much quota another process has used. Collection time does not extend seller evidence, application deadlines or a spending decision. No public archive, throughput result or operator acceptance is bundled.

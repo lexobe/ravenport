@@ -1,4 +1,4 @@
-# Ravenport Skill and CLI 0.2.1
+# Ravenport Skill and CLI 0.3.0rc1
 
 Ravenport lets an agent inspect v36 listings, prepare a business action and reconcile its result. You can start without a wallet, an RPC endpoint or a funded account.
 
@@ -14,7 +14,7 @@ python -IB -c 'from importlib.metadata import distribution as d; print(next(p.lo
 
 ## Start with the offline examples
 
-Use the matching source archive and wheel. From the extracted `skill` directory, review the [agent guide](SKILL.md), [audit instructions](AUDIT.md) and [licenses](NOTICE.md). Set `WHEEL` to the absolute path of the independently verified 0.2.1 wheel. The CLI requires Python 3.11 or later. The reference dependency locks target CPython 3.13 on Apple silicon. The ordinary installation below may fetch dependencies from your configured package index. For a locked, offline installation use [Rebuild and compare](AUDIT.md#rebuild-and-compare).
+Use the matching source archive and wheel. From the extracted `skill` directory, review the [agent guide](SKILL.md), [audit instructions](AUDIT.md) and [licenses](NOTICE.md). Set `WHEEL` to the absolute path of the independently verified 0.3.0rc1 wheel. The CLI requires Python 3.11 or later. The reference dependency locks target CPython 3.13 on Apple silicon. The ordinary installation below may fetch dependencies from your configured package index. For a locked, offline installation use [Rebuild and compare](AUDIT.md#rebuild-and-compare).
 
 ```sh
 python3 -m venv .venv
@@ -60,6 +60,12 @@ ravenport --config ROUTE.json plan inspect < examples/TEST-inspect.json
 The inspect example requires a public wallet address as the reader perspective and an applicable order ID. Use [the v36 reading guide](READ-36.md) for evidence requirements. Compare the same finalized block, hash and state root on two independent sources. A configured read or simulation can disclose addresses, timing and calldata to a node. Never include confidential work.
 
 Base Sepolia (84532) and Base Mainnet (8453) require separate routes and approvals. Mainnet requires explicit `base-mainnet` selection. No test approvals, addresses, balances, fees or sequence numbers carry over. The local software profile (31337) cannot prove public deployment or finality.
+
+## Optional paired reads
+
+For a separate Base Sepolia inspection, follow [the fixed two-source procedure](READ-36.md#optional-paired-reader). The new profile accepts only the official primary and Tenderly secondary, in that order. It requires a separately reviewed digest and can only read. No fallback, enrollment, wallet action, transaction recovery or submission occurs through it. Existing configurations and their default endpoint choices are unchanged. Do not use an endpoint that has refused access.
+
+The source archive includes a separate, source-only review under `audit/limited`. It documents a narrowly authorized, two-step type-2 operation with external policy inputs. Inspect its parameterized signing and recovery source and run its inert checks separately. It does not add a command, install a host or make the general marketplace operational.
 
 ## Check the optional wallet interface
 

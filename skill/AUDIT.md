@@ -1,4 +1,4 @@
-# Auditing Ravenport 0.2.1
+# Auditing Ravenport 0.3.0rc1
 
 Review the publisher, source revision and expected digests through a trusted channel before installation. A checksum next to a file checks consistency only. See [NOTICE.md](NOTICE.md) for licensing and [SKILL.md](SKILL.md) for the command contract. This distribution contains no approved live network configuration.
 
@@ -68,3 +68,9 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -IB -m pytest -p no:cacheprovider -q tes
 The verifier checks package membership, source bytes, recorded file digests and sizes, entry point and runtime requirements. Compare the complete wheel too. A change in tooling or compression can change its bytes. Inspect the license metadata of the installed dependencies separately.
 
 The optional local OWS interoperability exercise needs its own review. A software receiver can check the shape of an exchange on 31337. It cannot establish a public deployment, a live grant, ownership of a real account or successful processing of a public order.
+
+## Optional audit material
+
+The paired reader in [READ-36.md](READ-36.md) is a separately reviewed read-only profile. The original reader list above applies to configurations without this option. Inspect the input projection in `common.scope`, dual observations in `paired.py`, expiry and rate accounting in `read_budget.py` and interval checks in `history.py`. No live permission is attached to an archive. All approval and receipt checks still apply to market operations.
+
+Source readers can also inspect `audit/limited/README.md` in the source tree. That directory contains four policy-parameterized source listings and an inert evidence model of a separate, one-time adapter. Its deployment method and approval decisions are unavailable from the installed market client. Its public tests use fictional evidence. Access to an independently administered wallet, approver, funding policy or deployment is never implied.

@@ -52,12 +52,14 @@ def _signed_terms(s, doc, kind):
 
 
 def _published(s, profile_bytes, listing_bytes, reg, agent):
+    from ravenport.history import window
+
     # Reuse the audited market reader, restricting the Published filter to the requested identity.
     def query(method, *args):
         if method == "eth_getLogs" and args[0]["topics"][0] == discovery.PUBLISHED:
             topics = args[0]["topics"] + [f"0x{agent:064x}"]
-            return s.r(method, dict(args[0], topics=topics))
-        return s.r(method, *args)
+            return covered(method, dict(args[0], topics=topics))
+        return covered(method, *args)
 
     archive = {digest(data): data for data in (profile_bytes, listing_bytes)}
 
@@ -66,18 +68,19 @@ def _published(s, profile_bytes, listing_bytes, reg, agent):
             raise listings.Missing("Original bytes unavailable")
         return archive[h]
 
-    snap = discovery.scan(
-        query,
-        "TEST NESP 36 direct read",
-        s.chain,
-        s.proxy,
-        reg,
-        s.p["fromBlock"],
-        s.tag,
-        fetch,
-        s.now,
-        implementations=[address(s.p["implementation"])],
-    )
+    with window(s.r, s.tag, s.hash) as covered:
+        snap = discovery.scan(
+            query,
+            "TEST NESP 36 direct read",
+            s.chain,
+            s.proxy,
+            reg,
+            s.p["fromBlock"],
+            s.tag,
+            fetch,
+            s.now,
+            implementations=[address(s.p["implementation"])],
+        )
     require(
         snap["scope"]["blockHash"] == s.hash, "Listing read crossed a reorganization"
     )

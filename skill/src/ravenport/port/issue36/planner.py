@@ -34,15 +34,18 @@ from .protocol import (
 
 
 def _buyer_bound(s, i, registry, agent_id, client):
-    rows = s.r(
-        "eth_getLogs",
-        dict(
-            address=s.proxy,
-            fromBlock=hex(s.p["fromBlock"]),
-            toBlock=s.tag,
-            topics=[BOUND, "0x" + i.to_bytes(32, "big").hex()],
-        ),
-    )
+    from ravenport.history import window
+
+    with window(s.r, s.tag, s.hash) as covered:
+        rows = covered(
+            "eth_getLogs",
+            dict(
+                address=s.proxy,
+                fromBlock=hex(s.p["fromBlock"]),
+                toBlock=s.tag,
+                topics=[BOUND, "0x" + i.to_bytes(32, "big").hex()],
+            ),
+        )
     found = set()
     for row in rows:
         topics = row["topics"]

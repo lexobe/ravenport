@@ -4,7 +4,7 @@ from . import __version__
 
 COMMANDS = {
     "find": "Browse a pinned market or replay an explicitly supplied snapshot without a wallet.",
-    "status": "Read a deployment, identity, order or previously recorded request. Never resubmit.",
+    "status": "Read a deployment, identity, order or recorded request. Inspect or collect reviewed history. Never resubmit.",
     "plan": "Read a JSON intent from stdin. Preview by default, record a note or prepare an unsigned OWS plan.",
     "execute": "Record a local note or submit an explicitly approved OWS plan once. Never retry an unknown result.",
 }

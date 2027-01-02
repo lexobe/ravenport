@@ -34,3 +34,18 @@ def test_installed_documentation():
             target = Path(link.split("#")[0])
             assert (base / target).resolve().is_relative_to(base)
             assert (base / target).read_bytes() == (source / target).read_bytes()
+
+
+def test_review_only_sources_are_not_installed():
+    import ravenport
+
+    root = Path(__file__).resolve().parents[1]
+    if (root / "src").resolve() in Path(ravenport.__file__).resolve().parents:
+        return
+    for path in distribution("ravenport").files:
+        assert "audit" not in path.parts and path.name not in {
+            "official.py",
+            "official_receipt.py",
+            "official_batch.py",
+            "official_prefetch.py",
+        }

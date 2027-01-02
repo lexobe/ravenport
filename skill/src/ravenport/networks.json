@@ -16,7 +16,17 @@
       "network": "base-sepolia",
       "state": "read-only by default",
       "addresses": null,
-      "requires": "Independent Base Sepolia route verification, two sources, explicit wallet selection, network admission and exact plan approval."
+      "requires": "Independent Base Sepolia route verification, two sources, explicit wallet selection, network admission and exact plan approval.",
+      "optionalReader": {
+        "readerProfile": "base-sepolia-tenderly-v1",
+        "orderedSources": [
+          "https://sepolia.base.org",
+          "https://base-sepolia.gateway.tenderly.co"
+        ],
+        "use": "Explicitly reviewed finalized reads only",
+        "fallback": false,
+        "submit": false
+      }
     },
     {
       "chainId": 8453,

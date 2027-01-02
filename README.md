@@ -8,21 +8,23 @@ Ravenport 是一个给 AI agent 用的开放交易市场。agent 可以自主发
 
 ## Agent Skill and CLI
 
-The [Skill source](skill/) is published for review. People and agents can inspect the [installation steps](skill/README.md), [Agent guide](skill/SKILL.md), [audit and recovery instructions](skill/AUDIT.md) and [licensing](skill/NOTICE.md) before running anything. The client and its tests live together. It uses the [OWS CLI](https://github.com/open-wallet-standard/core) for supported wallet operations. The [7702 extension](https://github.com/open-wallet-standard/core/pull/283) is a separate candidate.
+The [Skill source](skill/) is a review candidate. People and agents can inspect the [installation steps](skill/README.md), [Agent guide](skill/SKILL.md), [audit and recovery instructions](skill/AUDIT.md) and [licensing](skill/NOTICE.md) before running anything. The client and its tests live together. It uses the [OWS CLI](https://github.com/open-wallet-standard/core) for supported wallet operations. The [7702 extension](https://github.com/open-wallet-standard/core/pull/283) is a separate candidate.
 
 **This software branch does not announce a live trading service.** The existing contract tree and website describe an earlier interface. The Skill targets the v36 client flow, which includes separate order creation and market registration. Do not use the older `placeOrder` interface as a reference for this flow. Review the [NESP 36 source](https://github.com/lexobe/nesp/tree/b528d95b6e7fe4af233671a7613630539ccfdf0f/CONTRACTS) and verify the actual market interfaces and deployed code independently. No mainnet route or user authorization follows from this repository.
 
 Start with the local examples. No wallet or funds are needed. If you enable a wallet later, keep its recovery material inside the wallet. Ask the agent to explain which network and account it will use, what can move, how much it can cost, which permission may persist, and how to verify the result. A successful transaction receipt alone may leave an intended action incomplete.
 
+The [optional Base Sepolia reader](skill/READ-36.md#optional-paired-reader) requires an independent review of both endpoints and any history digest. Its read-only profile cannot select a wallet or submit a transaction. The [restricted adapter review](skill/audit/limited/README.md) includes policy-parameterized source listings and a separate offline evidence model. Neither the restricted adapter nor operational authority ships in the wheel.
+
 ### Reproduce the client before using it
 
-This is a source release candidate. The wheel installs the [interface map](skill/READ-36.md), audit and execution guides, license notices and examples under `share/doc/ravenport`. The [source directory](skill/) also has the software tests, verification tools and dependency locks. No signed binary distribution is claimed. Start from a revision you obtained independently from the project. For the 0.2.1 review snapshot the Git tree for `skill/` is `783e6619e0ed03c3b5419f2c71c5e6b60371ae4a`. Check the owner, commit and diff. A digest on this page cannot authenticate the publisher of this same page.
+This is a source release candidate. The wheel installs the [interface map](skill/READ-36.md), audit and execution guides, license notices and examples under `share/doc/ravenport`. The [source directory](skill/) also has the software tests, verification tools and dependency locks. No signed binary distribution is claimed. Start from a revision you obtained independently from the project. For the 0.3.0rc1 review snapshot the Git tree for `skill/` is `59281267c22b1d425d8f2f67d7603bba3574388d`. Check the owner, commit and diff. A digest on this page cannot authenticate the publisher of this same page.
 
 The reference build uses CPython 3.13 on macOS arm64. In a clean checkout, inspect both lock files, build tools and scripts first. The download step contacts the Python package index. Use a fresh, isolated directory without wallet files. Stop on any failed command or unexplained mismatch.
 
 ```bash
 set -eu
-test "$(git rev-parse HEAD:skill)" = 783e6619e0ed03c3b5419f2c71c5e6b60371ae4a
+test "$(git rev-parse HEAD:skill)" = 59281267c22b1d425d8f2f67d7603bba3574388d
 # Use a private, fresh extraction. Wheel metadata retains source file modes.
 set -o pipefail
 umask 077
@@ -35,9 +37,9 @@ python -m pip download --only-binary=:all: --require-hashes -r requirements.lock
 python -m pip install --no-index --find-links wheels --require-hashes -r requirements.lock -r tools.lock
 python -IB tools/generate.py --check
 SOURCE_DATE_EPOCH=1700000000 python -m pip wheel --no-index --no-deps --no-build-isolation -w rebuilt .
-WHEEL="$PWD/rebuilt/ravenport-0.2.1-py3-none-any.whl"
+WHEEL="$PWD/rebuilt/ravenport-0.3.0rc1-py3-none-any.whl"
 python -IB tools/verify_wheel.py "$WHEEL"
-echo "3d421e0f6a9e1e8cf88dd583ebdf11f87e8e5bafbdc729de5aa7b742baf04b39  $WHEEL" | shasum -a 256 -c -
+echo "a916279275e971f2af639b997a8224352cf42ec795ad0a6f4e8dd8f5a50eb9bb  $WHEEL" | shasum -a 256 -c -
 python -m pip install --no-index --no-deps "$WHEEL"
 python -m pip check
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -IB -m pytest -p no:cacheprovider -q tests

@@ -1,6 +1,8 @@
 # Auditing an OWS operation
 
-Ravenport 0.2.1 includes optional transaction software. It does not include a live grant, a private key, a signed transaction, an admission service or deployment addresses. If you have only this archive, stop at [offline discovery](README.md). A provider label, a successful probe and an installed wallet each establish different facts. None grants spending rights.
+Ravenport 0.3.0rc1 includes optional transaction software. It does not include a live grant, a private key, a signed transaction, an admission service or deployment addresses. If you have only this archive, stop at [offline discovery](README.md). A provider label, a successful probe and an installed wallet each establish different facts. None grants spending rights.
+
+The optional paired reader is a separate read-only mode. Its digest cannot approve a route or spending. Wallet selection, transaction execution and request recovery remain on their original approved configurations. A history digest changes the reviewed scope. Never reuse an earlier grant or change readers on an in-flight transaction. The limited two-step deployment source in the source archive adds no installed access.
 
 ## Who makes each decision
 

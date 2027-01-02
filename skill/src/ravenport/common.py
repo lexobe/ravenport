@@ -121,10 +121,22 @@ def check_version(config):
         )
 
 
-def rpc(config):
+def reader_endpoints(config):
+    if "readerProfile" in config:
+        from .paired import PAIR, check
+
+        check(config)
+        return PAIR
+    return ENDPOINTS[config["chainId"]]
+
+
+def rpc(config, *, secondary_source=False):
     check_version(config)
     chain = uint(config["chainId"])
     url = config["rpc"]
+    if secondary_source:
+        require("readerProfile" in config, "An explicit reader profile is required")
+        url = reader_endpoints(config)[1]
     if chain == 31337:
         require(
             config.get("local") is True
@@ -135,7 +147,7 @@ def rpc(config):
         require(
             chain in ENDPOINTS
             and config.get("local", False) is False
-            and url in ENDPOINTS[chain]
+            and url in reader_endpoints(config)
             and not config.get("testFixture")
             and not config.get("softwareOnly")
             and not config.get("offlineRecords"),
@@ -147,7 +159,7 @@ def rpc(config):
     )
 
     # A reader is scoped to a single host. Reuse its TLS connection for sequential reads only.
-    conn = client(parts.hostname, parts.port, timeout=8)
+    conn = None if secondary_source else client(parts.hostname, parts.port, timeout=8)
 
     def read(method, *args):
         allowed = {
@@ -171,6 +183,10 @@ def rpc(config):
             ),
             "Read only",
         )
+        if secondary_source:
+            from .paired import secondary
+
+            return secondary(method, *args)
         try:
             payload = canonical(
                 dict(jsonrpc="2.0", id=1, method=method, params=args)
@@ -214,11 +230,24 @@ def rpc(config):
         require(0 <= start <= end, "Invalid log range")
         results = []
         seen = set()
-        for first in range(start, end + 1, 200):
-            last = min(first + 199, end)
-            page = read(
-                method, {**query, "fromBlock": hex(first), "toBlock": hex(last)}
-            )
+        ranges = ((lo, min(lo + 199, end)) for lo in range(start, end + 1, 200))
+        from itertools import islice
+
+        def pages():
+            while bounds := list(islice(ranges, 8 if secondary_source else 1)):
+                filters = [
+                    dict(query, fromBlock=hex(lo), toBlock=hex(hi)) for lo, hi in bounds
+                ]
+                if secondary_source:
+                    from .paired import secondary_pages
+
+                    replies = secondary_pages(filters)
+                else:
+                    replies = [read(method, filters[0])]
+                for (lo, hi), reply in zip(bounds, replies, strict=True):
+                    yield lo, hi, reply
+
+        for first, last, page in pages():
             require(type(page) is list, "Incomplete log page")
             for row in page:
                 key = row["blockHash"], row["logIndex"]
@@ -232,7 +261,9 @@ def rpc(config):
                 results.append(row)
         return results
 
-    return paged
+    from .history import attach
+
+    return attach(paged, config, source=url)
 
 
 def route(c, read, tag="latest"):
@@ -280,6 +311,8 @@ def scope(c):
                 "registryImplementation",
                 "registryImplementationHash",
                 "noteImplementations",
+                *(("readerProfile",) if "readerProfile" in c else ()),
+                *(("historyDigest",) if "historyDigest" in c else ()),
             )
         }
     )
