@@ -1,0 +1,519 @@
+{
+  "chainId": 84532,
+  "contracts": {
+    "delegate": {
+      "address": "0xa87fb586e5b264b0d9018c51f7dfcdbf4e82e726",
+      "keccak": "0x93e8c3f17b54c75fb634e330c23fd91dbcf576a7c5cb729d2b0857fe723497d3",
+      "length": 6017
+    },
+    "feeLock": {
+      "address": "0x0ef4c9dbdbd1aec1c6aa26068447290264e17223",
+      "keccak": "0x857557cefd1068fcd008d8f9223b1caa3195397188ba3efdf055433ec9e0c8f7",
+      "length": 6581
+    },
+    "feeSafe": {
+      "address": "0x69365988b2f73a61cc82b533421cf3bfe2a3c200",
+      "keccak": "0xd7d408ebcd99b2b70be43e20253d6d92a8ea8fab29bd3be7f55b10032331fb4c",
+      "length": 171
+    },
+    "implementation": {
+      "address": "0xca88edb2dcada1f571ab32b5125f538644d081d3",
+      "keccak": "0xb421d7eefd389161c1a6bcc08889df96e72b9e24f1600cbf2479922cdc2acbf7",
+      "length": 12651
+    },
+    "nesp": {
+      "address": "0x1a0d69fa0d241df78465cb5b0cc388bcbcd52440",
+      "keccak": "0xbed5c6845167c6b401335751bf144ba407339516c25d42ee3046d126fe24b2ef",
+      "length": 19826
+    },
+    "proxy": {
+      "address": "0xf7e67794460cd3ceb8f72827492e88bb417c8c48",
+      "keccak": "0xee3efc647e0a83affa7123fadf281c405b479e1dc167cdf1b67c90f88d2aa8b0",
+      "length": 163
+    },
+    "registry": {
+      "address": "0x8004a818bfb912233c491871b3d84c89a494bd9e",
+      "keccak": "0xd0e45b1d89fa9b6cc7e97c1f155d64180e5c232aaccf9900ef9d4fd738c02b41",
+      "length": 130
+    },
+    "registryImplementation": {
+      "address": "0x7274e874ca62410a93bd8bf61c69d8045e399c02",
+      "keccak": "0xa5f9624ea85e45b3f4b8558581f03bfb3e6cefab278d7bf0500ec9bd065dc16f",
+      "length": 14474
+    },
+    "upgradeLock": {
+      "address": "0xff2adbee3bd3d51532cd4d1da4fc913c4f0c82e4",
+      "keccak": "0x857557cefd1068fcd008d8f9223b1caa3195397188ba3efdf055433ec9e0c8f7",
+      "length": 6581
+    },
+    "upgradeSafe": {
+      "address": "0x3b9231a08e8851394bcd8c45fc300df2172ef0f2",
+      "keccak": "0xd7d408ebcd99b2b70be43e20253d6d92a8ea8fab29bd3be7f55b10032331fb4c",
+      "length": 171
+    },
+    "validator": {
+      "address": "0x0a3270ee198ab29880c343260ffe8198ced567b6",
+      "keccak": "0xa3c85677c793b851603f296ec6fb34cb71c030d1e41803dd0de1f2391413f7d1",
+      "length": 362
+    }
+  },
+  "eip1967ImplementationSlot": "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+  "network": "Base Sepolia",
+  "observed": {
+    "blockHash": "0x25a760f55ba34f6443c2bf7954f391e31aa63ba261dbdf7cd5f58358ed866b64",
+    "contractNativeBalanceWei": 100,
+    "currentTier": {
+      "accepted": [
+        10
+      ],
+      "basisPoints": 10,
+      "firstOrderId": 2,
+      "recipient": "0xc2c2d8019f947fa363cffdb0c4ecbd73768fc1f5",
+      "rejected": [
+        9,
+        11
+      ]
+    },
+    "emptyMarketRegistrations": [
+      1,
+      2
+    ],
+    "feeRecipientNativeCreditWei": 100,
+    "finalizedBlock": 79660738,
+    "nextOrderId": 2,
+    "pauseDelaySeconds": 86400,
+    "paused": false,
+    "receiptsRoot": "0x9589cc871ba3aa869264928cc8cbc2ba78bfdfd1481bd7bc12f4e51c627a9911",
+    "stateRoot": "0xcb4345be71f58ca5d5441a2d4ca2a44c1ae37da839f84e494ec445df79ef3ca0"
+  },
+  "protocol": 36,
+  "testOnly": true,
+  "transactions": [
+    {
+      "action": "nesp",
+      "block": 79325364,
+      "feeWei": "26462732313971",
+      "finalizedThrough": 79327166,
+      "hash": "0x963bafc1cf911663dd269403683547716028b03744ee09053cfa5bbcd2efa9ae",
+      "index": 2,
+      "l1FeeWei": "2313971",
+      "l2FeeWei": "26462730000000",
+      "operatorFeeWei": "0",
+      "valueWei": "0"
+    },
+    {
+      "action": "validator",
+      "block": 79333404,
+      "feeWei": "802626076909",
+      "finalizedThrough": 79334706,
+      "hash": "0xd2b3d684e5789593f1a58d2e301d1cf3feaf9e5d83104183f1f2f225cd429b77",
+      "index": 4,
+      "l1FeeWei": "76909",
+      "l2FeeWei": "802626000000",
+      "operatorFeeWei": "0",
+      "valueWei": "0"
+    },
+    {
+      "action": "installValidator",
+      "block": 79340882,
+      "feeWei": "299874386499",
+      "finalizedThrough": 79342753,
+      "hash": "0x9f6d2ac48330017b6bc5e87083942a66708954f20d9940f019c702b395d9fc1d",
+      "index": 5,
+      "l1FeeWei": "386499",
+      "l2FeeWei": "299874000000",
+      "operatorFeeWei": "0",
+      "valueWei": "0"
+    },
+    {
+      "action": "directCreate",
+      "block": 79356654,
+      "feeWei": "1883850066079",
+      "finalizedThrough": 79357447,
+      "hash": "0xf52282fb84ebb5d3f40ef9c99808423352768e7254482aa3eb6d2d1ebb3c5a39",
+      "index": 2,
+      "l1FeeWei": "66079",
+      "l2FeeWei": "1883850000000",
+      "operatorFeeWei": "0",
+      "valueWei": "100000"
+    },
+    {
+      "action": "directAccept",
+      "block": 79364388,
+      "feeWei": "646914007691",
+      "finalizedThrough": 79365629,
+      "hash": "0x998c6a324cb2447fbb71a4119391228e45a9e4c1ac051b3a5c04d83b07f166bf",
+      "index": 2,
+      "l1FeeWei": "7691",
+      "l2FeeWei": "646914000000",
+      "operatorFeeWei": "0",
+      "valueWei": "20000"
+    },
+    {
+      "action": "directSettle",
+      "block": 79371716,
+      "feeWei": "729138014560",
+      "finalizedThrough": 79373135,
+      "hash": "0x37582c36316a75afbcb2c08b7f450cec84e9a850aaacf8497993b3cd37905658",
+      "index": 2,
+      "l1FeeWei": "14560",
+      "l2FeeWei": "729138000000",
+      "operatorFeeWei": "0",
+      "valueWei": "0"
+    },
+    {
+      "action": "directWithdraw",
+      "block": 79379424,
+      "feeWei": "199344006582",
+      "finalizedThrough": 79381096,
+      "hash": "0xce4b711f5f69de309658974e4800f136bd98556e64e3d7e3f9f6c1807adae222",
+      "index": 3,
+      "l1FeeWei": "6582",
+      "l2FeeWei": "199344000000",
+      "operatorFeeWei": "0",
+      "valueWei": "0"
+    },
+    {
+      "action": "upgradeSafe",
+      "block": 79394980,
+      "feeWei": "1702584002587",
+      "finalizedThrough": 79395656,
+      "hash": "0x7af3505d572d42995f5bfa143b4c7eb661f91e0aef65b04909e546d708e52f8e",
+      "index": 6,
+      "l1FeeWei": "2587",
+      "l2FeeWei": "1702584000000",
+      "operatorFeeWei": "0",
+      "valueWei": "0"
+    },
+    {
+      "action": "feeSafe",
+      "block": 79402589,
+      "feeWei": "1702584000569",
+      "finalizedThrough": 79403906,
+      "hash": "0xcb9f3114e4f3ee50ccf554674cbf08c878df81ef58ae9099f3ca091fc74a1816",
+      "index": 3,
+      "l1FeeWei": "569",
+      "l2FeeWei": "1702584000000",
+      "operatorFeeWei": "0",
+      "valueWei": "0"
+    },
+    {
+      "action": "upgradeLock",
+      "block": 79409818,
+      "feeWei": "9676752007546",
+      "finalizedThrough": 79409850,
+      "hash": "0x792f106c667e96811f5d0f14c697debf4d02038c55d1eecf99ee62f1df90872d",
+      "index": 4,
+      "l1FeeWei": "7546",
+      "l2FeeWei": "9676752000000",
+      "operatorFeeWei": "0",
+      "valueWei": "0"
+    },
+    {
+      "action": "feeLock",
+      "block": 79416612,
+      "feeWei": "9676680023313",
+      "finalizedThrough": 79417003,
+      "hash": "0x3e8c7ac40326e27adf0a0aaea3473988fbf2d4067e4a081c7304d042ea313fdc",
+      "index": 4,
+      "l1FeeWei": "23313",
+      "l2FeeWei": "9676680000000",
+      "operatorFeeWei": "0",
+      "valueWei": "0"
+    },
+    {
+      "action": "implementation",
+      "block": 79423336,
+      "feeWei": "16890036070091",
+      "finalizedThrough": 79425340,
+      "hash": "0xdb07d624a0fbec038c287639e7747b1baedea16ed7c47bf0b7c2097b00faec48",
+      "index": 2,
+      "l1FeeWei": "70091",
+      "l2FeeWei": "16890036000000",
+      "operatorFeeWei": "0",
+      "valueWei": "0"
+    },
+    {
+      "action": "proxy",
+      "block": 79431108,
+      "feeWei": "1943886009236",
+      "finalizedThrough": 79431281,
+      "hash": "0x4eda202c8dd453f4306dc098d60d3f10e2eafeaf92ca6e560d45040f66989cba",
+      "index": 3,
+      "l1FeeWei": "9236",
+      "l2FeeWei": "1943886000000",
+      "operatorFeeWei": "0",
+      "valueWei": "0"
+    },
+    {
+      "action": "delegate",
+      "block": 79656568,
+      "feeWei": "8238018272676",
+      "finalizedThrough": 79657078,
+      "hash": "0xdd3631d91d294315704944ef2a9211abe6aca737e5d3282a2cea3eb2bc591e09",
+      "index": 8,
+      "l1FeeWei": "272676",
+      "l2FeeWei": "8238018000000",
+      "operatorFeeWei": "0",
+      "valueWei": "0"
+    }
+  ],
+  "views": [
+    {
+      "call": {
+        "data": "0xffa1ad74",
+        "to": "0x1a0d69fa0d241df78465cb5b0cc388bcbcd52440"
+      },
+      "expected": "0x0000000000000000000000000000000000000000000000000000000000000024",
+      "name": "VERSION"
+    },
+    {
+      "call": {
+        "data": "0x5e4807f2",
+        "to": "0x1a0d69fa0d241df78465cb5b0cc388bcbcd52440"
+      },
+      "expected": "0x000000000000000000000000000000000000000000000000000000000000dead",
+      "name": "BURN_SINK"
+    },
+    {
+      "call": {
+        "data": "0x20677f34",
+        "to": "0x1a0d69fa0d241df78465cb5b0cc388bcbcd52440"
+      },
+      "expected": "0x0000000000000000000000000000000000000000000000000000000000015180",
+      "name": "PAUSE_DELAY"
+    },
+    {
+      "call": {
+        "data": "0x5c975abb",
+        "to": "0x1a0d69fa0d241df78465cb5b0cc388bcbcd52440"
+      },
+      "expected": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "name": "paused"
+    },
+    {
+      "call": {
+        "data": "0x723ef9e3",
+        "to": "0x1a0d69fa0d241df78465cb5b0cc388bcbcd52440"
+      },
+      "expected": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "name": "pauseEta"
+    },
+    {
+      "call": {
+        "data": "0x7ba538b3",
+        "to": "0x1a0d69fa0d241df78465cb5b0cc388bcbcd52440"
+      },
+      "expected": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "name": "pendingPause"
+    },
+    {
+      "call": {
+        "data": "0x5aa6e675",
+        "to": "0x1a0d69fa0d241df78465cb5b0cc388bcbcd52440"
+      },
+      "expected": "0x000000000000000000000000c9603a341afd9d7502dcf12790aa67c9cbc1b39a",
+      "name": "governance"
+    },
+    {
+      "call": {
+        "data": "0xf39c38a0",
+        "to": "0x1a0d69fa0d241df78465cb5b0cc388bcbcd52440"
+      },
+      "expected": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "name": "pendingGovernance"
+    },
+    {
+      "call": {
+        "data": "0xfff4fa56",
+        "to": "0x1a0d69fa0d241df78465cb5b0cc388bcbcd52440"
+      },
+      "expected": "0x0000000000000000000000000a3270ee198ab29880c343260ffe8198ced567b6",
+      "name": "feeValidator"
+    },
+    {
+      "call": {
+        "data": "0x2a58b330",
+        "to": "0x1a0d69fa0d241df78465cb5b0cc388bcbcd52440"
+      },
+      "expected": "0x0000000000000000000000000000000000000000000000000000000000000002",
+      "name": "nextOrderId"
+    },
+    {
+      "call": {
+        "data": "0x3e666d95",
+        "to": "0xf7e67794460cd3ceb8f72827492e88bb417c8c48"
+      },
+      "expected": "0x0000000000000000000000001a0d69fa0d241df78465cb5b0cc388bcbcd52440",
+      "name": "market.nesp"
+    },
+    {
+      "call": {
+        "data": "0x8da5cb5b",
+        "to": "0xf7e67794460cd3ceb8f72827492e88bb417c8c48"
+      },
+      "expected": "0x000000000000000000000000ff2adbee3bd3d51532cd4d1da4fc913c4f0c82e4",
+      "name": "market.owner"
+    },
+    {
+      "call": {
+        "data": "0xd0fb0203",
+        "to": "0xf7e67794460cd3ceb8f72827492e88bb417c8c48"
+      },
+      "expected": "0x0000000000000000000000000ef4c9dbdbd1aec1c6aa26068447290264e17223",
+      "name": "market.feeManager"
+    },
+    {
+      "call": {
+        "data": "0xed109be50000000000000000000000001a0d69fa0d241df78465cb5b0cc388bcbcd524400000000000000000000000000000000000000000000000000000000000000000",
+        "to": "0xf7e67794460cd3ceb8f72827492e88bb417c8c48"
+      },
+      "expected": "0x000000000000000000000000c2c2d8019f947fa363cffdb0c4ecbd73768fc1f5000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000002",
+      "name": "tier"
+    },
+    {
+      "call": {
+        "data": "0x66d003ac",
+        "to": "0x0a3270ee198ab29880c343260ffe8198ced567b6"
+      },
+      "expected": "0x000000000000000000000000c2c2d8019f947fa363cffdb0c4ecbd73768fc1f5",
+      "name": "recipient"
+    },
+    {
+      "call": {
+        "data": "0x508e5338000000000000000000000000c2c2d8019f947fa363cffdb0c4ecbd73768fc1f5000000000000000000000000000000000000000000000000000000000000000a",
+        "to": "0x0a3270ee198ab29880c343260ffe8198ced567b6"
+      },
+      "expected": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "name": "validate10"
+    },
+    {
+      "call": {
+        "data": "0x508e5338000000000000000000000000c2c2d8019f947fa363cffdb0c4ecbd73768fc1f50000000000000000000000000000000000000000000000000000000000000009",
+        "to": "0x0a3270ee198ab29880c343260ffe8198ced567b6"
+      },
+      "expected": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "name": "validate9"
+    },
+    {
+      "call": {
+        "data": "0x508e5338000000000000000000000000c2c2d8019f947fa363cffdb0c4ecbd73768fc1f5000000000000000000000000000000000000000000000000000000000000000b",
+        "to": "0x0a3270ee198ab29880c343260ffe8198ced567b6"
+      },
+      "expected": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "name": "validate11"
+    },
+    {
+      "call": {
+        "data": "0x4ee629d30000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c2c2d8019f947fa363cffdb0c4ecbd73768fc1f5",
+        "to": "0x1a0d69fa0d241df78465cb5b0cc388bcbcd52440"
+      },
+      "expected": "0x0000000000000000000000000000000000000000000000000000000000000064",
+      "name": "credit"
+    },
+    {
+      "call": {
+        "data": "0xf27a0c92",
+        "to": "0xff2adbee3bd3d51532cd4d1da4fc913c4f0c82e4"
+      },
+      "expected": "0x0000000000000000000000000000000000000000000000000000000000093a80",
+      "name": "upgrade.delay"
+    },
+    {
+      "call": {
+        "data": "0xe75235b8",
+        "to": "0x3b9231a08e8851394bcd8c45fc300df2172ef0f2"
+      },
+      "expected": "0x0000000000000000000000000000000000000000000000000000000000000002",
+      "name": "upgrade.threshold"
+    },
+    {
+      "call": {
+        "data": "0x91d14854b09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc10000000000000000000000003b9231a08e8851394bcd8c45fc300df2172ef0f2",
+        "to": "0xff2adbee3bd3d51532cd4d1da4fc913c4f0c82e4"
+      },
+      "expected": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "name": "upgrade.PROPOSER"
+    },
+    {
+      "call": {
+        "data": "0x91d14854d8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e630000000000000000000000003b9231a08e8851394bcd8c45fc300df2172ef0f2",
+        "to": "0xff2adbee3bd3d51532cd4d1da4fc913c4f0c82e4"
+      },
+      "expected": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "name": "upgrade.EXECUTOR"
+    },
+    {
+      "call": {
+        "data": "0x91d14854fd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f7830000000000000000000000003b9231a08e8851394bcd8c45fc300df2172ef0f2",
+        "to": "0xff2adbee3bd3d51532cd4d1da4fc913c4f0c82e4"
+      },
+      "expected": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "name": "upgrade.CANCELLER"
+    },
+    {
+      "call": {
+        "data": "0xf27a0c92",
+        "to": "0x0ef4c9dbdbd1aec1c6aa26068447290264e17223"
+      },
+      "expected": "0x0000000000000000000000000000000000000000000000000000000000093a80",
+      "name": "fee.delay"
+    },
+    {
+      "call": {
+        "data": "0xe75235b8",
+        "to": "0x69365988b2f73a61cc82b533421cf3bfe2a3c200"
+      },
+      "expected": "0x0000000000000000000000000000000000000000000000000000000000000002",
+      "name": "fee.threshold"
+    },
+    {
+      "call": {
+        "data": "0x91d14854b09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc100000000000000000000000069365988b2f73a61cc82b533421cf3bfe2a3c200",
+        "to": "0x0ef4c9dbdbd1aec1c6aa26068447290264e17223"
+      },
+      "expected": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "name": "fee.PROPOSER"
+    },
+    {
+      "call": {
+        "data": "0x91d14854d8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e6300000000000000000000000069365988b2f73a61cc82b533421cf3bfe2a3c200",
+        "to": "0x0ef4c9dbdbd1aec1c6aa26068447290264e17223"
+      },
+      "expected": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "name": "fee.EXECUTOR"
+    },
+    {
+      "call": {
+        "data": "0x91d14854fd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f78300000000000000000000000069365988b2f73a61cc82b533421cf3bfe2a3c200",
+        "to": "0x0ef4c9dbdbd1aec1c6aa26068447290264e17223"
+      },
+      "expected": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "name": "fee.CANCELLER"
+    },
+    {
+      "call": {
+        "data": "0xf0aaebe80000000000000000000000001a0d69fa0d241df78465cb5b0cc388bcbcd524400000000000000000000000000000000000000000000000000000000000000001",
+        "to": "0xf7e67794460cd3ceb8f72827492e88bb417c8c48"
+      },
+      "expected": "0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "name": "registration1"
+    },
+    {
+      "call": {
+        "data": "0xf0aaebe80000000000000000000000001a0d69fa0d241df78465cb5b0cc388bcbcd524400000000000000000000000000000000000000000000000000000000000000002",
+        "to": "0xf7e67794460cd3ceb8f72827492e88bb417c8c48"
+      },
+      "expected": "0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "name": "registration2"
+    },
+    {
+      "call": {
+        "data": "0xd09ef2410000000000000000000000000000000000000000000000000000000000000002",
+        "to": "0x1a0d69fa0d241df78465cb5b0cc388bcbcd52440"
+      },
+      "expected": "0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "name": "empty2"
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+// SPDX-License-Identifier: CC0-1.0
+pragma solidity ^0.8.24;
+
+import { SafeCast } from "@openzeppelin/contracts/utils/math/SafeCast.sol";
+import { ECDSA } from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+import { IERC20 } from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import { IERC721 } from "@openzeppelin/contracts/token/ERC721/IERC721.sol";
+import { Ravenport } from "../Ravenport.sol";
+import { ITESTNESP36, TEST_NESP36_RUNTIME } from "./ITESTNESP36.sol";
+
+/// EIP-7702 seller self-call. Only the pinned NESP core may receive the exact approved seller bond.
+/// Token approval is a separate seller operation directed to the core. Failed acceptance leaves it outstanding.
+contract TESTSellerAcceptance36 {
+    uint256 private immutable chain;
+    Ravenport private immutable port;
+    ITESTNESP36 private immutable core;
+
+    error NotDelegatedSelf();
+    error TermsChanged();
+    error BindingMismatch();
+    error BondMismatch();
+    error AcceptanceMismatch();
+
+    constructor(Ravenport proxy) {
+        address target = proxy.nesp();
+        if (target.codehash != TEST_NESP36_RUNTIME || ITESTNESP36(target).VERSION() != 36) revert TermsChanged();
+        if (ITESTNESP36(target).BURN_SINK() != 0x000000000000000000000000000000000000dEaD) revert TermsChanged();
+        chain = block.chainid;
+        port = proxy;
+        core = ITESTNESP36(target);
+    }
+
+    receive() external payable { }
+
+    function isValidSignature(bytes32 digest, bytes calldata signature) external view returns (bytes4) {
+        (address signer, ECDSA.RecoverError err,) = ECDSA.tryRecover(digest, signature);
+        return block.chainid == chain && err == ECDSA.RecoverError.NoError && signer == address(this)
+            ? bytes4(0x1626ba7e)
+            : bytes4(0xffffffff);
+    }
+
+    function bindAndAccept(
+        uint256 id,
+        bytes32 expected,
+        Ravenport.AgentSlot calldata seller,
+        Ravenport.ListingRef calldata listing
+    ) external payable returns (bytes32) {
+        _bindAndAccept(id, expected, seller, listing);
+        return expected;
+    }
+
+    function bindAndAcceptWithNote(
+        uint256 id,
+        bytes32 expected,
+        Ravenport.AgentSlot calldata seller,
+        Ravenport.ListingRef calldata listing,
+        string calldata content,
+        bytes32 contentHash
+    ) external payable returns (bytes32) {
+        _bindAndAccept(id, expected, seller, listing);
+        port.recordEvidence(address(core), id, content, contentHash);
+        return expected;
+    }
+
+    function _bindAndAccept(
+        uint256 id,
+        bytes32 expected,
+        Ravenport.AgentSlot calldata seller,
+        Ravenport.ListingRef calldata listing
+    ) private {
+        if (msg.sender != address(this) || address(this).code.length != 23) {
+            revert NotDelegatedSelf();
+        }
+        if (block.chainid != chain || port.nesp() != address(core) || address(core).codehash != TEST_NESP36_RUNTIME) {
+            revert TermsChanged();
+        }
+
+        ITESTNESP36.Order memory order = _readOrder(id);
+        if (order.state != 0 || order.contractor != address(this)) revert TermsChanged();
+        Ravenport.Registration memory reg = port.registration(address(core), id);
+        if (reg.clientRegistry == address(0) || reg.contractorBound) revert BindingMismatch();
+        address owner = IERC721(seller.identityRegistry).ownerOf(seller.agentId);
+        if (
+            owner == address(0)
+                || keccak256(
+                        abi.encode(
+                            uint256(36), chain, port, core, id, order, reg.clientRegistry, reg.clientAgentId, owner
+                        )
+                    ) != expected
+        ) revert TermsChanged();
+
+        _checkBond(order, order.bondRequired);
+        port.bindContractor(address(core), id, seller, listing);
+        if (!port.registration(address(core), id).contractorBound) revert BindingMismatch();
+        // The unaccepted order has no proposal. Bind the empty proposal in the core domain.
+        bytes32 terms =
+            keccak256(abi.encode(uint256(36), chain, core, id, order, ITESTNESP36.Proposal(address(0), 0, 0)));
+        if (core.termsHash(id) != terms) revert TermsChanged();
+        core.acceptOrder{ value: msg.value }(id, terms);
+
+        order.state = 1;
+        order.startTime = SafeCast.toUint48(block.timestamp);
+        order.revision++;
+        order.bond = order.bondRequired;
+        if (keccak256(abi.encode(_readOrder(id))) != keccak256(abi.encode(order))) revert AcceptanceMismatch();
+        _checkBond(order, 0);
+    }
+
+    function _readOrder(uint256 id) private view returns (ITESTNESP36.Order memory) {
+        (bool ok, bytes memory data) = address(core).staticcall(abi.encodeCall(ITESTNESP36.getOrder, (id)));
+        if (!ok || data.length != 22 * 32) revert TermsChanged();
+        return abi.decode(data, (ITESTNESP36.Order));
+    }
+
+    function _checkBond(ITESTNESP36.Order memory order, uint256 requiredAllowance) private view {
+        if (order.bondToken == address(0)) {
+            if (msg.value != order.bondRequired) revert BondMismatch();
+        } else {
+            if (msg.value != 0) revert BondMismatch();
+            if (
+                order.bondRequired != 0
+                    && IERC20(order.bondToken).allowance(address(this), address(core)) != requiredAllowance
+            ) revert BondMismatch();
+        }
+    }
+}

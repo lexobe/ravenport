@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: CC0-1.0
+pragma solidity ^0.8.24;
+
+import { TimelockController } from "@openzeppelin/contracts/governance/TimelockController.sol";
+import { INESP } from "../src/INESP.sol";
+
+interface IDeploymentNesp is INESP {
+    function paused() external view returns (bool);
+    function feeValidator() external view returns (address);
+}
+
+interface IFeeValidator {
+    function validate(address recipient, uint16 feeBps) external view returns (bool);
+}
+
+contract RavenportTimelock is TimelockController {
+    error DelayTooShort();
+
+    constructor(address[] memory members) TimelockController(7 days, members, members, address(0)) { }
+
+    function updateDelay(uint256 newDelay) public override {
+        if (newDelay < 7 days) revert DelayTooShort();
+        super.updateDelay(newDelay);
+    }
+}

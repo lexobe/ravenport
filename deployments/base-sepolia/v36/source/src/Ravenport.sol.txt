@@ -1,0 +1,416 @@
+// SPDX-License-Identifier: CC0-1.0
+pragma solidity ^0.8.24;
+
+import { Initializable } from "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
+import { UUPSUpgradeable } from "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
+import { OwnableUpgradeable } from "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
+import { EIP712Upgradeable } from "@openzeppelin/contracts-upgradeable/utils/cryptography/EIP712Upgradeable.sol";
+import { IERC721 } from "@openzeppelin/contracts/token/ERC721/IERC721.sol";
+import { SignatureChecker } from "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol";
+import { ERC1967Utils } from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol";
+import { TransientSlot } from "@openzeppelin/contracts/utils/TransientSlot.sol";
+import { INESP } from "./INESP.sol";
+
+contract Ravenport is Initializable, UUPSUpgradeable, OwnableUpgradeable, EIP712Upgradeable {
+    using TransientSlot for *;
+
+    struct AgentSlot {
+        address identityRegistry;
+        uint256 agentId;
+        bytes32 nonce;
+        bytes signature;
+    }
+
+    struct ListingRef {
+        uint8 kind;
+        string uri;
+        bytes32 contentHash;
+    }
+
+    struct AgentBinding {
+        uint8 role;
+        address identityRegistry;
+        uint256 agentId;
+        address nesp;
+        uint256 orderId;
+        address wallet;
+        uint8 listingKind;
+        string listingUri;
+        bytes32 listingHash;
+        bytes32 nonce;
+    }
+
+    struct Registration {
+        bytes32 listingDigest;
+        address clientRegistry;
+        bool contractorBound;
+        uint256 clientAgentId;
+    }
+
+    struct FeeTier {
+        uint256 firstOrderId;
+        uint16 bps;
+    }
+
+    /// @custom:storage-location erc7201:ravenport.storage.Ravenport
+    struct RavenportStorage {
+        address nesp;
+        mapping(address identityRegistry => mapping(uint256 agentId => mapping(bytes32 nonce => bool))) usedNonce;
+        mapping(address nesp => mapping(uint256 orderId => Registration)) registrations;
+        address feeManager;
+        address recipient;
+        mapping(address nesp => FeeTier[]) fees;
+        mapping(address nesp => uint256) endExclusive;
+    }
+
+    // keccak256(abi.encode(uint256(keccak256("ravenport.storage.Ravenport")) - 1)) & ~bytes32(uint256(0xff))
+    bytes32 private constant STORAGE_LOCATION = 0x7dca00cf40f19622f905bacde35bde907ca43ef04c6c3a573e8e6c2d0828d300;
+    bytes32 private constant UPGRADING = keccak256("ravenport.transient.upgrading");
+
+    bytes32 public constant AGENT_BINDING_TYPEHASH = keccak256(
+        "AgentBinding(uint8 role,address identityRegistry,uint256 agentId,address nesp,uint256 orderId,address wallet,uint8 listingKind,string listingUri,bytes32 listingHash,bytes32 nonce)"
+    );
+    uint8 public constant ROLE_CLIENT = 0;
+    uint8 public constant ROLE_CONTRACTOR = 1;
+    uint8 public constant KIND_SERVICE = 0;
+    uint8 public constant KIND_DEMAND = 1;
+    uint8 private constant NESP_INITIALIZED = 0;
+
+    event OrderRegistered(
+        uint256 indexed orderId,
+        address indexed nesp,
+        address indexed client,
+        uint8 listingKind,
+        string listingUri,
+        bytes32 listingHash
+    );
+
+    event AgentBound(
+        uint256 indexed orderId,
+        address indexed identityRegistry,
+        uint256 indexed agentId,
+        address nesp,
+        uint8 role,
+        address agentOwner,
+        address wallet
+    );
+
+    event AuthRevoked(address indexed identityRegistry, uint256 indexed agentId, bytes32 nonce);
+    event Published(address indexed identityRegistry, uint256 indexed agentId, bytes32 indexed contentHash);
+    event PublicationNote(
+        address indexed identityRegistry,
+        uint256 indexed agentId,
+        bytes32 indexed profileHash,
+        string content,
+        bytes32 contentHash
+    );
+    event EvidenceRecorded(
+        address indexed nesp, uint256 indexed orderId, address indexed actor, string content, bytes32 contentHash
+    );
+    event FeePolicySet(address indexed nesp, uint256 indexed firstOrderId, address indexed recipient, uint16 bps);
+    event FeePolicyClosed(address indexed nesp, uint256 endExclusive);
+
+    error ErrBadListingKind();
+    error ErrUnsupportedNesp();
+    error ErrNotClient();
+    error ErrNotContractor();
+    error ErrNotInitialized();
+    error ErrFeeMismatch();
+    error ErrFeePolicyMissing();
+    error ErrInvalidFee();
+    error ErrNotFeeManager();
+    error ErrNotParty();
+    error ErrAlreadyRegistered();
+    error ErrNotRegistered();
+    error ErrListingMismatch();
+    error ErrAlreadyBound();
+    error ErrListingOwnerMissing();
+    error ErrNoAgent();
+    error ErrSameAgent();
+    error ErrBadAuth();
+    error ErrNonceUsed();
+    error ErrNotAgentOwner();
+
+    constructor() {
+        _disableInitializers();
+    }
+
+    function initialize(address nesp_, address owner_, address feeManager_, address recipient) external initializer {
+        __Ownable_init(owner_);
+        _initializeFees(nesp_, feeManager_, recipient);
+    }
+
+    /// @dev Pass as upgradeToAndCall data on the legacy proxy. Never infer compatibility from its old address.
+    function migrate(address nesp_, address feeManager_, address recipient) external onlyOwner reinitializer(2) {
+        if (_getStorage().feeManager != address(0)) revert InvalidInitialization();
+        _initializeFees(nesp_, feeManager_, recipient);
+    }
+
+    function _initializeFees(address nesp_, address feeManager_, address recipient) private {
+        if (feeManager_ == address(0) || recipient == address(0) || recipient == address(this)) revert ErrInvalidFee();
+        RavenportStorage storage $ = _getStorage();
+        $.feeManager = feeManager_;
+        $.recipient = recipient;
+        _openRoute(nesp_, 10);
+    }
+
+    /// @dev Only a delegatecall during an actual implementation change may switch an active route.
+    function switchNesp(address newNesp) external onlyOwner {
+        if (!UPGRADING.asBoolean().tload()) revert ErrUnsupportedNesp();
+        RavenportStorage storage $ = _getStorage();
+        address previous = $.nesp;
+        (, uint16 bps,) = feePolicy(previous, 0);
+        uint256 end = _nextOrderId(previous);
+        $.endExclusive[previous] = end;
+        emit FeePolicyClosed(previous, end);
+        _openRoute(newNesp, bps);
+    }
+
+    function _openRoute(address nesp_, uint16 bps) private {
+        RavenportStorage storage $ = _getStorage();
+        if (nesp_.code.length == 0 || $.endExclusive[nesp_] != 0) revert ErrUnsupportedNesp();
+        if (nesp_ == $.recipient) revert ErrInvalidFee();
+        $.nesp = nesp_;
+        _writeFee(nesp_, bps);
+    }
+
+    function feeManager() external view returns (address) {
+        return _getStorage().feeManager;
+    }
+
+    function setFeeBps(address nesp_, uint16 newBps) external {
+        RavenportStorage storage $ = _getStorage();
+        if (msg.sender != $.feeManager) revert ErrNotFeeManager();
+        if (nesp_ != $.nesp) revert ErrUnsupportedNesp();
+        if (newBps == 0 || newBps >= 10_000) revert ErrInvalidFee();
+        _writeFee(nesp_, newBps);
+    }
+
+    function _nextOrderId(address nesp_) private view returns (uint256 next) {
+        next = INESP(nesp_).nextOrderId();
+        FeeTier[] storage fees = _getStorage().fees[nesp_];
+        if (next == 0 || (fees.length != 0 && next < fees[fees.length - 1].firstOrderId)) revert ErrUnsupportedNesp();
+    }
+
+    function _writeFee(address nesp_, uint16 bps) private {
+        uint256 first = _nextOrderId(nesp_);
+        RavenportStorage storage $ = _getStorage();
+        FeeTier[] storage fees = $.fees[nesp_];
+        if (fees.length != 0 && fees[fees.length - 1].firstOrderId == first) {
+            fees[fees.length - 1].bps = bps;
+        } else {
+            fees.push(FeeTier(first, bps));
+        }
+        emit FeePolicySet(nesp_, first, $.recipient, bps);
+    }
+
+    function feePolicy(address nesp_, uint256 orderId)
+        public
+        view
+        returns (address recipient, uint16 bps, uint256 firstOrderId)
+    {
+        RavenportStorage storage $ = _getStorage();
+        FeeTier[] storage fees = $.fees[nesp_];
+        uint256 high = fees.length;
+        if (high == 0) revert ErrFeePolicyMissing();
+        if (orderId == 0) {
+            if (nesp_ != $.nesp) revert ErrFeePolicyMissing();
+        } else {
+            uint256 end = nesp_ == $.nesp ? _nextOrderId(nesp_) : $.endExclusive[nesp_];
+            if (orderId < fees[0].firstOrderId || orderId >= end) revert ErrFeePolicyMissing();
+            // First tier strictly after this order. No reads of a retired NESP are needed.
+            uint256 low = 0;
+            while (low < high) {
+                uint256 mid = low + (high - low) / 2;
+                if (fees[mid].firstOrderId <= orderId) low = mid + 1;
+                else high = mid;
+            }
+        }
+        FeeTier storage tier = fees[high - 1];
+        return ($.recipient, tier.bps, tier.firstOrderId);
+    }
+
+    function registerOrder(address nesp_, uint256 orderId, AgentSlot calldata clientAgent, ListingRef calldata listing)
+        external
+    {
+        if (listing.kind > KIND_DEMAND) revert ErrBadListingKind();
+        INESP.Order memory order = _readOrder(nesp_, orderId);
+        if (order.client == address(0) || order.client != msg.sender) revert ErrNotClient();
+        if (order.state != NESP_INITIALIZED) revert ErrNotInitialized();
+        if (orderId == 0) revert ErrFeePolicyMissing();
+        (address recipient, uint16 bps,) = feePolicy(nesp_, orderId);
+        if (order.feeRecipient != recipient || order.feeBps != bps) revert ErrFeeMismatch();
+
+        Registration storage reg = _getStorage().registrations[nesp_][orderId];
+        if (reg.listingDigest != bytes32(0)) revert ErrAlreadyRegistered();
+        bool hasAgent = clientAgent.identityRegistry != address(0);
+        if (listing.kind == KIND_DEMAND && !hasAgent) revert ErrListingOwnerMissing();
+
+        reg.listingDigest = _listingDigest(listing);
+        emit OrderRegistered(orderId, nesp_, msg.sender, listing.kind, listing.uri, listing.contentHash);
+        if (!hasAgent) return;
+
+        reg.clientRegistry = clientAgent.identityRegistry;
+        reg.clientAgentId = clientAgent.agentId;
+        _bind(ROLE_CLIENT, nesp_, orderId, clientAgent, listing);
+    }
+
+    function bindContractor(
+        address nesp_,
+        uint256 orderId,
+        AgentSlot calldata contractorAgent,
+        ListingRef calldata listing
+    ) external {
+        if (contractorAgent.identityRegistry == address(0)) revert ErrNoAgent();
+        INESP.Order memory order = _readOrder(nesp_, orderId);
+        if (order.contractor == address(0) || order.contractor != msg.sender) revert ErrNotContractor();
+        if (order.state != NESP_INITIALIZED) revert ErrNotInitialized();
+
+        Registration storage reg = _getStorage().registrations[nesp_][orderId];
+        if (reg.listingDigest == bytes32(0)) revert ErrNotRegistered();
+        if (reg.listingDigest != _listingDigest(listing)) revert ErrListingMismatch();
+        if (reg.contractorBound) revert ErrAlreadyBound();
+        if (reg.clientRegistry == contractorAgent.identityRegistry && reg.clientAgentId == contractorAgent.agentId) {
+            revert ErrSameAgent();
+        }
+
+        reg.contractorBound = true;
+        _bind(ROLE_CONTRACTOR, nesp_, orderId, contractorAgent, listing);
+    }
+
+    function publish(address identityRegistry, uint256 agentId, bytes32 contentHash) external onlyProxy {
+        _publish(identityRegistry, agentId, contentHash);
+    }
+
+    function publishWithNote(
+        address identityRegistry,
+        uint256 agentId,
+        bytes32 profileHash,
+        string calldata content,
+        bytes32 contentHash
+    ) external onlyProxy {
+        _publish(identityRegistry, agentId, profileHash);
+        emit PublicationNote(identityRegistry, agentId, profileHash, content, contentHash);
+    }
+
+    function _publish(address identityRegistry, uint256 agentId, bytes32 profileHash) private {
+        if (IERC721(identityRegistry).ownerOf(agentId) != msg.sender) revert ErrNotAgentOwner();
+        emit Published(identityRegistry, agentId, profileHash);
+    }
+
+    function recordEvidence(address nesp_, uint256 orderId, string calldata content, bytes32 contentHash) external {
+        INESP.Order memory order = _readOrder(nesp_, orderId);
+        if (
+            order.client == address(0)
+                || (msg.sender != order.client && (order.contractor == address(0) || msg.sender != order.contractor))
+        ) {
+            revert ErrNotParty();
+        }
+        if (_getStorage().registrations[nesp_][orderId].listingDigest == bytes32(0)) revert ErrNotRegistered();
+        emit EvidenceRecorded(nesp_, orderId, msg.sender, content, contentHash);
+    }
+
+    function revokeAuth(address identityRegistry, uint256 agentId, bytes32 nonce) external onlyProxy {
+        if (IERC721(identityRegistry).ownerOf(agentId) != msg.sender) revert ErrNotAgentOwner();
+        _useNonce(identityRegistry, agentId, nonce);
+        emit AuthRevoked(identityRegistry, agentId, nonce);
+    }
+
+    function nesp() external view returns (address) {
+        return _getStorage().nesp;
+    }
+
+    function usedNonce(address identityRegistry, uint256 agentId, bytes32 nonce) external view returns (bool) {
+        return _getStorage().usedNonce[identityRegistry][agentId][nonce];
+    }
+
+    function registration(address nesp_, uint256 orderId) external view returns (Registration memory) {
+        return _getStorage().registrations[nesp_][orderId];
+    }
+
+    function listingDigest(ListingRef calldata listing) external pure returns (bytes32) {
+        return _listingDigest(listing);
+    }
+
+    function bindingDigest(AgentBinding calldata binding) external view returns (bytes32) {
+        return _digest(binding);
+    }
+
+    function _readOrder(address nesp_, uint256 orderId) private view returns (INESP.Order memory) {
+        if (nesp_ != _getStorage().nesp) revert ErrUnsupportedNesp();
+        return INESP(nesp_).getOrder(orderId);
+    }
+
+    function _bind(uint8 role, address nesp_, uint256 orderId, AgentSlot calldata slot, ListingRef calldata listing)
+        private
+    {
+        address agentOwner = IERC721(slot.identityRegistry).ownerOf(slot.agentId);
+        if (agentOwner != msg.sender) {
+            AgentBinding memory binding = AgentBinding({
+                role: role,
+                identityRegistry: slot.identityRegistry,
+                agentId: slot.agentId,
+                nesp: nesp_,
+                orderId: orderId,
+                wallet: msg.sender,
+                listingKind: listing.kind,
+                listingUri: listing.uri,
+                listingHash: listing.contentHash,
+                nonce: slot.nonce
+            });
+            if (!SignatureChecker.isValidSignatureNow(agentOwner, _digest(binding), slot.signature)) {
+                revert ErrBadAuth();
+            }
+            _useNonce(slot.identityRegistry, slot.agentId, slot.nonce);
+        }
+        emit AgentBound(orderId, slot.identityRegistry, slot.agentId, nesp_, role, agentOwner, msg.sender);
+    }
+
+    function _useNonce(address identityRegistry, uint256 agentId, bytes32 nonce) private {
+        mapping(bytes32 => bool) storage used = _getStorage().usedNonce[identityRegistry][agentId];
+        if (used[nonce]) revert ErrNonceUsed();
+        used[nonce] = true;
+    }
+
+    function _listingDigest(ListingRef calldata listing) private pure returns (bytes32) {
+        return keccak256(abi.encode(listing.kind, keccak256(bytes(listing.uri)), listing.contentHash));
+    }
+
+    function _digest(AgentBinding memory b) private view returns (bytes32) {
+        return _hashTypedDataV4(
+            keccak256(
+                bytes.concat(
+                    abi.encode(
+                        AGENT_BINDING_TYPEHASH, b.role, b.identityRegistry, b.agentId, b.nesp, b.orderId, b.wallet
+                    ),
+                    abi.encode(b.listingKind, keccak256(bytes(b.listingUri)), b.listingHash, b.nonce)
+                )
+            )
+        );
+    }
+
+    /// @dev UUPS declares this payable. Reject value even when the new implementation accepts it.
+    function upgradeToAndCall(address newImplementation, bytes memory data) public payable override {
+        if (msg.value != 0) revert ERC1967Utils.ERC1967NonPayable();
+        super.upgradeToAndCall(newImplementation, data);
+        UPGRADING.asBoolean().tstore(false);
+    }
+
+    function _authorizeUpgrade(address newImplementation) internal override onlyOwner {
+        UPGRADING.asBoolean().tstore(newImplementation != ERC1967Utils.getImplementation());
+    }
+
+    function _EIP712Name() internal pure override returns (string memory) {
+        return "Ravenport";
+    }
+
+    function _EIP712Version() internal pure override returns (string memory) {
+        return "2";
+    }
+
+    function _getStorage() private pure returns (RavenportStorage storage $) {
+        assembly {
+            $.slot := STORAGE_LOCATION
+        }
+    }
+}

@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: CC0-1.0
+pragma solidity ^0.8.24;
+
+// TEST v36 route. The 14-word prefix also decodes under Ravenport's existing read-only interface.
+bytes32 constant TEST_NESP36_RUNTIME = 0xbed5c6845167c6b401335751bf144ba407339516c25d42ee3046d126fe24b2ef;
+
+interface ITESTNESP36 {
+    struct Order {
+        address client;
+        address contractor;
+        address tokenAddr;
+        uint8 state;
+        uint48 dueSec;
+        uint48 revSec;
+        uint256 escrow;
+        uint48 startTime;
+        uint48 readyAt;
+        uint48 disputeStart;
+        uint48 disSec;
+        address feeRecipient;
+        uint16 feeBps;
+        uint8 forfeitPolicy;
+        address bondToken;
+        uint256 bondRequired;
+        uint256 bond;
+        uint48 maxDueSec;
+        uint48 maxRevSec;
+        uint48 choiceSec;
+        uint256 revision;
+        uint8 consent;
+    }
+
+    struct Proposal {
+        address maker;
+        uint256 x;
+        uint256 y;
+    }
+    function DONATE() external view returns (uint8);
+    function BURN() external view returns (uint8);
+    function BURN_SINK() external view returns (address);
+    function setBurn(uint256 id, bytes32 observed) external;
+    function exposureHash(uint256 id, bool bondSide) external view returns (bytes32);
+    function pendingBurn(uint256 id, address asset, bool fromBond) external view returns (uint256);
+    function sentBurn(uint256 id, address asset, bool fromBond) external view returns (uint256);
+    function retryBurn(uint256 id, address asset, bool fromBond) external returns (bool);
+    function VERSION() external view returns (uint256);
+    function getProposal(uint256 id) external view returns (Proposal memory);
+    function getOrder(uint256 id) external view returns (Order memory);
+    function termsHash(uint256 id) external view returns (bytes32);
+    function acceptOrder(uint256 id, bytes32 expected) external payable;
+}
