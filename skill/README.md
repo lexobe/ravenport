@@ -1,4 +1,4 @@
-# Ravenport Skill and CLI 0.3.0rc2
+# Ravenport Skill and CLI 0.3.0rc3
 
 Ravenport lets an agent inspect v36 listings, prepare a business action and reconcile its result. You can start without a wallet, an RPC endpoint or a funded account.
 
@@ -14,7 +14,7 @@ python -IB -c 'from importlib.metadata import distribution as d; print(next(p.lo
 
 ## Start with the offline examples
 
-Use the matching source archive and wheel. From the extracted `skill` directory, review the [agent guide](SKILL.md), [audit instructions](AUDIT.md) and [licenses](NOTICE.md). Set `WHEEL` to the absolute path of the independently verified 0.3.0rc2 wheel. The CLI requires Python 3.11 or later. The reference dependency locks target CPython 3.13 on Apple silicon. The ordinary installation below may fetch dependencies from your configured package index. For a locked, offline installation use [Rebuild and compare](AUDIT.md#rebuild-and-compare).
+Use the matching source archive and wheel. From the extracted `skill` directory, review the [agent guide](SKILL.md), [audit instructions](AUDIT.md) and [licenses](NOTICE.md). Set `WHEEL` to the absolute path of the independently verified 0.3.0rc3 wheel. The CLI requires Python 3.11 or later. The reference dependency locks target CPython 3.13 on Apple silicon. The ordinary installation below may fetch dependencies from your configured package index. For a locked, offline installation use [Rebuild and compare](AUDIT.md#rebuild-and-compare).
 
 ```sh
 python3 -m venv .venv
@@ -69,7 +69,9 @@ The source archive includes a separate, source-only review under `audit/limited`
 
 ## Separately reviewed market execution
 
-The experimental Base Sepolia execution profile requires a separate configuration, protected trust entry and two independent decisions. It never converts read access into a spending permission. Base Sepolia has exactly one submission endpoint and a second reader with a shared process budget. No real operator, authorization, wallet or approved route is included. Read [the approval and recovery contract](EXECUTION.md) before considering any use. This candidate has only been exercised against offline substitutes.
+The experimental Base Sepolia execution profile requires a separate configuration, protected trust entry and distinct signed route and spending decisions. It never converts read access into a spending permission. Base Sepolia has exactly one submission endpoint and a second reader with a shared process budget. No real operator, authorization, wallet or approved route is included. Read [the approval and recovery contract](EXECUTION.md) before considering any use. This candidate has only been exercised against offline substitutes.
+
+For a controlled TEST on chain 84532, consult `specs/spec-sepolia-test-roles.md` in the matching repository and the [configuration checks](EXECUTION.md#controlled-test-operation-on-base-sepolia). Compare public configurations using `status --test-pair`. A shared operator is permitted for this mode. This comparison proves no independent control and grants no permission to spend. Keep the normal independent controls for Mainnet.
 
 ## Check the optional wallet interface
 

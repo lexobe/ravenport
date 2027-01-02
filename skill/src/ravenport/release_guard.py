@@ -102,6 +102,9 @@ def _bounded(c, b):
     d, p, s = b["intent"], b["preview"], b["step"]
     _check(all(type(x) is dict for x in (d, p, s)) and set(s) == _STEP)
     strict(d)
+    from .execution import business_roles
+
+    business_roles(c, b["action"], d, p)
     _check(d.keys() <= ROUTE_FIELDS | POLICY | BUSINESS)
     for doc in (c, p):
         for key in ("version", "protocol"):

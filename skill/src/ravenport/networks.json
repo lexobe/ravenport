@@ -16,7 +16,7 @@
       "network": "base-sepolia",
       "state": "read-only by default",
       "addresses": null,
-      "requires": "Independent Base Sepolia route verification, two sources, explicit wallet selection, network admission and exact plan approval.",
+      "requires": "Verified route, two sources, explicit wallet selection, valid scope and exact plan approval.",
       "optionalReader": {
         "readerProfile": "base-sepolia-tenderly-v1",
         "orderedSources": [
@@ -34,6 +34,16 @@
         "fallback": false,
         "readerGrantAccepted": false,
         "admissionIncluded": false
+      },
+      "controlledTest": {
+        "specification": "specs/spec-sepolia-test-roles.md",
+        "optInField": "testRoles",
+        "sharedOperatorPermitted": true,
+        "proofOfIndependentControl": false,
+        "extraHumanPromptRequired": false,
+        "routeSignatureRequired": true,
+        "spendingSignatureRequired": true,
+        "authorityIncluded": false
       }
     },
     {

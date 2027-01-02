@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
-"""Market execution requires an independent trust entry, release and per-step approval."""
+"""Check the registered execution scope separately from each spending decision."""
 
-from .market.listings import require, uint
+from .market.listings import address, require, uint
 from .paired import PAIR
 
 PROFILE = "base-sepolia-reviewed-v1"
@@ -9,7 +9,7 @@ KEY = "executionProfile"
 TRUST_KEY = "84532:" + PROFILE
 
 
-def check(config):
+def _route(config):
     require(
         config.get(KEY) == PROFILE
         and not {"readerProfile", "readerPin", "readPin"}.intersection(config)
@@ -27,8 +27,144 @@ def check(config):
                 "offlineRecords",
             )
         ),
-        "Select the independently reviewed execution profile with its fixed ordered endpoints",
+        "Select the approved execution profile with its fixed ordered endpoints",
     )
+
+
+ROLE_FIELDS = ("reviewer", "authority", "buyer", "seller")
+
+
+def test_roles(config):
+    """Return the explicit TEST mapping. No inference from network, labels or location."""
+    if "testRoles" not in config:
+        return None
+    _route(config)
+    roles = config["testRoles"]
+    require(
+        type(roles) is dict and set(roles) == set(ROLE_FIELDS),
+        "Expected all four TEST role fields",
+    )
+    for key in ROLE_FIELDS:
+        require(address(roles[key]) == roles[key], "Use lowercase TEST addresses")
+    require(
+        len(set(roles.values())) == 4, "TEST role addresses must be pairwise distinct"
+    )
+    require(
+        config.get("wallet") in (roles["buyer"], roles["seller"]),
+        "Unknown TEST trading address",
+    )
+    require(
+        address(config.get("recipient")) == config["recipient"]
+        and config["recipient"] not in roles.values(),
+        "Do not use the platform fee recipient as a TEST participant",
+    )
+    return dict(roles)
+
+
+def check(config):
+    if test_roles(config) is None:
+        _route(config)
+
+
+def role_trust(roles):
+    return dict(
+        chainId=84532,
+        executionProfile=PROFILE,
+        testReviewer=None,
+        reviewer=roles["reviewer"],
+        authority=roles["authority"],
+        testRoles=roles,
+    )
+
+
+def check_test_pair(buyer, seller):
+    """Compare two public configurations offline, without looking up a wallet or trust file."""
+    from .common import digest, scope
+
+    roles = test_roles(buyer)
+    require(
+        roles is not None and roles == test_roles(seller), "Different TEST role tables"
+    )
+    trust = digest(role_trust(roles))
+    for cfg, side in ((buyer, "buyer"), (seller, "seller")):
+        for key in ("proxy", "nesp", "registry", "implementation", "validator"):
+            require(
+                address(cfg.get(key)) == cfg[key], "Missing or noncanonical TEST route"
+            )
+        require(
+            cfg["proxy"] != cfg["nesp"] and uint(cfg.get("fromBlock")) > 0,
+            "Invalid TEST deployment",
+        )
+        uint(cfg.get("index"), 31)
+        require(
+            cfg["wallet"] == roles[side] and cfg.get("trustDigest") == trust,
+            "Wrong TEST side or trust digest",
+        )
+
+    def shared(c):
+        return scope(
+            {
+                k: v
+                for k, v in c.items()
+                if k not in {"wallet", "index", "walletName", "executor"}
+            }
+        )
+
+    require(shared(buyer) == shared(seller), "Different TEST route scopes")
+    return roles
+
+
+def business_roles(c, action, intent, preview):
+    """Tie actual participants and spending steps to the reviewed TEST addresses."""
+    from .port import ZERO
+
+    roles = test_roles(c)
+    if roles is None:
+        return
+    buyer, seller = roles["buyer"], roles["seller"]
+    if action in (
+        "create",
+        "register",
+        "assign",
+        "fund",
+        "approve",
+        "pay",
+        "increasePrice",
+        "extendDue",
+        "releaseBond",
+        "lateRefund",
+    ):
+        require(c["wallet"] == buyer, "Expected the TEST buyer")
+    if action in (
+        "delegate",
+        "approveBond",
+        "accept",
+        "clearDelegate",
+        "markReady",
+        "increaseBond",
+        "extendReview",
+        "returnPrice",
+    ):
+        require(c["wallet"] == seller, "Expected the TEST seller")
+    if action == "delegate":
+        require(
+            preview.get("client") == buyer,
+            "Delegation requires the designated TEST buyer",
+        )
+    for item in (intent, preview, preview.get("order", {}), preview.get("initial", {})):
+        if "client" in item:
+            require(item["client"] == buyer, "Different TEST buyer")
+        for field in ("contractor", "newContractor"):
+            if field in item:
+                require(item[field] in (ZERO, seller), "Different TEST contractor")
+        if "sellerOwner" in item:
+            require(item["sellerOwner"] == seller, "Different TEST seller")
+    if action in ("delegate", "approveBond", "accept"):
+        require(preview.get("buyerOwnerAtPlan") == buyer, "Unexpected TEST buyer owner")
+    if intent.get("sellerProof") is not None:
+        require(
+            intent["sellerProof"]["wallet"] == seller, "Different TEST seller evidence"
+        )
 
 
 def validate_route(c, *, historical=False):

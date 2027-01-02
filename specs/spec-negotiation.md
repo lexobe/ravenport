@@ -4,6 +4,8 @@
 
 文中 MUST、MUST NOT、SHOULD、MAY 按 RFC 2119 / RFC 8174 解释。
 
+The `placeOrder` references below describe the legacy interface. For the controlled v36 TEST operation on Base Sepolia, follow the [role specification](spec-sepolia-test-roles.md) via [SPEC](../SPEC.md). The role policy changes no negotiation message or contract rule.
+
 ## 1. 范围
 
 本文规定以下内容：

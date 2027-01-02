@@ -29,7 +29,7 @@ def trusted(home, c, admission):
         and path.is_file()
         and path.stat().st_uid == os.getuid()
         and not path.stat().st_mode & 0o077,
-        "Missing independent trust file",
+        "Missing protected trust file",
     )
     registry = read_file(path)
     expected = dict(
@@ -39,6 +39,14 @@ def trusted(home, c, admission):
         testReviewer=admission["testReviewer"],
     )
     execution.validate_route(c)
+    roles = execution.test_roles(c)
+    if roles is not None:
+        require(
+            expected["reviewer"] == roles["reviewer"]
+            and expected["authority"] == roles["authority"],
+            "TEST trust signers differ from the role table",
+        )
+        expected = execution.role_trust(roles)
     key = str(c["chainId"])
     if c["chainId"] == 84532:
         key = execution.TRUST_KEY
@@ -131,7 +139,7 @@ def _verify(kind, record, proof, who):
     recovered = Account.recover_message(
         encode_defunct(text=message(kind, record)), signature=hexdata(proof, 65)
     )
-    require(recovered.lower() == who, "Independent proof does not match")
+    require(recovered.lower() == who, "Proof does not match the expected signer")
 
 
 def check_release(c, admission, action=None):
@@ -183,9 +191,17 @@ def check_release(c, admission, action=None):
         "Action outside admission",
     )
     reviewer = address(admission["reviewer"])
+    roles = execution.test_roles(c)
+    if roles is not None:
+        require(
+            reviewer == roles["reviewer"]
+            and record["authority"] == roles["authority"]
+            and c.get("trustDigest") == digest(execution.role_trust(roles)),
+            "TEST signature roles differ from approved scope",
+        )
     require(
         reviewer not in (address(c["wallet"]), address(record["authority"])),
-        "Reviewer must be independent",
+        "Reviewer address must differ from the sender and spending authority",
     )
     _verify(
         "execution-release" if chain == 84532 else "release",

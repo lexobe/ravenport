@@ -107,7 +107,11 @@ ENDPOINTS = {
 
 
 def check_version(config):
-    if "executionProfile" in config:
+    if "testRoles" in config:
+        from .execution import test_roles
+
+        test_roles(config)
+    elif "executionProfile" in config:
         from .execution import check
 
         check(config)
@@ -330,6 +334,7 @@ def scope(c):
                 "registryImplementation",
                 "registryImplementationHash",
                 "noteImplementations",
+                *(("testRoles",) if "testRoles" in c else ()),
                 *(("executionProfile",) if "executionProfile" in c else ()),
                 *(("readerProfile",) if "readerProfile" in c else ()),
                 *(("historyDigest",) if "historyDigest" in c else ()),

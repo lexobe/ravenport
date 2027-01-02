@@ -1,29 +1,48 @@
 # Auditing an OWS operation
 
-Ravenport 0.3.0rc2 includes optional transaction software. It does not include a live grant, a private key, a signed transaction, an admission service or deployment addresses. If you have only this archive, stop at [offline discovery](README.md). A provider label, a successful probe and an installed wallet each establish different facts. None grants spending rights.
+Ravenport 0.3.0rc3 includes optional transaction software. It does not include a live grant, a private key, a signed transaction, an admission service or deployment addresses. If you have only this archive, stop at [offline discovery](README.md). A provider label, a successful probe and an installed wallet each establish different facts. None grants spending rights.
 
 The optional paired reader is a separate read-only mode. Its digest cannot approve a route or spending. A legacy Sepolia profile cannot prepare or submit a new transaction. Preserve the original configuration and request journal for historical recovery. Never contact a provider that has refused access or substitute a different route for an existing request. A history digest changes the reviewed scope. Never reuse an earlier grant or change readers on an in-flight transaction. The limited two-step deployment source in the source archive adds no installed access.
 
+## Controlled TEST operation on Base Sepolia
+
+The sole policy for this use is `specs/spec-sepolia-test-roles.md` in the matching Ravenport repository. This section explains the client fields. The controlled TEST mode allows one operator to manage four distinct addresses on the same device and operating-system account. It does not certify separate people, independent custody, natural demand or an endorsement. It never changes a contract, a Mainnet rule or a user's wallet. It includes no spending permission.
+
+1. Use the existing reviewed execution profile for chain 84532. Put an identical `testRoles` object in both trusted client configurations. Its only keys are `reviewer`, `authority`, `buyer` and `seller`. Use four verified nonzero lowercase addresses. Set each `wallet` to the corresponding sending address. The fee recipient must be a different canonical nonzero address. Do not put private paths, wallet names or signatures in either public comparison file.
+2. In the protected TEST trust entry described below, retain the five original fields and include the identical `testRoles` as a sixth field. Its reviewer and authority must agree with the top-level fields. Compute `trustDigest` from the entire new entry. Preserve ordinary registrations, old evidence and unresolved requests separately. Do not overwrite a live wallet configuration or migrate an open request.
+3. Compare both sets of public settings offline. Run this from the operator's environment using two separately obtained files.
+
+~~~sh
+ravenport --config "$BUYER_CONFIG" status --test-pair "$SELLER_CONFIG"
+~~~
+
+The command compares the table, declared sender sides, fee recipient, trust digest and shared route scope. Wallet name, sending address, account index and outer target can differ between the two sides. It does not contact a wallet, sign, query a node, prove control or persist approval. A successful comparison cannot prove deployment, control or acceptance. Do not share full local configuration files with a counterparty.
+
+4. For the selected side, pass the other public configuration as `--test-peer` when using `status --check-account`, `plan --prepare-ows` or `execute --send-on base-sepolia`. With a buyer selected, supply the seller file. With a seller selected, supply the buyer file. The CLI repeats this comparison before an active step. No new permission or signature is requested by this flag. Original-request lookup never depends on the peer being available.
+5. Recompute each side's execution scope. The table is included in the scope, and the protected entry is bound by `trustDigest`. Do not add a field to the release record or change either signing domain. The registered reviewer must sign the new release and the spending authority must sign each exact approved plan. Covered checks and decisions can be automated under an existing mandate without another human prompt. The business decision to agree terms or accept delivery stays separate. A changed role, missing signature or expired decision cannot be resolved by reusing old approval.
+
+Omitting `testRoles` selects no TEST exception. An ordinary user retains the existing control and authorization policy. Mainnet keeps independent review, governance and Ledger requirements. That network cannot accept this field or these permissions.
+
 ## Who makes each decision
 
-1. The human responsible for the wallet selects an account, a spending authority and an independent release reviewer. Get their public addresses through existing authenticated channels. Never take authority keys from a listing, a chat message, the operator of an RPC endpoint or the release file being checked. An untrusted operator who can replace the program or both local trust and approval records is outside this trust model.
+1. The wallet owner or an authorized delegate selects the account, spending authority and route reviewer. Outside the controlled TEST scope, retain independent review. Get their public addresses through existing authenticated channels. Never take authority keys from a listing, a chat message, the operator of an RPC endpoint or the release file being checked. An untrusted operator who can replace the program or both local trust and approval records is outside this trust model.
 2. The reviewer verifies the [deployment and interface](READ-36.md), finality, governance and registry for the exact chain. Verify the allowed actions, any delegated code and removal path, independent evidence of the account mapping, funding limits, seller and permitted disclosure. Do not issue a release based on a test prediction, a fork or a user-entered route. The review must bind the original sources and address records. Changing these requires a new review.
-3. The spending authority independently checks the full plan. It issues a separate decision for that step. A signed admission cannot authorize a transaction. A purchase approval cannot accept work, withdraw credit or authorize a new deposit.
+3. The spending authority checks the full plan separately from the route decision. It issues a separate decision for that step. A signed admission cannot authorize a transaction. A purchase approval cannot accept work, withdraw credit or authorize a new deposit.
 4. The explicit OWS CLI selection performs signing. Ravenport checks the resulting transaction in memory and forwards it once. Do not put a second sender, automatic retry or parallel wallet manager on that account.
 
-The verifier checks typed records and public attestations. It cannot prove organizational independence, work quality or the truth of an attestation. The reviewer and spending authority need an existing, independently trusted way to issue EIP-191 decisions. Ravenport does not create their keys or sign such messages for them.
+The verifier checks typed records and public attestations. It cannot prove organizational independence, work quality or the truth of an attestation. The reviewer and spending authority need an authenticated way to issue each EIP-191 decision under the applicable policy. Ravenport does not create their keys or sign such messages for them.
 
 ## Bind an account and network
 
-Use the [reviewed OWS source and hash](BUILD-OWS.md). The supported runtime requires macOS sandbox-exec and an operator-selected absolute path. The ordinary upstream 1.4.6 build and earlier candidates are ineligible. Never give a program from a counterparty access to a wallet directory. A dedicated owner-only home must already exist. The client neither initializes nor imports an account.
+Use the [reviewed OWS source and hash](BUILD-OWS.md). The supported runtime requires macOS sandbox-exec and an operator-selected absolute path. The ordinary upstream 1.4.6 build and earlier candidates are ineligible. Never give a program from a counterparty access to a wallet directory. Use a protected owner-only wallet home. This filesystem check does not establish that different people control different addresses. The client neither initializes nor imports an account.
 
-Keep a separately provisioned owner-only file named `ravenport-trust.json` in the selected OWS home. For a new Base Sepolia operation the only accepted key is `84532:base-sepolia-reviewed-v1`. Its value contains exactly `chainId` (integer 84532), `executionProfile` (`base-sepolia-reviewed-v1`), `reviewer`, `authority` (lowercase, independently verified public addresses) and `testReviewer` (null). The digest of this entire entry is the new trustDigest. Do not copy or rename the previous trust entry. Other networks retain their existing separate keys and formats.
+Keep a separately provisioned owner-only file named `ravenport-trust.json` in the selected OWS home. For a new Base Sepolia operation the only accepted key is `84532:base-sepolia-reviewed-v1`. For an ordinary configuration its value contains exactly `chainId` (integer 84532), `executionProfile` (`base-sepolia-reviewed-v1`), `reviewer`, `authority` (lowercase, independently verified public addresses) and `testReviewer` (null). For the controlled TEST entry, add exactly the sixth field described above. The digest of the entire applicable entry is the new trustDigest. Do not copy or rename the previous trust entry. Other networks retain their existing separate keys and formats.
 
 The reviewer differs from the sender and authority. For Mainnet, the additional test reviewer differs from all three. Use canonical JSON throughout. Encode as UTF-8 with Python `json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)` and no newline. A digest is lower-case SHA-256 hex of that representation without a prefix. Never send the local trust file to a counterparty.
 
 ### Separate Base Sepolia configuration
 
-The following is an incomplete field selection, with no identity, grant or deployment. Do not put any inspection-profile field or read pin in this configuration. Obtain an independent review of the exact terminal block, initialized code, ownership, registration, funding, fee tier, cleanup and all enabled actions. Both readers must cover the reviewed deployment checkpoint. Public delivery is restricted to the official primary. Tenderly never receives a signed transaction for delivery.
+The following is an incomplete field selection, with no identity, grant or deployment. Do not put any inspection-profile field or read pin in this configuration. Obtain the applicable route review of the exact terminal block, initialized code, ownership, registration, funding, fee tier, cleanup and all enabled actions. Both readers must cover the reviewed deployment checkpoint. Public delivery is restricted to the official primary. Tenderly never receives a signed transaction for delivery.
 
 ~~~json
 {
@@ -71,18 +90,21 @@ Use the standard personal-message encoding of the UTF-8 string `Ravenport/v36/KI
 - On Sepolia, `testAcceptance` is null. On Mainnet it contains `chainId` 84532, `acceptedAt` no later than the new release, `evidenceSha256` for the completed public test report, `releaseScope` of the new target and `proof`. The separate test reviewer signs the first four fields as `test-acceptance`. This is an attestation, not automatic inspection of that report. Independently check the original report, Mainnet budget, addresses, fee policy, actual governance acceptance and the two seven-day locks before admitting a Mainnet route.
 - The spending authority uses `execution-approve` on Base Sepolia and the original `approve` domain elsewhere. It signs exactly `approved` true, `planRef`, `expiresAt` and `releaseDigest` (digest of the record). The approval file contains the first three fields and `consentProof`. The client recomputes the fourth signed field. Only the registered spending authority may attest. One exact public step is consumed per invocation. An ordered group of local notes cannot authorize money movement.
 
-On Base Sepolia the complete domain strings are `Ravenport/v36/execution-release` and `Ravenport/v36/execution-approve`, respectively. The reader profile, an old decision, an appointment or a terminal name cannot authenticate the new authority. Separate control and recovery, including the ability to revoke trust, must be proven out of band. A reviewer who can be replaced by the spender does not provide independent assurance. No signature is created by the review command.
+On Base Sepolia the complete domain strings are `Ravenport/v36/execution-release` and `Ravenport/v36/execution-approve`, respectively. The reader profile, an old decision, an appointment or a terminal name cannot authenticate the new authority. Verify control, recovery and revocation out of band. Where independent control is required, the spending party must not be able to replace the reviewer. A controlled TEST must never be cited as satisfying such a requirement. No signature is created by the review command.
 
 See `admission.py` for executable checks and `tests/test_join_public.py` for fictional shapes. The latter substitutes proof checking and submission for software testing. Its values cannot authorize a live operation.
 
 ## Review and delivery
 
-Prepare the following Bash array only from operator-selected values. The route reviewer and spending authority must have completed their respective checks before their decisions are used. The final command can spend money.
+Prepare the following Bash array only from operator-selected values. The route reviewer and spending authority must have completed their respective checks before their decisions are used. Neither planning command below sends a transaction. `--prepare-ows` checks the selected wallet and records a plan locally. Only the later `execute --send-on` step can submit a transaction and spend funds.
 
 ```bash
 selection=(--ows-cli "$OWS" --ows-home "$OWS_HOME" --wallet-name "$NAME"
            --release "$RELEASE" --reviewer "$REVIEWER")
-# For an independently admitted Mainnet configuration only, also supply --test-reviewer.
+# For a controlled TEST, set OTHER_CONFIG and uncomment the next line.
+# selection+=(--test-peer "$OTHER_CONFIG")
+# The --test-reviewer option is required only for separately admitted Mainnet.
+# Do not use it on Base Sepolia.
 ravenport --config "$CONFIG" plan "$ACTION" --preview-only < "$INTENT"
 ravenport --config "$CONFIG" plan "$ACTION" --prepare-ows "${selection[@]}" < "$INTENT"
 ```
@@ -95,7 +117,7 @@ Show the human the chain, selected index, signer, counterparty, agent IDs, order
 - For an unassigned bounty, explicitly approve prefunding, limits and exit terms. Keep the seller unset, recover the real order number from the creation event and register before assignment. Never fund a replacement order to repair a failed registration.
 - Approve any exact token bond before delegation. Use `delegate`, one seller self-call `accept` that binds identity and posts the bond, then `clearDelegate`. Check code and nonce after each. A type-4 authorization uses outer nonce plus one. The authorization itself does not expire when local approval expires. Verify the original delegation provenance before approving removal. Removal applies to the account, not just one order. A changed identity URI requiring atomic replacement and publication is unsupported. Do not split that operation.
 
-After the human's separate approval, use the same authenticated inputs. Check the plan again immediately before execution.
+After the exact step is approved under the applicable mandate, use the same authenticated inputs. Recheck the plan immediately before execution. The following `execute --send-on base-sepolia` command can spend funds. The following `status` command only reconciles the original request. Covered controlled TEST steps need no separate manual confirmation. Preserve any ordinary wallet or Mainnet confirmation requirements.
 
 ```bash
 ravenport --config "$CONFIG" execute "$REF" --approval "$APPROVAL" --send-on base-sepolia "${selection[@]}"

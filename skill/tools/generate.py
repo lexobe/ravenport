@@ -66,7 +66,11 @@ The source archive also contains a restricted transfer and deployment review und
 
 ## Separate Base Sepolia execution
 
-Use `executionProfile` set to `base-sepolia-reviewed-v1` only with independent authorization, new protected trust registration and the separate execution-release and execution-approve decisions described in EXECUTION.md. Never reuse inspection pins or legacy grants. Only the official endpoint may receive the transaction. Tenderly is a second reader. Missing evidence, throttle failures, deadline expiry or uncertainty require a stop and original-request review. No authority is bundled.
+Use `executionProfile` set to `base-sepolia-reviewed-v1` only with valid authorization, fresh protected trust registration and the separate execution-release and execution-approve decisions described in EXECUTION.md. Never reuse inspection pins or legacy grants. Only the official endpoint may receive the transaction. Tenderly is a second reader. Missing evidence, throttle failures, deadline expiry or uncertainty require a stop and original-request review. No authority is bundled.
+
+## Controlled TEST roles on 84532
+
+Use the matching repository's `specs/spec-sepolia-test-roles.md` as the only role policy. One operator may use the same device and system account with four different addresses. Supply the same `testRoles` mapping in both client configurations and the protected TEST trust entry. Compare the public settings offline with `ravenport --config "$BUYER_CONFIG" status --test-pair "$SELLER_CONFIG"`. Pass the other side's public file via `--test-peer` on active TEST steps. See EXECUTION.md for exact fields. A valid mandate can cover automatic decisions without another human prompt. The existing two signatures must still cover the correct roles, scope and step. Never infer permission from the comparison, reuse old decisions or claim independent control. Ordinary users and Mainnet retain their existing safeguards.
 
 ## Help the human decide
 

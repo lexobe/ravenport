@@ -48,11 +48,15 @@ def parser():
             )
             sub.add_argument("--ows-home", help="Absolute operator-owned OWS home")
             sub.add_argument(
-                "--release", help="Independent signed route and account admission"
+                "--release",
+                help="Signed route and account scope from the registered reviewer",
             )
             sub.add_argument(
-                "--reviewer", help="Independently pinned release reviewer address"
+                "--test-peer",
+                metavar="CONFIG",
+                help="Other public TEST configuration for automatic comparison. No extra signature or human approval.",
             )
+            sub.add_argument("--reviewer", help="Trusted route reviewer address")
             sub.add_argument(
                 "--test-reviewer",
                 help="Separate Sepolia acceptance reviewer for Mainnet",
@@ -101,6 +105,11 @@ def parser():
             )
             group = sub.add_mutually_exclusive_group()
             group.add_argument("--request")
+            group.add_argument(
+                "--test-pair",
+                metavar="SELLER_CONFIG",
+                help="Offline controlled TEST comparison. Use --config for the buyer. Checks addresses and scope only, without signing or contacting a node.",
+            )
             group.add_argument(
                 "--collect-through",
                 type=int,
@@ -155,7 +164,7 @@ def selected(args, c, permit=None):
     )
     admission = None
     if c["chainId"] != 31337:
-        require(args.release and args.reviewer, "Independent route review required")
+        require(args.release and args.reviewer, "A signed route review is required")
         admission = dict(
             release=read_file(args.release),
             reviewer=args.reviewer,
@@ -190,6 +199,23 @@ def selected(args, c, permit=None):
     )
 
 
+def _public_peer(path):
+    peer = read_file(path)
+    require(
+        not {
+            "walletName",
+            "ows",
+            "walletPath",
+            "vaultHome",
+            "executable",
+            "command",
+            "keyPath",
+        }.intersection(peer),
+        "Supply only public client settings",
+    )
+    return peer
+
+
 def dispatch(args):
     if args.contract:
         return contract()
@@ -197,7 +223,9 @@ def dispatch(args):
         raise ValueError("Select a command")
     if args.cmd == "status" and args.probe_ows is not None:
         require(
-            not args.read_pin
+            args.test_pair is None
+            and args.test_peer is None
+            and not args.read_pin
             and args.collect_through is None
             and not any(
                 (
@@ -252,6 +280,43 @@ def dispatch(args):
         not set(c).intersection(("block", "blockNumber", "blockHash", "fixedBlock")),
         "Use --block on status only",
     )
+    if getattr(args, "test_pair", None) is not None:
+        require(
+            args.config
+            and args.test_peer is None
+            and not any(
+                (
+                    args.check_account,
+                    args.ows_cli,
+                    args.ows_home,
+                    args.wallet_name,
+                    args.reviewer,
+                    args.test_reviewer,
+                    args.release,
+                    args.wallet_profile,
+                )
+            )
+            and args.block is None
+            and args.read_pin is None,
+            "Use the offline TEST comparison alone",
+        )
+        from .execution import check_test_pair
+        from .common import digest
+
+        seller = _public_peer(args.test_pair)
+        roles = check_test_pair(c, seller)
+        return dict(
+            chainId=84532,
+            roleDigest=digest(roles),
+            trustDigest=c["trustDigest"],
+            addressesDistinct=True,
+            controlVerified=False,
+            signaturesVerified=False,
+            verifiedNetwork=False,
+            authorized=False,
+            executable=False,
+            notice="Controlled TEST. Shared control is permitted. This check grants no authority and proves no independent control.",
+        )
     if getattr(args, "wallet_name", None):
         c["walletName"] = args.wallet_name
     active = (
@@ -259,6 +324,21 @@ def dispatch(args):
         or getattr(args, "prepare_ows", False)
         or bool(getattr(args, "send_on", None))
     )
+    peer_file = getattr(args, "test_peer", None)
+    if active and "testRoles" in c:
+        from .execution import check_test_pair
+
+        require(peer_file, "Supply the other controlled TEST configuration")
+        peer = _public_peer(peer_file)
+        if c["wallet"] == c["testRoles"]["buyer"]:
+            check_test_pair(c, peer)
+        else:
+            check_test_pair(peer, c)
+    else:
+        require(
+            peer_file is None,
+            "Use the peer option only for active controlled TEST steps",
+        )
     if active and c.get("chainId") == 84532:
         from .execution import check
 
@@ -366,6 +446,15 @@ def dispatch(args):
             return dict(
                 scope=scope(c),
                 sellerDigest=digest(c.get("trustedSeller")),
+                **(
+                    {
+                        "controlledTest": True,
+                        "roleDigest": digest(c["testRoles"]),
+                        "controlVerified": False,
+                    }
+                    if "testRoles" in c
+                    else {}
+                ),
                 **(
                     {
                         "executionProfile": c["executionProfile"],
@@ -586,7 +675,12 @@ def _operation(args, c, read):
                 feeBps=c.get("bps"),
                 authorizationTarget=step["authorizationTarget"],
                 reviewBy=body["expiresAt"],
-                warning="Compare the full plan before approving. Local expiry cannot revoke a signed delegation.",
+                **(
+                    {"controlledTest": True, "independentControlClaimed": False}
+                    if "testRoles" in c
+                    else {}
+                ),
+                warning="Verify the full plan against the spending mandate. Local expiry cannot revoke a signed delegation.",
             )
             return result
         dry = (

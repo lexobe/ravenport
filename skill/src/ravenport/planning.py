@@ -243,6 +243,9 @@ def auxiliary(c, s, p):
                 "Seller not designated or order already accepted",
             )
             require(not s.view(s.core, "paused", returns="bool")[0], "Core paused")
+            if "testRoles" in c:
+                require(o["client"] == c["testRoles"]["buyer"], "Different TEST buyer")
+                base["client"] = o["client"]
             registration = s.registration(p["orderId"])
             require(
                 registration[0] != bytes(32)

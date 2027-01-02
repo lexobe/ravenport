@@ -45,7 +45,7 @@
     "execute": "Record a local note or submit an explicitly approved OWS plan once. Never retry an unknown result.",
     "find": "Browse a pinned market or replay an explicitly supplied snapshot without a wallet.",
     "plan": "Read a JSON intent from stdin. Preview by default, record a note or prepare an unsigned OWS plan.",
-    "status": "Read a deployment, identity, order or recorded request. Inspect or collect reviewed history. Never resubmit."
+    "status": "Read a deployment, identity, order or recorded request. Compare controlled TEST configurations offline or inspect history. Never resubmit."
   },
   "exitCodes": {
     "0": "Success",
@@ -76,5 +76,5 @@
     "inspect",
     "verifyListing"
   ],
-  "version": "0.3.0rc2"
+  "version": "0.3.0rc3"
 }

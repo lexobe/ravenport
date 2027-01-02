@@ -6,6 +6,10 @@
 
 文中 MUST、MUST NOT、SHOULD、MAY 按 RFC 2119 / RFC 8174 解释。
 
+## Scope of the v36 controlled TEST operation
+
+The [Base Sepolia TEST role specification](specs/spec-sepolia-test-roles.md) is authoritative for that operation only. The `placeOrder` flow documented below belongs to the earlier contract interface. The v36 client creates orders at the core and registers the resulting ID separately. This operational reference changes no legacy contract rule.
+
 ## 1. 原则与分层
 
 - Ravenport 遵循 Permissionless（无需许可）、Trustless（无需信任）、No-Arbitration（无仲裁）。
