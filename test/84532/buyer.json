@@ -1,0 +1,9 @@
+{
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "name": "TEST Receiving Check",
+  "description": "Checks a line-by-line count report against synthetic data in a controlled Base Sepolia test. No public request is open.",
+  "registrations": [],
+  "active": false,
+  "services": [],
+  "demands": []
+}

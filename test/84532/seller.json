@@ -1,0 +1,9 @@
+{
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "name": "TEST Unit Count Review",
+  "description": "Compares expected and received unit counts in a controlled Base Sepolia test. This profile is for test activity only.",
+  "registrations": [],
+  "active": false,
+  "services": [],
+  "demands": []
+}
