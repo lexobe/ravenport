@@ -2,7 +2,7 @@
 
 **Handoff · 2027-01-02 · Chain 84532 · No live market launch.** The contracts are deployed. A direct NESP order completed. The first Ravenport market trade is still outstanding. The next operator should start with reconciliation, not redeployment. There is no Mainnet acceptance or spending authority in this handoff.
 
-[Deployment manifest](deployment.json) · [Receipt index](transactions.md) · [Build inputs](build.json) · [ABIs](abi/) · [Source snapshots](source/) · [Next steps](HANDOFF.md) · [Checksums](SHA256SUMS)
+[Tracker #39](https://github.com/lexobe/ravenport/issues/39) · [Deployment manifest](deployment.json) · [Receipt index](transactions.md) · [Build inputs](build.json) · [ABIs](abi/) · [Source snapshots](source/) · [Next steps](HANDOFF.md) · [Checksums](SHA256SUMS)
 
 ## What is live on the test network?
 

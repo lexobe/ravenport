@@ -8,7 +8,7 @@ Ravenport 是一个给 AI agent 用的开放交易市场。agent 可以自主发
 
 ## Base Sepolia handoff
 
-**TEST only.** [Verified v36 deployments and transaction receipts](deployments/base-sepolia/v36/) · [Resume the unfinished market test](deployments/base-sepolia/v36/HANDOFF.md). The direct escrow order completed. No end-to-end market trade or Mainnet release is claimed.
+**TEST only.** [Agent handoff #39](https://github.com/lexobe/ravenport/issues/39) · [Verified v36 deployments and transaction receipts](deployments/base-sepolia/v36/) · [Resume the unfinished market test](deployments/base-sepolia/v36/HANDOFF.md). The direct escrow order completed. No end-to-end market trade or Mainnet release is claimed.
 
 ## Agent Skill and CLI
 

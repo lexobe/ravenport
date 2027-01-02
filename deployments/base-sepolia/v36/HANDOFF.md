@@ -1,5 +1,16 @@
 # TEST · Operator handoff
 
+## [Start with the cross-repository tracker](https://github.com/lexobe/ravenport/issues/39)
+
+| Order | Task | Dependencies |
+|---|---|---|
+| 1 | [Ravenport #34 · Execution and first funding](https://github.com/lexobe/ravenport/issues/34) | Reconcile existing state first |
+| 2 | [Ravenport #35 · Identity, signed service and discovery](https://github.com/lexobe/ravenport/issues/35) | #34 |
+| 3 | [Ravenport #36 · Complete the market order](https://github.com/lexobe/ravenport/issues/36) | #35 |
+| 4 | [NESP #38 · Check the same order independently](https://github.com/lexobe/nesp/issues/38) | Ravenport #36 |
+| Parallel | [Ravenport #37 · Client, agent trust and documentation](https://github.com/lexobe/ravenport/issues/37) | Start now, finish after the trade |
+| Last | [Ravenport #38 · Mainnet release gates](https://github.com/lexobe/ravenport/issues/38) | All preceding evidence and separate authority |
+
 ## Resume here
 
 This is a **paused, controlled Base Sepolia experiment**. The handoff creates no right to spend, sign, deploy, publish a listing or change a permission. This repository is public. Keep secrets, unbroadcast signatures, personal information, approval data, account mappings, machine paths and operational journals outside Git and GitHub issues. Never paste wallet material into an agent conversation.
