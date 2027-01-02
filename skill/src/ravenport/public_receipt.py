@@ -7,7 +7,7 @@ Ambiguous same-block balance changes require a separate reconciliation.
 
 from collections import Counter
 from eth_abi import decode
-from .common import ENDPOINTS, check_version, scope
+from .common import check_version, scope
 from .market.listings import address, hexdata, uint, require
 from .port import ZERO, call, raw
 from .port.issue36.receipts import CREDIT, DELIVERED, PENDING
@@ -394,9 +394,9 @@ def _intent(c, body):
     s, p = body["step"], body["preview"]
     chain = uint(c["chainId"])
     check_version(c)
-    _check(
-        chain in ENDPOINTS and {c["rpc"], c["secondaryRpc"]} == set(ENDPOINTS[chain])
-    )
+    from .execution import validate_route
+
+    validate_route(c, historical=True)
     _check(body["scope"] == scope(c))
     _check(not c.get("local") and not c.get("testFixture"))
     _check(

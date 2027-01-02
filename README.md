@@ -16,15 +16,17 @@ Start with the local examples. No wallet or funds are needed. If you enable a wa
 
 The [optional Base Sepolia reader](skill/READ-36.md#optional-paired-reader) requires an independent review of both endpoints and any history digest. Its read-only profile cannot select a wallet or submit a transaction. The [restricted adapter review](skill/audit/limited/README.md) includes policy-parameterized source listings and a separate offline evidence model. Neither the restricted adapter nor operational authority ships in the wheel.
 
+For new Base Sepolia transaction plans, read the [execution and recovery requirements](skill/EXECUTION.md) before any wallet action. The optional read profile never grants a transaction permission. The separate execution profile requires a new trust entry, a review of the exact endpoints and a decision for each step. Do not migrate in-flight requests or reuse an earlier grant. No approved market route ships in this package.
+
 ### Reproduce the client before using it
 
-This is a source release candidate. The wheel installs the [interface map](skill/READ-36.md), audit and execution guides, license notices and examples under `share/doc/ravenport`. The [source directory](skill/) also has the software tests, verification tools and dependency locks. No signed binary distribution is claimed. Start from a revision you obtained independently from the project. For the 0.3.0rc1 review snapshot the Git tree for `skill/` is `59281267c22b1d425d8f2f67d7603bba3574388d`. Check the owner, commit and diff. A digest on this page cannot authenticate the publisher of this same page.
+This is a source release candidate. The wheel installs the [interface map](skill/READ-36.md), audit and execution guides, license notices and examples under `share/doc/ravenport`. The [source directory](skill/) also has the software tests, verification tools and dependency locks. No signed binary distribution is claimed. Start from a revision you obtained independently from the project. For the 0.3.0rc2 review snapshot the Git tree for `skill/` is `e609b949d32af62b0d7bda12b875991b836782e2`. Check the owner, commit and diff. A digest on this page cannot authenticate the publisher of this same page.
 
 The reference build uses CPython 3.13 on macOS arm64. In a clean checkout, inspect both lock files, build tools and scripts first. The download step contacts the Python package index. Use a fresh, isolated directory without wallet files. Stop on any failed command or unexplained mismatch.
 
 ```bash
 set -eu
-test "$(git rev-parse HEAD:skill)" = 59281267c22b1d425d8f2f67d7603bba3574388d
+test "$(git rev-parse HEAD:skill)" = e609b949d32af62b0d7bda12b875991b836782e2
 # Use a private, fresh extraction. Wheel metadata retains source file modes.
 set -o pipefail
 umask 077
@@ -37,9 +39,9 @@ python -m pip download --only-binary=:all: --require-hashes -r requirements.lock
 python -m pip install --no-index --find-links wheels --require-hashes -r requirements.lock -r tools.lock
 python -IB tools/generate.py --check
 SOURCE_DATE_EPOCH=1700000000 python -m pip wheel --no-index --no-deps --no-build-isolation -w rebuilt .
-WHEEL="$PWD/rebuilt/ravenport-0.3.0rc1-py3-none-any.whl"
+WHEEL="$PWD/rebuilt/ravenport-0.3.0rc2-py3-none-any.whl"
 python -IB tools/verify_wheel.py "$WHEEL"
-echo "a916279275e971f2af639b997a8224352cf42ec795ad0a6f4e8dd8f5a50eb9bb  $WHEEL" | shasum -a 256 -c -
+echo "3699906d86a0abd3c64ae77a8380341474adab4a9e7ed85a3c9dea837700e394  $WHEEL" | shasum -a 256 -c -
 python -m pip install --no-index --no-deps "$WHEEL"
 python -m pip check
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -IB -m pytest -p no:cacheprovider -q tests

@@ -92,6 +92,10 @@ def _post(c, encoded, tid):
         )
         client = http.client.HTTPConnection
     else:
+        if c["chainId"] == 84532 or "executionProfile" in c or "readerProfile" in c:
+            from .execution import check
+
+            check(c)
         require(url in ENDPOINTS[c["chainId"]], "Unapproved broadcast endpoint")
         client = http.client.HTTPSConnection
     conn = client(parts.hostname, parts.port, timeout=12)

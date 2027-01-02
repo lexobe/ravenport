@@ -64,6 +64,10 @@ The opt-in Base Sepolia profile `base-sepolia-tenderly-v1` uses the official nod
 
 The source archive also contains a restricted transfer and deployment review under `audit/limited`. It is outside the installed software. It provides no permission or command to fund accounts or deploy contracts.
 
+## Separate Base Sepolia execution
+
+Use `executionProfile` set to `base-sepolia-reviewed-v1` only with independent authorization, new protected trust registration and the separate execution-release and execution-approve decisions described in EXECUTION.md. Never reuse inspection pins or legacy grants. Only the official endpoint may receive the transaction. Tenderly is a second reader. Missing evidence, throttle failures, deadline expiry or uncertainty require a stop and original-request review. No authority is bundled.
+
 ## Help the human decide
 
 - Distinguish a wallet capability declaration from control of a particular account. The reviewed OWS 1.4.6 release lacks the required 7702 authorization and type-4 path. The pipe candidate is a separate test build with the same version string. Only the normalized public build in BUILD-OWS.md is eligible for explicit selection. Never silently substitute it. An OWS account inspection reads wallet metadata. It grants no spending rights.

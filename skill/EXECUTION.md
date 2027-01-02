@@ -1,8 +1,8 @@
 # Auditing an OWS operation
 
-Ravenport 0.3.0rc1 includes optional transaction software. It does not include a live grant, a private key, a signed transaction, an admission service or deployment addresses. If you have only this archive, stop at [offline discovery](README.md). A provider label, a successful probe and an installed wallet each establish different facts. None grants spending rights.
+Ravenport 0.3.0rc2 includes optional transaction software. It does not include a live grant, a private key, a signed transaction, an admission service or deployment addresses. If you have only this archive, stop at [offline discovery](README.md). A provider label, a successful probe and an installed wallet each establish different facts. None grants spending rights.
 
-The optional paired reader is a separate read-only mode. Its digest cannot approve a route or spending. Wallet selection, transaction execution and request recovery remain on their original approved configurations. A history digest changes the reviewed scope. Never reuse an earlier grant or change readers on an in-flight transaction. The limited two-step deployment source in the source archive adds no installed access.
+The optional paired reader is a separate read-only mode. Its digest cannot approve a route or spending. A legacy Sepolia profile cannot prepare or submit a new transaction. Preserve the original configuration and request journal for historical recovery. Never contact a provider that has refused access or substitute a different route for an existing request. A history digest changes the reviewed scope. Never reuse an earlier grant or change readers on an in-flight transaction. The limited two-step deployment source in the source archive adds no installed access.
 
 ## Who makes each decision
 
@@ -17,7 +17,27 @@ The verifier checks typed records and public attestations. It cannot prove organ
 
 Use the [reviewed OWS source and hash](BUILD-OWS.md). The supported runtime requires macOS sandbox-exec and an operator-selected absolute path. The ordinary upstream 1.4.6 build and earlier candidates are ineligible. Never give a program from a counterparty access to a wallet directory. A dedicated owner-only home must already exist. The client neither initializes nor imports an account.
 
-Keep a separately provisioned owner-only file named `ravenport-trust.json` in the selected OWS home. Each key is a decimal chain ID string. Its value contains exactly `chainId` (integer), `reviewer`, `authority` and `testReviewer` (lowercase public addresses, with null for the last field on Sepolia). The reviewer differs from the sender and authority. For Mainnet, the additional test reviewer differs from all three. Use canonical JSON throughout. Encode as UTF-8 with Python `json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)` and no newline. A digest is lower-case SHA-256 hex of that representation without a prefix. Never send the local trust file to a counterparty.
+Keep a separately provisioned owner-only file named `ravenport-trust.json` in the selected OWS home. For a new Base Sepolia operation the only accepted key is `84532:base-sepolia-reviewed-v1`. Its value contains exactly `chainId` (integer 84532), `executionProfile` (`base-sepolia-reviewed-v1`), `reviewer`, `authority` (lowercase, independently verified public addresses) and `testReviewer` (null). The digest of this entire entry is the new trustDigest. Do not copy or rename the previous trust entry. Other networks retain their existing separate keys and formats.
+
+The reviewer differs from the sender and authority. For Mainnet, the additional test reviewer differs from all three. Use canonical JSON throughout. Encode as UTF-8 with Python `json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)` and no newline. A digest is lower-case SHA-256 hex of that representation without a prefix. Never send the local trust file to a counterparty.
+
+### Separate Base Sepolia configuration
+
+The following is an incomplete field selection, with no identity, grant or deployment. Do not put any inspection-profile field or read pin in this configuration. Obtain an independent review of the exact terminal block, initialized code, ownership, registration, funding, fee tier, cleanup and all enabled actions. Both readers must cover the reviewed deployment checkpoint. Public delivery is restricted to the official primary. Tenderly never receives a signed transaction for delivery.
+
+~~~json
+{
+  "executionProfile": "base-sepolia-reviewed-v1",
+  "chainId": 84532,
+  "version": 36,
+  "protocol": 36,
+  "network": "base-sepolia",
+  "rpc": "https://sepolia.base.org",
+  "secondaryRpc": "https://base-sepolia.gateway.tenderly.co"
+}
+~~~
+
+The optional historical digest requires a fresh execution-scope decision even if the independently rechecked event coverage did not change. The client checks the ledger scope before reconciling a transaction. Already submitted operations may be read after consent expires. A null receipt can mean pending if the original transaction is present on both readers. Missing or conflicting evidence cannot authorize a retry. Keep the wallet directory, request journal and original public hash intact. Never use a new request ID for an uncertain outcome.
 
 Obtain and verify the route separately. All amounts and seconds are integers. Public addresses and chain hashes use lower-case hex with a 0x prefix.
 
@@ -47,9 +67,11 @@ The output contains digests, not a verified deployment. Audit the exact projecti
 
 Use the standard personal-message encoding of the UTF-8 string `Ravenport/v36/KIND`, one LF, then canonical JSON. The following proofs are 65-byte hex encodings of **public, domain-specific attestations**. Never supply a transaction signature, a reusable authorization, wallet credentials or a raw transaction.
 
-- `release` signs the record in a file with exactly `record` and `proof`. The record fields are `scope`, `chainId`, `validFrom`, `expiresAt`, `actions` (array), `defaultAccount`, `checkpoint` (height, blockHash, stateRoot), `testAcceptance`, `sellerDigest` and `authority`. Time values are Unix seconds. The checkpoint must be finalized on both readers. The reviewer must verify the actual deployment independently. The seller digest covers the trusted seller object or JSON null.
+- For Base Sepolia use `execution-release` and include `executionProfile` in the record. For other networks retain the original `release` domain without that field. The reviewer signs the record in a file with exactly `record` and `proof`. The record fields are `scope`, `chainId`, `validFrom`, `expiresAt`, `actions` (array), `defaultAccount`, `checkpoint` (height, blockHash, stateRoot), `testAcceptance`, `sellerDigest` and `authority`. Time values are Unix seconds. The checkpoint must be finalized on both readers. The reviewer must verify the actual deployment independently. The seller digest covers the trusted seller object or JSON null.
 - On Sepolia, `testAcceptance` is null. On Mainnet it contains `chainId` 84532, `acceptedAt` no later than the new release, `evidenceSha256` for the completed public test report, `releaseScope` of the new target and `proof`. The separate test reviewer signs the first four fields as `test-acceptance`. This is an attestation, not automatic inspection of that report. Independently check the original report, Mainnet budget, addresses, fee policy, actual governance acceptance and the two seven-day locks before admitting a Mainnet route.
-- `approve` signs exactly `approved` true, `planRef`, `expiresAt` and `releaseDigest` (digest of the record). The approval file contains the first three fields and `consentProof`. The client recomputes the fourth signed field. Only the registered spending authority may attest. One exact public step is consumed per invocation. An ordered group of local notes cannot authorize money movement.
+- The spending authority uses `execution-approve` on Base Sepolia and the original `approve` domain elsewhere. It signs exactly `approved` true, `planRef`, `expiresAt` and `releaseDigest` (digest of the record). The approval file contains the first three fields and `consentProof`. The client recomputes the fourth signed field. Only the registered spending authority may attest. One exact public step is consumed per invocation. An ordered group of local notes cannot authorize money movement.
+
+On Base Sepolia the complete domain strings are `Ravenport/v36/execution-release` and `Ravenport/v36/execution-approve`, respectively. The reader profile, an old decision, an appointment or a terminal name cannot authenticate the new authority. Separate control and recovery, including the ability to revoke trust, must be proven out of band. A reviewer who can be replaced by the spender does not provide independent assurance. No signature is created by the review command.
 
 See `admission.py` for executable checks and `tests/test_join_public.py` for fictional shapes. The latter substitutes proof checking and submission for software testing. Its values cannot authorize a live operation.
 
@@ -91,3 +113,9 @@ Regular pytest runs use controlled inputs. A separate opt-in integration exercis
 ```sh
 python -IB tests/test_ows_loopback.py --software-only --ows "$OWS" --temp-parent "$EMPTY_TEST_PARENT" --package "$(pwd -P)/src"
 ```
+
+### Direct buyer and seller checks on Base Sepolia
+
+Before delegating, include the independently agreed buyer ID and the full listing kind, URI and digest when available. If any part of the listing reference is provided, all three must match the registration. Do not approve a preview that names an unexpected buyer, seller or listing. The client binds the observed buyer owner to this plan for delegation and acceptance. It rechecks that owner at the common decision block. This comparison cannot establish continuous ownership before the plan. A changed holder, listing commitment, assigned seller, bond or fee tier requires a new review. Removal of an existing delegation remains a separately authorized cleanup step.
+
+The secondary reader budgets calls across the process. Do not run other clients on the same address space to work around limits. The history prefix can be reviewed again as evidence, but the inspection pin and old signatures confer no rights. Do not send anything unless all required checks fit the original validity windows. No acceptance timing on a live market has been established for this candidate.

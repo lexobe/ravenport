@@ -51,6 +51,12 @@ def ready(action, chain):
         c["providerSha256"] = RELEASE_CANDIDATE
         c["secondaryRpc"] = ENDPOINTS[chain][1]
         c["network"] = "base-mainnet" if chain == 8453 else "base-sepolia"
+    if chain == 84532:
+        from ravenport.execution import PROFILE, PAIR
+
+        c.update(
+            executionProfile=PROFILE, version=36, protocol=36, secondaryRpc=PAIR[1]
+        )
     b["scope"] = scope(c)
     p = b["preview"]
     p.update(chainId=chain, block="0x1", blockHash=BLOCK, observedAt=now())
@@ -59,6 +65,10 @@ def ready(action, chain):
         b["intent"].update(l1MaxWei=200, operatorMaxWei=5, maxFeeWei=800205)
         b["feeBounds"] = dict(l1MaxWei=200, operatorMaxWei=5, totalMaxWei=800205)
         if action == "delegate":
+            if chain == 84532:
+                from .test_preview import REF
+
+                p.update(buyerId=7, buyerOwnerAtPlan=B, listingDigest="0x" + REF.hex())
             p.update(agentId=7, contractor=c["wallet"], previousCode="0x")
         if action == "clearDelegate":
             p.update(previousCode="0xef0100" + c["delegate"][2:])

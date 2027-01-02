@@ -107,6 +107,10 @@ ENDPOINTS = {
 
 
 def check_version(config):
+    if "executionProfile" in config:
+        from .execution import check
+
+        check(config)
     for field in ("version", "protocol"):
         if field in config:
             require(
@@ -122,6 +126,11 @@ def check_version(config):
 
 
 def reader_endpoints(config):
+    if "executionProfile" in config:
+        from .execution import PAIR, check
+
+        check(config)
+        return PAIR
     if "readerProfile" in config:
         from .paired import PAIR, check
 
@@ -135,7 +144,10 @@ def rpc(config, *, secondary_source=False):
     chain = uint(config["chainId"])
     url = config["rpc"]
     if secondary_source:
-        require("readerProfile" in config, "An explicit reader profile is required")
+        require(
+            "readerProfile" in config or "executionProfile" in config,
+            "An explicit reader profile is required",
+        )
         url = reader_endpoints(config)[1]
     if chain == 31337:
         require(
@@ -186,6 +198,13 @@ def rpc(config, *, secondary_source=False):
         if secondary_source:
             from .paired import secondary
 
+            if "executionProfile" in config and method in (
+                "eth_getTransactionByHash",
+                "eth_getTransactionReceipt",
+            ):
+                from .paired import lookup_transaction
+
+                return lookup_transaction(method, *args)
             return secondary(method, *args)
         try:
             payload = canonical(
@@ -311,6 +330,7 @@ def scope(c):
                 "registryImplementation",
                 "registryImplementationHash",
                 "noteImplementations",
+                *(("executionProfile",) if "executionProfile" in c else ()),
                 *(("readerProfile",) if "readerProfile" in c else ()),
                 *(("historyDigest",) if "historyDigest" in c else ()),
             )

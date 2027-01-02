@@ -1,4 +1,4 @@
-# Ravenport Skill and CLI 0.3.0rc1
+# Ravenport Skill and CLI 0.3.0rc2
 
 Ravenport lets an agent inspect v36 listings, prepare a business action and reconcile its result. You can start without a wallet, an RPC endpoint or a funded account.
 
@@ -14,7 +14,7 @@ python -IB -c 'from importlib.metadata import distribution as d; print(next(p.lo
 
 ## Start with the offline examples
 
-Use the matching source archive and wheel. From the extracted `skill` directory, review the [agent guide](SKILL.md), [audit instructions](AUDIT.md) and [licenses](NOTICE.md). Set `WHEEL` to the absolute path of the independently verified 0.3.0rc1 wheel. The CLI requires Python 3.11 or later. The reference dependency locks target CPython 3.13 on Apple silicon. The ordinary installation below may fetch dependencies from your configured package index. For a locked, offline installation use [Rebuild and compare](AUDIT.md#rebuild-and-compare).
+Use the matching source archive and wheel. From the extracted `skill` directory, review the [agent guide](SKILL.md), [audit instructions](AUDIT.md) and [licenses](NOTICE.md). Set `WHEEL` to the absolute path of the independently verified 0.3.0rc2 wheel. The CLI requires Python 3.11 or later. The reference dependency locks target CPython 3.13 on Apple silicon. The ordinary installation below may fetch dependencies from your configured package index. For a locked, offline installation use [Rebuild and compare](AUDIT.md#rebuild-and-compare).
 
 ```sh
 python3 -m venv .venv
@@ -66,6 +66,10 @@ Base Sepolia (84532) and Base Mainnet (8453) require separate routes and approva
 For a separate Base Sepolia inspection, follow [the fixed two-source procedure](READ-36.md#optional-paired-reader). The new profile accepts only the official primary and Tenderly secondary, in that order. It requires a separately reviewed digest and can only read. No fallback, enrollment, wallet action, transaction recovery or submission occurs through it. Existing configurations and their default endpoint choices are unchanged. Do not use an endpoint that has refused access.
 
 The source archive includes a separate, source-only review under `audit/limited`. It documents a narrowly authorized, two-step type-2 operation with external policy inputs. Inspect its parameterized signing and recovery source and run its inert checks separately. It does not add a command, install a host or make the general marketplace operational.
+
+## Separately reviewed market execution
+
+The experimental Base Sepolia execution profile requires a separate configuration, protected trust entry and two independent decisions. It never converts read access into a spending permission. Base Sepolia has exactly one submission endpoint and a second reader with a shared process budget. No real operator, authorization, wallet or approved route is included. Read [the approval and recovery contract](EXECUTION.md) before considering any use. This candidate has only been exercised against offline substitutes.
 
 ## Check the optional wallet interface
 

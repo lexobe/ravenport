@@ -294,7 +294,9 @@ def status(db, c, read, row, body):
 
         try:
             require(callable(read), "First endpoint unavailable")
-            secondary = rpc({**c, "rpc": c["secondaryRpc"]})
+            from .execution import secondary as secondary_reader
+
+            secondary = secondary_reader(c, rpc, historical=True)
             result.update(reconcile(c, read, secondary, body, tid))
         except Exception:
             result.update(state="unknown", finality="unknown")

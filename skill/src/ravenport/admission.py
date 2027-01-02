@@ -4,7 +4,8 @@ from eth_account import Account
 import os
 from pathlib import Path
 from eth_account.messages import encode_defunct
-from .common import ENDPOINTS, canonical, digest, now, rpc, scope, route
+from . import execution
+from .common import canonical, digest, now, rpc, scope, route
 from .market.listings import address, hexdata, require, uint, parse
 from .profiles import RELEASE_CANDIDATE
 from .public_receipt import _Pair, _ORACLE, _word
@@ -37,8 +38,18 @@ def trusted(home, c, admission):
         authority=admission["release"]["record"]["authority"],
         testReviewer=admission["testReviewer"],
     )
+    execution.validate_route(c)
+    key = str(c["chainId"])
+    if c["chainId"] == 84532:
+        key = execution.TRUST_KEY
+        expected[execution.KEY] = execution.PROFILE
+        require(
+            admission["testReviewer"] is None,
+            "Separate profile cannot inherit another witness",
+        )
     require(
-        canonical(registry[str(c["chainId"])]) == canonical(expected)
+        key in registry
+        and canonical(registry[key]) == canonical(expected)
         and digest(expected) == c["trustDigest"],
         "Public authority is not locally trusted",
     )
@@ -126,10 +137,9 @@ def _verify(kind, record, proof, who):
 def check_release(c, admission, action=None):
     """Verify an independently pinned release, including the exact account registration."""
     chain = uint(c["chainId"])
+    execution.validate_route(c)
     require(
-        chain in ENDPOINTS
-        and {c["rpc"], c["secondaryRpc"]} == set(ENDPOINTS[chain])
-        and c.get("network") == {84532: "base-sepolia", 8453: "base-mainnet"}[chain]
+        c.get("network") == {84532: "base-sepolia", 8453: "base-mainnet"}[chain]
         and c.get("version") == 36
         and c.get("protocol") == 36
         and c.get("providerSha256") == RELEASE_CANDIDATE,
@@ -138,6 +148,11 @@ def check_release(c, admission, action=None):
     r = admission["release"]
     require(set(r) == {"record", "proof"}, "Unexpected release material")
     record = r["record"]
+    if chain == 84532:
+        require(
+            record.get(execution.KEY) == execution.PROFILE,
+            "A new execution release is required",
+        )
     require(
         set(record)
         == {
@@ -151,7 +166,8 @@ def check_release(c, admission, action=None):
             "testAcceptance",
             "sellerDigest",
             "authority",
-        },
+        }
+        | ({execution.KEY} if chain == 84532 else set()),
         "Unexpected release fields",
     )
     require(
@@ -171,7 +187,12 @@ def check_release(c, admission, action=None):
         reviewer not in (address(c["wallet"]), address(record["authority"])),
         "Reviewer must be independent",
     )
-    _verify("release", record, r["proof"], reviewer)
+    _verify(
+        "execution-release" if chain == 84532 else "release",
+        record,
+        r["proof"],
+        reviewer,
+    )
     cp = record["checkpoint"]
     require(
         set(cp) == {"height", "blockHash", "stateRoot"}
@@ -234,7 +255,7 @@ def consent(c, body, permit, admission):
         "Approval window or reference differs",
     )
     _verify(
-        "approve",
+        "execution-approve" if c["chainId"] == 84532 else "approve",
         dict(releaseDigest=digest(record), **permit),
         admission["consentProof"],
         record["authority"],
@@ -247,7 +268,7 @@ def verify_commit(c, body, permit, admission, session):
     trusted(session.home, c, admission)
     record = consent(c, body, permit, admission)
     require(session.registration == admission, "Different release selected")
-    reads = (rpc(c), rpc({**c, "rpc": c["secondaryRpc"]}))
+    reads = (rpc(c), execution.secondary(c, rpc))
     pair = _Pair(reads, c["chainId"])
     heads = pair.heads()
     cp = record["checkpoint"]
@@ -327,6 +348,8 @@ def verify_commit(c, body, permit, admission, session):
             "uint256",
         )[0]
         require(pending == uint(d["expectedPending"]) > 0, "Pending credit changed")
+    if c["chainId"] == 84532:
+        execution.current_business(s, body)
     seller_check(s, body)
     if body["preview"].get("listingCheck", {}).get("status") == "verified":
         evidence = body["preview"]["listingCheck"]

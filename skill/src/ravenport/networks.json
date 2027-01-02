@@ -26,6 +26,14 @@
         "use": "Explicitly reviewed finalized reads only",
         "fallback": false,
         "submit": false
+      },
+      "reviewedExecution": {
+        "executionProfile": "base-sepolia-reviewed-v1",
+        "primary": "https://sepolia.base.org",
+        "secondaryReadOnly": "https://base-sepolia.gateway.tenderly.co",
+        "fallback": false,
+        "readerGrantAccepted": false,
+        "admissionIncluded": false
       }
     },
     {

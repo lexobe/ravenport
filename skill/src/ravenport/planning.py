@@ -250,6 +250,14 @@ def auxiliary(c, s, p):
                 and not registration[2],
                 "Registration missing or bound",
             )
+            if "executionProfile" in c:
+                from .execution import requested_binding
+
+                require(registration[1] == s.registry(), "Buyer registry changed")
+                requested_binding(p, registration[3], registration[0])
+                base.update(
+                    buyerId=registration[3], listingDigest="0x" + registration[0].hex()
+                )
             base.update(
                 agentId=uint(p["agentId"]),
                 contractor=o["contractor"],
@@ -487,6 +495,9 @@ def prepare(c, r, action, data, *, dry=False, session=None):
                 "A verified publication is required",
             )
         info = _preview_with_listing(r, p, originals)
+    if "executionProfile" in c and action in ("delegate", "accept", "approveBond"):
+        buyer = info["buyerId"] if action == "delegate" else uint(p["buyerId"])
+        info["buyerOwnerAtPlan"] = address(owner(s, buyer))
     require(info["blockHash"] == s.hash, "Snapshot advanced during planning")
     s.check()
     base = dict(

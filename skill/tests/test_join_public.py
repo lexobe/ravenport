@@ -189,7 +189,14 @@ def joined(request, monkeypatch, tmp_path):
     monkeypatch.setattr("socket.socket", forbid)
     monkeypatch.setattr(ows_live, "_post", forbid)
 
-    def rpc(c):
+    def rpc(c, *, secondary_source=False):
+        if secondary_source:
+            assert (
+                chain == 84532
+                and c["rpc"] == config["rpc"]
+                and c["secondaryRpc"] == config["secondaryRpc"]
+            )
+            return b
         assert c["rpc"] in (config["rpc"], config["secondaryRpc"])
         return a if c["rpc"] == config["rpc"] else b
 
@@ -219,7 +226,11 @@ def joined(request, monkeypatch, tmp_path):
         testReviewer=witness if chain == 8453 else None,
     )
     path = trusted_root / "ravenport-trust.json"
-    path.write_text(canonical({str(chain): trusted_fields}))
+    key = str(chain)
+    if chain == 84532:
+        trusted_fields["executionProfile"] = config["executionProfile"]
+        key += ":" + config["executionProfile"]
+    path.write_text(canonical({key: trusted_fields}))
     path.chmod(0o600)
     config["trustDigest"] = digest(trusted_fields)
     prior = None
@@ -243,6 +254,8 @@ def joined(request, monkeypatch, tmp_path):
         sellerDigest=digest(None),
         authority=authority,
     )
+    if chain == 84532:
+        record["executionProfile"] = config["executionProfile"]
     files = {
         "TEST-config": {k: v for k, v in config.items() if k != "walletName"},
         "TEST-release": dict(record=record, proof="TEST-review"),
@@ -256,8 +269,14 @@ def joined(request, monkeypatch, tmp_path):
 
     def proof(kind, record, proof, who):
         expected = {
-            "release": ("TEST-review", reviewer),
-            "approve": ("TEST-decision", authority),
+            ("execution-release" if chain == 84532 else "release"): (
+                "TEST-review",
+                reviewer,
+            ),
+            ("execution-approve" if chain == 84532 else "approve"): (
+                "TEST-decision",
+                authority,
+            ),
             "test-acceptance": ("TEST-prior", witness),
         }
         if (proof, who) != expected[kind]:
@@ -358,6 +377,10 @@ def joined(request, monkeypatch, tmp_path):
 
     return SimpleNamespace(
         chain=chain,
+        dispatch=dispatch,
+        flags=flags,
+        db=db,
+        config=config,
         plan=plan,
         execute=execute,
         status=status,
@@ -392,7 +415,8 @@ def test_cli_to_reservation_and_dual_readback(joined, action):
     assert result["needsClear"] is (action == "delegate")
     assert result["feeWei"] == 252057 and result["finality"] == "finalized"
     assert any(
-        kind == "approve" and r["releaseDigest"] == digest(x.record)
+        kind == ("execution-approve" if x.chain == 84532 else "approve")
+        and r["releaseDigest"] == digest(x.record)
         for kind, r in x.seen
     )
     assert ("test-acceptance" in {k for k, _ in x.seen}) is (x.chain == 8453)

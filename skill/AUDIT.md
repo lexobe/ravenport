@@ -1,4 +1,4 @@
-# Auditing Ravenport 0.3.0rc1
+# Auditing Ravenport 0.3.0rc2
 
 Review the publisher, source revision and expected digests through a trusted channel before installation. A checksum next to a file checks consistency only. See [NOTICE.md](NOTICE.md) for licensing and [SKILL.md](SKILL.md) for the command contract. This distribution contains no approved live network configuration.
 
@@ -22,7 +22,7 @@ Treat the host, executable, source files and command arguments as part of the tr
 | Profile | Read sources |
 | --- | --- |
 | Local software test, 31337 | Explicit loopback only. Synthetic state has no public finality. |
-| Base Sepolia, 84532 | `https://sepolia.base.org` and `https://base-sepolia-rpc.publicnode.com` |
+| Base Sepolia, 84532 | Explicit execution profile only. Official primary `https://sepolia.base.org`, read-only secondary `https://base-sepolia.gateway.tenderly.co`. The original endpoint pair can never send a new Sepolia transaction. Do not switch a journal to a new endpoint pair. |
 | Base Mainnet, 8453 | `https://mainnet.base.org` and `https://base-rpc.publicnode.com`. Explicit `base-mainnet` selection required. |
 
 Read the [v36 evidence guide](READ-36.md). An address prediction, matching byte length or installation record cannot establish a current route. For a fixed observation, compare chain ID, height, hash, state root and relevant code and storage across both sources. Check that the observed height is finalized by both. A one-source query does not do this for you. Retain the network, proxy, core and order ID together. An order created directly against the core can precede the first Ravenport fee tier.
@@ -71,6 +71,6 @@ The optional local OWS interoperability exercise needs its own review. A softwar
 
 ## Optional audit material
 
-The paired reader in [READ-36.md](READ-36.md) is a separately reviewed read-only profile. The original reader list above applies to configurations without this option. Inspect the input projection in `common.scope`, dual observations in `paired.py`, expiry and rate accounting in `read_budget.py` and interval checks in `history.py`. No live permission is attached to an archive. All approval and receipt checks still apply to market operations.
+The paired reader in [READ-36.md](READ-36.md) is a separately reviewed read-only profile. For new Base Sepolia transactions follow the separately scoped profile in EXECUTION.md. The execution reader always uses the public method budget for Tenderly. Keep the legacy reader profile separate. Inspect the input projection in `common.scope`, dual observations in `paired.py`, expiry and rate accounting in `read_budget.py` and interval checks in `history.py`. No live permission is attached to an archive. All approval and receipt checks still apply to market operations.
 
 Source readers can also inspect `audit/limited/README.md` in the source tree. That directory contains four policy-parameterized source listings and an inert evidence model of a separate, one-time adapter. Its deployment method and approval decisions are unavailable from the installed market client. Its public tests use fictional evidence. Access to an independently administered wallet, approver, funding policy or deployment is never implied.

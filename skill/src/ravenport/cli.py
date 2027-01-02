@@ -259,6 +259,15 @@ def dispatch(args):
         or getattr(args, "prepare_ows", False)
         or bool(getattr(args, "send_on", None))
     )
+    if active and c.get("chainId") == 84532:
+        from .execution import check
+
+        check(c)
+    if "executionProfile" in c:
+        require(
+            not getattr(args, "snapshot", None),
+            "Do not combine a reviewed execution configuration with an offline snapshot",
+        )
     if not active:
         require(
             not any(
@@ -357,6 +366,17 @@ def dispatch(args):
             return dict(
                 scope=scope(c),
                 sellerDigest=digest(c.get("trustedSeller")),
+                **(
+                    {
+                        "executionProfile": c["executionProfile"],
+                        "primary": c["rpc"],
+                        "secondaryReadOnly": c["secondaryRpc"],
+                        "historyDigest": c.get("historyDigest"),
+                        "trustKey": "84532:" + c["executionProfile"],
+                    }
+                    if "executionProfile" in c
+                    else {}
+                ),
                 chainId=c["chainId"],
                 wallet=c["wallet"],
                 index=uint(c["index"], 31),

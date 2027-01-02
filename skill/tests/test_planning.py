@@ -72,6 +72,12 @@ def context(chain):
             rpc=ENDPOINTS[chain][0],
             secondaryRpc=ENDPOINTS[chain][1],
         )
+        if chain == 84532:
+            from ravenport.execution import PROFILE, PAIR
+
+            c.update(
+                executionProfile=PROFILE, version=36, protocol=36, secondaryRpc=PAIR[1]
+            )
         d.update(l1MaxWei=300, operatorMaxWei=4, maxFeeWei=800304)
     return c, d, Static(chain)
 

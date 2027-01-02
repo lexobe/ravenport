@@ -49,10 +49,9 @@ def _profile(c):
         _check(m and 1024 <= int(m[1]) <= 65535 and c["local"] is True)
         _check(re.fullmatch(r"TEST-[A-Za-z0-9_-]{1,64}", c["walletName"]))
     else:
-        _check(
-            chain in ENDPOINTS
-            and {c["rpc"], c["secondaryRpc"]} == set(ENDPOINTS[chain])
-        )
+        from .execution import validate_route
+
+        validate_route(c)
         ident(c["walletName"])
         _check(
             all(
@@ -449,6 +448,11 @@ def _expected(c, d, p, fixture):
             _check(p["previousCode"] == expected)
         _check(p.get("orderId") == d.get("orderId"))
         if setting:
+            if "executionProfile" in c:
+                from .execution import requested_binding
+
+                address(p["buyerOwnerAtPlan"])
+                requested_binding(d, uint(p["buyerId"]), raw(p["listingDigest"], 32))
             _check(
                 uint(d["orderId"]) > 0
                 and uint(d["agentId"])

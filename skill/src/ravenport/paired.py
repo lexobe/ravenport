@@ -13,7 +13,8 @@ PAIR = ("https://sepolia.base.org", "https://" + HOST)
 
 def check(c):
     require(
-        c["readerProfile"] == PROFILE
+        "executionProfile" not in c
+        and c["readerProfile"] == PROFILE
         and uint(c["chainId"]) == 84532
         and c.get("network") == "base-sepolia"
         and uint(c.get("version")) == uint(c.get("protocol")) == 36
@@ -42,7 +43,7 @@ def review(c):
     )
 
 
-def _transport(items):
+def _transport(items, *, transaction_lookup=False):
     """Single fixed secondary. Reject redirects, truncation and ambiguous IDs."""
     items, _ = _prepare(items)
     payload = [
@@ -77,7 +78,15 @@ def _transport(items):
                 and i not in output
                 and row["jsonrpc"] == "2.0"
                 and "error" not in row
-                and row["result"] is not None,
+                and "result" in row
+                and (
+                    row["result"] is not None
+                    or (
+                        transaction_lookup
+                        and items[i - 1][0]
+                        in ("eth_getTransactionByHash", "eth_getTransactionReceipt")
+                    )
+                ),
                 "Invalid read response",
             )
             output[i] = row["result"]
@@ -87,6 +96,24 @@ def _transport(items):
 
 
 _transport.host = HOST
+
+
+def _lookup_transport(items):
+    return _transport(items, transaction_lookup=True)
+
+
+_lookup_transport.host = HOST
+
+
+def lookup_transaction(method, txid):
+    from .market.listings import hexdata
+
+    require(
+        method in ("eth_getTransactionByHash", "eth_getTransactionReceipt")
+        and hexdata(txid, 32) == txid,
+        "Only a public transaction reference is permitted",
+    )
+    return budget_batch([(method, [txid])], _lookup_transport)[0]
 
 
 def secondary(method, *args):

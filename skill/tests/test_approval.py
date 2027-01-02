@@ -42,6 +42,7 @@ def test_explicit_index_is_atomic(monkeypatch, tmp_path, index):
     monkeypatch.setattr(ows_live, "_identity", lambda p: (0, RELEASE_CANDIDATE))
     original = c["wallet"] if not index else addr(700)
     grant = dict(
+        executionProfile=c["executionProfile"],
         scope=common.scope(c),
         chainId=84532,
         validFrom=common.now() - 5,
